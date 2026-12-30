@@ -3,6 +3,13 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.9.1 (30 December 2026)
+
+### Fixed
+
+- Guests seen from behind no longer hold their mugs on their own backs. The mug is now in front of them, so only the part that sticks out
+  past the shoulder shows, with proper poses for resting, drinking and raising a toast.
+
 ## 0.9.0 (30 December 2026)
 
 ### Added

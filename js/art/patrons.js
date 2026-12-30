@@ -164,18 +164,36 @@ function braids(s, spots, y) { for (const x of spots) s.rect(x, y, 3, 7, 'g1').r
 export const PATRONS = Object.keys(KINDS);
 
 const arts = {};
-/** Ręka w trzech położeniach: na stole, w połowie drogi i nad głową. [x, y] to lewy górny róg kufla. */
-export const REACH = [[24, 25], [28, 17], [28, 5]];
+/**
+ * Ręka w trzech położeniach: przy boku, przy ustach i w górze, osobno widziana od tyłu (r) i od przodu (f). arm: bark, łokieć i dłoń,
+ * cup: lewy górny róg kufla. Od tyłu kufel jest po drugiej stronie gościa, więc wystaje tylko to, czego nie zasłania ciało.
+ */
+const POSES = {
+  r: [{ arm: [[26, 36], [32, 44], [32, 40]], cup: [29, 31] }, { arm: [[26, 36], [33, 35], [28, 29]], cup: [23, 20] }, { arm: [[26, 36], [31, 28], [31, 15]], cup: [28, 6] }],
+  f: [{ arm: [[27, 36], [31, 44], [26, 44]], cup: [20, 35] }, { arm: [[27, 36], [32, 38], [25, 32]], cup: [18, 23] }, { arm: [[27, 36], [31, 28], [31, 15]], cup: [28, 6] }],
+};
+/** Rękaw o grubości czterech pikseli, od punktu do punktu, z jaśniejszą stroną do światła. */
+function sleeve(s, points, [dark, mid, light]) {
+  for (let i = 1; i < points.length; i++) {
+    const [[ax, ay], [bx, by]] = [points[i - 1], points[i]], n = Math.max(Math.abs(bx - ax), Math.abs(by - ay)) * 2 || 1;
+    for (let k = 0; k <= n; k++) { const x = Math.round(ax + ((bx - ax) * k) / n), y = Math.round(ay + ((by - ay) * k) / n); s.panel(x - 2, y - 2, 5, 5, mid, 1); }
+    for (let k = 0; k <= n; k++) { const x = Math.round(ax + ((bx - ax) * k) / n), y = Math.round(ay + ((by - ay) * k) / n); s.set(x - 1, y - 1, light).set(x + 2, y + 1, dark); }
+  }
+}
 
-/** Części gościa: body i cape to tułów z przodu i z tyłu, front i rear głowa z przodu i z tyłu, arm0..2 sama ręka, a cup0..2 ręka z kuflem. */
+/**
+ * Części gościa: body i cape to tułów z przodu i z tyłu, front i rear głowa z przodu i z tyłu. Ręka ma trzy części: arm to rękaw, hand dłoń,
+ * a cup dłoń z kuflem, każda z literą strony i numerem pozy, na przykład cup-r0.
+ */
 export function patronArt(kind, part, dead = false) {
   return arts[`${kind}|${part}|${dead}`] ||= (() => {
     const it = KINDS[kind], s = new Surface(PATRON_W, PATRON_H);
     if (/\d$/.test(part)) {
-      const [x, y] = REACH[Number(part[3])], cup = dead ? GOBLET : MUG, cloth = dead ? it.cloth.map((c) => DARKER[C[c]]) : it.cloth;
-      for (const [d, tone] of [[-1, cloth[2]], [0, cloth[1]], [1, cloth[1]], [2, cloth[0]]]) s.line(28 + d, 38, x + 2 + d, y + 8, tone);
-      s.panel(x, y + 5, 5, 4, dead ? 'i2' : 'n2', 1);
-      return part.startsWith('cup') ? trim(s).blit(cup, x + 1, y) : trim(s);
+      const [what, [side, step]] = part.split('-'), { arm, cup } = POSES[side][Number(step)], [hx, hy] = arm[2];
+      if (what === 'arm') { sleeve(s, side === 'r' && step === '0' ? arm.slice(0, 2) : arm, dead ? it.cloth.map((c) => DARKER[C[c]]) : it.cloth); return trim(s); }
+      if (what === 'cup') s.blit(dead ? GOBLET : MUG, ...cup);
+      s.panel(hx - 2, hy - 2, 5, 4, 'n0', 1).panel(hx - 1, hy - 1, 3, 2, dead ? 'i2' : 'n3', 0);
+      return s;
     }
     if (part === 'front' || part === 'rear') {
       if (it.under) it.hat(s, part === 'front');

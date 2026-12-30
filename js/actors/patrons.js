@@ -101,7 +101,9 @@ class Patron {
   draw(s, { light, dark }) {
     const { flip, dead, kind, sip, mood, facing, here, walking } = this, cx = Math.round(this.x), foot = Math.round(this.foot), x = cx - MID, beat = walking ? Math.sin(this.time * STEPS * Math.PI) : 0;
     const breath = walking ? 0 : Math.sin(this.time * 1.2) > 0.35 ? 1 : 0, top = foot - PATRON_H - (Math.abs(beat) > 0.55 ? 1 : 0), ahead = walking ? !this.inward : facing;
-    const front = ahead || this.turned > 0, up = Math.round(this.nod.value) + breath, reach = this.cheering > 0 || sip > 0 ? (sip > 0 && (sip < 0.16 || sip > SIP - 0.16) ? 1 : 2) : 0;
+    const front = ahead || this.turned > 0, up = Math.round(this.nod.value) + breath, back = !(ahead || (front && !dead)), held = !walking || dead || this.treated;
+    // toast idzie w górę, a zwykły łyk do ust
+    const pose = `${back ? 'r' : 'f'}${this.cheering > 0 ? 2 : sip > 0 ? 1 : 0}`, grip = `${dead || this.treated ? 'cup' : 'hand'}-${pose}`;
     const put = (part, dy = 0) => {
       const art = light(patronArt(kind, part, dead), x, top, part);
       if (here >= 1) { s.blit(art, x, top + dy, { flipX: flip }); return; }
@@ -110,10 +112,17 @@ class Patron {
     // po ciemku zostają same oczy tych, którzy się akurat oglądają
     if (!dark && here >= 1) drawShoes(s, x, foot, Math.abs(beat) < 0.3 ? 0 : Math.sign(beat));
     // żywy odwraca się cały, a tamtym wystarczy sama głowa
-    if (!dark) { put(ahead || (front && !dead) ? 'body' : 'cape'); put(front ? 'front' : 'rear', up); }
+    // od tyłu dłoń z kuflem jest za gościem, a od przodu przed nim
+    if (!dark) {
+      if (held && back && pose !== 'r2') put(grip);
+      put(back ? 'cape' : 'body');
+      if (held && back) put(`arm-${pose}`);
+      put(front ? 'front' : 'rear', up);
+      if (held && pose === 'r2') put(grip); // uniesiony kufel zasłania rondo i rogi
+    }
     if (front && here >= 1) drawGaze(s, x, top + up, { kind, dead, flip, mood: this.blinkAt < 0 && mood !== 'happy' ? 'closed' : dark ? 'calm' : mood, look: walking ? this.heading : this.gaze.value });
     if (dark) return;
-    if (!walking || dead || this.treated) put(`${dead || this.treated ? 'cup' : 'arm'}${reach}`);
+    if (held && !back) { put(`arm-${pose}`); put(grip); }
     // tym, którzy nie mają już żołądka, wino leci przez żebra
     if (dead && sip > 0 && sip < SIP * 0.62) for (let i = 0; i < 4; i++) { const fall = ((SIP * 0.62 - sip) * 34 + i * 7) % 26; s.set(x + MID + (i % 2 ? 1 : -1), top + 32 + fall, i % 2 ? 'r4' : 'r3'); }
     this.drawChip(s, cx, top);
