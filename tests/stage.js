@@ -11,6 +11,8 @@ import { staged as reels } from '../js/game/bandit/reels.js';
 import { staged as dice } from '../js/game/craps/dice.js';
 import { stackedDeck } from '../js/game/deck.js';
 import { staged as wheel } from '../js/game/fortune/wheel.js';
+import { brief } from '../js/game/talk.js';
+import { staged } from '../js/game/oracle/draw.js';
 import { stacked as pack } from '../js/game/holdem/round.js';
 import { House } from '../js/game/house.js';
 import { ALL, GAMES, gameDay, today } from '../js/game/ledger.js';
@@ -34,7 +36,7 @@ Font.prototype.draw = function (target, text, ...rest) {
 };
 
 /** Ułożony wynik dla każdej gry: karty słowami, a w ruletce sam numer. */
-export const RIG = { blackjack: (text) => stackedDeck(text), roulette: Number, baccarat: (text) => shoe(text), holdem: (text) => pack(text), bandit: reels, fortune: wheel, craps: dice };
+export const RIG = { blackjack: (text) => stackedDeck(text), roulette: Number, baccarat: (text) => shoe(text), holdem: (text) => pack(text), bandit: reels, fortune: wheel, craps: dice, oracle: staged };
 
 export class Stage {
   /** date: dzień, na który stroi się sala; bez niego zwykły dzień jesieni, żeby testy szły tak samo cały rok. */
@@ -202,5 +204,5 @@ export function tidy(stage, note = '') {
   // na stole leży już stawka na następne rozdanie, a gdy nie ma za co grać, to nic
   const next = seat.broke ? 0 : seat.bet;
   assert.equal(worth(scene.heap), next, `${note}: stosik`);
-  assert.ok(!next || stage.shows(next), `${note}: na stole nie widać stawki ${next}`);
+  assert.ok(!next || stage.shows(brief(next)), `${note}: na stole nie widać stawki ${next}`);
 }

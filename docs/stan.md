@@ -2,14 +2,23 @@
 
 Ostatnia aktualizacja: 2026-12-30
 
-**Wersja 0.11.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+**Wersja 0.12.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 do grających: najpierw testy, potem push.
 
 ## Następny krok
 
-1. **Wyrocznia na wieży** (0.12.0): video poker z kryształową kulą. Zasady i strategia są policzone, brakuje sceny stołu, ściągi, tekstów i odznak.
-2. Uwagi autora po graniu na żywo. Zmiany dopisuj do `CHANGELOG.md`, a numer podnoś w `js/core/version.js`.
-3. Pomysły odłożone na później czekają w `roadmapa.md`.
+1. Uwagi autora po graniu na żywo. Zmiany dopisuj do `CHANGELOG.md`, a numer podnoś w `js/core/version.js`.
+2. Pomysły odłożone na później czekają w `roadmapa.md`.
+
+## Do 1.0.0
+
+Zawartość jest zamknięta: osiem gier, sala, bar, wieża, wydarzenia, odznaki, ustawienia i zapis do pliku. Nowych rzeczy przed 1.0.0 już nie dokładamy.
+Brakuje tylko tego, czego nie sprawdzi żaden test:
+
+- [ ] autor przesłuchał grę i dźwięki brzmią dobrze
+- [ ] gra nie przycina na laptopie autora od 0.10.3 (zgłoszone przy 0.10.1, na pomiarach nie do odtworzenia)
+- [ ] jeden wieczór na prawdziwym telefonie oraz szybki rzut oka w Firefoksie i na Windowsie
+- [ ] klucz za 30 000 wypada w dobrym momencie, a nie za wcześnie ani za późno
 
 ## Zrobione
 
@@ -22,9 +31,10 @@ do grających: najpierw testy, potem push.
 - [x] casino hold'em z dokładnymi szansami po flopie
 - [x] ściąga przy każdym stole, z podpowiedziami i bez
 - [x] kości: linia, przeciw, dokładka, pole i numery, runda na kilka rzutów, beczka przy kominku
-- [x] wspólny portfel, zdrapki, karta gościa, 54 odznaki, sklepik, podsumowanie i teczka dla wszystkich gier
+- [x] wspólny portfel, zdrapki, karta gościa, 60 odznak, sklepik, podsumowanie i teczka dla wszystkich gier
 - [x] jednoręki bandyta i koło fortuny z trzema przygodami, z policzonymi szansami i ściągą
 - [x] wieża na klucz: schody w sali, trzy stoły po 500-5000, dwór z własnymi kwestiami, proporce pod sufitem
+- [x] wyrocznia na wieży: poker z jedną wymianą, dokładna rada z 32 możliwych wyborów, ściąga, sześć odznak
 - [x] górna półka w sklepiku i wspólna pula u bandyty
 - [x] bar: trzy zlecenia dziennie, plotki barmana i dziesięć napojów
 - [x] goście odpowiadają na kliknięcie jednym zdaniem

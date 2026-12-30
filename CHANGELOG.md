@@ -3,6 +3,16 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.12.0 (30 December 2026)
+
+### Added
+
+- **The oracle**, an eighth game, waits in the alcove of the tower. It is poker with one draw and no screen: five cards rise out of a crystal
+  ball, you hold the ones you like, and the rest burn in cold fire before the ball shows new ones. It pays from a pair of jacks up to 800 times
+  the bet for a royal flush and returns 99.54% with perfect play.
+- With hints on, Bolec counts every card you cannot see, marks what he would hold and can hold it for you.
+- Six new badges, all of them in the tower. That makes 60.
+
 ## 0.11.0 (30 December 2026)
 
 ### Added

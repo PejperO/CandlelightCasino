@@ -7,6 +7,7 @@ import { puck, tinyDie } from './tables/craps.js';
 import { trialMark } from './tables/fortune.js';
 import { glass } from './tavern.js';
 import { symbol } from './tables/symbols.js';
+import { drawOrb } from './tower.js';
 import { cached, plaque } from './ui.js';
 
 const L = {
@@ -32,6 +33,77 @@ const trimmed = (art, x, y, w, h) => art.crop(x, y, w, h);
 
 /** [emalia, obrazek, obrazek na pustym miejscu, jeśli ma być inny] */
 const MEDALS = {
+  // klucz do wieży
+  key: ['b', icon(`
+..kkkk.........
+.kWOWYk........
+kWYkkYYk.......
+kOkBBkYk.......
+kWkBCkYk.......
+kYYkkYGk.......
+.kYYYGYYk......
+..kkkkYWYk.....
+.....kkYWYk....
+......kkYWYkkk.
+.......kkYWYYWk
+........kkYYkkk
+........kYYWYk.
+........kWkkYYk
+.........k..kk.`)],
+  // wieża z chorągiewką
+  lofty: ['r', icon(`
+.......kqqq....
+.......kqqqq...
+.......kqq.....
+.kkk.kkkkk.kkk.
+.kLk.kLLIk.kIk.
+.kLkkkLLIkkkIk.
+.kLLLLLLIIIIIk.
+.kkkkkkkkkkkkk.
+..kLLLLLIIIik..
+..kLLkkLIIIik..
+..kLLkkLIkkik..
+..kLLLLLIkkik..
+..kLLLLLIIIik..
+..kLLLkkkIIik..
+..kLLkkkkkIik..
+..kkkkkkkkkkk..`)],
+  // szczyt nad chmurami i słup monet
+  summit: ['b', icon(`
+.......k.......
+......kLk......
+.....kLLIk.....
+.....kLLIIk....
+....kLLLIIk....
+...kkLkLIkIk...
+...knnkknnkkk..
+..knnnnnnnKKk..
+..knnnnnnnKKKk.
+.kCCnnnCCnKCCk.
+kCCCCCCCCCCCCCk
+kBCCCBBCCCBBCBk
+.kkBBkkBBBkkkk.
+...kk..kkk.....`)],
+  // cztery asy
+  quads: ['e', drawn(18, 13, (s) => ['r3', 'n1', 'r3', 'n1'].forEach((ink, i) => { const x = i * 3, last = i === 3; s.panel(x, 0, 9, 13, 'n0', 2).panel(x + 1, 1, 7, 11, last ? 'i4' : 'i3', 1); if (last) s.blit(pip('spade', ink), x + 1, 3); else s.rect(x + 2, 3, 1, 3, ink); }))],
+  // ptak z ognia
+  phoenix: ['n', icon(`
+.......kkk.....
+kk....kWOkk..kk
+kqk...kYkWk.kqk
+kqYk..kYYk.kYqk
+.kqYkkkYYkkYqk.
+.kqqYYYWWYYqqk.
+..kqqYWWWYqqk..
+...kqqYWYqqk...
+....kqqYqqk....
+.....krYrk.....
+....krqYqrk....
+...krqkYkqrk...
+...kqk.k.kqk...
+....k.....k....`)],
+  // kula, w której widać wszystko
+  seer: ['g', drawn(17, 18, (s) => { s.poly([[3, 13], [13, 13], [15, 17], [1, 17]], 'n0').rect(3, 14, 11, 2, 'g4').rect(2, 16, 13, 1, 'g2'); drawOrb(s, 8, 7, 6, 2.2, 0.8); })],
   // krążek z punktem
   point: ['e', drawn(17, 14, (s) => s.shadow(puck(true, 'ON'), 2, 3).blit(puck(true, 'ON'), 1, 1))],
   // dwie takie same kostki

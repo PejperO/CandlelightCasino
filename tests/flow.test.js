@@ -35,8 +35,9 @@ async function round(stage, game, deck) {
   if (game === 'craps') stage.press('pass');
   await stage.run(0.6);
   stage.press('deal');
-  if (game === 'blackjack' || game === 'holdem') {
+  if (game === 'blackjack' || game === 'holdem' || game === 'oracle') {
     await stage.until(({ phase }) => phase !== 'busy');
+    if (game === 'oracle') stage.press('draw');
     if (stage.scene.phase === 'play') stage.press(game === 'holdem' ? 'call' : 'stand');
   }
   await stage.until(({ phase }) => phase === 'bet', 40);
@@ -49,7 +50,7 @@ async function signed(stage) {
   await stage.until(calm);
 }
 
-const DECKS = { blackjack: '10♠ 9♥ 10♦ 8♦', roulette: 1, baccarat: '9♠ 7♥ K♦ K♣', holdem: 'A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠', bandit: 'goblet', fortune: 'n5', craps: '6-5' };
+const DECKS = { oracle: 'K♠ 7♦ K♥ 3♣ 9♠ K♦ 2♥ 2♣', blackjack: '10♠ 9♥ 10♦ 8♦', roulette: 1, baccarat: '9♠ 7♥ K♦ K♣', holdem: 'A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠', bandit: 'goblet', fortune: 'n5', craps: '6-5' };
 
 test('pierwszy wieczór: wrota, imię, sala, wszystkie gry, podsumowania i powrót', async () => {
   const stage = new Stage(HD, { met: [] }), { guest } = stage.game;

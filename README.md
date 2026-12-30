@@ -11,9 +11,9 @@ side, but that is a courtesy: the phone has [its own game](https://github.com/Pe
 
 ![Walking through the castle gate into the hall, then a win at the roulette table](images/play.gif)
 
-## Seven games
+## Eight games
 
-![Blackjack, roulette, baccarat, casino hold'em, the one-armed bandit, the wheel of fortune and craps, each with Bolec's hints on, and the bar](images/tables.png)
+![Blackjack, roulette, baccarat, casino hold'em, the one-armed bandit, the wheel of fortune and craps, each with Bolec's hints on, the bar, the tower and the oracle's table](images/tables.png)
 
 Every game has a switch for hints. With hints on, Bolec stays by your side: the exact chances, what he would do,
 and then what he thinks of what you did. With hints off it is just you and the dealer, and he only drops by when something
@@ -28,6 +28,7 @@ outrageous happens. The cheat sheet for the game is one click away in both cases
 | Craps | pass, don't pass, field and place numbers, odds up to three times the line | 1.41% pass, 1.36% don't pass, 0% odds, 1.5% to 6.7% numbers, 2.8% field |
 | One-armed bandit | three reels, five lines, every line pays 1 to 200 times the whole bet | 4.3% of the bet |
 | Wheel of fortune | 54 fields: 1, 2, 5, 8, 10 and three adventures that pay up to 250 to 1, a herald multiplies one field by 2 to 20 | 2.2% on the 8 to 9.7% on the 10 |
+| The oracle, up in the tower | five cards from a crystal ball and one draw, pays from a pair of jacks up to 800 times the bet, full house 9, flush 6 | 0.46% of the bet |
 
 These are the odds of a real casino at its best, with perfect play where there is anything to decide. The bandit and the wheel
 are our own designs, and their cheat sheets print what every symbol and field gives back. The cards are shuffled before every
@@ -42,7 +43,7 @@ It is play money only: coins cannot be bought and win nothing.
 - **One wallet for the whole castle.** What you win at one table you can lose at the next.
 - **Scratch cards** come every 21 rounds, wherever you play them. On average they give back more than the tables take from a
   sensible player, so the wallet grows while the odds stay honest.
-- **54 badges**, from the first blackjack to a number that hits twice in a row. Each one pays 500 coins and makes the scratch
+- **60 badges**, from the first blackjack to a number that hits twice in a row. Each one pays 500 coins and makes the scratch
   cards a little bigger.
 - **The guest card** gets a stamp and some coins when you first sit down each day. A break costs nothing.
 - **A receipt** after every sitting: how it went, how much of it was luck, and a grade where there was anything to decide.
@@ -52,7 +53,7 @@ It is play money only: coins cannot be bought and win nothing.
 - **Seasons and holidays** come to the castle: snow, rain, pumpkins, a tree by the fireplace.
 - **The bar** has three errands a day, a barman who knows every rumour in the castle, and drinks that bend luck for a few rounds.
   Each drink works once a day and one at a time, and the game shows every coin it adds or takes.
-- **The tower** stands above the hall. A key bought once opens three tables with bets up to 5000, a view over the clouds and far nobler company.
+- **The tower** stands above the hall. A key bought once opens three tables and the oracle, with bets up to 5000, a view over the clouds and far nobler company.
 - **Events** take over one table a week for three days, with a task, a prize and a pennant to collect.
 - **A secret.** There is one. That is all you get.
 
@@ -69,6 +70,7 @@ file and load it there.
 | `1` to `7` | sit down to a game in the hall, `1` to `4` pick a chip at the table |
 | `8` | the bar |
 | `9` | the tower, and back down |
+| `1` to `5`, `B` | at the oracle's table: hold a card, hold what Bolec would |
 | `Space` or `Enter` | deal, spin, roll, pull the lever; on an empty table, the same bets as last time; hold it to go again and again |
 | `W` | hints on or off |
 | `T` | the cheat sheet |

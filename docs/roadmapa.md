@@ -5,7 +5,7 @@ Wzór to Cookie Clicker: najpierw strona, w którą każdy gra za darmo, a dopie
 ## 1. Przeglądarka (teraz)
 
 - Gra jako strona na GitHub Pages, pod `pejpero.com/CandlelightCasino`.
-- Cztery stoły, kości, bandyta, koło fortuny, sala, bar ze zleceniami i napojami, wspólny portfel, odznaki, sklepik.
+- Cztery stoły, kości, bandyta, koło fortuny, wieża z wyrocznią, sala, bar ze zleceniami i napojami, wspólny portfel, odznaki, sklepik.
 - Działa bez sieci po pierwszej wizycie (`sw.js`), da się zainstalować jak aplikację.
 
 ## 2. Rozbudowa sali
@@ -15,9 +15,7 @@ Każda rzecz osobno, dopiero gdy poprzednia dobrze działa. Pomysły, nie obietn
 - **Na co wydawać duże monety.** Rozbudowa zamku (nowe skrzydła, które widać w sali) i własna komnata z trofeami: medale na ścianie,
   kupione rzeczy na półkach, portret Bolca nad kominkiem. Autor chce tego, ale później. Na razie górną półką rządzą bardzo drogie
   rzeczy ze sklepiku.
-- **Wyrocznia na wieży.** Video poker bez ekranu: karty wypływają z kryształowej kuli, a wymieniane płoną zimnym ogniem. Ma prawdziwe
-  decyzje, więc Bolec ma co podpowiadać. Na razie wyrocznia siedzi w niszy i mówi, że karty jeszcze śnią. Sic bo i keno to czysty los,
-  a tego mamy już dość.
+- **Kolejne gry** już nie są potrzebne. Sic bo i keno to czysty los, a tego mamy dość.
 
 ## 3. Komputer, w pełni offline
 

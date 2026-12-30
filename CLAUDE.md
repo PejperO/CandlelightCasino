@@ -1,7 +1,7 @@
 # Candlelight Casino
 
 Całe kasyno w cosy pixel arcie, w starym zamku: blackjack, ruletka europejska, bakarat, casino hold'em,
-kości, jednoręki bandyta i koło fortuny, a po sali prowadzi
+kości, jednoręki bandyta i koło fortuny, a na wieży poker z kryształowej kuli. Po sali prowadzi
 Joker imieniem Bolec. Wyrosło z gry [BlackJack](https://github.com/PejperO/BlackJack) tego samego autora i trzyma ten sam styl.
 Najpierw komputer, telefon ma tylko działać. Na razie w przeglądarce, docelowo także jako gra offline na komputer.
 
@@ -17,7 +17,7 @@ Najpierw komputer, telefon ma tylko działać. Na razie w przeglądarce, docelow
 | `docs/wizja.md` | czego chce autor gry: kasyno, stoły, Bolec, klimat, zasady współpracy |
 | `docs/roadmapa.md` | droga od strony w przeglądarce do gry offline na komputer |
 | `docs/decyzje.md` | dziennik decyzji z powodami |
-| `docs/gry.md` | zasady siedmiu gier w naszej sali, stawki, wypłaty i przewaga kasyna |
+| `docs/gry.md` | zasady ośmiu gier w sali i na wieży, stawki, wypłaty i przewaga kasyna |
 | `docs/styl.md` | paleta, siatka pikseli, wymiary, zasady rysowania |
 | `docs/architektura.md` | moduły, przepływ danych, jak dodać stół, jak wymusić układ kart |
 

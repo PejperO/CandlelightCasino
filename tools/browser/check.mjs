@@ -409,7 +409,20 @@ async function tower({ page, url, ok, shot }) {
   await shot('przy stole na wieży');
   await page.press('stand');
   await page.until("dev.scene.phase !== 'busy'", 20000);
-  ok('najniższa stawka na wieży to 500', await page.eval(BALANCE) === 9500);
+  ok('najniższa stawka na wieży to 500', await page.eval("dev.game.seat('blackjack', 'tower').session.net") === -500);
+  await page.eval('dev.game.guest.sign()'); // żeby karta stałego gościa nie wyszła w połowie
+  await page.eval("dev.go('tower-oracle')");
+  await page.eval("dev.next('K♠ 7♦ K♥ 3♣ 9♠ K♦ 2♥ 2♣')");
+  await sleep(900);
+  await page.press('deal');
+  await page.until("dev.scene.phase === 'choose'");
+  await page.press('card-0');
+  await page.press('card-2');
+  await sleep(300);
+  await shot('u wyroczni');
+  await page.press('draw');
+  await page.until("dev.scene.phase !== 'busy'", 20000);
+  ok('full u wyroczni płaci dziewięć stawek', await page.eval("dev.game.seat('oracle', 'tower').session.net") === 4000);
   await page.press('exit');
   await page.scene('summary');
   await sleep(1500);

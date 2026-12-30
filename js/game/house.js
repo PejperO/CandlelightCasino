@@ -7,12 +7,13 @@ import { FortuneSeat } from './fortune/seat.js';
 import { Guest } from './guest.js';
 import { HoldemSeat } from './holdem/seat.js';
 import { GAMES } from './ledger.js';
+import { OracleSeat } from './oracle/seat.js';
 import { RouletteSeat } from './roulette/seat.js';
 
-const SEATS = { blackjack: BlackjackSeat, roulette: RouletteSeat, baccarat: BaccaratSeat, holdem: HoldemSeat, bandit: BanditSeat, fortune: FortuneSeat, craps: CrapsSeat };
+const SEATS = { blackjack: BlackjackSeat, roulette: RouletteSeat, baccarat: BaccaratSeat, holdem: HoldemSeat, bandit: BanditSeat, fortune: FortuneSeat, craps: CrapsSeat, oracle: OracleSeat };
 
 /** Stoły na wieży. */
-export const LOFTY = ['blackjack', 'roulette', 'baccarat'];
+export const LOFTY = ['blackjack', 'roulette', 'baccarat', 'oracle'];
 
 export class House {
   constructor(store) {

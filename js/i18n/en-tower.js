@@ -2,13 +2,12 @@
 export const enTower = {
   tower: {
     back: 'Back to the tower', up: 'TO THE TOWER', down: 'TO THE HALL', sit: 'Sit down to play: {game}, bets from {min}', from: 'bets {min}-{max}',
-    texas: ['TEXAS HOLD\'EM', 'a private game'], texasLabel: 'A table taken by the guests', oracle: ['THE ORACLE', 'not dealing yet'], oracleLabel: 'The oracle',
+    texas: ['TEXAS HOLD\'EM', 'a private game'], texasLabel: 'A table taken by the guests', oracle: ['THE ORACLE', 'poker from a crystal ball'],
     hello: ['I knew who would come in.', 'Did you count the stairs?', 'Late. Just in time, then.', 'The clouds are low tonight.', 'The key fits. It usually does.'],
-    soon: ['The cards are still dreaming.', 'Come back when the ball is quiet.', 'Not today. But soon.'],
     short: ['Bets start at 500 here.', 'That purse is too light for this table.'], taken: ['That table has been taken for ages.', 'You may look. You may not sit.'],
     gate: ['THE TOWER', 'key holders only', 'bets from 500 to 5000'], gateLabel: 'Stairs to the tower',
     key: {
-      title: 'THE TOWER KEY', text: ['The top floor, above the clouds. Three tables, bets from 500 to 5000 and very different company.', 'You buy the key once and keep it forever.'],
+      title: 'THE TOWER KEY', text: ['The top floor, above the clouds. Three tables and an oracle, bets from 500 to 5000 and very different company.', 'You buy the key once and keep it forever.'],
       note: 'You keep {reserve} or more to play with.', missing: 'You need {sum} more for the key and the first bets.', buy: 'BUY FOR {sum}', buyLabel: 'Buy the key for {sum} coins', later: 'NOT NOW',
     },
   },

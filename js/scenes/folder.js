@@ -15,7 +15,7 @@ import { audio } from '../core/audio.js';
 import { seal as lock, unseal } from '../core/vault.js';
 import { VERSION } from '../core/version.js';
 import { brief, lasted, money, signed } from '../game/talk.js';
-import { ALL, BADGES, EXTRA, GAMES, GOALS, SAMPLE, gameDay, neat, today } from '../game/ledger.js';
+import { ALL, BADGES, EXTRA, GAMES, GOALS, PLAYED, SAMPLE, gameDay, neat, today } from '../game/ledger.js';
 import { PREMIUM, PRIZES, whole } from '../game/guest.js';
 import { DEALER, SHEET, decode } from '../game/blackjack/strategy.js';
 import { BOOST } from '../game/ticket.js';
@@ -227,9 +227,9 @@ export class Folder extends Papers {
 
   /** Ile rozdań i jaki bilans przy każdym stole. */
   tables(w) {
-    const { games } = this.ledger, s = new Surface(w, 21 + GAMES.length * 12), right = w - 9, mid = right - 52;
+    const { games } = this.ledger, list = PLAYED.filter((game) => GAMES.includes(game) || games[game].hands), s = new Surface(w, 21 + list.length * 12), right = w - 9, mid = right - 52;
     this.header(s, 'folder.tables');
-    GAMES.forEach((game, i) => {
+    list.forEach((game, i) => {
       const { hands, net } = games[game], y = 21 + i * 12, text = hands ? signed(net, brief) : '-';
       entry(s, y, find(`games.${game}`), money(hands), hands ? 'n1' : 'i0', mid);
       small7.draw(s, text, right - small7.measure(text), y, net > 0 ? 'e3' : net < 0 ? 'r3' : 'i0');

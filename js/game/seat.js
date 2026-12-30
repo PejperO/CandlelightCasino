@@ -112,7 +112,7 @@ export class Seat {
     }
     if (!this.deep) { guest.tick(); guest.bar.note(this.game, record); }
     session.add(record);
-    ledger.add(this.game, record, { wealth: guest.balance, watched });
+    ledger.add(this.game, record, { wealth: guest.balance, watched, floor: this.floor });
     if (watched && session.count >= GOALS.top && session.grade === 'S') ledger.earn('top');
     this.fit();
     this.save();

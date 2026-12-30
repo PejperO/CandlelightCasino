@@ -2,6 +2,21 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: 0.12.0, a nie 1.0.0
+
+Autor zostawił decyzję nam. Zawartość na 1.0.0 już jest, ale zgłoszonego przycinania nikt jeszcze nie potwierdził jako naprawionego, a dźwięku, telefonu,
+Firefoksa i Windowsa nie sprawdził żaden człowiek. Jedynka ma znaczyć „można polecić każdemu", więc czeka na jeden wieczór grania. Lista jest w `stan.md`.
+
+## 2026-12-30: wyrocznia
+
+- **Video poker bez ekranu**, bo autor zastrzegł, że w zamku nie ma prawa stanąć monitor. Karty wypływają z kryształowej kuli, a wymieniane płoną
+  zimnym ogniem. Cała reszta to zwykły stół, ta sama tacka i ten sam Bolec.
+- **Najhojniejsza znana tabela (9/6).** Przy stawkach do 5000 marża musi być uczciwa, a 0,46% stawia wyrocznię obok blackjacka.
+- **Osobna gra, ale nie ósma w sali.** Odznaka za zagranie we wszystko dotyczy tylko sali (`GAMES`), a wyrocznia liczy się w księdze od pierwszego
+  rozdania (`PLAYED`).
+- **Przycisk „jak Bolec"** zaznacza karty, ale ich nie wymienia. Ostatnie słowo ma zawsze gracz.
+- Testy w silniku Safari grają po cichu: `safari.swift` prowadzi dźwięk przez zero. Autor siedzi przy tym samym komputerze i wszystko słyszał.
+
 ## 2026-12-30: wieża na klucz
 
 Drugie pomieszczenie, bo sala jest już pełna w sam raz: ostatnie piętro najwyższej wieży, arkady nad chmurami, dwór zamiast mieszczan.

@@ -15,6 +15,7 @@ import { DRINKS } from '../game/bar/drinks.js';
 import { GALA_PRIZE } from '../game/bar/galas.js';
 import { LIST } from '../game/bar/quests.js';
 import { PRIZES, TICKET_EVERY } from '../game/guest.js';
+import { GAMES } from '../game/ledger.js';
 import { welcome } from '../game/talk.js';
 import { find, quip, t } from '../i18n/index.js';
 import { C, DARKER, LIGHTER } from '../gfx/palette.js';
@@ -63,7 +64,7 @@ export class Table extends Felt {
   get busy() { return super.busy || this.pop.moving || this.flying.size > 0 || Boolean(this.prize || this.paper?.busy || this.sheet?.moving); }
 
   enter({ graduate = false } = {}) {
-    const { seat, guest } = this, met = guest.store.get('met') || [], first = !this.floor && !met.includes(this.name) && !graduate;
+    const { seat, guest } = this, met = guest.store.get('met') || [], first = (!this.floor || !GAMES.includes(this.name)) && !met.includes(this.name) && !graduate;
     this.settleDown();
     this.clean();
     this.candles.light();

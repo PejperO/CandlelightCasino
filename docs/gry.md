@@ -11,6 +11,7 @@ Przewaga kasyna to ułamek stawki, który stół zabiera średnio przy najlepsze
 | Casino hold'em | 500 ante (razem z dołożeniem 1500) | około 2,2% ante |
 | Kości | 500 na linii, 200 na polu i numerach, dokładka do 3 razy linia | linia 1,41%, przeciw 1,36%, dokładka 0%, numery 1,5-6,7%, pole 2,8% |
 | Jednoręki bandyta | 500 | 4,3%, a ze wspólną pulą od 1% do ujemnej |
+| Wyrocznia (tylko na wieży) | 5000 | 0,46% |
 | Koło fortuny | 500 na 1, 2 i 5, 200 na 8 i 10, 100 na przygodę | od 2,2% na ósemce do 9,7% na dziesiątce |
 
 Na wieży stoją blackjack, ruletka i bakarat z tymi samymi zasadami i tą samą przewagą, ale stawki idą tam od 500 do 5000 (w ruletce na sam numer
@@ -114,6 +115,16 @@ więc tyle samo szans, a do zwrotu dochodzi pula podzielona przez 60 000: przy �
 - **Skarbiec.** Jedna z pięciu skrzyń, a potem otwierają się wszystkie, żeby było widać, co w nich leżało.
 - **Smok.** W worku jest 16. Można uciec albo sięgnąć: 25, 40, 65, 120, 250. Gdy smok się zbudzi, zostaje 5. Szansa na każdym schodku
   jest dobrana tak, że sięgnięcie i ucieczka są średnio warte tyle samo, więc to pytanie o nerwy, a nie o matematykę.
+
+## Wyrocznia
+
+Poker z jedną wymianą (video poker, tabela 9/6 „jacks or better"). Pięć kart z jednej talii, gracz zatrzymuje dowolne, reszta idzie do wymiany.
+Wypłata to liczba stawek, które wracają, razem z postawioną: para od waletów 1, dwie pary 2, trójka 3, strit 4, kolor 6, full 9, kareta 25, poker 50,
+królewski 800. Bezbłędna gra oddaje 99,54%.
+
+- **Rada jest dokładna.** Dla każdego z 32 wyborów gra przechodzi wszystkie możliwe dobrania z 47 niewidocznych kart. To dwa i pół miliona układów,
+  więc liczą się po trochu, po 2 ms na klatkę, gdy karty jeszcze lecą. Ściąga podaje krótszą listę, która prawie zawsze wskazuje to samo.
+- Błąd mniejszy niż pół procenta stawki nie jest błędem, a od ćwierci stawki jest gruby.
 
 ## Napoje z baru
 

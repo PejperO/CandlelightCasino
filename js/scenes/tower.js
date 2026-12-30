@@ -47,7 +47,6 @@ export class Tower {
     this.game = game;
     this.clock = new Clock();
     this.dealers = { ...Object.fromEntries(LOFTY.map((name) => [name, new DealerActor(dealerOf(HEADS[name]))])), [TEXAS]: new DealerActor(dealerOf('feather')) };
-    this.seer = new DealerActor(dealerOf('veil'));
     this.company = new Company({ place: 'tower' });
     this.company.treated = true; // tu każdy trzyma puchar, i to swój
     this.candles = new Candles(ORDER.length, { single: true });
@@ -81,7 +80,7 @@ export class Tower {
   /** Wyrocznia mówi szeptem i jednym zdaniem. */
   murmur(topic) {
     this.whisper = any(find(topic));
-    this.seer.feel('wide', 0.8);
+    this.dealers.oracle.feel('wide', 0.8);
     this.clock.wait(2500).then(() => { this.whisper = ''; });
   }
 
@@ -131,7 +130,6 @@ export class Tower {
     this.time += dt;
     this.clock.update(dt);
     this.candles.update(dt);
-    this.seer.update(dt);
     for (const dealer of Object.values(this.dealers)) dealer.update(dt);
     this.company.update(dt, this.game.calm);
     if ((this.census -= dt) < 0) this.gather();
@@ -139,7 +137,7 @@ export class Tower {
     for (const name of Object.keys(this.warm)) this.warm[name] = Math.max(0, Math.min(1, this.warm[name] + (this.hot === name ? dt : -dt) * 8));
     if (this.gaze === this.hot) return;
     this.gaze = this.hot;
-    const host = this.hot === 'oracle' ? this.seer : this.dealers[this.hot];
+    const host = this.dealers[this.hot];
     if (!host) return;
     host.feel('wide', 0.5);
     host.look(0, 1);
@@ -179,15 +177,13 @@ export class Tower {
 
   drawOracle(s, ui) {
     const { at: { cx, floor, hole, shrine: [x, y], orb }, time } = this;
-    this.spot(ui, 'oracle', 'tower-oracle', [cx - 26, hole - 12, 52, y + 14 - hole], t('tower.oracleLabel'), () => this.consult());
-    this.seer.draw(s, cx, hole - 16, floor - 6);
+    this.spot(ui, 'oracle', 'tower-oracle', [cx - 26, hole - 12, 52, y + 14 - hole], t('tower.sit', { game: t('games.oracle'), min: money(this.game.seat('oracle', 'tower').min) }), () => this.sit('oracle'), ['5']);
+    this.dealers.oracle.draw(s, cx, hole - 16, floor - 6);
     this.put(s, 'oracle');
     drawOrb(s, ...orb, 8, time, this.warm.oracle || 0);
     warmth(s, ...orb, 26, 22, 0.22 + Math.sin(time * 1.6) * 0.06);
+    if (this.game.seat('oracle', 'tower').playing) s.blit(waiting(Math.floor(time * 2) % 2), cx + 24, hole + 6);
   }
-
-  /** Wyrocznia jeszcze nie rozdaje, ale lubi, gdy się ją pyta. */
-  consult() { audio.play('charm'); this.clock.clear(); this.murmur('tower.soon'); }
 
   drawTable(s, ui, name) {
     const { at, time } = this, { x, y, w, cx, top } = at.tables[name], i = ORDER.indexOf(name), box = [x + 2, y - 8, w - 4, TABLE_H + 6], [px, py] = at.candles[i];
@@ -219,7 +215,7 @@ export class Tower {
   drawSign(s, name) {
     if (!this.game.hover) return;
     const spot = this.at.tables[name] ?? { cx: this.at.cx, top: this.at.floor + 26 }, seat = LOFTY.includes(name) && this.game.seat(name, 'tower');
-    const [title, note] = find(seat ? `hall.${name}` : `tower.${name}`), sub = seat ? (seat.playing ? t('hall.held') : t('tower.from', { min: money(seat.min), max: money(seat.max) })) : note;
+    const [title, note] = find(seat && name !== 'oracle' ? `hall.${name}` : `tower.${name}`), sub = seat ? (seat.playing ? t('hall.held') : name === 'oracle' ? note : t('tower.from', { min: money(seat.min), max: money(seat.max) })) : note;
     const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, x = Math.round(Math.max(3, Math.min(this.at.w - w - 3, spot.cx - w / 2))), y = Math.max(26, Math.round(spot.top - 27 + (1 - (this.warm[name] ?? 1)) * 5)), art = plaque(w, 28, { edge: 'g4' });
     s.shadow(art, x + 2, y + 3).blit(art, x, y);
     royal10.center(s, title, x + w / 2, y + 6, 'n0');

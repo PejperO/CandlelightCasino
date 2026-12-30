@@ -8,7 +8,7 @@ import { TONES, digits, isNumber, trialMark } from '../art/tables/fortune.js';
 import { at } from '../game/bandit/reels.js';
 import { points } from '../game/baccarat/round.js';
 import { WHEEL } from '../game/fortune/wheel.js';
-import { cards, total } from '../game/deck.js';
+import { cards, spell, total } from '../game/deck.js';
 import { QUALIFY, hand } from '../game/holdem/hands.js';
 import { colorOf } from '../game/roulette/wheel.js';
 import { money, signed } from '../game/talk.js';
@@ -114,6 +114,21 @@ function fortune({ stop, bets, bet, net }, w, n) {
   return s;
 }
 
+/** Karty przed wymianą z kreską pod zatrzymanymi, obok karty po wymianie, a niżej układ i to, co było lepsze. */
+function oracle({ dealt, final, kept, kind, net, notes }, w, n) {
+  const first = cards(dealt), lines = wrong(notes).flatMap(({ best }) => small7.wrap(best ? t('summary.keep', { cards: spell(first.filter((_, i) => best >> i & 1)) }) : t('summary.burn'), w - 34));
+  const s = new Surface(w, 40 + lines.length * 10).rect(8, 0, w - 16, 1, 'i2'), half = Math.floor((w - 74) / 2);
+  miniHand(s, first, 9, 4, half);
+  const step = Math.min(11, Math.floor((half - 12) / 4));
+  for (let i = 0; i < 5; i++) if (kept >> i & 1) s.rect(10 + i * step, 23, step - 1, 1, 'g3');
+  miniHand(s, cards(final), 17 + half, 4, half);
+  amount(s, net, 4, n);
+  small7.draw(s, t(`oracle.hands.${kind ? NAMES[kind - 1] : 'nothing'}`), 9, 27, net > 0 ? 'n2' : 'i0');
+  remarks(s, lines, 37);
+  return s;
+}
+const NAMES = ['jacks', 'twoPair', 'trips', 'straight', 'flush', 'full', 'quads', 'straightFlush', 'royal'];
+
 /** Kostki z rzutu, który skończył rundę, i ile rzutów to było. */
 function craps({ rolls, bet, net, made }, w, n) {
   const s = new Surface(w, 26).rect(8, 0, w - 16, 1, 'i2'), x = amount(s, net, 4, n), text = t(rolls.length > 1 ? 'summary.rolls' : 'summary.roll', { n: rolls.length, sum: money(bet) });
@@ -122,4 +137,4 @@ function craps({ rolls, bet, net, made }, w, n) {
   return s;
 }
 
-export const ROWS = { blackjack, roulette, baccarat, holdem, bandit, fortune, craps };
+export const ROWS = { blackjack, roulette, baccarat, holdem, bandit, fortune, craps, oracle };

@@ -13,12 +13,13 @@ import { staged as reels } from './game/bandit/reels.js';
 import { staged as dice } from './game/craps/dice.js';
 import { stackedDeck } from './game/deck.js';
 import { staged as wheel } from './game/fortune/wheel.js';
+import { staged } from './game/oracle/draw.js';
 import { stacked as pack } from './game/holdem/round.js';
 import { GAMES } from './game/ledger.js';
 import { setLanguage } from './i18n/index.js';
 
 /** Jak z tekstu zrobić wynik dla danej gry. */
-const RIG = { blackjack: stackedDeck, roulette: Number, baccarat: shoe, holdem: pack, bandit: reels, fortune: wheel, craps: dice };
+const RIG = { blackjack: stackedDeck, roulette: Number, baccarat: shoe, holdem: pack, bandit: reels, fortune: wheel, craps: dice, oracle: staged };
 
 export function dev({ game, scenes, screen, ui, show, now }) {
   const queue = [], api = {

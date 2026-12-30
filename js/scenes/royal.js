@@ -9,7 +9,7 @@ import { ROYAL, arcade, clouds, drape, heavens } from '../art/tower.js';
 import { Surface } from '../gfx/surface.js';
 
 /** Kto prowadzi który stół. Dwór ma własnych ludzi. */
-export const HEADS = { blackjack: 'circlet', roulette: 'turban', baccarat: 'tricorne' };
+export const HEADS = { blackjack: 'circlet', roulette: 'turban', baccarat: 'tricorne', oracle: 'veil' };
 /** Numery żetonów na tacce: 500, 1000 i 5000. */
 const TRAY = [3, 4, 5];
 
@@ -36,7 +36,7 @@ export const Royal = (Base) => class extends Base {
     const { cx, arcY, sag, seam, panelY } = at, base = arcY + sag + 12, raw = new Surface(w, h), top = new Surface(w, h);
     raw.blit(heavens(w, base, { moon: [Math.round(w * 0.71), Math.round(base * 0.36), 9] }), 0, 0);
     raw.blit(clouds(w, 26, { seed: 4, far: true }), 0, base - 42).blit(clouds(w, 24, { seed: 9 }), 0, base - 31);
-    raw.blit(arcade(w, base, { cx, gap: 40, sill: 10 + Math.round(sag * 0.5) }).art, 0, 0).blit(drape(w), 0, -4);
+    raw.blit(arcade(w, base, { cx: at.host ?? cx, gap: 40, sill: 10 + Math.round(sag * 0.5) }).art, 0, 0).blit(drape(w), 0, -4);
     table(top, { arcY, sag, seam, bottom: panelY });
     raw.blit(top, 0, 0, { map: ROYAL });
     const lights = [

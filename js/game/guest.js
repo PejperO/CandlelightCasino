@@ -58,6 +58,7 @@ export class Guest {
     if (!this.worthy) return false;
     this.balance -= KEY.price;
     this.key = true;
+    this.ledger.earn('key');
     this.save();
     return true;
   }

@@ -17,7 +17,7 @@ const HEAD = 143; // tu kończą się liczby, a zaczyna wykres
 const SEAM = 70;
 /** Tusz pieczątki za szczęście. */
 const FATES = { lucky: ['g1', 'g2'], unlucky: ['r3', 'r4'], even: ['b3', 'b4'] };
-const CRESTS = { blackjack: 'spade', roulette: 'wheel', baccarat: 'diamond', holdem: 'club', bandit: 'shoe', fortune: 'clover', craps: 'dice' };
+const CRESTS = { blackjack: 'spade', roulette: 'wheel', baccarat: 'diamond', holdem: 'club', bandit: 'shoe', fortune: 'clover', craps: 'dice', oracle: 'orb' };
 
 export class Summary extends Papers {
   get title() { return t('summary.title'); }

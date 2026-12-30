@@ -8,11 +8,14 @@ import { odds } from './bandit/reels.js';
 import { DISGRACE as RUDE } from './blackjack/strategy.js';
 import { TRIALS, WHEEL } from './fortune/wheel.js';
 import { DISGRACE as ROUGH } from './holdem/odds.js';
+import { DISGRACE as BLIND } from './oracle/draw.js';
 import { rate } from './session.js';
 
 export const GAMES = ['blackjack', 'roulette', 'baccarat', 'holdem', 'bandit', 'fortune', 'craps'];
+/** Gry z sali i ta jedna, którą mają tylko na wieży. */
+export const PLAYED = [...GAMES, 'oracle'];
 /** Odznaki w kolejności z teczki, po sześć w rzędzie: sala, blackjack, dalej blackjack i głowa, ruletka,
- * bakarat z hold'emem, bandyta z kołem fortuny, kości, bar i to, co kosztuje, wytrwałość. */
+ * bakarat z hold'emem, bandyta z kołem fortuny, kości, bar i to, co kosztuje, wieża, wytrwałość. */
 export const BADGES = [
   'tour', 'cat', 'bar', 'buyer', 'collector', 'scratch',
   'course', 'natural', 'pair', 'double', 'five', 'jack',
@@ -22,6 +25,7 @@ export const BADGES = [
   'robbery', 'rows', 'dry', 'herald', 'trials', 'dragon',
   'point', 'hardway', 'snake', 'golden', 'hattrick', 'behind',
   'errand', 'drinks', 'rumours', 'round', 'fine', 'jackpot',
+  'key', 'lofty', 'summit', 'quads', 'phoenix', 'seer',
   'guest', 'regular', 'thousand', 'comeback', 'rich',
 ];
 /** Ostatnie miejsce w ostatnim rzędzie. Leży zakryte, dopóki ktoś tej odznaki nie zdobędzie. */
@@ -33,6 +37,7 @@ export const GOALS = {
   robbery: 20, rows: 3, dry: 7, dragon: 65,
   golden: 12, hattrick: 3, behind: 10,
   errand: 10, rumours: 12,
+  lofty: 5000, summit: 5000, seer: 10,
   comeback: 2000, guest: 7, regular: 100, thousand: 1001, rich: 25000,
 };
 /** Od tylu rozdań porównanie z teorią ma sens. */
@@ -41,8 +46,8 @@ export const SAMPLE = 50;
 const ODD = 3.2;
 /** Co sprawdzamy i z jaką szansą powinno się zdarzać. null: szansa jest inna za każdym razem. */
 const FAIR = { mine: 4608 / 97032, house: 4608 / 97032, broken: null, zero: 1 / 37, bank: 0.458597, plays: 0.757772, pulls: null, trials: WHEEL.filter((field) => TRIALS.includes(field)).length / WHEEL.length, sevens: 1 / 6 };
-/** Od takiej straty na ruch Bolcowi brakuje słów. W blackjacku w stawkach, w hold'emie w ante. */
-const DISGRACE = { blackjack: RUDE, holdem: ROUGH };
+/** Od takiej straty na ruch Bolcowi brakuje słów. W blackjacku i u wyroczni w stawkach, w hold'emie w ante. */
+const DISGRACE = { blackjack: RUDE, holdem: ROUGH, oracle: BLIND };
 /** Najwyższy dług pola. Jeden błąd to dwa, dobry ruch spłaca jeden. */
 const DEBT = 3;
 /** Co tyle sekund czas gry trafia do zapisu. */
@@ -53,7 +58,7 @@ const POINTS = 120;
 const COUNTS = [
   'hands', 'wins', 'pushes', 'losses', 'naturals', 'decisions', 'right', 'blunders', 'best', 'run', 'streak', 'clean', 'pets', 'knocks',
   'visits', 'falls', 'scratched', 'refused', 'doubled', 'colored', 'nearby', 'banked', 'paid',
-  'robbed', 'jousts', 'vaults', 'dragons', 'points', 'shadowed', 'time',
+  'robbed', 'jousts', 'vaults', 'dragons', 'points', 'shadowed', 'foreseen', 'time',
 ];
 /** Najdłuższe imię w teczce. */
 export const LONGEST = 12;
@@ -93,7 +98,7 @@ export class Ledger {
     // null: nikt jeszcze nie pytał, pusty tekst: gość bez imienia
     this.name = typeof saved.name === 'string' ? neat(saved.name) : null;
     this.net = amount(saved.net);
-    this.games = Object.fromEntries(GAMES.map((game) => [game, { hands: amount(saved.games?.[game]?.hands), net: amount(saved.games?.[game]?.net) }]));
+    this.games = Object.fromEntries(PLAYED.map((game) => [game, { hands: amount(saved.games?.[game]?.hands), net: amount(saved.games?.[game]?.net) }]));
     this.checks = Object.fromEntries(Object.keys(FAIR).map((id) => { const list = saved.checks?.[id]; return [id, Array.isArray(list) && list.length === 3 && list.every(Number.isFinite) ? [...list] : [0, 0, 0]]; }));
     // wykres zysku: punkt co tyle rozdań, ile mówi every
     const drawn = Array.isArray(saved.curve) && saved.curve.length && saved.curve.every(Number.isFinite) && saved.every >= 1;
@@ -149,8 +154,8 @@ export class Ledger {
     row[2] += p * (1 - p);
   }
 
-  /** Dopisuje zakończone rozdanie. wealth: ile monet jest teraz w portfelu, watched: czy Bolec patrzył. */
-  add(game, record, { wealth = 0, watched = true } = {}) {
+  /** Dopisuje zakończone rozdanie. wealth: ile monet jest teraz w portfelu, watched: czy Bolec patrzył, floor: na którym piętrze. */
+  add(game, record, { wealth = 0, watched = true, floor = '' } = {}) {
     const { net, notes, brew } = record;
     this.#tipsy = Boolean(DRINKS[brew]?.odds);
     this.since ||= today();
@@ -174,6 +179,8 @@ export class Ledger {
       ...this[game](record),
       finger: watched && net < 0 && notes.some(({ loss }) => loss >= DISGRACE[game]),
       streak: this.run >= GOALS.streak,
+      lofty: floor === 'tower' && record.bet >= GOALS.lofty,
+      summit: floor === 'tower' && net >= GOALS.summit,
       tour: GAMES.every((name) => this.games[name].hands),
       regular: this.hands >= GOALS.regular,
       thousand: this.hands >= GOALS.thousand,
@@ -255,6 +262,11 @@ export class Ledger {
       point: mine, hardway: mine && a === b, snake: rolls.some(([one, two]) => one + two === 2), golden: rolls.length >= GOALS.golden,
       hattrick: this.points >= GOALS.hattrick, behind: this.shadowed >= GOALS.behind,
     };
+  }
+
+  oracle({ kind, kept, net, notes: [{ grade }] }) {
+    this.foreseen = grade === 'good' ? this.foreseen + 1 : 0;
+    return { quads: kind >= 7, phoenix: !kept && net > 0, seer: this.foreseen >= GOALS.seer };
   }
 
   /* ---------- reszta teczki ---------- */

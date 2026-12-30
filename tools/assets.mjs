@@ -92,6 +92,8 @@ const SCENES = {
   bandit: (lang) => table(lang, 'bandit', 'goblet', ['deal', 6.4]),
   fortune: (lang) => table(lang, 'fortune', 'n5 x5', ['chip-50', 'n2', 0.4, 'n5', 0.4, 'chip-10', 'dragon', 4.5]),
   craps: (lang) => table(lang, 'craps', '5-3', ['chip-50', 'pass', 0.6, 'deal', 3.4, 'chip-100', 'odds', 0.4, 'chip-50', 'n6', 0.4, 'field', 4.5]),
+  'tower-oracle': (lang) => table(lang, 'tower-oracle', 'K♠ 7♦ K♥ 3♣ 9♠', ['deal', 4, 'follow', 1.4], { balance: 42000, key: true }),
+  tower: async (lang) => { const stage = visit(lang, { balance: 42000, key: true }); stage.open('tower'); await stage.run(5, { draw: 6 }); return stage; },
   bar: async (lang) => { const stage = visit(lang, { bar: { day: gameDay(), quests: [{ id: 'wins', have: 5 }, { id: 'red', have: 3 }, { id: 'points', have: 0 }] } }); stage.open('bar'); await stage.run(5, { draw: 6 }); return stage; },
 };
 
@@ -124,13 +126,13 @@ if (wants('og')) {
 // okienko instalacji w Chrome i na Androidzie pokazuje te obrazki; opis gry w manifeście jest po polsku, więc one też
 if (wants('shots')) {
   savePNG(file('images/shot-hall.png'), (await hall('pl', 'blackjack')).draw(), 5);
-  for (const game of ['blackjack', 'roulette', 'holdem', 'bandit', 'fortune', 'craps', 'bar']) savePNG(file(`images/shot-${game}.png`), (await SCENES[game]('pl')).draw(), 5);
+  for (const game of ['blackjack', 'roulette', 'holdem', 'bandit', 'fortune', 'craps', 'bar', 'tower']) savePNG(file(`images/shot-${game}.png`), (await SCENES[game]('pl')).draw(), 5);
 }
 
-// siedem gier i bar w README, a pod nimi rachunek, księga gości i sklepik
+// siedem gier, bar i wieża w README, a pod nimi rachunek, księga gości i sklepik
 if (wants('sheet')) {
   const tables = [];
-  for (const game of [...GAMES, 'bar']) tables.push((await SCENES[game]('en')).draw().copy());
+  for (const game of [...GAMES, 'bar', 'tower', 'tower-oracle']) tables.push((await SCENES[game]('en')).draw().copy());
   savePNG(file('images/tables.png'), collage(tables, 2, 6), 2);
 
   const stage = visit('en', { balance: 4000 }), { house } = stage.game;

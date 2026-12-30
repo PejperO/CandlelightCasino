@@ -2,13 +2,12 @@
 export const plTower = {
   tower: {
     back: 'Wróć na wieżę', up: 'NA WIEŻĘ', down: 'DO SALI', sit: 'Usiądź do gry: {game}, stawki od {min}', from: 'stawki {min}-{max}',
-    texas: ['TEXAS HOLD\'EM', 'goście grają między sobą'], texasLabel: 'Stół zajęty przez gości', oracle: ['WYROCZNIA', 'jeszcze nie rozdaje'], oracleLabel: 'Wyrocznia',
+    texas: ['TEXAS HOLD\'EM', 'goście grają między sobą'], texasLabel: 'Stół zajęty przez gości', oracle: ['WYROCZNIA', 'poker z kryształowej kuli'],
     hello: ['Wiedziałam, kto wejdzie.', 'Schody policzone?', 'Późno. Czyli w sam raz.', 'Chmury są dziś nisko.', 'Klucz pasuje. Zwykle pasuje.'],
-    soon: ['Karty jeszcze śnią.', 'Wróć, gdy kula ucichnie.', 'Nie dziś. Ale niedługo.'],
     short: ['Tu gra się od 500.', 'Sakiewka za lekka na ten stół.'], taken: ['Ten stół jest zajęty od pokoleń.', 'Patrzeć wolno. Siadać nie.'],
     gate: ['WIEŻA', 'tylko z kluczem', 'stawki od 500 do 5000'], gateLabel: 'Schody na wieżę',
     key: {
-      title: 'KLUCZ DO WIEŻY', text: ['Ostatnie piętro ponad chmurami. Trzy stoły, stawki od 500 do 5000 i całkiem inne towarzystwo.', 'Klucz kupuje się raz, na zawsze.'],
+      title: 'KLUCZ DO WIEŻY', text: ['Ostatnie piętro ponad chmurami. Trzy stoły i wyrocznia, stawki od 500 do 5000 i całkiem inne towarzystwo.', 'Klucz kupuje się raz, na zawsze.'],
       note: 'Na grę zostanie {reserve} albo więcej.', missing: 'Do klucza i pierwszych stawek brakuje {sum}.', buy: 'KUP ZA {sum}', buyLabel: 'Kup klucz za {sum} monet', later: 'NIE TERAZ',
     },
   },

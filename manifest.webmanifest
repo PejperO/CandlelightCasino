@@ -24,6 +24,7 @@
     { "src": "images/shot-bandit.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Jednoręki bandyta" },
     { "src": "images/shot-fortune.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Koło fortuny" },
     { "src": "images/shot-craps.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Kości: punkt i dokładka" },
-    { "src": "images/shot-bar.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Bar: zlecenia, plotki i napoje" }
+    { "src": "images/shot-bar.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Bar: zlecenia, plotki i napoje" },
+    { "src": "images/shot-tower.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Wieża: cztery stoły nad chmurami" }
   ]
 }
