@@ -169,6 +169,37 @@ RRIIRRRIIRR
 .W.WWWWW.W.
 .W.W...W.W.
 WWWW...WWWW`),
+  undo: icon(`
+...W.......
+..WW.......
+.WWWWWWW...
+WWWWWWWWW..
+.WWWWWWWWW.
+..WW....WW.
+...W.....WW
+.........WW
+.......WWW.
+.....WWWW..`),
+  twice: icon(`
+...........
+.......WWW.
+W...W.W...W
+.W.W......W
+..W.....WW.
+..W....W...
+.W.W..W....
+W...W.WWWWW`),
+  again: icon(`
+...WWWWW.W.
+..WW...WWW.
+.WW.....WW.
+.W.....WWW.
+.W.........
+.W.........
+.W.......W.
+.WW.....WW.
+..WW...WW..
+...WWWWW...`),
   clear: icon(`
 WW...WW
 WWW.WWW

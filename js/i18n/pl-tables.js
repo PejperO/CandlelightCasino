@@ -19,7 +19,7 @@ export const plTables = {
     blackjack: ['BLACKJACK', 'stawki {min}-{max}'], roulette: ['RULETKA', 'europejska, jedno zero'], baccarat: ['BAKARAT', 'gracz, bank albo remis'], holdem: ['CASINO HOLD\'EM', 'ante od {min}'],
     bar: ['BAR', 'jeszcze nieczynny'], shop: ['SKLEPIK BOLCA', 'ozdoby za monety'], folder: ['KSIĘGA GOŚCI', 'twoje odznaki i liczby'], fire: ['KOMINEK', 'dorzuć albo zgaś'],
     held: 'rozdanie czeka', news: 'coś nowego!',
-    enterLabel: 'Usiądź do gry: {game}', barLabel: 'Bar. Jeszcze nieczynny', fireLabel: 'Kominek', torchLabel: 'Pochodnia {n}', chandelierLabel: 'Żyrandol',
+    enterLabel: 'Usiądź do gry: {game}', barLabel: 'Bar. Jeszcze nieczynny', fireLabel: 'Kominek',
     closed: 'NIECZYNNE',
   },
   banner: {
@@ -40,7 +40,7 @@ export const plTables = {
   },
   baccarat: {
     title: 'BAKARAT', player: 'GRACZ', banker: 'BANK', tie: 'REMIS', road: 'ostatnie rozdania', pays: { player: '1 do 1', banker: '1 do 1, minus 5%', tie: '8 do 1' },
-    chance: 'szansa {percent}%', natural: 'NATURAL', third: 'trzecia karta',
+    chance: 'szansa {percent}%', odds: '{percent}%', natural: 'NATURAL', third: 'trzecia karta',
     spots: { player: 'gracz, płaci 1 do 1', banker: 'bank, płaci 1 do 1 minus pięć procent', tie: 'remis, płaci 8 do 1' },
     result: 'Gracz {a}, bank {b}.',
   },
@@ -51,7 +51,7 @@ export const plTables = {
   },
   /** Układy od najsłabszego. */
   hands: {
-    high: 'wysoka karta', pair: 'para', twoPair: 'dwie pary', trips: 'trójka', straight: 'strit', flush: 'kolor', full: 'full', quads: 'kareta', straightFlush: 'poker', royal: 'poker królewski',
+    less: 'strit i niżej', high: 'wysoka karta', pair: 'para', twoPair: 'dwie pary', trips: 'trójka', straight: 'strit', flush: 'kolor', full: 'full', quads: 'kareta', straightFlush: 'poker', royal: 'poker królewski',
   },
   cellar: { title: 'KRYPTA', back: 'UCIEKAM', hello: ['Nareszcie.', 'Siadaj.', 'Witaj.', 'Bliżej.'], pick: ['Wybieraj.', 'Który?', 'Śmiało.'] },
   summary: {
@@ -63,6 +63,7 @@ export const plTables = {
     roulette: {
       title: 'ŚCIĄGA: RULETKA', head: ['zakład', 'pól', 'szansa', 'płaci'],
       rows: { number: 'jeden numer', split: 'dwa sąsiednie', street: 'rząd trzech', corner: 'cztery w kwadracie', line: 'dwa rzędy', dozen: 'tuzin', column: 'kolumna', even: 'kolor, parzyste, połówki' },
+      where: 'Liczba na żetonie: tyle numerów obejmuje w tym miejscu.',
       how: 'JAK GRAĆ', notes: [
         'Wybierz żeton, a potem pole. Na linii między numerami leży zakład na dwa, a na skrzyżowaniu na cztery.',
         'Kulka wpada w jedną z 37 kieszeni. Każda ma tyle samo szans, w każdym rzucie.',
@@ -86,7 +87,7 @@ export const plTables = {
       how: 'JAK GRAĆ', notes: [
         'Ante, dwie karty dla ciebie i trzy na stół. CALL to dwa ante więcej, PAS oddaje ante.',
         'Z siedmiu kart liczy się najlepsza piątka. Krupier gra od pary czwórek.',
-        'Nie gra? Ante i tak płaci, a CALL wraca. Remis oddaje wszystko.',
+        'Nie gra? Ante płaci, a CALL wraca.',
       ],
     },
   },

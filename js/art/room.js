@@ -273,7 +273,7 @@ const CREST = Surface.from(`
  * Stół widziany z góry: łukowata krawędź z drewna i złota, a pod spodem sukno.
  * arcY: gdzie zaczyna się stół na środku, sag: o ile opada po bokach.
  */
-export function table(s, { arcY, sag, bottom, crest = null }) {
+export function table(s, { arcY, sag, bottom, crest = null, seam = true }) {
   const { w } = s, mid = (w - 1) / 2;
   const edge = (x) => Math.round(arcY + sag * Math.abs((x - mid) / mid) ** 2.2);
   const rail = ['n0', 'w4', 'w5', 'w4', 'w3', 'w3', 'w2', 'w1', 'n0', 'g4', 'g2', 'n0'];
@@ -284,7 +284,7 @@ export function table(s, { arcY, sag, bottom, crest = null }) {
     s.rect(x, felt, 1, bottom - felt, 'e3');
     // cień rantu i złota linia na suknie
     s.rect(x, felt, 1, 3, 'e1').rect(x, felt + 3, 1, 2, 'e2');
-    s.set(x, felt + 11, 'e4').set(x, felt + 13, 'e2');
+    if (seam) s.set(x, felt + 11, 'e4').set(x, felt + 13, 'e2');
   }
   for (let x = Math.round(mid % 16); x < w; x += 16) {
     const top = edge(x);

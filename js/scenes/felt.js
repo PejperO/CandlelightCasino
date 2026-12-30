@@ -91,12 +91,15 @@ export class Felt {
 
   resize(screen) {
     this.screen = screen;
-    const at = this.at = tableLayout(screen);
+    const at = this.at = this.layout(screen);
     at.spawn = [at.shuffler[0] - 4, at.shuffler[1] + 2];
     this.chamber = this.build(screen, at);
     this.joker.setWidth(at.bubble.width);
     this.arrange(true);
   }
+
+  /** Miejsca na stole. Gra, która potrzebuje innych, zmienia to, co jej nie pasuje. */
+  layout(screen) { return tableLayout(screen); }
 
   build(screen, at) {
     if (painted.key !== screen.key) Object.assign(painted, { key: screen.key, rooms: {} });
@@ -114,7 +117,7 @@ export class Felt {
   paint({ w, h }, at) {
     const raw = new Surface(w, h), [cx, mid] = [at.cx, (at.dealerY + at.panelY) / 2];
     chamber(raw, w, at.arcY + at.sag + 12, this.crest, at);
-    table(raw, { arcY: at.arcY, sag: at.sag, bottom: at.panelY });
+    table(raw, { arcY: at.arcY, sag: at.sag, bottom: at.panelY, seam: at.seam });
     const lights = [
       ...at.candles.map(([x, y]) => ({ x: x + 14, y: y + 2, rx: 118, ry: 92, power: 0.8 })),
       { x: cx, y: mid, rx: w * 0.46, ry: (at.panelY - at.arcY) * 0.6, power: 0.64 },
@@ -188,9 +191,12 @@ export class Felt {
   /** Przelicza sumę z odkrytych kart. */
   count(hand) {
     const open = hand.cards.filter((card) => card.turn >= 1).map((card) => card.card);
-    hand.shown = open.length ? score(open, hand.closed) : '';
+    hand.shown = open.length ? this.value(open, hand.closed) : '';
     hand.pop = 1;
   }
+
+  /** Ile warte są odkryte karty, słowem albo liczbą. */
+  value(cards, closed) { return score(cards, closed); }
 
   /** Skończona ręka: as nie ma już dwóch wartości, więc "8/18" zamienia się w "18". Zakryta karta niczego nie zdradza. */
   close(hand) {
@@ -336,7 +342,7 @@ export class Felt {
 
   drawCards(s) {
     const { at } = this, time = this.game.time;
-    if (this.shine > 0) rays(s, at.cx, (this.exhibit ? this.middle : at.playerY) + CARD_H / 2, time * 0.9, Math.min(1, this.shine * 2) * 125, { bottom: at.panelY });
+    if (this.shine > 0) rays(s, at.mid ?? at.cx, (this.exhibit ? this.middle : at.playerY) + CARD_H / 2, time * 0.9, Math.min(1, this.shine * 2) * 125, { bottom: at.panelY });
     this.drawPot(s);
     for (const card of this.gone) card.draw(s, time);
     for (const hand of this.order) for (const card of hand.cards) card.draw(s, time);
@@ -365,8 +371,10 @@ export class Felt {
   drawWallet(s, amount, part = null) { drawPurse(s, ...this.at.hud, amount, { part, time: this.game.time, pop: this.pop }); }
 
   /** Stosik żetonów z kwotą. Gdy coś dojdzie, górny żeton przysiada, a tabliczka podskakuje. */
-  drawPot(s) {
-    const [x, y] = this.at.stack, { counted, heap, jolt } = this, up = Math.round(jolt * 3);
+  drawPot(s) { this.drawHeap(s, this.at.stack, this); }
+
+  drawHeap(s, [x, y], { counted, heap, jolt }) {
+    const up = Math.round(jolt * 3);
     if (!counted) return;
     s.shadow(sides[0][0], x + 1, y + 2);
     heap.forEach((chip, i) => s.blit(sides[chip][(i * 7) % 3], x + (i % 3 === 1 ? 1 : 0), y - i * 4 - (i && i === heap.length - 1 ? up : 0)));
@@ -413,7 +421,7 @@ export class Felt {
     this.drawSpeech(s);
     if (this.banner) {
       const { lines, age, look, hold, top } = this.banner;
-      if (!drawBanner(s, lines, at.cx, (at.dealerY + CARD_H + at.playerY) / 2, age, { map: look, hold, top })) this.banner = null;
+      if (!drawBanner(s, lines, at.mid ?? at.cx, (at.dealerY + CARD_H + at.playerY) / 2, age, { map: look, hold, top })) this.banner = null;
     }
   }
 

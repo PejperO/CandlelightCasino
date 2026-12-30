@@ -19,7 +19,7 @@ export const enTables = {
     blackjack: ['BLACKJACK', 'bets {min}-{max}'], roulette: ['ROULETTE', 'European, single zero'], baccarat: ['BACCARAT', 'player, banker or tie'], holdem: ['CASINO HOLD\'EM', 'ante from {min}'],
     bar: ['THE BAR', 'not open yet'], shop: ['BOLEC\'S SHOP', 'pretty things for coins'], folder: ['GUEST BOOK', 'your badges and numbers'], fire: ['FIREPLACE', 'feed it or put it out'],
     held: 'a hand is waiting', news: 'something new!',
-    enterLabel: 'Sit down to play: {game}', barLabel: 'The bar. Not open yet', fireLabel: 'Fireplace', torchLabel: 'Torch {n}', chandelierLabel: 'Chandelier',
+    enterLabel: 'Sit down to play: {game}', barLabel: 'The bar. Not open yet', fireLabel: 'Fireplace',
     closed: 'CLOSED',
   },
   banner: {
@@ -39,7 +39,7 @@ export const enTables = {
   },
   baccarat: {
     title: 'BACCARAT', player: 'PLAYER', banker: 'BANKER', tie: 'TIE', road: 'last hands', pays: { player: '1 to 1', banker: '1 to 1, less 5%', tie: '8 to 1' },
-    chance: '{percent}% chance', natural: 'NATURAL', third: 'third card',
+    chance: '{percent}% chance', odds: '{percent}%', natural: 'NATURAL', third: 'third card',
     spots: { player: 'player, pays 1 to 1', banker: 'banker, pays 1 to 1 less five percent', tie: 'tie, pays 8 to 1' },
     result: 'Player {a}, banker {b}.',
   },
@@ -49,7 +49,7 @@ export const enTables = {
     view: 'You have {cards}, on the table {board}.', mine: 'you: {hand}', his: 'dealer: {hand}',
   },
   hands: {
-    high: 'high card', pair: 'pair', twoPair: 'two pair', trips: 'three of a kind', straight: 'straight', flush: 'flush', full: 'full house', quads: 'four of a kind', straightFlush: 'straight flush', royal: 'royal flush',
+    less: 'straight, lower', high: 'high card', pair: 'pair', twoPair: 'two pair', trips: 'three of a kind', straight: 'straight', flush: 'flush', full: 'full house', quads: 'four of a kind', straightFlush: 'straight flush', royal: 'royal flush',
   },
   cellar: { title: 'THE CRYPT', back: 'I\'M OUT', hello: ['Finally.', 'Sit.', 'Welcome.', 'Closer.'], pick: ['Choose.', 'Which?', 'Go on.'] },
   summary: {
@@ -61,6 +61,7 @@ export const enTables = {
     roulette: {
       title: 'CHEAT SHEET: ROULETTE', head: ['bet', 'spots', 'chance', 'pays'],
       rows: { number: 'single number', split: 'two neighbours', street: 'row of three', corner: 'square of four', line: 'two rows', dozen: 'dozen', column: 'column', even: 'colour, even, halves' },
+      where: 'The number on a chip: that\'s how many numbers it covers there.',
       how: 'HOW TO PLAY', notes: [
         'Pick a chip, then a spot. A chip on the line between numbers covers two, on a crossing it covers four.',
         'The ball lands in one of 37 pockets. Each has the same chance, on every spin.',
@@ -80,11 +81,11 @@ export const enTables = {
     },
     holdem: {
       title: 'CHEAT SHEET: HOLD\'EM', head: ['hand', 'ante pays'], rest: 'anything lower', plan: 'WHEN TO CALL', fold: 'None of these? FOLD.',
-      yes: ['a pair or better using your card', 'four to a flush or a straight', 'your own ten, face card or ace', 'a pair on the table and your 9 or up'],
+      yes: ['a pair or better using your card', 'four to a flush or a straight', 'your own ten, face card or ace', 'a pair on the table, your 9 or up'],
       how: 'HOW TO PLAY', notes: [
         'Ante, two cards for you, three on the table. CALL adds two antes, FOLD gives up the ante.',
-        'The best five of seven cards count. The dealer plays with a pair of fours or better.',
-        'He is out? The ante still pays and CALL comes back. A tie returns everything.',
+        'The best five of seven count. The dealer plays with a pair of fours up.',
+        'Dealer out? The ante pays, CALL comes back.',
       ],
     },
   },

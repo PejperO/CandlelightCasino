@@ -4,7 +4,7 @@ import { SpotSeat } from '../seat.js';
 import { SPOTS, play } from './round.js';
 
 /** Tyle ostatnich wyników mieści tablica. */
-const BOARD = 36;
+const BOARD = 48;
 
 export class BaccaratSeat extends SpotSeat {
   get game() { return 'baccarat'; }

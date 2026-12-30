@@ -5,8 +5,11 @@ import { Hall } from './hall.js';
 import { Hello } from './hello.js';
 import { Shop } from './shop.js';
 import { Summary } from './summary.js';
+import { Baccarat } from './tables/baccarat.js';
 import { Blackjack } from './tables/blackjack.js';
+import { Holdem } from './tables/holdem.js';
 import { Lesson } from './tables/lesson.js';
+import { Roulette } from './tables/roulette.js';
 
 /** Stoły w sali. Scena nazywa się tak samo jak gra. */
 export const TABLES = ['blackjack', 'roulette', 'baccarat', 'holdem'];
@@ -16,6 +19,9 @@ export const SCENES = {
   hall: (game) => new Hall(game),
   hello: (game) => new Hello(game),
   blackjack: (game) => new Blackjack(game),
+  roulette: (game) => new Roulette(game),
+  baccarat: (game) => new Baccarat(game),
+  holdem: (game) => new Holdem(game),
   lesson: (game) => new Lesson(game),
   summary: (game) => new Summary(game),
   folder: (game) => new Folder(game),

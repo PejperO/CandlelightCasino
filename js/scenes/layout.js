@@ -23,6 +23,15 @@ export function tableLayout({ w, h, safe = NO_SAFE }) {
   };
 }
 
+/** Stół, przy którym lewa strona należy do Bolca i tablicy, a gra dzieje się od left do right. mid: środek gry. */
+export function wideLayout(screen) {
+  const at = tableLayout(screen), { w, safe = NO_SAFE } = screen, left = at.bubble.x + at.bubble.width + 20, right = w - safe.right - 6;
+  return {
+    ...at, sag: 6, seam: false, left, right, mid: Math.round((left + right) / 2), top: at.arcY + 14, side: [at.hud[0] + 4, left - 8],
+    shuffler: [Math.round(w * 0.135), at.arcY + 6], candles: [[Math.round(w * 0.25), at.arcY - 4], [Math.round(w * 0.78), at.arcY - 3]],
+  };
+}
+
 /**
  * Rozstawia ręce gracza obok siebie. sizes: liczba kart w każdej, active: która teraz gra.
  * Zwraca [{ x, step, width }]; nieaktywne chowają się częściowo pod sąsiadem, gdy brakuje miejsca.
