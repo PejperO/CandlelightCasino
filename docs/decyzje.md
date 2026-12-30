@@ -2,6 +2,18 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: równy rytm klatek
+
+Autor nadal widział przycinanie: Opera, losowe momenty, najczęściej gdy dużo rusza się naraz. Przyczyną był **monitor 120 Hz**, a wszystkie wcześniejsze
+pomiary szły przy 60 Hz. W ruchu gra wysyłała 120 klatek, w spokojnej chwili 30 (a przed 0.10.3 60 i 20), więc podczas jednej wygranej odstępy skakały
+między 8, 17 i 33 ms.
+
+- **Jeden rytm zamiast oszczędzania.** Co drugie odświeżenie przy 120 i 144 Hz, każde przy 60, 75 i 100. Zwalnianie w spokojnej chwili (0.10.3) było błędem:
+  oszczędzało jedną czwartą pracy, ale było je widać.
+- **Pomiar płynności to nie średnia, tylko odstępy między klatkami**, i trzeba go robić na ekranie, na którym ktoś naprawdę gra.
+- Liczenie szans w hold'emie i u bandyty zabierało jedną do dwóch klatek naraz, więc idzie po kawałku, tak jak u wyroczni.
+- Muzyka to około 16% jednego rdzenia. Wspólna obwiednia i filtr dla akordów dały z tego dwa punkty, więc nie warto było ruszać brzmienia.
+
 ## 2026-12-30: na wieży gra się też w hold'ema
 
 Stół, przy którym goście grali między sobą, był pomyłką: dwie osoby to za mało na partię i autor od razu to zauważył. Zamiast dosadzać gości stoi tam
@@ -48,8 +60,6 @@ Autor zgłosił, że gra czasem przycina na laptopie przy ruchomych rewersach i 
 - **Przycinało wejście do pokoju**, bo światło świec liczyło się pięć razy, po razie na każdy odcień sali. Teraz liczy się raz (`shades` w `art/room.js`),
   a drogie sukno farbuje tylko ten odcień, który właśnie widać. Najdłuższa klatka przy wejściu: 37–80 ms przedtem, do 34 ms teraz, a na procesorze
   spowolnionym sześć razy 120–166 i 77–95 ms. 825 porównanych obrazów sal nie różni się ani jednym pikselem.
-- **30 klatek w spokojnej chwili zamiast 60.** Przeglądarka płaci za wysłanie i powiększenie obrazu kilka razy więcej niż gra za jego narysowanie.
-  Przy stole, gdy nikt niczego nie rusza, schodzi około jednej czwartej pracy. Ruch myszy od razu wraca do pełnej płynności.
 - **Odrzucone, bo pomiar nic nie dał:** wysyłanie tylko zmienionego fragmentu, WebGL z paletą na karcie graficznej i płótno bez karty graficznej.
 - **Odrzucone: malowanie pokojów na zapas w sali.** Dziś praca wypada za zasuniętą kurtyną, a na zapas wypadłaby na oczach gracza.
 
@@ -77,7 +87,7 @@ Autor zgłosił, że gra czasem przycina na laptopie przy ruchomych rewersach i 
 - **Suwak umie tylko ściszać.** Dziesiątka to głośność zmierzona dla całej gry. Wyżej ogranicznik zacząłby zgniatać dźwięk.
 - **W rogu jest tylko zębatka.** Nuta i głośnik dublowały suwaki, więc na uwagę autora zniknęły. Zostało szybkie wyciszenie pod klawiszem M,
   a wyciszona gra ma na zębatce czerwony krzyżyk.
-- **30 klatek to wybór, a nie domyślne.** Gra i tak sama zwalnia, gdy nic się nie dzieje. Przełącznik jest dla laptopa na baterii.
+- **30 klatek to wybór, a nie domyślne.** Przełącznik jest dla laptopa na baterii.
 - **Wyłączone ozdoby nie zabierają pory roku.** Śnieg za oknem to pogoda, a nie święto.
 - **Piątka dnia odpada.** Bez serwera nie ma rankingu, oszukać jest banalnie, a powód do codziennego powrotu dają zlecenia barmana.
 

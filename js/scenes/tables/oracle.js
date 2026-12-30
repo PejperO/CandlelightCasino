@@ -25,8 +25,6 @@ import { StakeTable } from './stake.js';
 const LADDER = [9, 8, 7, 6, 5, 4, 3, 2, 1], NAME = { 1: 'jacks', 2: 'twoPair', 3: 'trips', 4: 'straight', 5: 'flush', 6: 'full', 7: 'quads', 8: 'straightFlush', 9: 'royal' };
 /** Napis na środku stołu. Strit ma własny, bo „straight” to w ruletce trafiony numer. */
 const BANNER = { ...NAME, 1: 'jacks', 4: 'run' };
-/** Tyle ms z każdej klatki idzie na liczenie rady, zanim ktoś o nią zapyta. */
-const THINK = 2;
 /** Od tego układu gra cała sala. */
 const GRAND = 6;
 const LINE = 10, BURN = 520;
@@ -178,7 +176,6 @@ export class Oracle extends StakeTable {
     const goal = this.phase === 'busy' && this.seat.round && (this.ashes.length || this.hands[0].cards.length < HAND) ? 1 : this.phase === 'choose' ? 0.35 : 0;
     this.heat += (goal - this.heat) * Math.min(1, dt * 5);
     for (const ash of this.ashes) ash.at += (dt * 1000) / BURN;
-    for (const end = performance.now() + THINK; performance.now() < end && this.seat.think(););
   }
 
   /** Nazwa tego, co leży na stole. Para niższa niż walety to jeszcze nic. */

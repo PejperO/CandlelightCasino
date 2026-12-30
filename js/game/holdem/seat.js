@@ -1,7 +1,7 @@
 /* Miejsce przy hold'emie: ante, jedna decyzja po flopie, ocena i historia. */
 import { spell } from '../deck.js';
 import { BetSeat } from '../seat.js';
-import { BLUNDER, CALL, CLOSE, EDGE, outlook } from './odds.js';
+import { BLUNDER, CALL, CLOSE, EDGE, survey } from './odds.js';
 import { Round, deck } from './round.js';
 
 export class HoldemSeat extends BetSeat {
@@ -36,13 +36,20 @@ export class HoldemSeat extends BetSeat {
     return events;
   }
 
-  /** Szanse po flopie i lepszy z dwóch ruchów. Milion rozdań, więc liczone raz. */
-  get advice() {
+  /** Liczy kawałek szans. Zwraca, czy zostało jeszcze coś do policzenia. */
+  think() {
     const { round } = this;
-    if (round?.phase !== 'play') return null;
-    if (!this.view) { const odds = outlook(round.mine, round.board); this.view = { ...odds, best: odds.ev > odds.fold ? 'call' : 'fold', close: Math.abs(odds.ev - odds.fold) < CLOSE }; }
-    return this.view;
+    if (this.view || round?.phase !== 'play') return false;
+    if (this.work?.round !== round) this.work = { round, steps: survey(round.mine, round.board) };
+    const { done, value: odds } = this.work.steps.next();
+    if (!done) return true;
+    this.work = null;
+    this.view = { ...odds, best: odds.ev > odds.fold ? 'call' : 'fold', close: Math.abs(odds.ev - odds.fold) < CLOSE };
+    return false;
   }
+
+  /** Szanse po flopie i lepszy z dwóch ruchów. Czego stół nie zdążył policzyć, to dolicza się tutaj. */
+  get advice() { while (this.think()); return this.round?.phase === 'play' ? this.view : null; }
 
   act(move) {
     const { round, advice } = this;

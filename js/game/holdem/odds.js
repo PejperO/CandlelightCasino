@@ -1,6 +1,6 @@
 /*
- * Dokładne szanse po flopie: wszystkie możliwe turny, rivery i karty krupiera, razem ponad milion rozdań. Liczy się to w ułamku
- * sekundy, a scena robi to, gdy lecą karty.
+ * Dokładne szanse po flopie: wszystkie możliwe turny, rivery i karty krupiera, razem ponad milion rozdań. Naraz trwałoby to
+ * dłużej niż jedna klatka, więc scena liczy je po kawałku, gdy lecą karty.
  */
 import { QUALIFY, code, kindOf, measure } from './hands.js';
 
@@ -17,9 +17,10 @@ export const DISGRACE = 1.2;
 
 /**
  * mine: dwie karty gracza, flop: trzy wspólne. Zwraca { win, tie, lose, ev, fold }: ev to średni wynik po CALL w częściach ante,
- * a PAS zawsze kosztuje jedno ante, czyli -1. idle: szansa, że krupier nie będzie grał.
+ * a PAS zawsze kosztuje jedno ante, czyli -1. idle: szansa, że krupier nie będzie grał. Przerywa po każdej karcie na turnie, żeby stół
+ * mógł to przeliczyć po trochu, gdy karty jeszcze lecą.
  */
-export function outlook(mine, flop) {
+export function* survey(mine, flop) {
   const known = [...mine, ...flop].map(code), left = Array.from({ length: 52 }, (_, i) => i).filter((i) => !known.includes(i)), n = left.length;
   const suit = left.map((i) => Math.floor(i / 13)), bit = left.map((i) => 1 << (i % 13));
   const board = [0, 0, 0, 0], own = [0, 0, 0, 0];
@@ -48,7 +49,11 @@ export function outlook(mine, flop) {
       board[suit[r]] ^= bit[r];
     }
     board[suit[t]] ^= bit[t];
+    yield;
   }
   const all = win + tie + lose + idle;
   return { win: (win + idle) / all, tie: tie / all, lose: lose / all, idle: idle / all, ev: sum / all, fold: -1 };
 }
+
+/** To samo od razu, w jednym kawałku. */
+export function outlook(mine, flop) { const work = survey(mine, flop); let step = work.next(); while (!step.done) step = work.next(); return step.value; }

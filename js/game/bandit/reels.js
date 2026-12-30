@@ -44,16 +44,20 @@ export function settle(stops) {
 export const teased = (stops) => LINES.find((rows) => { const [a, b] = rows.map((row, reel) => at(stops, reel, row)); return PAYS[judge([a, b, 'bolec'])?.symbol] >= PAYS.swords; }) || null;
 
 let known = null;
-/** Dokładne szanse ze wszystkich 32 768 ustawień: rtp (ile wraca), hit (cokolwiek), lines: { znak: szansa na taką linię }. Liczone raz. */
+const ALL = SIZE ** 3, tally = { i: 0, back: 0, hit: 0, lines: Object.fromEntries([...Object.keys(PAYS), 'pair'].map((id) => [id, 0])) };
+/** Sprawdza następne ustawienia bębnów. Zwraca, czy jakieś zostały. */
+export function probe(count = 512) {
+  for (const end = Math.min(ALL, tally.i + count); tally.i < end; tally.i++) {
+    const { i } = tally, { wins, times } = settle([Math.floor(i / SIZE / SIZE), Math.floor(i / SIZE) % SIZE, i % SIZE]);
+    tally.back += times;
+    if (times) tally.hit++;
+    for (const id of new Set(wins.map(({ symbol, count: n }) => (n === 2 ? 'pair' : symbol)))) tally.lines[id]++;
+  }
+  return tally.i < ALL;
+}
+/** Dokładne szanse ze wszystkich 32 768 ustawień: rtp (ile wraca), hit (cokolwiek), lines: { znak: szansa na taką linię }. Liczone raz, zwykle po kawałku, gdy bandyta czeka na monetę. */
 export function odds() {
   if (known) return known;
-  const all = SIZE ** 3, lines = Object.fromEntries([...Object.keys(PAYS), 'pair'].map((id) => [id, 0]));
-  let back = 0, hit = 0;
-  for (let i = 0; i < all; i++) {
-    const { wins, times } = settle([Math.floor(i / SIZE / SIZE), Math.floor(i / SIZE) % SIZE, i % SIZE]), seen = new Set(wins.map(({ symbol, count }) => (count === 2 ? 'pair' : symbol)));
-    back += times;
-    if (times) hit++;
-    for (const id of seen) lines[id]++;
-  }
-  return known = { rtp: back / all, hit: hit / all, lines: Object.fromEntries(Object.entries(lines).map(([id, n]) => [id, n / all])) };
+  while (probe());
+  return known = { rtp: tally.back / ALL, hit: tally.hit / ALL, lines: Object.fromEntries(Object.entries(tally.lines).map(([id, n]) => [id, n / ALL])) };
 }

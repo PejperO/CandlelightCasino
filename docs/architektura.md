@@ -39,7 +39,8 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
   o nazwie przygody i rozwija nad stołem gobelin (`art/tables/trials.js`).
 - Scena ma `enter(options)`, `leave()`, `resize(screen)`, `update(dt)`, `draw(surface, ui)`, `tap(x, y)` i `busy`, a gdy trzeba, też
   `drag`, `drop`, `hover`, `wheel`, `rush` (dotknięcie w trakcie animacji), `covered` (czy coś leży na wierzchu), `fold` (chowa to)
-  i `exit` (Escape i Wstecz). Gdy `busy` jest fałszem, pętla zwalnia do 30 klatek, a po pół minuty bez ruchu do 20.
+  i `exit` (Escape i Wstecz). Rytm klatek trzyma `core/pace.js`: zawsze co któreś odświeżenie ekranu, 60 na sekundę albo
+  trochę więcej. Dopiero gdy przez dwie minuty nikt niczego nie dotknie i `busy` jest fałszem, pętla zwalnia do 30.
 - `game.go('nazwa')` przechodzi za kurtyną, a `game.peek` i `game.step` bez niej: brama rysuje salę w otwartych drzwiach, zanim się
   w niej stanie.
 - Przyciski to przezroczyste `<button>` nad płótnem. Scena woła `ui.button(...)` w każdej klatce i dostaje stan `{ hot, down }`,

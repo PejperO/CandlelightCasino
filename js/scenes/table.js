@@ -27,6 +27,8 @@ import { Visit } from './visit.js';
 
 /** Tyle sekund wisi nad stołem nowa odznaka. */
 const AWARD = 2.8;
+/** Tyle ms z każdej klatki idzie na liczenie szans, zanim ktoś o nie zapyta. Policzone naraz zatrzymywały obraz akurat wtedy, gdy lecą karty. */
+const THINK = 2;
 /** Po tylu sekundach bez dotknięcia krupier przysypia. */
 const DROWSY = 40;
 const MUTE = { button: () => ({ hot: false, down: false }), announce() {} };
@@ -437,6 +439,7 @@ export class Table extends Felt {
     }
     if (this.sheet && !this.sheet.moving) this.sheet = null;
     super.update(dt);
+    for (const end = performance.now() + THINK; performance.now() < end && this.seat.think?.(););
     this.pop.update(dt);
     this.paper?.update(dt);
     this.honour(dt);

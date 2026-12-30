@@ -4,6 +4,7 @@ import { curtain, illuminate } from './art/room.js';
 import { audio } from './core/audio.js';
 import { ease } from './core/anim.js';
 import { Hotspots } from './core/hotspots.js';
+import { Pace } from './core/pace.js';
 import { Screen } from './core/screen.js';
 import { prefs } from './core/prefs.js';
 import { store } from './core/store.js';
@@ -25,6 +26,7 @@ const ui = new Hotspots(controls, screen, document.getElementById('voice'), {
 });
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), mouse = matchMedia('(hover: hover) and (pointer: fine)');
 let current, name, last = 0, touched = 0, half, halfKey, stopped = false;
+const pace = new Pace();
 
 const game = {
   time: 0,
@@ -65,8 +67,8 @@ const game = {
   },
 };
 const SHUT = 0.36;
-/** Po tylu ms bez dotknięcia gra zwalnia, a po tylu przestaje liczyć czas gry, bo pewnie nikogo przy niej nie ma. */
-const ALONE = 30000, GONE = 120000;
+/** Po tylu ms bez dotknięcia gra zwalnia i przestaje liczyć czas gry, bo pewnie nikogo przy niej nie ma. */
+const GONE = 120000;
 const scenes = Object.fromEntries(Object.entries(SCENES).map(([key, make]) => [key, make(game)]));
 /** Sceny, w których widać portfel albo jego skutki, więc po powrocie z innej karty przeglądarki trzeba je postawić od nowa. */
 const LIVE = new Set([...TABLES, ...TABLES.map((table) => `deep-${table}`), ...LOFTY.map((table) => `tower-${table}`), 'tower', 'crypt', 'summary', 'folder', 'shop', 'bar']);
@@ -159,12 +161,9 @@ function tick(now) {
     back = false;
     if (!game.options.fold() && !current.fold?.()) current.exit?.();
   }
-  // Gdy coś się rusza, gra bierze każdą klatkę, jaką daje ekran. Dawny próg 10 ms na monitorze 100 Hz gubił co szóstą, i to nierówno.
-  // W spokojnej chwili starcza 30, bo każda wysłana klatka kosztuje przeglądarkę kilka razy więcej niż samo rysowanie, a grze zostawionej
-  // samej sobie 20 na świece i oddech kotki. Ruch myszy albo klawisz od razu przywraca pełną płynność.
-  const rest = now - last, away = now - touched, live = current.busy || game.change || game.quake || away < 900;
-  // 30 klatek z ustawień: próg tuż poniżej 1/30 s, bo ekran 60 Hz podaje klatkę raz po 33,3, a raz po 33,2 ms
-  if (rest < Math.max(prefs.slow ? 31 : 0, live ? 3 : away < ALONE ? 31 : 48)) return;
+  // Dopóki ktoś patrzy, rytm jest jeden, także wtedy, gdy nic się nie dzieje. Zwalnianie w spokojnych chwilach było widać jako przycinanie.
+  const rest = now - last, away = now - touched, live = away < GONE || current.busy || game.change;
+  if (!pace.due(now, prefs.slow || !live ? 30 : 60)) return;
   const dt = Math.min(0.05, rest / 1000), s = screen.surface;
   last = now;
   game.time += dt;

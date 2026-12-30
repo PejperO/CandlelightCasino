@@ -3,6 +3,14 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.13.1 (30 December 2026)
+
+### Fixed
+
+- Stutter on fast screens. On a 120 Hz monitor the game jumped between 120 and 30 frames a second whenever something started or stopped moving.
+  It now keeps one even pace of 60 or a little more on every screen, and no longer slows down while somebody is playing.
+- Hold'em and the one-armed bandit work out their odds a little in every frame, so the picture no longer catches while the cards are in the air.
+
 ## 0.13.0 (30 December 2026)
 
 ### Added

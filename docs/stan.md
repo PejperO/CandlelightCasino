@@ -2,7 +2,7 @@
 
 Ostatnia aktualizacja: 2026-12-30
 
-**Wersja 0.13.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+**Wersja 0.13.1 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 do grających: najpierw testy, potem push.
 
 ## Następny krok
@@ -17,7 +17,7 @@ Brakuje tylko tego, czego nie sprawdzi żaden test:
 
 - [x] dźwięki brzmią dobrze (autor, 2026-12-30)
 - [x] prawdziwy telefon, Firefox i Windows: działa znośnie (autor, 2026-12-30)
-- [ ] gra nie przycina na laptopie autora; po 0.12.0 nadal przycina, szukamy dalej
+- [ ] gra nie przycina u autora; przyczyna znaleziona w 0.13.1 (monitor 120 Hz i skaczący rytm klatek), czeka na jego potwierdzenie
 - [ ] klucz za 30 000 wypada w dobrym momencie; autor musi jeszcze trochę pograć
 
 ## Zrobione

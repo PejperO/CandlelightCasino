@@ -1,7 +1,7 @@
 /* Miejsce przed jednorękim bandytą: jedna stawka na wszystkie linie. Wynik jest w portfelu, zanim bębny staną. */
 import { BetSeat } from '../seat.js';
 import { Pool } from './pool.js';
-import { SIZE, odds, pull, settle, teased } from './reels.js';
+import { SIZE, odds, probe, pull, settle, teased } from './reels.js';
 
 const isStop = (stops) => Array.isArray(stops) && stops.length === 3 && stops.every((n) => Number.isInteger(n) && n >= 0 && n < SIZE);
 
@@ -16,6 +16,9 @@ export class BanditSeat extends BetSeat {
   fits({ stops }) { return isStop(stops); }
 
   save() { this.pool.save(); super.save(); }
+
+  /** Liczy kawałek szans, zanim ktoś pociągnie za ramię. */
+  think() { return probe(); }
 
   /** Ile wraca z każdej stawki, razem z tym, co jest teraz w puli. */
   get back() { return odds().rtp + this.pool.bonus; }
