@@ -1,41 +1,10 @@
-/*
- * Układ stołu w pikselach gry. Czyste liczby, więc testy sprawdzają go dla wielu telefonów naraz.
- * Pion to główny ekran gry: wolne miejsce dzielimy między krupiera, odstępy i pas na dymek nad przyciskami.
- */
+/* Układ stołu w pikselach gry. Czyste liczby, więc testy sprawdzają go dla wielu ekranów naraz. */
 import { CARD_H, CARD_W } from '../art/cards.js';
 
 const NO_SAFE = { top: 0, right: 0, bottom: 0, left: 0 };
 
-export function tableLayout({ w, h, portrait, safe = NO_SAFE }) {
-  return portrait ? upright(w, h, safe) : wide(w, h, safe);
-}
-
-function upright(w, h, safe) {
-  const tight = h - safe.top - safe.bottom < 318;
-  const rows = tight ? [28, 22] : [31, 25], floor = Math.round(safe.bottom * 0.7);
-  const panelY = h - rows[0] - rows[1] - 17 - floor;
-  // najmniejszy układ: 26 krupier, 14 do kart, karty, 12 odstępu, karty, 9 na sumę, 26 na dymek
-  const extra = Math.max(0, panelY - safe.top - (26 + 14 + CARD_H + 12 + CARD_H + 9 + 26));
-  const arcY = safe.top + 26 + Math.min(40, Math.round(extra * 0.38)), dealerY = arcY + 14;
-  const playerY = dealerY + CARD_H + 12 + Math.min(16, Math.round(extra * 0.12));
-  const cx = Math.round(w / 2), talk = Math.min(120, w - 78 - 8 - 16), tallest = talk < 86 ? 56 : 46; // cztery albo trzy wiersze
-  return {
-    portrait: true, tight, cx, arcY, sag: 13, panelY, rows, floor, dealerY, playerY,
-    dealerTop: Math.max(safe.top + 1, arcY - 49),
-    hud: [4, safe.top + 4], icons: [w - 4, safe.top + 4],
-    // przy ciasnym ekranie świece stoją niżej, żeby licznik monet ich nie zasłaniał
-    shuffler: [w - 46, Math.max(arcY + 4, safe.top + 39)], candles: [[6, Math.max(arcY - 12, safe.top + 34)]],
-    stack: [9, Math.max(dealerY + 41, safe.top + 34 + 40)], ticket: [7, playerY + 26],
-    joker: [25, panelY - (tight ? 23 : 27)], jokerFrom: [-76, 14],
-    bubble: { x: 78, bottom: panelY - 4, width: talk, tail: 'left' },
-    fan: { width: w - 8, limit: 118, step: 24 }, badges: 'below',
-    // suma ręki gracza leży pod kartami, a gdy najwyższy dymek by ją zasłonił, to obok nich
-    side: tight || panelY - 4 - tallest < playerY + CARD_H + 5,
-    content: Math.min(w, 260),
-  };
-}
-
-function wide(w, h, safe) {
+/** Wspólne miejsca przy każdym stole: krupier, karty, świece, portfel, Bolec z dymkiem i panel. */
+export function tableLayout({ w, h, safe = NO_SAFE }) {
   const floor = Math.round(safe.bottom * 0.5), panelY = h - 46 - floor;
   // najmniejszy układ: 24 krupier, 10 do kart, karty, 5 odstępu, karty, 3 do panelu
   const extra = Math.max(0, panelY - safe.top - (24 + 10 + CARD_H + 5 + CARD_H + 3));
@@ -43,16 +12,14 @@ function wide(w, h, safe) {
   const playerY = panelY - CARD_H - 3 - Math.min(8, Math.round(extra * 0.15)), cx = Math.round(w / 2);
   const side = Math.max(safe.left, 0), jx = side + Math.min(76, Math.round(w * 0.17));
   return {
-    portrait: false, tight: h < 226, cx, arcY, sag: 20, panelY, rows: [31, 0], floor, dealerY, playerY,
+    tight: h < 226, cx, arcY, sag: 20, panelY, row: 31, floor, dealerY, playerY,
     dealerTop: Math.max(safe.top + 1, arcY - 49),
     hud: [side + 4, safe.top + 4], icons: [w - 4 - safe.right, safe.top + 4],
-    shuffler: [Math.round(cx + w * 0.27), arcY + 9], candles: [[Math.round(cx - w * 0.2) - 28, arcY - 14], [Math.round(cx + w * 0.2), arcY - 14]],
+    shuffler: [Math.round(cx + w * 0.27), arcY + 9], candles: [[Math.round(cx - w * 0.2) - 28, arcY + 1], [Math.round(cx + w * 0.2) - 4, arcY + 1]],
     stack: [w - safe.right - 74, panelY - 30], ticket: [side + 5, safe.top + 29],
     joker: [jx, panelY - 26], jokerFrom: [-70, 12],
     bubble: { x: side + 10, bottom: panelY - 26 - 48, width: Math.min(140, cx - 70 - side - 26), tail: 'down', tailAt: Math.max(16, jx - side - 14) },
-    fan: { width: Math.min(300, w - 170), limit: 130, step: 24 }, badges: 'side',
-    side: true,
-    content: w,
+    fan: { width: Math.min(300, w - 170), limit: 130, step: 24 }, content: w,
   };
 }
 

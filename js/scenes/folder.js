@@ -1,6 +1,6 @@
 /*
- * Teczka gracza: imię, liczby od pierwszej ręki, odznaki, rzeczy do poćwiczenia, sprawdzian z uczciwości kasyna, zasady stołu
- * i kilka zdań o grze.
+ * Teczka gracza: imię, liczby od pierwszego rozdania, odznaki, bilans każdego stołu, rzeczy do poćwiczenia, sprawdzian
+ * z uczciwości kasyna i kilka zdań o grze.
  */
 import { medal } from '../art/badges.js';
 import { royal10, small7 } from '../art/font.js';
@@ -11,17 +11,16 @@ import { pip } from '../art/suits.js';
 import { plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { VERSION } from '../core/version.js';
-import { brief, money, signed } from '../game/coach.js';
-import { ALL, BADGES, EXTRA, GOALS, SAMPLE } from '../game/ledger.js';
-import { PREMIUM } from '../game/seat.js';
-import { DEALER, SHEET, decode } from '../game/strategy.js';
+import { brief, money, signed } from '../game/talk.js';
+import { ALL, BADGES, EXTRA, GAMES, GOALS, SAMPLE } from '../game/ledger.js';
+import { PREMIUM } from '../game/guest.js';
+import { DEALER, SHEET, decode } from '../game/blackjack/strategy.js';
 import { BOOST } from '../game/ticket.js';
 import { dayName, fill, find, forgetLines, t } from '../i18n/index.js';
 import { DARKER } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { Papers } from './papers.js';
 
-const HEAD = 155; // wysokość części z liczbami
 const TAG = 7; // góra naklejki z imieniem
 const ROW = 6; // tyle odznak w rzędzie
 const SPOTS = 4; // tyle pól do poćwiczenia naraz
@@ -35,10 +34,8 @@ const DOUBT = 6;
 export class Folder extends Papers {
   get title() { return t('folder.title'); }
 
-  get head() { return HEAD; }
-
   enter() {
-    const { seat } = this.game, { ledger } = seat;
+    const { ledger } = this.game.guest;
     Object.assign(this, { ledger, fresh: [...ledger.unseen], doubt: 0, patience: 4 });
     this.chosen = this.fresh.at(-1) || this.next;
     ledger.see();
@@ -47,7 +44,7 @@ export class Folder extends Papers {
     this.clock.wait(560).then(() => this.reveal());
   }
 
-  exit() { this.game.go('menu'); }
+  exit() { this.game.go('hall'); }
 
   /** Odznaka, do której najbliżej. */
   get next() {
@@ -55,7 +52,10 @@ export class Folder extends Papers {
     return BADGES.filter((id) => !this.ledger.badges[id]).sort((a, b) => far(b) - far(a))[0] || BADGES.at(-1);
   }
 
-  progress(id) { return this.ledger.progress(id, this.game.seat.wealth); }
+  /** Monety w portfelu razem z tymi, które leżą na stołach w przerwanych rozdaniach. */
+  get wealth() { return this.game.guest.balance; }
+
+  progress(id) { return this.ledger.progress(id, this.wealth); }
 
   async reveal() {
     this.stamped = this.age;
@@ -75,17 +75,17 @@ export class Folder extends Papers {
 
   /** Papier maluje się raz. Każda część podaje rysunek i miejsca do stuknięcia: { id, box, label, act, href, paint }. */
   write() {
-    const { list, sheet } = this, { w } = list || sheet;
-    this.front = this.numbers(sheet.w, list ? Math.max(HEAD + 6, sheet.h + 6) : HEAD);
+    const { list: { w }, sheet } = this;
+    this.front = this.numbers(sheet.w, sheet.h + 6);
     this.spots = [];
     let y = 6;
-    const parts = [this.badges, this.homework, this.fairness, this.rules, this.about].map((part) => {
+    const parts = [this.badges, this.tables, this.homework, this.fairness, this.about].map((part) => {
       const { art, spots = [] } = part.call(this, w), at = y;
       this.spots.push(...spots.map((spot) => ({ ...spot, box: [spot.box[0], spot.box[1] + at, spot.box[2], spot.box[3]] })));
       y += art.h + 9;
       return [art, at];
     });
-    this.paper = strip(w, y + 8, { top: Boolean(list) });
+    this.paper = strip(w, y + 8);
     for (const [art, at] of parts) this.paper.blit(art, 0, at);
   }
 
@@ -173,6 +173,18 @@ export class Folder extends Papers {
     }
   }
 
+  /** Ile rozdań i jaki bilans przy każdym stole. */
+  tables(w) {
+    const { games } = this.ledger, s = new Surface(w, 21 + GAMES.length * 12), right = w - 9, mid = right - 52;
+    this.header(s, 'folder.tables');
+    GAMES.forEach((game, i) => {
+      const { hands, net } = games[game], y = 21 + i * 12, text = hands ? signed(net, brief) : '-';
+      entry(s, y, find(`games.${game}`), money(hands), hands ? 'n1' : 'i0', mid);
+      small7.draw(s, text, right - small7.measure(text), y, net > 0 ? 'e3' : net < 0 ? 'r3' : 'i0');
+    });
+    return { art: s };
+  }
+
   /** Pola ściągi, na których trafiają się błędy. */
   homework(w) {
     const { weak, decisions } = this.ledger, spots = weak.map((spot) => [SHEET[Math.floor(spot / 10)], spot % 10]).filter(([row]) => row).slice(0, SPOTS);
@@ -216,8 +228,6 @@ export class Folder extends Papers {
     return s;
   }
 
-  rules(w) { return { art: this.notes(w, 'folder.rules', find('folder.table')) }; }
-
   /** Co z monetami i prywatnością, odnośnik do autora i kasowanie zapisu. */
   about(w) {
     const text = this.notes(w, 'folder.about', find('folder.facts')), s = new Surface(w, text.h + 61).blit(text, 0, 0), box = (i) => [9, text.h + 3 + i * 23, w - 18, 20];
@@ -247,7 +257,7 @@ export class Folder extends Papers {
       return;
     }
     if (this.doubt > DOUBT - 0.6) return; // dwa szybkie stuknięcia to jeszcze nie decyzja
-    this.game.seat.forget();
+    this.game.guest.forget();
     forgetLines();
     audio.play('puff');
     this.game.go('hello');
@@ -260,7 +270,7 @@ export class Folder extends Papers {
     this.doubt = Math.max(0, this.doubt - dt);
   }
 
-  get buttons() { return [{ id: 'quit', ramp: 'n', label: t('ui.menu'), spoken: t('ui.menuLabel'), act: () => this.exit(), keys: ['escape', 'enter', ' '] }]; }
+  get buttons() { return [{ id: 'quit', ramp: 'n', label: t('ui.back'), spoken: t('ui.hallLabel'), act: () => this.exit(), keys: ['escape', 'enter', ' '] }]; }
 
   /** Dla czytnika ekranu. */
   get spoken() {

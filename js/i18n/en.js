@@ -1,18 +1,12 @@
 /* English texts. Same keys as pl.js, checked by tests. *Stars* highlight words in the bubble. */
 export const en = {
   ui: {
-    title: 'BlackJack | PejperO',
-    enter: 'tap to enter',
-    presents: 'presents',
-    ready: '{name}, your table is ready',
     deal: 'DEAL',
     dealLabel: 'Deal for {bet}',
     chip: 'Add {value}',
     clear: 'Reset the bet: {min}',
     sum: 'SUM UP',
     sumLabel: 'Sum up the game',
-    menu: 'MENU',
-    menuLabel: 'Back to menu',
     more: 'PLAY ON',
     soundOn: 'Sound is on. Mute everything',
     soundOff: 'Sound is off. Turn on',
@@ -38,15 +32,10 @@ export const en = {
   banner: {
     natural: ['BLACK', 'JACK!'], win: ['YOU WIN!'], push: ['PUSH'], lose: ['HOUSE', 'WINS'], bust: ['BUST!'],
     house: ['DEALER', 'BLACKJACK'], double: ['DOUBLED!'], houseBust: ['DEALER', 'BUSTS!'], even: ['BREAK EVEN'],
-    goal: ['21'], done: ['READY!'], cellar: ['HIGH', 'STAKES'],
-  },
-  menu: {
-    wild: [['PLAY IT WILD'], 'pure game, zero mercy'],
-    school: [['TRAINING'], 'odds and Bolec on your back'],
-    lesson: [['WHAT IS BLACKJACK?', 'BLACKJACK 101'], 'crash course from zero'],
+    goal: ['21'], done: ['READY!'], 
   },
   units: { point: '.', steps: ['M', 'B', 'T'] },
-  hello: { title: 'RECEPTION', head: 'HELLO', sub: 'my name is', done: 'DONE', skip: 'NO NAME', erase: 'Delete a letter', back: 'Back to your file, no changes' },
+  hello: { title: 'RECEPTION', head: 'HELLO', sub: 'my name is', done: 'DONE', skip: 'NO NAME', erase: 'Delete a letter', back: 'Back to the book, no changes' },
   cellar: {
     title: 'THE VAULT', from: 'bets from {min}', free: 'no upper limit', all: 'ALL IN', allLabel: 'Bet everything: {sum}',
     // the dealer never says more than one word
@@ -229,7 +218,7 @@ export const en = {
     oops: [
       '*Seriously?!*', 'Hey, *not that!*', 'Ouch. *Ouch.*', 'That\'s not what I said...', 'I\'m looking and *I can\'t believe it*.', 'Oh *no no no*.',
       'Brave. Silly, but *brave*.', 'The cat covered its eyes.', 'Fine. *Your coins.*', 'So, *feeling better?*', 'Maths just *fainted*.', '*Excuse me, what?*',
-      'Your finger *slipped*, right?', 'Undo! *Oh wait, no undo.*', 'That\'s going *in your file*.', 'And it could have been *so nice*.',
+      'Your finger *slipped*, right?', 'Undo! *Oh wait, no undo.*', 'That\'s going *in the book*.', 'And it could have been *so nice*.',
       'My bells just *drooped*.', 'I\'ll pretend *that never happened*.', 'The dealer just *ordered dessert*.',
       '*{name}!* Oh, come on.', '{name}... *we need to talk*.', 'Did someone bump you, *{name}?*', '{name}, *tell me it slipped*.',
     ],
@@ -429,16 +418,6 @@ export const en = {
       '*+{net}!* {name}, lend me some for bells.',
     ],
     session: {
-      long: [
-        '*{n} hands!* So much for five minutes.', '{n} hands done. *Your coffee is cold.*', 'That\'s {n}. *Has the queue moved? Check.*',
-        '*{n}* hands. The dealer knows you by your tap.',
-        '{n} hands, {name}. *The cat knows you now.*',
-      ],
-      longer: [
-        '*{n} hands.* Water, window, stretch your legs.', '{n} hands! *The cat reminds you to blink.*', '{n}. The table won\'t run away, *dinner might*.',
-        'After {n} hands *a break is a good move*.',
-        '{name}, *{n} hands*. Water, window, come back.',
-      ],
     },
     bets: {
       max: [
@@ -519,7 +498,7 @@ export const en = {
     cat: [
       'Shuffles likes you *more than the dealer does*.', 'Don\'t spoil her. *She works here.*', 'Shuffles. *I named her myself.*',
       'She\'s purring. *That\'s lucky. I think.*', 'The cat shuffles, we play. *Fair split.*', 'She sleeps *19 hours*. The rest is shuffling.',
-      'She has her own file. *Just crossed-out mice.*', 'Petting *doesn\'t change the odds*. I checked.', 'She once fell asleep on an ace. *Nobody dared.*',
+      'She has her own page. *Just crossed-out mice.*', 'Petting *doesn\'t change the odds*. I checked.', 'She once fell asleep on an ace. *Nobody dared.*',
       'She deals fair. *She won\'t share her bowl.*', 'Tail to the left means *nothing*. Right too.',
       '{name}, there\'s fur on your sleeve. *A keepsake.*', '{name}, she\'s only pretending to sleep. *She listens.*',
     ],
@@ -536,7 +515,6 @@ export const en = {
       '{name}, *don\'t blow*. Those are royal candles.',
     ],
     welcome: {
-      first: ['Make yourself at home. Click *DEAL* and I\'ll whisper.', '{name}, sit down. Click *DEAL* and I\'ll whisper.'],
       any: [
         'Bet something and *DEAL*. I\'ll watch your hands.', 'You again! The dealer is thrilled. *In his way.*', 'Bet, *DEAL*, the rest is maths.',
         'Bolec on duty. *Deal!*', 'Today we learn to *win smart*.', 'The chair is still warm. *Sit.*', 'Queue? Bus? Bored? *Right address.*',
@@ -586,11 +564,11 @@ export const en = {
     wild: {
       lose: [
         'Just popping in to say: *bamboozled*.', 'I couldn\'t watch. Here you *{best}*.', 'Psst. Next time *{best}*.',
-        'The dealer will build you a statue. *From your coins.*', 'I heard that move *behind the curtain*.', 'Training is *one floor down*.',
+        'The dealer will build you a statue. *From your coins.*', 'I heard that move *behind the pillar*.', 'Told you. *The cap in the corner* turns hints on.',
         'Maths is crying. *Me too, almost.*', 'I cut my break short: here you *{best}*.', 'I was off duty. *But this needs a word.*',
-        'The curtain *shook*. That was me laughing.', 'The casino is asking for *your schedule*.', 'Play wild, sure. *Not that wild.*',
+        'The pillar *shook*. That was me laughing.', 'The casino is asking for *your schedule*.', 'Play wild, sure. *Not that wild.*',
         'Very brave. *Very expensive.*',
-        '{name}, I leave for a minute *and then this?*', '{name}, word from the curtain: *{best}*.', '{name}, *bamboozled live*. Standing ovation.',
+        '{name}, I leave for a minute *and then this?*', '{name}, word from the pillar: *{best}*.', '{name}, *bamboozled live*. Standing ovation.',
       ],
       win: [
         'Bad move, good result. *Don\'t get used to it.*', 'Luck is on duty tonight. *Brains aren\'t.*', 'It won! *My eyes still hurt.*',
@@ -607,7 +585,7 @@ export const en = {
       ],
       natural: [
         '*BLACKJACK!* Just came to clap.', 'I heard a scream. *It was mine.*', '*BLACKJACK!* The bells rang by themselves.',
-        'Just here to applaud. *Clap, clap.*', '21 out of the box. *Back behind my curtain.*', 'Once in 21 hands. *And I got to see it.*',
+        'Just here to applaud. *Clap, clap.*', '21 out of the box. *Back behind my pillar.*', 'Once in 21 hands. *And I got to see it.*',
         '*BLACKJACK*, {name}! Autograph, please.',
       ],
       streak: [
@@ -621,7 +599,7 @@ export const en = {
         '{name}, {streak} down. *I came to hug you.*',
       ],
       big: [
-        '*+{net}?!* Worth leaving my curtain for.', '*+{net}!* Can I borrow some?', '*+{net}!* The dealer requests a break.',
+        '*+{net}?!* Worth leaving my pillar for.', '*+{net}!* Can I borrow some?', '*+{net}!* The dealer requests a break.',
         'I heard clinking. *+{net}*, right?', '*+{net}!* My little shop is thrilled.', '*+{net}!* The cat has ordered salmon.',
         '*+{net}*, {name}?! One of my bells fell off.',
       ],
@@ -704,30 +682,10 @@ export const en = {
         '{name}, full set! *+{total}* and a scratch card.',
       ],
     },
-    menu: {
-      first: ['In we go! What are you *up for?*', '{name}, let\'s go in! What are you *up for?*'],
-      dark: [
-        'Dark. *I\'ll go find matches.*', 'Who did that? *Fine, I\'ll get matches.*', 'Can\'t see a thing. *Don\'t move, back soon.*',
-        '{name}? *I can\'t see.* Off to find matches.',
-      ],
+    hall: {
       light: [
         'I\'m back! *Did I miss anything?*', 'Much better. *We were out of matches anyway.*', 'Light! *Now, where were we?*',
         '{name}, *there you are!* Where were we?',
-      ],
-      any: [
-        'Hey! What are you *up for?*', 'A familiar face! *What\'s it today?*', 'Come in, come in. *The table is warm.*',
-        'The dealer asked about you. *Well, looked.*', 'Scrolling can wait. *Sit.*', 'Five minutes? *Sure. They all say that.*',
-        'Cat shuffles, candles burn. *Shall we?*', 'Stuck in a queue? *We\'re sitting.*', 'Cards are ready, *the dealer is... himself*.',
-        'Pick a tile. *I\'ll pick a face.*', 'The internet can wait. *Aces won\'t.*', 'One hand? *Nobody ever played just one.*',
-        'Your thumb is bored anyway. *Let\'s hire it.*', 'I feel *good cards* today. Felt them yesterday too.', 'No ads here. *Only my jokes.*',
-        'Free entry. *Leaving is harder.*', 'New haircut. *Not a word.*', 'Six decks in the shuffler. *Count on luck, not cards.*',
-        'Hey, {name}! *What\'s it today?*', 'Oh, {name}! *The dealer sat up straight.*', '{name}, the table *asked about you*.',
-        'Free chair, {name}. *It\'s yours.*', '{name}! *The cat raised an ear.*',
-      ],
-      night: [
-        'Can\'t sleep? *Neither can we.*', 'At this hour the cards *whisper*.', 'The table is *quietest* after midnight.',
-        'The whole house sleeps, *the table doesn\'t*.', 'Night shift *reporting for duty*.', 'Dark? *We have candles.*', 'You can sleep *tomorrow*.',
-        '{name}, *the pillow can wait*.', 'Night, candles and {name}. *What a mood.*',
       ],
       morning: [
         'Good morning! *Coffee, an ace, and life is fine.*', 'At this hour the dealer *yawns*. In his way.', 'Bus running late? *The table is on time.*',
@@ -782,28 +740,7 @@ export const en = {
         'Few coins, *plenty of room*. Sit.', 'Don\'t worry, *Bolec has scratch cards*.',
         '{name}, *we\'ll win it back*. Sit.',
       ],
-      resume: [
-        'Your unfinished hand *is still on the table*.', 'The dealer awaits *your move*. For a while now.',
-        'The cards are right where you left them. *Your move.*', 'Something\'s *getting cold* on the table. Your hand.',
-        '{name}, *your move*. The dealer yawns.',
-      ],
-      poke: [
-        'Not me, *the tiles!*', '*That tickles!*', 'Pick something *before I doze off*.', 'Three tiles. *You can do it.*',
-        'I do *the talking*. You tap the tiles.', 'Once more and *I\'ll switch your language*.', 'Ow! *That was my card hand.*', 'Stop poking, *start playing*.',
-        '{name}, *the tiles are lower*.', '{name}, *hands off!* I\'m ticklish.',
-      ],
       english: ['Ooh, *English!* Very fancy.', '{name}, *English* it is. Splendid.'],
-      badge: [
-        'There\'s a *new badge* in your file. Top left corner.', 'Something landed *in your file*. Check the corner.', 'Your file got *thicker*. A new badge!',
-        'Something shines in your file. *Go look, I\'m not lying.*',
-        '{name}, something *shines* in your file.',
-      ],
-      shop: [
-        'I run a *little shop*. Top corner, no pressure.', 'Coins burning a hole? *The shop is open.*', 'The cat wants *a new coat*. I just pass it on.',
-        'The shop has something *you can afford*.', 'In my shop: things *pretty and useless*.',
-        'Big sale in the shop: *nothing got cheaper*.',
-        '{name}, *the shop* is open. Just peek.',
-      ],
     },
     shop: {
       first: ['My *shop!* Looks only. I don\'t sell odds.', '{name}, my *shop!* Looks only, no odds.'],
@@ -868,7 +805,7 @@ export const en = {
     },
     folder: {
       hello: [
-        'The casino keeps a file on everyone. *This one is yours.*', 'It\'s all in here. *Even the parts you\'d rather forget.*',
+        'The castle keeps a book on everyone. *This page is yours.*', 'It\'s all in here. *Even the parts you\'d rather forget.*',
         'Tap a badge *and I\'ll tell you what it\'s for*.', 'Numbers don\'t lie. *I do, for effect.*', 'Your story. *Uncensored.*',
         'File: *{name}*. Top secret.', '{name}, *this is the whole truth*. Well, almost.',
       ],
@@ -883,10 +820,6 @@ export const en = {
       sure: ['Coins, badges, *everything will be gone*. Sure?', '{name}, *your name goes too*. Sure?'],
     },
     summary: {
-      short: [
-        'Too few hands to judge, *but the style shows*.', 'That\'s all? *I was just warming up.*', 'Too short *to gossip about*.',
-        '{name}, too few hands *for gossip*.',
-      ],
       topWin: [
         'Flawless and in profit. *The house begs for mercy.*', 'Textbook play, *fairy-tale coins*.', 'I have *nothing to complain about*. Outrageous.',
         '{name}, *not a scratch*. And in profit!',
@@ -907,18 +840,9 @@ export const en = {
         'In profit, though maths *is frowning*.', 'There\'s profit, *by the grace of the cards*.', 'It worked. *Don\'t ask how.*',
         '{name}, *profit it is*. We\'ll talk about style.',
       ],
-      midLose: [
-        'Some mistakes, some bad luck. *Training awaits.*', 'It happens. *Check the red hands.*', 'Half of it was good. *Guess which.*',
-        '{name}, *look at the mistakes*. They don\'t bite.',
-      ],
       badWin: [
         'In profit? Playing like that? *Buy a lottery ticket.*', 'Luck did *all the work*.', 'Maths fainted, *your wallet is dancing*.',
         '{name}, *how?!* The chart demands answers.',
-      ],
-      badLose: [
-        'The casino will name *a chair* after you. Try training.', 'Bolec saw it. *Bolec will help.* Training!',
-        'The dealer says *don\'t change a thing*. Bad sign.',
-        '{name}, *Training*. Today. No arguments.',
       ],
       explain: {
         cost: [
@@ -927,10 +851,6 @@ export const en = {
         luck: [
           '*Luck* is the rest. That\'s the cards, not you.', 'You can\'t *train* this part. It\'s just cards.',
           '{name}, *nobody controls that*. Not even the cat.',
-        ],
-        rest: [
-          'Play without mistakes and you *break even* here.', 'The move counts, *not the result*. Cards don\'t listen.', 'Tap a number *and I\'ll explain it*.',
-          '{name}, *watch the moves*, not the result.',
         ],
       },
     },
@@ -953,10 +873,10 @@ export const en = {
     },
   },
   summary: {
-    title: 'SUMMARY', guest: '{name} at PejperO CASINO',
+    title: 'SUMMARY',
     ranks: { S: 'STRATEGY MASTER', A: 'TABLE SHARK', B: 'OLD HAND', C: 'QUICK LEARNER', D: 'TOURIST', E: 'PURE BAMBOO', none: 'ROOKIE' },
     hands: 'hands', right: 'right moves', result: 'result', cost: 'mistakes cost', luck: 'luck', bad: 'bad luck',
-    you: 'YOU', dealer: 'DEALER', all: 'all', wrong: 'mistakes', none: 'Not a single mistake. Respect!',
+    all: 'all', wrong: 'mistakes', none: 'Not a single mistake. Respect!',
     better: '{move} on {sum}, better {best}', insurance: 'Insurance never pays off',
     scroll: 'scroll',
   },
@@ -973,26 +893,16 @@ export const en = {
     },
   },
   folder: {
-    title: 'YOUR FILE', openLabel: 'Your file: badges, numbers and rules', lockedLabel: 'Not earned yet',
+    openLabel: 'Guest book: badges and numbers', lockedLabel: 'Not earned yet',
     naturals: 'blackjacks', best: 'biggest win', streak: 'longest streak', net: 'BALANCE', now: 'today',
     nameless: 'no name', nameLabel: 'Change your name',
     badges: 'BADGES', earned: 'NEW BADGE', secret: ['???', 'A secret. That\'s all I can say.'],
     premium: 'Each one gives {sum} coins and {extra}% bigger scratch cards for hands. Now: +{now}%.',
     homework: 'TO PRACTISE', spot: '{you} against {up}:', drill: 'Two right moves in the same spot take it off the list.',
     clean: 'Empty. No mistakes to fix!', unknown: 'Mistakes from the table land here, so you know what to practise.',
-    fair: 'IS IT RIGGED?', was: 'was', due: 'should be', mine: 'your BJs', house: 'dealer BJs', broken: 'dealer busts', landed: 'winning STANDs',
-    few: 'We\'ll do the maths after {n} hands, {left} to go.', calm: 'All normal. The differences are pure chance.', odd: 'Way off, but still chance. It happens to one file in a hundred.',
-    why: 'Before every hand the cards are shuffled by the generator browsers use for encryption.',
-    rules: 'TABLE RULES',
-    table: [
-      'Six decks, shuffled before every hand. Counting cards gets you nowhere.', 'The dealer draws to 17 and stands on every 17.', 'Blackjack pays 3 to 2, a push returns the bet.',
-      'DOUBLE on any two cards, also after a SPLIT.', 'SPLIT up to four hands. Split aces get one card each.', 'Insurance costs half the bet. No surrender, that is for the weak.',
-    ],
+    fair: 'IS IT RIGGED?', was: 'was', due: 'should be', mine: 'your BJs', house: 'dealer BJs', broken: 'dealer busts',
+    few: 'We\'ll do the maths after {n} hands, {left} to go.', calm: 'All normal. The differences are pure chance.', odd: 'Way off, but still chance. It happens to one guest in a hundred.',
     about: 'ABOUT THE GAME',
-    facts: [
-      'The coins are make-believe. You can\'t buy them or cash them out, and Bolec only takes them for decorations. The odds never change.', 'No ads, accounts or cookies. The game sends nothing, and the save lives only in this browser.',
-      'The rules and the odds are those of a real casino, so in the long run the house wins. That is why we only play for fun.',
-    ],
     contact: 'WRITE TO THE AUTHOR', reset: 'START FROM ZERO', sure: 'WIPE EVERYTHING?', version: 'version {version}',
   },
   /** [name, what for] */
@@ -1011,19 +921,16 @@ export const en = {
     miracle: ['MIRACLE', 'A win with less than a {n}% chance.'],
     book: ['BY THE BOOK', '{n} right moves in a row, not one mistake.'],
     top: ['TOP MARKS', 'Grade S after {n} hands or more in one sitting.'],
-    flawless: ['FLAWLESS', '{n} right moves in a row. Bolec counted twice.'],
     finger: ['THE FINGER', 'For a move that left Bolec speechless.'],
     comeback: ['PHOENIX', 'From empty pockets to {n} coins.'],
-    quad: ['FOUR HANDS', 'A SPLIT into {n} hands at once. That\'s the limit.'],
     guest: ['HOUSE GUEST', 'A full card: {n} days with us, not necessarily in a row.'],
     regular: ['THE HUNDRED', '{n} hands. The chair knows your shape.'],
     thousand: ['THOUSAND AND ONE', '{n} hands. Like the tale, only with a dealer.'],
     rich: ['BIG FISH', '{n} coins in the wallet. The dealer bows.'],
     collector: ['FULL WARDROBE', 'The whole shop bought. Bolec is off on holiday.'],
-    cellar: ['THE VAULT', 'There is a door that isn\'t there. Not a word to anyone.'],
   },
   sheet: {
-    title: 'CHEAT SHEET', openLabel: 'Cheat sheet: what to play when', closeLabel: 'Put the cheat sheet away and play on', back: 'BACK TO THE GAME',
+    title: 'CHEAT SHEET', closeLabel: 'Put the cheat sheet away and play on', back: 'BACK TO THE GAME',
     hard: 'TOTAL', soft: 'WITH AN ACE', pair: 'PAIR',
     cell: 'You have {you}, dealer {up}: {move}', here: 'That is your hand on the table.', or: 'Can\'t double? Then {move}.',
     how: 'Rows are you, columns the dealer.', strip: 'Can\'t double? Play the strip colour.',

@@ -179,7 +179,34 @@ WWW.WWW
 WW...WW`),
 };
 
-/** Ikony kafelków menu, 24x24. */
+/** Czapka Bolca w dwóch połówkach, z dzwonkami. */
+const CAP = (on) => Surface.from(`
+...kkkkk...kkkkk...
+..kRRRRRk.kBBBBBk..
+.kRRkkRRRkBBBkkBBk.
+.kRk.kRRRkBBBk.kBk.
+kWWk.kRRRkBBBk.kWWk
+kGGkkRRRRkBBBBkkGGk
+.kk.kRRRRkBBBBk.kk.
+....kWWYWWWYWWk....
+....kGGGGGGGGGk....
+.....kkkkkkkkk.....
+...................`, { k: 'n0', R: on ? 'r3' : 'n4', B: on ? 'b3' : 'n3', W: on ? 'g4' : 'i0', Y: on ? 'g3' : 'n5', G: on ? 'g2' : 'n4' });
+
+/** Przełącznik podpowiedzi: czapka Bolca i zielona albo zgaszona lampka. */
+export function hintSwitch(on, { down = false, hot = false } = {}) {
+  return cached(`h|${on}|${down}|${hot}`, () => {
+    const s = new Surface(45, 19), top = down ? 1 : 0;
+    s.panel(0, top, 45, 19 - top, 'n0', 2).panel(1, top + 1, 43, 16 - top, hot ? 'g4' : 'g2', 1).panel(2, top + 2, 41, 14 - top, hot ? 'r2' : 'n1', 1);
+    s.blit(CAP(on), 4, top + 4);
+    // suwak
+    const x = 26, y = top + 5;
+    s.panel(x, y, 16, 9, 'n0', 3).panel(x + 1, y + 1, 14, 7, on ? 'e3' : 'n2', 2);
+    return s.panel(on ? x + 8 : x + 1, y + 1, 7, 7, on ? 'g3' : 'n4', 2).panel(on ? x + 8 : x + 1, y + 1, 6, 6, on ? 'g4' : 'n5', 2);
+  });
+}
+
+/** Ikony kafelków, 24x24. */
 const TILE_ICONS = {
   fire: icon(`
 ...........q............

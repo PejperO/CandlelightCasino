@@ -10,7 +10,7 @@ import { drawWhisper, iconButton, tile } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Clock } from '../core/anim.js';
 import { FEE, admits } from '../game/cellar.js';
-import { menuQuip, money } from '../game/coach.js';
+import { menuQuip, money } from '../game/talk.js';
 import { find, t } from '../i18n/index.js';
 import { C, DARKER, LIGHTER } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';

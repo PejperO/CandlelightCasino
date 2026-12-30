@@ -1,17 +1,18 @@
 /*
- * Recepcja: Bolec pyta o imię, a gracz wystukuje je na naklejce. Raz, przed pierwszym wejściem do menu, i na życzenie z teczki.
- * Klawiatura jest nasza, bo ta z telefonu zasłania pół ekranu i nie pasuje do pikseli. Na komputerze działa też zwykła.
+ * Recepcja: Bolec pyta o imię, a gracz wystukuje je na naklejce. Raz, przed pierwszym wejściem do sali, i na życzenie z teczki.
+ * Na ekranie jest klawiatura jak ze starej maszyny, a zwykła działa tak samo.
  */
 import { Candles } from '../actors/candles.js';
 import { JokerActor } from '../actors/joker.js';
 import { royal10, small7 } from '../art/font.js';
 import { Particles } from '../art/fx.js';
 import { MARK, TAG, key, nametag } from '../art/nametag.js';
-import { illuminate, panel, wainscot, wallpaper } from '../art/room.js';
+import { stones } from '../art/castle.js';
+import { illuminate, wainscot } from '../art/room.js';
 import { button } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Clock } from '../core/anim.js';
-import { greeting } from '../game/coach.js';
+import { greeting } from '../game/talk.js';
 import { neat } from '../game/ledger.js';
 import { address, language, t } from '../i18n/index.js';
 import { Surface } from '../gfx/surface.js';
@@ -39,8 +40,8 @@ export class Hello {
 
   /** back: scena, z której ktoś przyszedł zmienić imię. */
   enter({ back = '' } = {}) {
-    Object.assign(this, { back, name: this.game.seat.ledger.name || '', sealed: 0, done: false });
-    audio.scene('menu');
+    Object.assign(this, { back, name: this.game.guest.ledger.name || '', sealed: 0, done: false });
+    audio.scene('hall');
     this.clock.clear();
     this.candles.light();
     this.joker.vanish();
@@ -51,7 +52,7 @@ export class Hello {
   leave() { this.clock.clear(); this.joker.hush(); }
 
   ask() {
-    const { back, game: { seat: { store } } } = this;
+    const { back, game: { guest: { store } } } = this;
     this.joker.quip({ topic: `hello.${back ? 'change' : store.get('seen') ? 'late' : 'ask'}`, mood: 'wink' });
   }
 
@@ -61,9 +62,9 @@ export class Hello {
     this.go();
   }
 
-  go() { this.game.go(this.back || 'menu'); }
+  go() { this.game.go(this.back || 'hall'); }
 
-  save(name) { this.game.seat.ledger.rename(name); address(name); }
+  save(name) { this.game.guest.ledger.rename(name); address(name); }
 
   /* ---------- pisanie ---------- */
 
@@ -109,50 +110,29 @@ export class Hello {
 
   layout() {
     if (!this.screen) return;
-    const { w, h, portrait, safe } = this.screen, rows = language() === 'pl' ? [...ROWS, POLISH] : ROWS, usable = h - safe.top - safe.bottom, floor = Math.round(safe.bottom * 0.6);
+    const { w, h, safe } = this.screen, rows = language() === 'pl' ? [...ROWS, POLISH] : ROWS, usable = h - safe.top - safe.bottom;
     const keys = (x0, y0, pitch, tall) => rows.flatMap((letters, row) => {
       const more = row === 2, left = x0 + Math.round((pitch * (10 - letters.length - (more ? 1.5 : 0))) / 2);
       return [...[...letters].map((letter, i) => [letter, [left + i * pitch, y0 + row * tall, pitch, tall]]), ...(more ? [['', [left + letters.length * pitch, y0 + row * tall, Math.round(pitch * 1.5), tall]]] : [])];
     });
     const back = new Surface(w, h), at = this.at = { icons: [w - 4 - safe.right, safe.top + 4], title: [safe.left + 6, safe.top + 8] }, lights = [];
-    if (portrait) {
-      const pitch = Math.floor(Math.min(w - 4, 262) / 10), tall = usable < 300 ? 21 : usable < 350 ? 23 : 26, x0 = Math.round((w - pitch * 10) / 2);
-      this.panelY = h - floor - 4 - FOOT - GAP - rows.length * tall - 14;
-      at.keys = keys(x0, this.panelY + 14, pitch, tall);
-      at.foot = [x0 + 1, h - floor - 4 - FOOT, pitch * 10 - 2];
-      at.joker = [25, this.panelY - 27];
-      at.from = [-76, 14];
-      at.floor = this.panelY;
-      at.bubble = { x: 78, bottom: this.panelY - 4, width: Math.min(120, w - 102), tail: 'left' };
-      // między ikonami a czapką Bolca
-      at.tag = [Math.round((w - TAG.w) / 2), Math.round((safe.top + 26 + this.panelY - 70 - TAG.h) / 2)];
-      wallpaper(back, 0, 0, w, h);
-      wainscot(back, 0, this.panelY - 40, w, 60);
-      // świece na złotych wspornikach po bokach naklejki
-      at.candles = [at.tag[0] - 16, at.tag[0] + TAG.w + 6].map((x) => [x, at.tag[1] + 21]);
-      for (const [x, y] of at.candles) back.rect(x + 2, y + 13, 6, 2, 'n0').rect(x + 3, y + 13, 4, 4, 'g2').rect(x + 3, y + 13, 1, 4, 'g4').rect(x + 4, y + 17, 2, 3, 'g1').rect(x + 3, y + 20, 4, 1, 'n0');
-      lights.push({ x: w / 2, y: at.tag[1] + 20, rx: w * 0.7, ry: 90, power: 0.66 }, { x: 40, y: this.panelY - 30, rx: 90, ry: 70, power: 0.5 });
-    } else {
-      const all = Math.min(w - safe.left - safe.right - 8, 430), left = Math.round((w + safe.left - safe.right - all) / 2), pitch = Math.floor((all - 144) / 10), tall = Math.min(26, Math.floor((usable - 24 - TAG.h - 8 - GAP - FOOT - 4) / rows.length));
-      const x0 = left + all - pitch * 10, high = TAG.h + 8 + rows.length * tall + GAP + FOOT, top = Math.max(safe.top + 24, Math.round((h - high) / 2));
-      at.tag = [Math.round(x0 + (pitch * 10 - TAG.w) / 2), top];
-      at.keys = keys(x0, top + TAG.h + 8, pitch, tall);
-      at.foot = [x0 + 1, top + high - FOOT, pitch * 10 - 2];
-      at.joker = [left + 56, h - 47];
-      at.from = [-90, 40];
-      at.floor = h;
-      at.bubble = { x: left + 2, bottom: h - 47 - 48, width: 118, tail: 'down', tailAt: 46 };
-      wallpaper(back, 0, 0, w, h);
-      wainscot(back, 0, h - 60, w, 60);
-      back.panel(x0 - 6, top + TAG.h + 2, pitch * 10 + 12, high - TAG.h + 4, 'n0', 4).panel(x0 - 5, top + TAG.h + 3, pitch * 10 + 10, high - TAG.h + 2, 'g2', 3).panel(x0 - 4, top + TAG.h + 4, pitch * 10 + 8, high - TAG.h, 'r1', 2);
-      // świece stoją na ramie klawiatury
-      at.candles = [x0 + 18, x0 + pitch * 10 - 28].map((x) => [x, top + TAG.h - 11]);
-      lights.push({ x: x0 + pitch * 5, y: top + 40, rx: 190, ry: 120, power: 0.7 }, { x: left + 60, y: h - 60, rx: 110, ry: 110, power: 0.6 });
-    }
+    const all = Math.min(w - safe.left - safe.right - 8, 430), left = Math.round((w + safe.left - safe.right - all) / 2), pitch = Math.floor((all - 144) / 10), tall = Math.min(26, Math.floor((usable - 24 - TAG.h - 8 - GAP - FOOT - 4) / rows.length));
+    const x0 = left + all - pitch * 10, high = TAG.h + 8 + rows.length * tall + GAP + FOOT, top = Math.max(safe.top + 24, Math.round((h - high) / 2));
+    at.tag = [Math.round(x0 + (pitch * 10 - TAG.w) / 2), top];
+    at.keys = keys(x0, top + TAG.h + 8, pitch, tall);
+    at.foot = [x0 + 1, top + high - FOOT, pitch * 10 - 2];
+    at.joker = [left + 56, h - 47];
+    at.from = [-90, 40];
+    at.floor = h;
+    at.bubble = { x: left + 2, bottom: h - 47 - 48, width: 118, tail: 'down', tailAt: 46 };
+    stones(back, 0, 0, w, h, { seed: 9, tone: 3, block: [27, 14] });
+    wainscot(back, 0, h - 60, w, 60);
+    back.panel(x0 - 6, top + TAG.h + 2, pitch * 10 + 12, high - TAG.h + 4, 'n0', 4).panel(x0 - 5, top + TAG.h + 3, pitch * 10 + 10, high - TAG.h + 2, 'g2', 3).panel(x0 - 4, top + TAG.h + 4, pitch * 10 + 8, high - TAG.h, 'r1', 2);
+    // świece stoją na ramie klawiatury
+    at.candles = [x0 + 18, x0 + pitch * 10 - 28].map((x) => [x, top + TAG.h - 11]);
+    lights.push({ x: x0 + pitch * 5, y: top + 40, rx: 190, ry: 120, power: 0.7 }, { x: left + 60, y: h - 60, rx: 110, ry: 110, power: 0.6 });
     lights.push(...at.candles.map(([x, y]) => ({ x: x + 5, y, rx: 50, ry: 50, power: 0.6 })));
-    illuminate(back, lights, { ambient: 0.2, clip: [0, 0, w, portrait ? this.panelY : h] });
-    if (portrait) panel(back, this.panelY, h - this.panelY);
-    this.backdrop = back;
+    this.backdrop = illuminate(back, lights, { ambient: 0.2 });
     this.joker.setWidth(at.bubble.width);
   }
 
@@ -167,20 +147,19 @@ export class Hello {
   }
 
   draw(s, ui) {
-    const { at, name, done, back, game: { time } } = this, { portrait } = this.screen;
+    const { at, name, done, back, game: { time } } = this;
     s.px.set(this.backdrop.px);
     royal10.draw(s, t('hello.title'), at.title[0], at.title[1] + 1, 'n0');
     royal10.draw(s, t('hello.title'), at.title[0], at.title[1], 'g4');
     this.candles.draw(s, at.candles);
     corner(s, ui, this.game, at.icons, { ...(back ? { exit: () => this.exit(), exitLabel: t('hello.back') } : {}), onLanguage: () => { this.layout(); if (!done) this.ask(); }, typing: true });
     this.drawTag(s, !done && time % 1 < 0.6);
-    if (portrait) this.drawBolec(s);
     for (const [letter, [x, y, w, h]] of at.keys) {
       const erase = !letter, state = ui.button(`key-${letter || 'erase'}`, [x, y, w, h], erase ? t('hello.erase') : letter.toUpperCase(), () => (erase ? this.erase() : this.type(letter)), { keys: [letter || 'backspace'] });
       s.blit(key(w - 1, h - 1, letter, state, erase ? 'erase' : POLISH.includes(letter) ? 'extra' : 'plain'), x, y);
     }
     this.drawFoot(s, ui);
-    if (!portrait) this.drawBolec(s);
+    this.drawBolec(s);
     this.joker.drawSpeech(s, at.bubble, at.joker[1] + 10);
     this.fx.draw(s);
     ui.announce([`${t('hello.head')} ${t('hello.sub')} ${name}.`, this.joker.text?.replaceAll('*', '')].filter(Boolean).join(' '));

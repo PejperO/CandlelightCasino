@@ -1,6 +1,6 @@
-/* Ikony w prawym górnym rogu: dźwięk, muzyka, wyjście, ściąga i język. Wspólne dla wszystkich scen. */
+/* Ikony w prawym górnym rogu: dźwięk, muzyka, wyjście, ściąga, podpowiedzi i język. Wspólne dla wszystkich scen. */
 import { small7 } from '../art/font.js';
-import { iconButton, plaque } from '../art/ui.js';
+import { hintSwitch, iconButton, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { language, setLanguage, t } from '../i18n/index.js';
 
@@ -9,9 +9,9 @@ const reach = (x, top, w, last = false) => [x - 1, top - 4, w + (last ? 5 : 2), 
 
 /**
  * [right, top]: prawy górny róg na ikony. exit: co zrobić po wyjściu, exitLabel: jego opis, sheet: otwiera ściągę, fresh: ściągi nikt
- * jeszcze nie widział, onLanguage: co po zmianie języka, typing: litery służą teraz do pisania, więc nie są skrótami.
+ * jeszcze nie widział, toggle: włącza i wyłącza podpowiedzi, a hints mówi, czy są włączone, onLanguage: co po zmianie języka, typing: litery służą teraz do pisania, więc nie są skrótami.
  */
-export function corner(s, ui, game, [right, top], { exit = null, exitLabel = t('ui.menuLabel'), sheet = null, fresh = false, onLanguage = null, typing = false } = {}) {
+export function corner(s, ui, game, [right, top], { exit = null, exitLabel = t('ui.hallLabel'), sheet = null, fresh = false, toggle = null, hints = false, onLanguage = null, typing = false } = {}) {
   const { on, tuned } = audio, keys = (letter) => ({ keys: typing ? [] : [letter] });
   let x = right - 19;
   s.blit(iconButton(on ? 'sound' : 'mute', ui.button('sound', reach(x, top, 19, true), t(on ? 'ui.soundOn' : 'ui.soundOff'), () => audio.toggle(), keys('m'))), x, top);
@@ -25,6 +25,11 @@ export function corner(s, ui, game, [right, top], { exit = null, exitLabel = t('
     x -= 21;
     const state = ui.button('sheet', reach(x, top, 19), t('sheet.openLabel'), sheet, keys('t'));
     s.blit(iconButton('sheet', { ...state, hot: state.hot || (fresh && game.time % 2.2 < 0.22) }), x, top);
+  }
+  if (toggle) {
+    x -= 47;
+    const state = ui.button('hints', reach(x, top, 45), t(hints ? 'hints.onLabel' : 'hints.offLabel'), toggle, keys('p'));
+    s.blit(hintSwitch(hints, state), x, top);
   }
   if (onLanguage) {
     x -= 37;

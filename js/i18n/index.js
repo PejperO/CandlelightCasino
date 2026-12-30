@@ -1,9 +1,13 @@
 /* Teksty po polsku i angielsku. Klucze to ścieżki, np. t('ui.deal'), a {nazwa} zamienia się na podaną wartość. */
 import { store } from '../core/store.js';
 import { en } from './en.js';
+import { enTables } from './en-tables.js';
 import { pl } from './pl.js';
+import { plTables } from './pl-tables.js';
 
-export const BOOKS = { pl, en };
+/** Składa dwie książki w jedną. Lista kwestii z drugiej zastępuje całą listę z pierwszej. */
+const merge = (base, more) => ({ ...base, ...Object.fromEntries(Object.entries(more).map(([key, value]) => [key, value && typeof value === 'object' && !Array.isArray(value) ? merge(base[key] || {}, value) : value])) });
+export const BOOKS = { pl: merge(pl, plTables), en: merge(en, enTables) };
 let lang = null;
 
 /** Wybrany język, a za pierwszym razem język przeglądarki. */
@@ -31,7 +35,7 @@ export function t(path, params) {
 export const dayName = (day) => new Intl.DateTimeFormat(language() === 'pl' ? 'pl' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${day}T12:00`));
 
 /** Numery kwestii, które już padły, osobno dla tematu i języka. Pamiętane między wizytami, bo kto wpada na pięć minut, słyszałby w kółko te same. */
-const said = () => store('blackjack-said');
+const said = () => store('casino-said');
 
 /** Tyle kwestii mija, zanim Bolec znowu użyje imienia. Częściej brzmiałby jak telemarketer. */
 const PAUSE = 2;

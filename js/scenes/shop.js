@@ -27,7 +27,7 @@ export class Shop extends Felt {
     Object.assign(this, { slot: SLOTS[0], tried: {}, shown: 0, spill: null, guard: 0 });
   }
 
-  get wardrobe() { return this.game.seat.wardrobe; }
+  get wardrobe() { return this.game.guest.wardrobe; }
 
   /** Wybrana rzecz: założona albo przymierzana. Wygląd dogania ją dopiero w trakcie animacji. */
   get item() { return this.tried[this.slot]; }
@@ -38,18 +38,13 @@ export class Shop extends Felt {
 
   get busy() { return super.busy || this.pop.moving || Boolean(this.spill); }
 
-  resize(screen) {
-    super.resize(screen);
-    if (this.at.portrait) this.at.bubble.bottom -= TAB.h - 4; // pod dymkiem są zakładki
-  }
-
   enter() {
     const { wardrobe } = this, first = !wardrobe.seen;
     this.clock.clear();
     this.clean();
     this.candles.light();
     this.joker.vanish();
-    Object.assign(this, { slot: SLOTS[0], tried: { ...wardrobe.worn }, shown: this.game.seat.balance, spill: null, guard: 0, turning: false });
+    Object.assign(this, { slot: SLOTS[0], tried: { ...wardrobe.worn }, shown: this.game.guest.balance, spill: null, guard: 0, turning: false });
     this.pop.jump(0);
     this.put(this.dealer, SHOWN, 1);
     this.dealer.shown = '';
@@ -62,7 +57,7 @@ export class Shop extends Felt {
     }).then(() => this.joker.quip({ topic: first ? 'shop.first' : 'shop.hello', mood: first ? 'happy' : 'wink' }));
   }
 
-  exit() { this.game.go('menu'); }
+  exit() { this.game.go('hall'); }
 
   leave() { super.leave(); this.dropOff(); }
 
@@ -82,10 +77,10 @@ export class Shop extends Felt {
 
   /** Przymierza rzecz. Kupiona od razu zostaje w użyciu. */
   fit(id) {
-    const { slot, wardrobe, game: { seat } } = this, price = wardrobe.price(slot, id);
+    const { slot, wardrobe, game: { guest } } = this, price = wardrobe.price(slot, id);
     if (id === this.item) {
       if (this.own) return;
-      this.joker.quip(seat.affords(price) ? { topic: 'shop.nudge', mood: 'wink' } : { topic: 'shop.short', mood: 'idle' });
+      this.joker.quip(guest.affords(price) ? { topic: 'shop.nudge', mood: 'wink' } : { topic: 'shop.short', mood: 'idle' });
       return;
     }
     this.change(id);
@@ -131,8 +126,8 @@ export class Shop extends Felt {
   }
 
   async buy() {
-    const { slot, item, price, at, game: { seat, time } } = this, before = this.shown;
-    if (time < this.guard || !seat.buy(slot, item)) return;
+    const { slot, item, price, at, game: { guest, time } } = this, before = this.shown;
+    if (time < this.guard || !guest.buy(slot, item)) return;
     this.guard = time + 1;
     const [x, y] = at.hud, [jx, jy] = this.face, chips = change(price).slice(0, 7), done = !this.wardrobe.wanted.length;
     this.joker.quip({ topic: done ? 'shop.all' : 'shop.bought', mood: done ? 'shock' : 'happy' });
@@ -191,7 +186,7 @@ export class Shop extends Felt {
   }
 
   drawTabs(s, ui) {
-    const { at } = this, gap = 1, all = SLOTS.length * (TAB.w + gap) - gap, from = at.portrait ? 74 : 0, x0 = Math.round(from + (s.w - from - all) / 2), now = SLOTS.indexOf(this.slot);
+    const { at } = this, gap = 1, all = SLOTS.length * (TAB.w + gap) - gap, x0 = Math.round((s.w - all) / 2), now = SLOTS.indexOf(this.slot);
     SLOTS.forEach((slot, i) => {
       const x = x0 + i * (TAB.w + gap), open = i === now, keys = i === (now + 1) % SLOTS.length ? ['arrowright'] : i === (now + SLOTS.length - 1) % SLOTS.length ? ['arrowleft'] : [];
       const state = ui.button(`tab-${slot}`, [x, at.panelY - TAB.h + 2, TAB.w, TAB.h], t(`shop.kinds.${slot}`), () => this.open(slot), { keys });
@@ -200,25 +195,25 @@ export class Shop extends Felt {
   }
 
   drawShelf(s, ui) {
-    const { at, slot, item, wardrobe, game: { seat, time } } = this, { portrait, rows: [r1, r2] } = at, ids = Object.keys(SHELVES[slot]), inner = at.content - 12;
-    const step = portrait ? Math.min(42, Math.floor(inner / ids.length)) : 38, tray = step * ids.length, buyW = portrait ? inner : 136, y = at.panelY + 11, h = r1 - 9;
-    const left = Math.round(at.cx - (portrait ? tray : tray + 10 + buyW) / 2);
+    const { at, slot, item, wardrobe, game: { guest, time } } = this, { row } = at, ids = Object.keys(SHELVES[slot]);
+    const step = 38, tray = step * ids.length, buyW = 136, y = at.panelY + 11, h = row - 9;
+    const left = Math.round(at.cx - (tray + 10 + buyW) / 2);
     ids.forEach((id, i) => {
-      const price = wardrobe.price(slot, id), own = wardrobe.has(slot, id), on = id === item, box = [left + i * step, y, step, r1];
+      const price = wardrobe.price(slot, id), own = wardrobe.has(slot, id), on = id === item, box = [left + i * step, y, step, row];
       const name = t(`shop.items.${slot}.${id}`), state = ui.button(`item-${id}`, box, own ? `${name}, ${t('shop.owned')}` : t('shop.priceLabel', { name, price }), () => this.fit(id), { keys: [String(i + 1)] });
-      s.blit(sample(slot, id, step - 4, h, { price, on, own, far: !seat.affords(price), hot: state.hot }), box[0] + 2, y + (state.down ? 1 : on ? -1 : 0));
+      s.blit(sample(slot, id, step - 4, h, { price, on, own, far: !guest.affords(price), hot: state.hot }), box[0] + 2, y + (state.down ? 1 : on ? -1 : 0));
     });
-    const box = portrait ? [Math.round(at.cx - inner / 2), at.panelY + 12 + r1 + 2, inner, r2] : [left + tray + 10, at.panelY + 12, buyW, r1];
+    const box = [left + tray + 10, at.panelY + 12, buyW, row];
     const { label, off = false, act = () => this.buy(), ramp = 'g' } = this.offer(), state = ui.button('buy', box, label, act, { off, keys: [' ', 'enter'] });
     s.blit(button({ w: box[2], h: box[3], ramp, label, off, best: ramp === 'g' && !off && !state.down && time % 2.6 < 0.16, ...state }), box[0], box[1]);
   }
 
   /** Co robi duży przycisk. */
   offer() {
-    const { price, own, game: { seat } } = this, { balance } = seat;
-    if (own) return { label: t('ui.menu'), ramp: 'n', act: () => { if (this.game.time > this.guard) this.exit(); } };
+    const { price, own, game: { guest } } = this, { balance } = guest;
+    if (own) return { label: t('ui.back'), ramp: 'n', act: () => { if (this.game.time > this.guard) this.exit(); } };
     if (balance < price) return { label: t('shop.short', { left: price - balance }), off: true };
-    return seat.affords(price) ? { label: t('shop.buy', { price }) } : { label: t('shop.keep', { n: RESERVE }), off: true };
+    return guest.affords(price) ? { label: t('shop.buy', { price }) } : { label: t('shop.keep', { n: RESERVE }), off: true };
   }
 
   /** Dla czytnika ekranu. */

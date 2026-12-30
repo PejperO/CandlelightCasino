@@ -5,7 +5,7 @@
 import { Music } from './music.js';
 import { Synth, rand } from './synth.js';
 
-const KEY = 'blackjack-sound';
+const KEY = 'casino-sound';
 /** Oba wyłączniki w zapisie to jedno słowo: [czy cokolwiek słychać, czy z muzyką]. */
 const MODES = { all: [true, true], fx: [true, false], off: [false, true], none: [false, false] };
 /** Pentatonika: kolejne stopnie zawsze brzmią razem dobrze. */

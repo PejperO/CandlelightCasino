@@ -1,33 +1,38 @@
 /*
- * Podsumowanie: paragon z kasyna. Liczby wskakują po kolei, na koniec spada pieczątka z oceną, a niżej
- * jest lista zagranych rąk z zaznaczonymi błędami.
+ * Podsumowanie: paragon z kasyna. Liczby wskakują po kolei, na koniec spada pieczątka, a obok jest lista rozdań. Tam, gdzie
+ * grę da się ocenić, pieczątka ma literę, a błędy są zaznaczone. Ruletka i bakarat to czysty los, więc dostają tytuł za szczęście.
  */
 import { royal10, small7 } from '../art/font.js';
-import { SHIELD, curve, entry, letterhead, miniHand, score, strip } from '../art/receipt.js';
+import { crestMark } from '../art/castle.js';
+import { curve, entry, letterhead, score, seal, strip } from '../art/receipt.js';
 import { plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
-import { LABEL, signed, summaryQuip } from '../game/coach.js';
-import { cards as parse, total } from '../game/deck.js';
+import { money, signed, summaryQuip } from '../game/talk.js';
 import { find, t } from '../i18n/index.js';
-import { Surface } from '../gfx/surface.js';
 import { Papers } from './papers.js';
+import { ROWS } from './rows.js';
 
-const HEAD = 143; // wysokość części z liczbami
+const HEAD = 143; // tu kończą się liczby, a zaczyna wykres
+/** Tusz pieczątki za szczęście. */
+const FATES = { lucky: ['g1', 'g2'], unlucky: ['r3', 'r4'], even: ['b3', 'b4'] };
+const CRESTS = { blackjack: 'spade', roulette: 'wheel', baccarat: 'diamond', holdem: 'club' };
 
 export class Summary extends Papers {
   get title() { return t('summary.title'); }
 
-  get head() { return HEAD; }
-
-  enter({ school = false } = {}) {
-    Object.assign(this, { school, session: this.game.seat.session, only: false, rows: 0 });
+  /** name: przy którym stole skończyło się posiedzenie. */
+  enter({ name = this.name } = {}) {
+    Object.assign(this, { name, session: this.game.seat(name).session, only: false, rows: 0 });
     audio.scene('summary');
     this.lay();
     this.clock.wait(500).then(() => this.reveal());
   }
 
-  /** Do menu; następna gra to już nowa sesja. */
-  exit() { this.game.seat.newSession(); this.game.go('menu'); }
+  /** Czy w tej grze jest co oceniać. */
+  get skilled() { return this.session.decisions > 0; }
+
+  /** Do sali; następna gra to już nowe posiedzenie. */
+  exit() { this.game.house.close(this.name); this.game.go('hall'); }
 
   async reveal() {
     for (this.rows = 1; this.rows < 6; this.rows++) { audio.play('type'); await this.clock.wait(170); }
@@ -37,7 +42,7 @@ export class Summary extends Papers {
     audio.play('stamp');
     this.game.shake(4, 0.3);
     this.game.buzz([25, 30, 50]);
-    if (['S', 'A'].includes(this.session.grade)) { this.fx.confetti(this.sheet.x + this.sheet.w - 40, this.sheet.y + 46, 36); audio.play('win', 3); }
+    if (this.skilled ? ['S', 'A'].includes(this.session.grade) : this.session.fortune === 'lucky' && this.session.count > 4) { this.fx.confetti(this.sheet.x + this.sheet.w - 40, this.sheet.y + 46, 36); audio.play('win', 3); }
     await this.clock.wait(520);
     this.joker.enter();
     await this.clock.wait(260);
@@ -51,70 +56,56 @@ export class Summary extends Papers {
 
   comment() { return summaryQuip(this.session); }
 
-  /* ---------- lista rąk ---------- */
+  /* ---------- lista rozdań ---------- */
 
-  /** Lista rąk maluje się raz na osobnej powierzchni, a potem tylko się przesuwa. */
+  /** Lista maluje się raz na osobnej powierzchni, a potem tylko się przesuwa. */
   write() {
-    const { w } = this.list || this.sheet, top = 26;
-    const records = (this.only ? this.session.mistakes : this.session.hands).slice().reverse(), parts = records.map((record) => this.entry(record, w));
+    const { w } = this.list, top = 26, draw = ROWS[this.name];
+    const records = (this.only ? this.session.mistakes : this.session.hands).slice().reverse(), parts = records.map((record) => draw(record, w));
     const body = parts.reduce((sum, part) => sum + part.h, 0) || 26;
-    this.paper = strip(w, top + body + 14, { top: Boolean(this.list) });
+    this.paper = strip(w, top + body + 14);
     let y = top;
     for (const part of parts) { this.paper.blit(part, 0, y); y += part.h; }
     if (!parts.length) small7.center(this.paper, t('summary.none'), w / 2, y + 6, 'e3');
-  }
-
-  entry({ hands, dealer, net, notes, insurance }, w) {
-    const rows = hands.length, wrong = notes.filter((note) => note.grade !== 'good');
-    const lines = wrong.flatMap((note) => small7.wrap(note.move === 'insure' ? t('summary.insurance') : t('summary.better', { move: LABEL[note.move], sum: total(parse(note.cards)).sum, best: LABEL[note.best] }), w - 34));
-    const s = new Surface(w, rows * 19 + lines.length * 10 + 7), right = w - 8, half = Math.floor((w - 60) / 2);
-    s.rect(8, 0, w - 16, 1, 'i2');
-    hands.forEach(({ cards }, i) => miniHand(s, parse(cards), 9, 4 + i * 19, half));
-    const house = parse(dealer), y = 4 + ((rows - 1) * 19) / 2;
-    miniHand(s, house, 9 + half + 10, y, half);
-    small7.draw(s, ':', 9 + half + 3, y + 5, 'i0');
-    const text = signed(net), ink = net > 0 ? 'e3' : net < 0 ? 'r3' : 'i0';
-    small7.draw(s, text, right - small7.measure(text), y + 5, ink);
-    if (insurance) s.blit(SHIELD, right - small7.measure(text) - 10, y + 5);
-    lines.forEach((line, i) => {
-      if (!i) s.rect(10, rows * 19 + 5, 5, 5, 'r4').rect(11, rows * 19 + 6, 3, 3, 'r3');
-      small7.draw(s, line, 20, rows * 19 + 4 + i * 10, 'r2');
-    });
-    return s;
   }
 
   explain(topic) { this.joker.enter(); this.joker.quip({ topic: `summary.explain.${topic || 'rest'}`, mood: 'smug' }); }
 
   /** Co wyjaśnić po stuknięciu w tym miejscu paragonu. */
   what(x, y) {
-    const { x: left, y: top, w } = this.sheet, row = y - top + (this.list ? 0 : this.scroll);
+    const { x: left, y: top, w } = this.sheet, row = y - top;
     if (this.clock.busy || x < left || x > left + w || y < top || row > HEAD) return null;
-    return ['cost', 'luck'][Math.floor((row - 58) / 12)] || 'rest';
+    return (this.skilled ? [null, 'cost', 'luck'] : [null, 'edge', 'luck'])[Math.floor((row - 46) / 12)] || 'rest';
   }
 
   /* ---------- klatka ---------- */
 
   get buttons() {
     return [
-      { id: 'quit', ramp: 'n', label: t('ui.menu'), spoken: t('ui.menuLabel'), act: () => this.exit(), keys: ['escape'] },
-      { id: 'more', ramp: 'g', label: t('ui.more'), act: () => this.game.go('table', { school: this.school }), keys: ['enter', ' '] },
+      { id: 'quit', ramp: 'n', label: t('ui.back'), spoken: t('ui.hallLabel'), act: () => this.exit(), keys: ['escape'] },
+      { id: 'more', ramp: 'g', label: t('ui.more'), act: () => this.game.go(this.name), keys: ['enter', ' '] },
     ];
   }
 
   get spoken() {
-    const { grade, right, decisions, net } = this.session;
-    return `${this.title}. ${find(`summary.ranks.${grade || 'none'}`)}. ${t('summary.right')}: ${right}/${decisions}. ${t('summary.result')}: ${net}.`;
+    const { grade, right, decisions, net, fortune } = this.session, title = this.skilled ? `summary.ranks.${grade || 'none'}` : `summary.fate.${fortune}`;
+    return [this.title, find(`games.${this.name}`), t(title), this.skilled ? `${t('summary.right')}: ${right}/${decisions}` : '', `${t('summary.result')}: ${net}`].filter(Boolean).join('. ');
   }
 
-  /** Górna część paragonu z liczbami. */
+  /** Lewa karta z liczbami. */
   drawHead(s, x, y, clip) {
-    const { session, rows, age, sheet: { w, h } } = this, { net, decisions } = session, cost = Math.round(session.cost), luck = net + cost;
-    const { name } = this.game.seat.ledger, p = letterhead(w, this.list ? Math.max(HEAD + 6, h + 6) : HEAD, name ? t('summary.guest', { name }) : undefined);
+    const { session, rows, age, skilled, name, sheet: { w, h } } = this, { net, decisions, wagered } = session, due = Math.round(session.expected), cost = Math.round(session.cost), luck = net - due;
+    const { name: guest } = this.game.guest.ledger, p = letterhead(w, h + 6, guest ? t('summary.guest', { name: guest }) : undefined);
     const line = (n, ...more) => { if (rows > n) entry(p, 24 + n * 12, ...more); };
     line(0, t('summary.hands'), session.count);
     if (rows > 1) score(p, 9, 35, session);
-    line(2, t('summary.right'), decisions ? `${session.right}/${decisions}` : '-', session.accuracy >= 0.8 ? 'e3' : 'r3');
-    line(3, t('summary.cost'), cost ? signed(-cost) : '0', cost ? 'r3' : 'e3');
+    if (skilled) {
+      line(2, t('summary.right'), decisions ? `${session.right}/${decisions}` : '-', session.accuracy >= 0.8 ? 'e3' : 'r3');
+      line(3, t('summary.cost'), cost ? signed(-cost) : '0', cost ? 'r3' : 'e3');
+    } else {
+      line(2, t('summary.wagered'), money(wagered));
+      line(3, t('summary.edge'), signed(due), due < 0 ? 'r3' : 'n2');
+    }
     line(4, t(luck < 0 ? 'summary.bad' : 'summary.luck'), signed(luck), luck < 0 ? 'r3' : 'e3');
     if (rows > 5) {
       const text = signed(net), ink = net > 0 ? 'e3' : net < 0 ? 'r3' : 'n2';
@@ -124,16 +115,23 @@ export class Summary extends Papers {
       curve(p, session.curve, 9, 106, w - 20, 26, Math.min(1, (age - this.drawn) * 1.6));
     }
     s.shadow(p, x + 3, y + 3, { clip }).blit(p, x, y, { clip });
-    if (this.stamped) this.drawStamp(s, session.grade, x + 118 + Math.round((w - 170) / 2), y + 24, clip);
+    const mid = x + 118 + Math.round((w - 170) / 2);
+    if (this.stamped) { if (skilled) this.drawStamp(s, session.grade, mid, y + 24, clip); else this.drawFate(s, mid, y + 24, clip); }
+  }
+
+  /** Pieczątka ze znakiem stołu i tytułem za szczęście. */
+  drawFate(s, x, y, clip) {
+    const { name, session, age, stamped } = this, since = age - stamped, [ink, soft] = FATES[session.fortune], art = seal(CRESTS[name], ink, soft, crestMark);
+    if (since < 0.07) s.blit(art.scale2x(), x - 26, y - 30, { clip }); else s.blit(art, x, y, { clip });
+    if (since > 0.1) this.caption(s, t(`summary.fate.${session.fortune}`), x + art.w / 2, y + 53, ink, clip);
   }
 
   drawPaper(s, ui, x, y, clip) {
-    const { paper, only, session } = this, { w } = paper;
+    const { paper, only, session, name } = this, { w } = paper;
     s.shadow(paper, x + 3, y + 3, { clip }).blit(paper, x, y, { clip });
     const top = clip[1], bottom = top + clip[3];
     if (y + 6 < top || y + 22 > bottom) return;
-    small7.draw(s, t('summary.you'), x + 9, y + 10, 'n1');
-    small7.draw(s, t('summary.dealer'), x + 19 + Math.floor((w - 60) / 2), y + 10, 'n1');
+    small7.draw(s, find(`games.${name}`), x + 9, y + 10, 'n1');
     if (!session.mistakes.length) return;
     const label = t(only ? 'summary.all' : 'summary.wrong'), bw = small7.measure(label) + 10, box = [Math.round(x + w - bw - 7), Math.round(y + 6), bw, 15], reach = [box[0] - 3, box[1] - 4, bw + 6, 23];
     const state = this.reachable(reach, clip) ? ui.button('only', reach, label, () => { this.only = !this.only; this.write(); this.scroll = Math.min(this.scroll, this.limit); }, { keys: ['b'], slide: true }) : {};

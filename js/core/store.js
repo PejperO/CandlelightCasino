@@ -1,6 +1,6 @@
 /* Zapis w przeglądarce. Bez dostępu do pamięci (tryb prywatny) gra działa, tylko nic nie pamięta. */
 
-const KEY = 'blackjack-save'; // inne gry na tej samej domenie mają swoje klucze
+const KEY = 'casino-save'; // inne gry na tej samej domenie mają swoje klucze
 
 export class Store {
   constructor(storage, key = KEY) {

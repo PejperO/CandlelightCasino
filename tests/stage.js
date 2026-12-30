@@ -6,12 +6,14 @@ import { worth } from '../js/art/chips.js';
 import { dress } from '../js/art/look.js';
 import { Font } from '../js/art/font.js';
 import { Store, memory } from '../js/core/store.js';
+import { stacked as shoe } from '../js/game/baccarat/round.js';
 import { stackedDeck } from '../js/game/deck.js';
-import { ALL, today } from '../js/game/ledger.js';
-import { Seat } from '../js/game/seat.js';
+import { stacked as pack } from '../js/game/holdem/round.js';
+import { House } from '../js/game/house.js';
+import { ALL, GAMES, today } from '../js/game/ledger.js';
 import { Surface } from '../js/gfx/surface.js';
 import { address, fill, find, setLanguage } from '../js/i18n/index.js';
-import { Table } from '../js/scenes/table.js';
+import { SCENES } from '../js/scenes/index.js';
 import { mouse, screenOf } from './devices.js';
 
 // w testach brakujący znak to błąd, a nie znak zapytania na ekranie
@@ -27,56 +29,63 @@ Font.prototype.draw = function (target, text, ...rest) {
   return draw.call(this, target, text, ...rest);
 };
 
+/** Ułożony wynik dla każdej gry: karty słowami, a w ruletce sam numer. */
+export const RIG = { blackjack: (text) => stackedDeck(text), roulette: Number, baccarat: (text) => shoe(text), holdem: (text) => pack(text) };
+
 export class Stage {
-  constructor(device = ['iPhone 14 Safari', 390, 664, 3], { lang = 'pl', ...save } = {}) {
+  constructor(device = ['pełne HD', 1920, 1080, 1], { lang = 'pl', ...save } = {}) {
     setLanguage(lang);
     this.store = new Store(memory());
-    this.store.set({ balance: 1000, bet: 50, ...save });
+    this.store.set({ balance: 1000, met: [...GAMES], ...save });
     this.decks = [];
     this.visited = [];
     this.spots = new Map();
+    this.device = device;
     this.screen = screenOf(device);
     this.surface = new Surface(this.screen.w, this.screen.h);
+    const stage = this;
     this.game = {
-      time: 0, hover: mouse(device), seat: new Seat(this.store),
+      time: 0, hover: mouse(device), house: new House(this.store),
+      get guest() { return this.house.guest; },
+      seat(name, deep) { return this.house.seat(name, deep); },
       shake() {}, buzz() {}, drape() {},
-      go: (name, options) => { this.visited.push([name, options]); },
-      rig: () => { const hand = this.decks.shift(); return hand ? stackedDeck(hand) : undefined; },
+      go(name, options) { stage.visited.push([name, options]); if (stage.whole) stage.show(name, options); },
+      peek(name, options) { return stage.make(name, options); },
+      step(name) { stage.visited.push([name]); stage.scene.leave(); stage.name = name; stage.scene = stage.made[name]; },
+      rig: (name) => { const hand = this.decks.shift(); return hand === undefined ? undefined : RIG[name.replace('deep-', '')](hand); },
     };
+    this.made = {};
     this.ui = {
       button: (id, box, label, action, { off = false, keys = [], href = '' } = {}) => {
+        assert.ok(!this.spots.has(id), `dwa przyciski ${id}`);
         this.spots.set(id, { id, box, label, action, off, keys, href });
-        return { hot: this.hot === id, down: false };
+        return { hot: this.hot === id && !off, down: false };
       },
       announce: (text) => { this.voice = text; },
     };
   }
 
-  /** Stawia scenę na ekranie. */
-  open(Scene, options) {
-    dress(this.game.seat.wardrobe.worn);
-    address(this.game.seat.ledger.name);
-    this.scene = new Scene(this.game);
-    this.scene.resize(this.screen);
-    this.scene.enter(options);
+  make(name, options) {
+    const scene = this.made[name] ||= SCENES[name](this.game);
+    dress(this.game.guest.wardrobe.worn);
+    address(this.game.guest.ledger.name);
+    scene.resize(this.screen);
+    scene.enter(options);
+    return scene;
+  }
+
+  show(name, options) {
+    this.scene?.leave();
+    this.name = name;
+    this.scene = this.make(name, options);
     return this.scene;
   }
 
+  /** Stawia jedną scenę. Przejścia do innych tylko się zapisują w visited. */
+  open(name, options) { this.whole = false; return this.show(name, options); }
+
   /** Cała gra: przejścia między scenami jak za kurtyną, tylko od razu. */
-  start(scenes, name, options) {
-    const made = Object.fromEntries(Object.entries(scenes).map(([key, Scene]) => [key, new Scene(this.game)]));
-    this.game.go = (next, more) => {
-      this.visited.push([next, more]);
-      this.scene?.leave();
-      this.name = next;
-      this.scene = made[next];
-      dress(this.game.seat.wardrobe.worn);
-      address(this.game.seat.ledger.name);
-      this.scene.resize(this.screen);
-      this.scene.enter(more);
-    };
-    this.game.go(name, options);
-  }
+  start(name, options) { this.whole = true; return this.show(name, options); }
 
   resize(device) {
     this.screen = screenOf(device);
@@ -94,7 +103,7 @@ export class Stage {
   }
 
   /** Czy Bolec mówi teraz coś z tego tematu. */
-  says(topic, params) { return find(`say.${topic}`).some((line) => fill(line, { name: this.game.seat.ledger.name, ...params }) === this.scene.joker.text); }
+  says(topic, params) { return find(`say.${topic}`).some((line) => fill(line, { name: this.game.guest.ledger.name, ...params }) === this.scene.joker.text); }
 
   /** Czy ten napis widać teraz na ekranie. */
   shows(text) { this.draw(); return this.written.includes(String(text)); }
@@ -130,24 +139,24 @@ export class Stage {
 
 /* ---------- stół ---------- */
 
-/** Karty leżą, wynik rozliczony, stawka znowu na stole, można rozdawać. */
+/** Karty leżą, wynik rozliczony, stawka znowu na stole, można grać dalej. */
 export const calm = ({ phase, clock, counted, onTable }) => phase === 'bet' && !clock.busy && counted === onTable;
 
-/** Odcisk gry: portfel, talia, ręka, karty na stole i animacje w pół drogi. Taki sam znaczy, że nic się nie ruszyło. */
-export function print({ scene, game: { seat: { store, view, wardrobe, ...seat } } }) {
+/** Odcisk gry: portfel, rozdanie, karty na stole i animacje w pół drogi. Taki sam znaczy, że nic się nie ruszyło. */
+export function print({ scene, game: { guest } }) {
   const cards = scene.piles.map((hand) => [hand.shown, hand.cards.map(({ turn, x, y }) => [turn, x.value, y.value])]);
-  return JSON.stringify([seat, scene.phase, scene.shown, scene.pot, scene.clock.time, scene.clock.jobs.size, cards]);
+  return JSON.stringify([guest.balance, guest.played, guest.tickets, scene.seat.state, scene.phase, scene.shown, scene.pot, scene.clock.time, scene.clock.jobs.size, cards]);
 }
 
 /**
  * Siada do stołu z ułożonymi rozdaniami. O ile w zapisie nie jest inaczej, karta stałego gościa jest już na dziś podbita, a wszystkie
- * odznaki zdobyte i zapłacone, więc portfel zmieniają tylko karty.
+ * odznaki zdobyte i zapłacone, więc portfel zmieniają tylko karty. bet, hints i reszta stanu stołu idą do zapisu tej gry.
  */
-export async function sit(decks = [], { school = false, device, ...save } = {}) {
+export async function sit(game, decks = [], { device, hints = false, bet, table = {}, ...save } = {}) {
   const badges = Object.fromEntries(ALL.map((id) => [id, today()]));
-  const stage = new Stage(device, { met: true, asked: true, ledger: { visit: today(), badges, paid: ALL.length }, ...save });
+  const stage = new Stage(device, { ledger: { visit: today(), badges, paid: ALL.length }, tables: { [game]: { hints, bet, ...table } }, ...save });
   stage.decks.push(...[decks].flat());
-  stage.open(Table, { school });
+  stage.open(game);
   await stage.run(0.6);
   return stage;
 }
@@ -161,11 +170,12 @@ export async function play(stage, ...ids) {
 
 /** Po każdym rozdaniu licznik, stół i portfel muszą mówić to samo. */
 export function tidy(stage, note = '') {
-  const { scene, game: { seat } } = stage;
-  assert.equal(scene.shown, seat.balance, `${note}: licznik pokazuje ${scene.shown}, a w portfelu jest ${seat.balance}`);
+  const { scene, game: { guest } } = stage, { seat } = scene;
+  assert.equal(scene.shown, guest.balance, `${note}: licznik pokazuje ${scene.shown}, a w portfelu jest ${guest.balance}`);
+  assert.equal(scene.flying.size + scene.chips.size, 0, `${note}: coś jeszcze leci`);
+  if (seat.bet === undefined) return;
   // na stole leży już stawka na następne rozdanie, a gdy nie ma za co grać, to nic
   const next = seat.broke ? 0 : seat.bet;
   assert.equal(worth(scene.heap), next, `${note}: stosik`);
   assert.ok(!next || stage.shows(next), `${note}: na stole nie widać stawki ${next}`);
-  assert.equal(scene.flying.size + scene.chips.size, 0, `${note}: coś jeszcze leci`);
 }

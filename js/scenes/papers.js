@@ -1,12 +1,12 @@
 /*
- * Papiery na ścianie: wspólna scena podsumowania i teczki. W pionie to jedna karta na całą wysokość, w poziomie dwie obok siebie,
- * z których przewija się prawa. Bolec siedzi w rogu i schodzi z drogi, gdy ktoś zaczyna czytać.
+ * Papiery na ścianie: wspólna scena podsumowania i teczki. Dwie karty obok siebie, z których przewija się prawa. Bolec siedzi w rogu i schodzi z drogi, gdy ktoś zaczyna czytać.
  */
 import { JokerActor } from '../actors/joker.js';
 import { royal10, small7 } from '../art/font.js';
 import { Particles } from '../art/fx.js';
 import { stamp } from '../art/receipt.js';
-import { illuminate, panel, wainscot, wallpaper } from '../art/room.js';
+import { stones } from '../art/castle.js';
+import { illuminate, panel, wainscot } from '../art/room.js';
 import { button, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Clock } from '../core/anim.js';
@@ -18,15 +18,15 @@ import { corner } from './corner.js';
 const INKS = { S: ['g1', 'g2'], A: ['e3', 'e4'], B: ['e3', 'e4'], C: ['b3', 'b4'], D: ['r3', 'r4'], E: ['r3', 'r4'], '?': ['n3', 'n4'] };
 
 /**
- * Scena, która po tym dziedziczy, podaje: title, spoken, buttons (na dole), head (wysokość górnej części z liczbami), write(),
- * które maluje this.paper, czyli część do przewijania, oraz drawHead i drawPaper. explain(co) odpowiada na stuknięcie
+ * Scena, która po tym dziedziczy, podaje: title, spoken, buttons (na dole), write(), które maluje this.paper, czyli część
+ * do przewijania, oraz drawHead (lewa karta z liczbami) i drawPaper. explain(co) odpowiada na stuknięcie
  * w miejsce, które rozpoznało what(x, y).
  */
 export class Papers {
   constructor(game) {
     this.game = game;
     this.clock = new Clock();
-    this.joker = new JokerActor();
+    this.joker = new JokerActor({ tilt: -7 });
     this.fx = new Particles();
     this.speed = 0;
     this.held = null;
@@ -46,33 +46,24 @@ export class Papers {
   leave() { this.clock.clear(); this.joker.hush(); }
 
   resize(screen) {
-    const { w, h, portrait, safe } = this.screen = screen, s = new Surface(w, h);
-    this.portrait = portrait;
+    const { w, h, safe } = this.screen = screen, s = new Surface(w, h);
     this.floor = Math.round(safe.bottom * 0.6);
     this.panelY = h - 48 - this.floor;
-    wallpaper(s, 0, 0, w, h);
+    stones(s, 0, 0, w, h, { seed: 31, tone: 3, block: [27, 14] });
     wainscot(s, 0, this.panelY - 40, w, 60);
-    const left = safe.left + 6, top = safe.top + 27;
-    if (portrait) {
-      const width = Math.min(w - 12, 240);
-      this.sheet = { x: Math.round((w - width) / 2), y: top, w: width, h: this.panelY - top };
-      this.list = null;
-    } else {
-      const width = Math.min(200, Math.floor((w - 24 - safe.left - safe.right) / 2)), gap = 10, x = Math.round((w - width * 2 - gap) / 2);
-      this.sheet = { x, y: top - 4, w: width, h: this.panelY - top + 4 };
-      this.list = { x: x + width + gap, y: top - 4, w: width, h: this.panelY - top + 4 };
-    }
+    const left = safe.left + 6, top = safe.top + 23, width = Math.min(200, Math.floor((w - 24 - safe.left - safe.right) / 2)), gap = 10, x = Math.round((w - width * 2 - gap) / 2);
+    this.sheet = { x, y: top, w: width, h: this.panelY - top };
+    this.list = { x: x + width + gap, y: top, w: width, h: this.panelY - top };
     const lights = [{ x: w / 2, y: h * 0.42, rx: w * 0.75, ry: h * 0.55, power: 0.62 }, { x: left + 14, y: safe.top + 10, rx: 80, ry: 70, power: 0.6 }];
     this.back = panel(illuminate(s, lights, { ambient: 0.2, clip: [0, 0, w, this.panelY] }), this.panelY, h - this.panelY);
     this.board = this.back.crop(0, this.panelY - 4, w, h - this.panelY + 4);
     this.at = {
-      // w poziomie Bolec stoi w rogu przed panelem, cały na ekranie
-      joker: portrait ? [25, this.panelY - 27] : [w - safe.right - 47, h - this.floor - 30], from: portrait ? [-76, 14] : [90, 30],
-      bubble: portrait ? { x: 78, bottom: this.panelY - 4, width: Math.min(120, w - 102), tail: 'left' } : { x: w - safe.right - 210, bottom: this.panelY + 6, width: 104, tail: 'right' },
-      mid: portrait ? Math.round(w / 2) : Math.round((w - safe.right - 84 + safe.left) / 2),
+      // Bolec stoi w rogu przed panelem, cały na ekranie
+      joker: [w - safe.right - 47, h - this.floor - 30], from: [90, 30],
+      bubble: { x: w - safe.right - 210, bottom: this.panelY + 6, width: 104, tail: 'right' },
+      mid: Math.round((w - safe.right - 84 + safe.left) / 2),
       icons: [w - 4 - safe.right, safe.top + 4], title: [left, safe.top + 8],
     };
-    this.joker.tilt = portrait ? 7 : -7;
     this.joker.setWidth(this.at.bubble.width);
     if (!this.laid) return;
     this.write();
@@ -82,10 +73,7 @@ export class Papers {
   /* ---------- przewijanie ---------- */
 
   /** Ile da się przewinąć. */
-  get limit() {
-    const long = this.list ? this.paper.h - this.list.h : this.head + this.paper.h - this.sheet.h;
-    return Math.max(0, long + 4);
-  }
+  get limit() { return Math.max(0, this.paper.h - this.list.h + 4); }
 
   move(to) {
     const next = Math.max(0, Math.min(this.limit, to));
@@ -97,8 +85,8 @@ export class Papers {
 
   /** Czy Bolec siedzi na tekście. */
   get covers() {
-    const { sheet, list, head, paper, scroll, at: { joker: [, y] } } = this, top = list ? list.y : sheet.y + head;
-    return top + paper.h - 14 - scroll > y - 44;
+    const { list, paper, scroll, at: { joker: [, y] } } = this;
+    return list.y + paper.h - 14 - scroll > y - 44;
   }
 
   what() { return null; }
@@ -148,23 +136,16 @@ export class Papers {
     const { at, sheet, list, panelY, title } = this, { w } = s;
     s.px.set(this.back.px);
     const rise = Math.max(0, 1 - this.age * 2.4) ** 2 * sheet.h, y = sheet.y + rise; // papier wysuwa się od dołu
-    if (list) {
-      this.drawHead(s, sheet.x, y, [0, sheet.y, w, sheet.h], ui);
-      this.drawPaper(s, ui, list.x, y - this.scroll, [0, list.y, w, list.h]);
-    } else {
-      const clip = [0, sheet.y, w, sheet.h];
-      this.drawPaper(s, ui, sheet.x, y - this.scroll + this.head, clip);
-      this.drawHead(s, sheet.x, y - this.scroll, clip, ui);
-    }
+    this.drawHead(s, sheet.x, y, [0, sheet.y, w, sheet.h], ui);
+    this.drawPaper(s, ui, list.x, y - this.scroll, [0, list.y, w, list.h]);
     this.fx.draw(s);
     s.blit(this.board, 0, panelY - 4);
     royal10.draw(s, title, at.title[0], at.title[1] + 1, 'n0');
     royal10.draw(s, title, at.title[0], at.title[1], 'g4');
     this.arrow(s, ui);
     corner(s, ui, this.game, at.icons, this.icons);
-    if (this.portrait) this.bolec(s, panelY);
     this.drawButtons(s, ui);
-    if (!this.portrait) this.bolec(s, s.h);
+    this.bolec(s);
     ui.announce(this.spoken);
   }
 
@@ -174,9 +155,9 @@ export class Papers {
   /** Dodatkowe ikony w rogu, obok dźwięku. */
   get icons() { return {}; }
 
-  bolec(s, floor) {
+  bolec(s) {
     const { at } = this;
-    this.joker.draw(s, ...at.joker, at.from, { clip: [0, 0, s.w, floor] });
+    this.joker.draw(s, ...at.joker, at.from, { clip: [0, 0, s.w, s.h] });
     this.joker.drawSpeech(s, at.bubble, at.joker[1] + 10);
   }
 
@@ -193,16 +174,20 @@ export class Papers {
 
   /** Pieczątka z oceną spada na papier, a pod nią nazwa oceny, po słowie w wierszu. Bez oceny gracz jest świeżakiem. */
   drawStamp(s, grade, x, y, clip) {
-    const since = this.age - this.stamped, letter = grade || '?', [ink, soft] = INKS[letter], art = stamp(letter, ink, soft), [, top, , height] = clip;
+    const since = this.age - this.stamped, letter = grade || '?', [ink, soft] = INKS[letter], art = stamp(letter, ink, soft);
     if (since < 0.07) s.blit(art.scale2x(), x - 26, y - 30, { clip }); else s.blit(art, x, y, { clip });
-    if (since > 0.1) find(`summary.ranks.${grade || 'none'}`).split(' ').forEach((word, i) => { const at = y + 53 + i * 9; if (at >= top && at + 7 <= top + height) small7.center(s, word, x + art.w / 2, at, ink); });
+    if (since > 0.1) this.caption(s, find(`summary.ranks.${grade || 'none'}`), x + art.w / 2, y + 53, ink, clip);
+  }
+
+  /** Podpis pod pieczątką, po słowie w wierszu. */
+  caption(s, text, x, y, ink, [, top, , height]) {
+    text.split(' ').forEach((word, i) => { const at = y + i * 9; if (at >= top && at + 7 <= top + height) small7.center(s, word, x, at, ink); });
   }
 
   /** Miejsce na strzałkę, gdy niżej jest coś jeszcze. */
   get below() {
     if (!this.ready || this.limit - this.scroll < 12 || this.joker.speech) return null;
-    const box = this.list || this.sheet;
-    return [Math.round(this.list ? box.x + box.w / 2 - 10 : box.x + box.w - 23), this.panelY - 28, 20, 22];
+    return [Math.round(this.list.x + this.list.w / 2 - 10), this.panelY - 28, 20, 22];
   }
 
   arrow(s, ui) {

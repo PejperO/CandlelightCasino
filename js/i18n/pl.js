@@ -1,18 +1,12 @@
 /* Polskie teksty. *Gwiazdki* wyróżniają słowa w dymku. Formy bez rodzaju: nie wiemy, kto gra. */
 export const pl = {
   ui: {
-    title: 'BlackJack | PejperO',
-    enter: 'dotknij, żeby wejść',
-    presents: 'przedstawia',
-    ready: '{name}, stolik czeka',
     deal: 'ROZDAJ',
     dealLabel: 'Rozdaj za {bet}',
     chip: 'Dołóż {value}',
     clear: 'Stawka od nowa: {min}',
     sum: 'PODSUMUJ',
     sumLabel: 'Podsumuj grę',
-    menu: 'MENU',
-    menuLabel: 'Wróć do menu',
     more: 'GRAJ DALEJ',
     soundOn: 'Dźwięk włączony. Wycisz wszystko',
     soundOff: 'Dźwięk wyłączony. Włącz',
@@ -38,15 +32,10 @@ export const pl = {
   banner: {
     natural: ['BLACK', 'JACK!'], win: ['WYGRANA!'], push: ['REMIS'], lose: ['KASYNO', 'GÓRĄ'], bust: ['ZA DUŻO!'],
     house: ['BLACKJACK', 'KRUPIERA'], double: ['PODWÓJNIE!'], houseBust: ['KRUPIER', 'ZA DUŻO!'], even: ['NA ZERO'],
-    goal: ['21'], done: ['GOTOWE!'], cellar: ['WYSOKIE', 'STAWKI'],
-  },
-  menu: {
-    wild: [['GRAJ NA ŻYWIOŁ'], 'czysta gra, zero litości'],
-    school: [['SZKÓŁKA'], 'procenty i Bolec na karku'],
-    lesson: [['CO TO WGL JEST BJ?', 'CO TO WGL BJ?', 'CO TO BJ?'], 'szybki kurs od zera'],
+    goal: ['21'], done: ['GOTOWE!'], 
   },
   units: { point: ',', steps: ['M', 'MLD', 'BLN'] },
-  hello: { title: 'RECEPCJA', head: 'CZEŚĆ', sub: 'mam na imię', done: 'GOTOWE', skip: 'BEZ IMIENIA', erase: 'Skasuj literę', back: 'Wróć do teczki bez zmian' },
+  hello: { title: 'RECEPCJA', head: 'CZEŚĆ', sub: 'mam na imię', done: 'GOTOWE', skip: 'BEZ IMIENIA', erase: 'Skasuj literę', back: 'Wróć do księgi bez zmian' },
   cellar: {
     title: 'SKARBIEC', from: 'stawki od {min}', free: 'bez górnej granicy', all: 'WSZYSTKO', allLabel: 'Postaw wszystko: {sum}',
     // krupier nigdy nie mówi więcej niż jedno słowo
@@ -431,16 +420,6 @@ export const pl = {
     ],
     // po dłuższym siedzeniu, bez zatrzymywania gry
     session: {
-      long: [
-        '*{n} rąk!* A miało być pięć minut.', '{n} rąk za nami. *Kawa wystygła.*', 'To już {n}. *Kolejka ruszyła? Sprawdź.*',
-        '*{n}* rąk. Krupier zna cię już po kliknięciu.',
-        '{n} rąk, {name}. *Kot już cię poznaje.*',
-      ],
-      longer: [
-        '*{n} rąk.* Woda, okno, rozprostować nogi.', '{n} rąk! *Kot przypomina o mruganiu.*', '{n}. Stół nie ucieknie, *obiad może*.',
-        'Po {n} rękach *przerwa to dobry ruch*.',
-        '{name}, *{n} rąk*. Woda, okno i wracasz.',
-      ],
     },
     bets: {
       max: [
@@ -520,7 +499,7 @@ export const pl = {
     cat: [
       'Talia lubi cię *bardziej niż krupier*.', 'Nie rozpieszczaj jej. *Ona tu pracuje.*', 'Talia. Od talii kart. *Sam wymyśliłem.*',
       'Mruczy. *To na szczęście. Chyba.*', 'Kot tasuje, my gramy. *Uczciwy podział.*', 'Talia śpi *19 godzin*. Przez resztę tasuje.',
-      'Ma swoją teczkę. *Same skreślone myszy.*', 'Głaskanie *nie zmienia szans*. Sprawdzałem.', 'Raz zasnęła na asie. *Nikt jej nie budził.*',
+      'Ma swoją stronę w księdze. *Same skreślone myszy.*', 'Głaskanie *nie zmienia szans*. Sprawdzałem.', 'Raz zasnęła na asie. *Nikt jej nie budził.*',
       'Kartami się dzieli. *Miską nigdy.*', 'Ogon w lewo znaczy *nic*. W prawo też.',
       '{name}, masz sierść na rękawie. *Pamiątka.*', '{name}, ona udaje, że śpi. *Podsłuchuje.*',
     ],
@@ -536,7 +515,6 @@ export const pl = {
       '{name}, *nie dmuchaj*. To królewskie świece.',
     ],
     welcome: {
-      first: ['Siadaj wygodnie. Klikaj *ROZDAJ*, a ja podpowiem.', '{name}, siadaj. *ROZDAJ*, a ja podpowiem.'],
       any: [
         'Postaw coś i *ROZDAJ*. Będę patrzył ci na ręce.', 'Znowu ty! Krupier się ucieszył. *Po swojemu.*', 'Stawka, *ROZDAJ*, reszta to matma.',
         'Bolec na posterunku. *Rozdawaj!*', 'Dziś uczymy się *wygrywać mądrze*.', 'Krzesło jeszcze ciepłe. *Siadaj.*', 'Kolejka? Autobus? Nuda? *Dobry adres.*',
@@ -586,7 +564,7 @@ export const pl = {
     wild: {
       lose: [
         'Wpadam tylko powiedzieć: *zbambusione*.', 'Nie mogłem na to patrzeć. Tu się gra *{best}*.', 'Psst. Następnym razem *{best}*.',
-        'Krupier postawi ci pomnik. *Z twoich monet.*', 'Ten ruch było słychać *zza kotary*.', 'Szkółka jest *piętro niżej*.', 'Matma płacze. *Ja prawie.*',
+        'Krupier postawi ci pomnik. *Z twoich monet.*', 'Ten ruch było słychać *zza filaru*.', 'Mówiłem? *Czapka w rogu* włącza podpowiedzi.', 'Matma płacze. *Ja prawie.*',
         'Przerywam przerwę: tu gra się *{best}*.', 'Miałem wolne. *Ale to trzeba skomentować.*', 'Kotara się *zatrzęsła*. To ja, ze śmiechu.',
         'Kasyno pyta o *twój grafik*.', 'Na żywioł, tak. *Ale bez przesady.*', 'Bardzo odważnie. *Bardzo drogo.*',
         '{name}, wychodzę na chwilę *i takie rzeczy?*', 'Zza kotary mówię, {name}: *{best}*.', '{name}, *zbambusione*. I to na żywo.',
@@ -606,12 +584,12 @@ export const pl = {
       ],
       natural: [
         '*BLACKJACK!* Wpadłem tylko poklaskać.', 'Słyszałem okrzyk. *To był mój.*', '*BLACKJACK!* Dzwonki same zadzwoniły.', 'Wpadłem na oklaski. *Klap, klap.*',
-        '21 od ręki. *Wracam za kotarę.*', 'Raz na 21 rąk. *Akurat musiałem to zobaczyć.*',
+        '21 od ręki. *Wracam za filar.*', 'Raz na 21 rąk. *Akurat musiałem to zobaczyć.*',
         '*BLACKJACK*, {name}! Daj autograf.',
       ],
       streak: [
         '{streak} z rzędu! *Musiałem to zobaczyć.*', 'Co tu się *wyprawia?!* {streak} z rzędu!', '*{streak} z rzędu!* Kasyno gasi światło.',
-        'Liczyłem zza kotary: *{streak}*. Szok.', '{streak} z rzędu? *Zostaw coś innym.*',
+        'Liczyłem zza filaru: *{streak}*. Szok.', '{streak} z rzędu? *Zostaw coś innym.*',
         '{streak} z rzędu, {name}! *Zwołuję świadków.*',
       ],
       slump: [
@@ -620,7 +598,7 @@ export const pl = {
         '{name}, {streak} w plecy. *Przyszedłem przytulić.*',
       ],
       big: [
-        '*+{net}?!* Dla tego wyszedłem zza kotary.', '*+{net}!* Pożyczysz?', '*+{net}!* Krupier prosi o przerwę.', 'Słyszałem brzęk. *+{net}*, tak?',
+        '*+{net}?!* Dla tego wyszedłem zza filaru.', '*+{net}!* Pożyczysz?', '*+{net}!* Krupier prosi o przerwę.', 'Słyszałem brzęk. *+{net}*, tak?',
         '*+{net}!* Mój sklepik już się cieszy.', '*+{net}!* Kot zamówił łososia.',
         '*+{net}*, {name}?! Aż mi dzwonek odpadł.',
       ],
@@ -703,28 +681,9 @@ export const pl = {
         '{name}, komplet! *+{total}* i zdrapka.',
       ],
     },
-    menu: {
-      first: ['No to wchodzimy! Na co masz *ochotę?*', '{name}, wchodzimy! Na co masz *ochotę?*'],
-      dark: [
-        'Ciemno. *Idę po zapałki.*', 'Kto zgasił? *Dobra, szukam zapałek.*', 'Nic nie widzę. *Nie ruszaj się, zaraz wrócę.*',
-        '{name}? *Nic nie widzę.* Idę po zapałki.',
-      ],
+    hall: {
       light: [
         'Wracam! *Coś mnie ominęło?*', 'O, jaśniej. *Zapałek i tak nie było.*', 'Jest światło! *To na czym stanęło?*', '{name}, *już widać!* Na czym stanęło?',
-      ],
-      any: [
-        'Siema! To na co masz *ochotę?*', 'O, znajoma twarz! *Co dziś gramy?*', 'Wchodź, wchodź. *Stół już nagrzany.*',
-        'Krupier o ciebie pytał. *Znaczy, spojrzał.*', 'Scrollowanie poczeka. *Siadaj.*', 'Pięć minut? *Jasne. Wszyscy tak mówią.*',
-        'Kot tasuje, świece płoną. *Gramy?*', 'Kolejka stoi? *My siedzimy.*', 'Karty gotowe, *krupier jak zwykle*.', 'Wybierz kafelek. *Ja wybiorę minę.*',
-        'Internet poczeka. *As nie będzie.*', 'Jedna ręka? *Nikt nigdy nie zagrał jednej.*', 'Palec i tak się nudzi. *Zatrudnijmy go.*',
-        'Czuję dziś *dobre karty*. Wczoraj też czułem.', 'Tu nie ma reklam. *Są tylko moje żarty.*', 'Wstęp wolny. *Z wyjściem trudniej.*', 'Nowa fryzura. *Ani słowa.*', 'Sześć talii w szuflerze. *Licz na szczęście, nie karty.*',
-        'Siema, {name}! *Co dziś gramy?*', 'O, {name}! *Krupier się wyprostował.*', '{name}, stół *pytał o ciebie*.', 'Krzesło wolne, {name}. *Twoje.*',
-        '{name}! *Kot podniósł ucho.*',
-      ],
-      night: [
-        'Nie śpisz? *My też nie.*', 'O tej porze karty *szepczą*.', 'Po północy stół jest *najcichszy*.', 'Cały dom śpi, *a stół nie*.',
-        'Nocna zmiana *melduje gotowość*.', 'Ciemno? *My mamy świece.*', 'Wyspać się można *jutro*.',
-        '{name}, *poduszka poczeka*.', 'Noc, świece i {name}. *Klimat jest.*',
       ],
       morning: [
         'Dzień dobry! *Kawa, as i można żyć.*', 'O tej porze krupier *ziewa*. Po swojemu.', 'Autobus spóźniony? *Stół punktualny.*',
@@ -776,27 +735,7 @@ export const pl = {
         'Spokojnie, *Bolec ma zdrapki*.',
         '{name}, *odkujemy się*. Siadaj.',
       ],
-      resume: [
-        'Przerwana ręka *dalej leży na stole*.', 'Krupier czeka na *twój ruch*. Od dawna.', 'Karty leżą, jak leżały. *Twój ruch.*',
-        'Na stole coś *stygnie*. Twoja ręka.',
-        '{name}, *twój ruch*. Krupier ziewa.',
-      ],
-      poke: [
-        'Nie ja, *kafelki!*', '*Łaskocze!*', 'Wybierz coś, *zanim zasnę*.', 'Trzy kafelki. *Dasz radę.*', 'Ja jestem *od gadania*. Klika się kafelki.',
-        'Jeszcze raz, *a zmienię ci język*.', 'Au! *To była ręka do kart.*', 'Nie macaj, *graj*.',
-        '{name}, *kafelki są niżej*.', '{name}, *łapy!* Mam łaskotki.',
-      ],
       english: ['Hej, wracamy do *polskiego*. Uff.', '{name}, wracamy do *polskiego*.'],
-      badge: [
-        'W teczce masz *nową odznakę*. Zajrzyj do rogu.', 'Coś ci wpadło *do teczki*. Lewy górny róg.', 'Teczka ci *spuchła*. Nowa odznaka!',
-        'Coś błyszczy w teczce. *Sprawdź, nie kłamię.*',
-        '{name}, coś *błyszczy* w teczce.',
-      ],
-      shop: [
-        'Mam *sklepik*. Wejście w rogu, nic nie wciskam.', 'Monety palą w kieszeń? *Sklepik otwarty.*', 'Kotka chce *nowe futro*. Ja tylko przekazuję.',
-        'W sklepiku jest coś *na twoją kieszeń*.', 'Mam coś *ładnego i niepotrzebnego*. W sklepiku.', 'W sklepiku promocja: *nic nie potaniało*.',
-        '{name}, *sklepik* otwarty. Tylko zerknij.',
-      ],
     },
     /** Sklepik. Kwestie o rzeczach mają te same klucze co półki w game/wardrobe.js. */
     shop: {
@@ -836,7 +775,7 @@ export const pl = {
       suit: {
         classic: ['Ja, *wersja oryginalna*. Bestseller.', 'Klasyk, {name}. *Dobrego się nie poprawia.*'],
         forest: ['Leśnik. *Pasuje mi do sukna.*', 'Leśnik, {name}. *Dzwonki leśne, a jakże.*'],
-        ember: ['Płomień. *Gorąco tu, czy to ja?*', 'Płomień, {name}. *Gaśnica stoi za kotarą.*'],
+        ember: ['Płomień. *Gorąco tu, czy to ja?*', 'Płomień, {name}. *Gaśnica stoi za filarem.*'],
         royal: ['Magnat. *Proszę mówić: panie prezesie.*', 'Magnat, {name}. *Od teraz droższe żarty.*'],
         domino: ['Domino. *Elegancja, której nie rozumiem.*', 'Domino, {name}. *Tylko mnie nie popychaj.*'],
       },
@@ -854,9 +793,9 @@ export const pl = {
     },
     folder: {
       hello: [
-        'Kasyno prowadzi teczkę na każdego. *Ta jest twoja.*', 'Wszystko zapisane. *Nawet to, co wolisz zapomnieć.*',
+        'Zamek prowadzi księgę o każdym. *Ta strona jest twoja.*', 'Wszystko zapisane. *Nawet to, co wolisz zapomnieć.*',
         'Stuknij w odznakę, *to powiem, za co jest*.', 'Liczby nie kłamią. *Ja czasem, dla efektu.*', 'Twoja historia. *Bez cenzury.*',
-        'Teczka: *{name}*. Ściśle tajne.', '{name}, *tu jest cała prawda*. No, prawie.',
+        'Strona: *{name}*. Ściśle tajne.', '{name}, *tu jest cała prawda*. No, prawie.',
       ],
       fresh: [
         'Nowa odznaka! *Błyszczy, aż miło.*', 'Doszło coś nowego. *Patrz, gdzie iskrzy.*', 'Świeża odznaka! *Jeszcze ciepła.*',
@@ -869,10 +808,6 @@ export const pl = {
       sure: ['Monety, odznaki, *wszystko zniknie*. Na pewno?', '{name}, *imię też przepadnie*. Na pewno?'],
     },
     summary: {
-      short: [
-        'Mało rąk na ocenę, *ale styl już widać*.', 'Tylko tyle? *Dopiero się rozkręcałem.*', 'Za krótko, żeby cię *obgadać*.',
-        '{name}, za mało rąk, *żeby plotkować*.',
-      ],
       topWin: [
         'Bezbłędnie i z zyskiem. *Kasyno prosi o litość.*', 'Gra jak z książki, *monety jak z bajki*.', 'Nie mam się *do czego przyczepić*. Skandal.',
         '{name}, *bez jednej skazy*. I z zyskiem!',
@@ -892,28 +827,15 @@ export const pl = {
       midWin: [
         'Na plus, choć matma *kręci nosem*.', 'Zysk jest, *ale trochę z łaski kart*.', 'Wyszło. *Nie pytaj jak.*', '{name}, *zysk jest*. O stylu porozmawiamy.',
       ],
-      midLose: [
-        'Trochę błędów, trochę pecha. *Szkółka zaprasza.*', 'Bywa. *Zerknij na czerwone ręce.*', 'Połowa dobrze. *Zgadnij, która.*',
-        '{name}, *zerknij na błędy*. Nie gryzą.',
-      ],
       badWin: [
         'Na plusie? Przy takiej grze? *Kup los na loterii.*', 'Szczęście odwaliło *całą robotę*.', 'Matma zemdlała, *portfel tańczy*.',
         '{name}, *jak?!* Tabela żąda wyjaśnień.',
-      ],
-      badLose: [
-        'Kasyno nazwie *krzesło* twoim imieniem. Szkółka czeka.', 'Bolec to widział. *Bolec pomoże.* Szkółka!',
-        'Krupier prosi, *żeby nic nie zmieniać*. To zły znak.',
-        '{name}, *Szkółka*. Dziś. Bez dyskusji.',
       ],
       explain: {
         cost: [
           '*Cena błędów:* tyle średnio kosztują złe ruchy.', 'Każdy zły ruch ma cenę. *Tu jest rachunek.*', '{name}, to *cena błędów*. Im mniej, tym lepiej.',
         ],
         luck: ['*Szczęście* i pech to reszta. Karty, nie ty.', 'Tego się *nie wyćwiczy*. To tylko karty.', '{name}, na to *nikt nie ma wpływu*. Nawet kot.'],
-        rest: [
-          'Przy grze bez błędów wychodzi się tu *na zero*.', 'Liczy się ruch, *nie wynik*. Karty nie słuchają.', 'Stuknij w liczbę, *to ją wyjaśnię*.',
-          '{name}, *patrz na ruchy*, nie na wynik.',
-        ],
       },
     },
     // premia za odznaki, które stół ogłasza hurtem
@@ -935,10 +857,10 @@ export const pl = {
     },
   },
   summary: {
-    title: 'PODSUMOWANIE', guest: '{name} w PejperO CASINO',
+    title: 'PODSUMOWANIE',
     ranks: { S: 'MISTRZ STRATEGII', A: 'REKIN STOŁU', B: 'STARY WYJADACZ', C: 'KUMATY GRACZ', D: 'TURYSTA', E: 'CZYSTY BAMBUS', none: 'ŚWIEŻAK' },
     hands: 'rozdania', right: 'dobre ruchy', result: 'wynik', cost: 'cena błędów', luck: 'szczęście', bad: 'pech',
-    you: 'TY', dealer: 'KRUPIER', all: 'wszystkie', wrong: 'z błędem', none: 'Ani jednego błędu. Szacun!',
+    all: 'wszystkie', wrong: 'z błędem', none: 'Ani jednego błędu. Szacun!',
     better: '{move} na {sum}, lepiej {best}', insurance: 'Ubezpieczenie się nie opłaca',
     scroll: 'przewiń',
   },
@@ -956,26 +878,16 @@ export const pl = {
     },
   },
   folder: {
-    title: 'TWOJA TECZKA', openLabel: 'Twoja teczka: odznaki, liczby i zasady', lockedLabel: 'Jeszcze nie zdobyta',
+    openLabel: 'Księga gości: odznaki i liczby', lockedLabel: 'Jeszcze nie zdobyta',
     naturals: 'blackjacki', best: 'największy zysk', streak: 'najdłuższa passa', net: 'BILANS', now: 'dziś',
     nameless: 'bez imienia', nameLabel: 'Zmień imię',
     badges: 'ODZNAKI', earned: 'NOWA ODZNAKA', secret: ['???', 'Sekret. Tyle wolno powiedzieć.'],
     premium: 'Każda daje {sum} monet i o {extra}% większe zdrapki za rozdania. Teraz: +{now}%.',
     homework: 'DO POĆWICZENIA', spot: '{you} przeciw {up}:', drill: 'Dwa dobre ruchy w tej samej sytuacji skreślają pole z listy.',
     clean: 'Pusto. Żadnych błędów do poprawki!', unknown: 'Błędy z gry trafią tutaj, żeby było wiadomo, co ćwiczyć.',
-    fair: 'CZY KASYNO OSZUKUJE?', was: 'było', due: 'powinno', mine: 'twoje BJ', house: 'BJ krupiera', broken: 'krupier: za dużo', landed: 'udane STAND',
-    few: 'Policzymy po {n} rozdaniach, jeszcze {left}.', calm: 'Wszystko w normie. Różnice robi przypadek.', odd: 'Mocno odstaje, ale to nadal przypadek. Taki trafia się raz na sto teczek.',
-    why: 'Karty przed każdym rozdaniem tasuje generator, którego przeglądarki używają do szyfrów.',
-    rules: 'ZASADY STOŁU',
-    table: [
-      'Sześć talii, tasowanych przed każdym rozdaniem. Liczenie kart nic tu nie da.', 'Krupier dobiera do 17 i staje na każdym 17.', 'Blackjack płaci 3 do 2, a remis oddaje stawkę.',
-      'DOUBLE na dowolnych dwóch kartach, także po SPLIT.', 'SPLIT najwyżej do czterech rąk. Rozdzielone asy dostają po jednej karcie.', 'Ubezpieczenie kosztuje pół stawki. Surrendera nie ma, bo jest dla słabych.',
-    ],
+    fair: 'CZY KASYNO OSZUKUJE?', was: 'było', due: 'powinno', mine: 'twoje BJ', house: 'BJ krupiera', broken: 'krupier: za dużo',
+    few: 'Policzymy po {n} rozdaniach, jeszcze {left}.', calm: 'Wszystko w normie. Różnice robi przypadek.', odd: 'Mocno odstaje, ale to nadal przypadek. Taki trafia się raz na stu gości.',
     about: 'O GRZE',
-    facts: [
-      'Monety są na niby. Nie da się ich kupić ani wypłacić, a u Bolca wydaje się je tylko na ozdoby. Szans nie zmieniają.', 'Bez reklam, kont i ciasteczek. Gra niczego nie wysyła, a zapis leży tylko w tej przeglądarce.',
-      'Zasady i szanse są jak w prawdziwym kasynie, więc na dłuższą metę zarabia stół. Dlatego gramy tu tylko dla zabawy.',
-    ],
     contact: 'NAPISZ DO AUTORA', reset: 'ZACZNIJ OD ZERA', sure: 'SKASOWAĆ WSZYSTKO?', version: 'wersja {version}',
   },
   /** [nazwa, za co] */
@@ -994,19 +906,16 @@ export const pl = {
     miracle: ['CUD', 'Wygrana, na którą było mniej niż {n}% szans.'],
     book: ['KSIĄŻKOWO', '{n} dobrych ruchów z rzędu, bez jednego błędu.'],
     top: ['NAJWYŻSZA NOTA', 'Ocena S po {n} rozdaniach albo więcej, za jednym razem.'],
-    flawless: ['BEZ PUDŁA', '{n} dobrych ruchów z rzędu. Bolec liczył dwa razy.'],
     finger: ['PALEC BOLCA', 'Za ruch, na który Bolcowi zabrakło słów.'],
     comeback: ['FENIKS', 'Od pustej kieszeni do {n} monet.'],
-    quad: ['NA CZTERY RĘCE', 'SPLIT aż do {n} rąk naraz. Więcej nie wolno.'],
     guest: ['STAŁY GOŚĆ', 'Pełna karta: {n} dni z nami, nie muszą być z rzędu.'],
     regular: ['SETKA', '{n} rozdań. Krzesło zna już twój kształt.'],
     thousand: ['TYSIĄC I JEDNA RĘKA', '{n} rozdań. Jak w baśni, tylko z krupierem.'],
     rich: ['GRUBA RYBA', '{n} monet w portfelu. Krupier się kłania.'],
     collector: ['CAŁA SZAFA', 'Wykupiony cały sklepik. Bolec poleciał na urlop.'],
-    cellar: ['SKARBIEC', 'Są drzwi, których nie ma. Nikomu ani słowa.'],
   },
   sheet: {
-    title: 'ŚCIĄGA', openLabel: 'Ściąga: co kiedy zagrać', closeLabel: 'Schowaj ściągę i wróć do gry', back: 'WRACAM DO GRY',
+    title: 'ŚCIĄGA', closeLabel: 'Schowaj ściągę i wróć do gry', back: 'WRACAM DO GRY',
     hard: 'SUMA', soft: 'Z ASEM', pair: 'PARA',
     cell: 'Masz {you}, krupier {up}: {move}', here: 'To twoja ręka na stole.', or: 'Nie da się podwoić? Wtedy {move}.',
     how: 'Wiersz to ty, kolumna to krupier.', strip: 'Nie da się podwoić? Graj kolor paska.',

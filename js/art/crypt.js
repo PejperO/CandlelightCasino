@@ -1,6 +1,7 @@
 /* Drugi stół: mur, skarby za plecami krupiera, czarne sukno i to, co pilnuje drzwi. */
 import { remap } from '../gfx/palette.js';
 import { Surface, dither } from '../gfx/surface.js';
+import { stones } from './castle.js';
 import { random } from './room.js';
 
 /** Zimny ogień świec. */
@@ -15,21 +16,8 @@ export const LACQUER = remap({ w1: 'n0', w2: 'n1', w3: 'n2', w4: 'n3', w5: 'n4',
 
 /* ---------- mur i skarby ---------- */
 
-/** Ciosy kamienia, każdy trochę inny. */
-export function masonry(s, x0, y0, w, h, { seed = 4, block = [23, 12] } = {}) {
-  const rnd = random(seed), [bw, bh] = block;
-  s.rect(x0, y0, w, h, 'n0');
-  for (let row = 0; row * bh < h; row++) {
-    for (let x = x0 - Math.floor(rnd() * bw) - (row & 1 ? bw >> 1 : 0); x < x0 + w;) {
-      const wide = bw - 5 + Math.floor(rnd() * 11), y = y0 + row * bh, tone = rnd() < 0.3 ? 1 : 2;
-      s.rect(x, y, wide - 1, bh - 1, `n${tone}`).rect(x, y, wide - 1, 1, `n${tone + 1}`).rect(x, y + 1, 1, bh - 3, `n${tone + 1}`).rect(x + 1, y + bh - 2, wide - 2, 1, `n${tone - 1}`);
-      // wyszczerbienia
-      for (let i = 0; i < 3; i++) s.set(x + 2 + rnd() * (wide - 5), y + 2 + rnd() * (bh - 5), `n${tone - 1}`);
-      x += wide;
-    }
-  }
-  return s;
-}
+/** Zimny, ciemny mur. */
+export const masonry = (s, x, y, w, h, options) => stones(s, x, y, w, h, { tone: 2, ...options });
 
 const FROST = ['b3', 'b3', 'b3', 'b2', 'b2', 'b1'];
 /** Okrągłe wejście do skarbca: stalowa obręcz na nitach, a w środku zimna poświata, na której widać rogi krupiera. */

@@ -12,7 +12,7 @@ import { royal10, small7 } from '../art/font.js';
 import { illuminate, panel, table } from '../art/room.js';
 import { audio } from '../core/audio.js';
 import { ease } from '../core/anim.js';
-import { money } from '../game/coach.js';
+import { money } from '../game/talk.js';
 import { CellarSeat, FEE } from '../game/cellar.js';
 import { EXTRA } from '../game/ledger.js';
 import { whole } from '../game/seat.js';

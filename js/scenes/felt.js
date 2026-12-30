@@ -1,6 +1,6 @@
 /*
- * Wspólna scena stołu: sala przy świecach, krupier, karty, żetony i efekty.
- * Grę prowadzi table.js, a samouczek lesson.js.
+ * Wspólna scena stołu: komnata przy świecach, krupier, karty, żetony i efekty.
+ * Rozmowy, portfel i zdrapki dokłada table.js, a samą grę pliki z tables/.
  */
 import { Candles } from '../actors/candles.js';
 import { CardActor } from '../actors/card.js';
@@ -12,13 +12,14 @@ import { CHIPS, COIN, chipSide, chipTop, restack } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
 import { Particles, drawBanner, rays } from '../art/fx.js';
 import { look } from '../art/look.js';
-import { illuminate, panel, table, wallpaper } from '../art/room.js';
+import { chamber } from '../art/castle.js';
+import { illuminate, panel, table } from '../art/room.js';
 import { CLOTHS } from '../art/styles.js';
 import { drawWhisper, plaque, tag } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Clock, Spring, ease } from '../core/anim.js';
-import { brief, money } from '../game/coach.js';
 import { total } from '../game/deck.js';
+import { brief, money } from '../game/talk.js';
 import { find } from '../i18n/index.js';
 import { swap } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
@@ -29,8 +30,8 @@ const sides = CHIPS.map((chip) => [0, 3, 5].map((turn) => chipSide(chip, turn)))
 /** Kolory napisu na środku. */
 export const LOOKS = { lose: swap({ g: 'n' }), bust: swap({ g: 'r', r: 'n' }), push: swap({ g: 'b', r: 'b' }) };
 
-/** Sala namalowana dla bieżącego rozmiaru ekranu, z każdym suknem, które leżało na stole. Wszystkie sceny przy stole mają tę samą. */
-const hall = { key: null, rooms: {} };
+/** Komnaty namalowane dla bieżącego rozmiaru ekranu, z każdym suknem, które leżało na stole. Samouczek i sklepik dzielą komnatę z blackjackiem. */
+const painted = { key: null, rooms: {} };
 /** Podmiana kolorów sukna, które teraz leży na stole, albo null. */
 export const dye = () => CLOTHS[look.cloth];
 
@@ -43,12 +44,13 @@ function score(cards, closed) {
 }
 
 export class Felt {
-  constructor(game) {
-    this.game = game;
+  /** crest: znak na chorągwiach w komnacie, face: kto siedzi za stołem. */
+  constructor(game, { crest = 'spade', face } = {}) {
+    Object.assign(this, { game, crest });
     this.clock = new Clock();
     this.fx = new Particles();
     this.cat = new Shuffler();
-    this.house = new DealerActor();
+    this.house = new DealerActor(face);
     this.candles = new Candles(2);
     this.joker = new JokerActor();
     this.duck = new Spring(0, { stiffness: 90, damping: 14 });
@@ -90,14 +92,14 @@ export class Felt {
     this.screen = screen;
     const at = this.at = tableLayout(screen);
     at.spawn = [at.shuffler[0] - 4, at.shuffler[1] + 2];
-    this.hall = this.build(screen, at);
+    this.chamber = this.build(screen, at);
     this.joker.setWidth(at.bubble.width);
     this.arrange(true);
   }
 
   build(screen, at) {
-    if (hall.key !== screen.key) Object.assign(hall, { key: screen.key, rooms: { emerald: this.paint(screen, at) } });
-    return hall.rooms;
+    if (painted.key !== screen.key) Object.assign(painted, { key: screen.key, rooms: {} });
+    return painted.rooms[this.crest] ||= { emerald: this.paint(screen, at) };
   }
 
   get rooms() { return this.roomsWith(look.cloth); }
@@ -105,17 +107,16 @@ export class Felt {
   /** Sala z suknem ze sklepiku. Światło jest już namalowane, więc wystarczy podmienić kolory. */
   roomsWith(cloth) {
     const turn = (it) => (Array.isArray(it) ? it.map(turn) : it.recolored(CLOTHS[cloth]));
-    return this.hall[cloth] ||= Object.fromEntries(Object.entries(this.hall.emerald).map(([name, room]) => [name, turn(room)]));
+    return this.chamber[cloth] ||= Object.fromEntries(Object.entries(this.chamber.emerald).map(([name, room]) => [name, turn(room)]));
   }
 
-  paint({ w, h, portrait }, at) {
+  paint({ w, h }, at) {
     const raw = new Surface(w, h), [cx, mid] = [at.cx, (at.dealerY + at.panelY) / 2];
-    wallpaper(raw, 0, 0, w, at.arcY + at.sag + 12);
+    chamber(raw, w, at.arcY + at.sag + 12, this.crest, at);
     table(raw, { arcY: at.arcY, sag: at.sag, bottom: at.panelY });
     const lights = [
-      ...at.candles.map(([x, y]) => ({ x: x + 14, y: y + 2, rx: portrait ? 96 : 118, ry: portrait ? 82 : 92, power: 0.8 })),
-      { x: cx, y: mid, rx: portrait ? w * 0.66 : w * 0.46, ry: (at.panelY - at.arcY) * 0.6, power: 0.64 },
-      ...(portrait ? [{ x: w - 24, y: at.arcY - 6, rx: 84, ry: 70, power: 0.5 }] : []),
+      ...at.candles.map(([x, y]) => ({ x: x + 14, y: y + 2, rx: 118, ry: 92, power: 0.8 })),
+      { x: cx, y: mid, rx: w * 0.46, ry: (at.panelY - at.arcY) * 0.6, power: 0.64 },
     ];
     const paint = (power, ambient) => {
       const room = illuminate(raw.copy(), lights.map((light) => ({ ...light, power: light.power * power })), { ambient, clip: [0, 0, w, at.panelY] });
@@ -125,8 +126,8 @@ export class Felt {
     return { glow: [paint(0.94, 0.29), paint(1, 0.3), paint(1.05, 0.31)], gloom: paint(0.55, 0.2), bright: paint(1.25, 0.42) };
   }
 
-  /** Górna krawędź kart na wystawie. Na małym ekranie wyżej, żeby czapka Bolca nie zasłaniała podpisu. */
-  get middle() { const { at } = this; return Math.round((at.dealerY + at.playerY) / 2) - (at.tight && at.portrait ? 10 : 0); }
+  /** Górna krawędź kart na wystawie. */
+  get middle() { const { at } = this; return Math.round((at.dealerY + at.playerY) / 2); }
 
   /** Rozkłada karty rąk; sprężyny dowiozą je na miejsce. */
   arrange(now = false) {
@@ -142,8 +143,8 @@ export class Felt {
       });
     };
     seat(this.dealer, { x: Math.round(at.cx - width / 2), step, width }, at.dealerY, 0);
-    // w poziomie karty na wystawie stoją ciut dalej od dymka
-    const boxes = spread(this.hands.map((hand) => hand.cards.length), this.active, this.exhibit && !at.portrait ? { ...at, cx: at.cx + 12 } : at), many = this.hands.length > 1;
+    // karty na wystawie stoją ciut dalej od dymka
+    const boxes = spread(this.hands.map((hand) => hand.cards.length), this.active, this.exhibit ? { ...at, cx: at.cx + 12 } : at), many = this.hands.length > 1;
     const y = this.exhibit ? this.middle : at.playerY;
     this.hands.forEach((hand, i) => {
       seat(hand, boxes[i], y, many && i === this.active && this.focused ? 4 : 0);
@@ -249,8 +250,8 @@ export class Felt {
   /** Napis ulatujący nad kartami: złota liczba albo, gdy ma ton, plakietka. */
   label(text, x, y, tone = '') { this.labels.push({ text, x, y, tone, age: 0 }); }
 
-  /** Wielki napis na środku stołu. top i wide: największa skala liter w pionie i w poziomie. */
-  show(name, { look = null, hold = 1.15, top = 3, wide = 2 } = {}) { this.banner = { lines: find(`banner.${name}`), age: 0, hold, look, top: this.at.portrait ? top : Math.min(top, wide) }; }
+  /** Wielki napis na środku stołu. top: największa skala liter. */
+  show(name, { look = null, hold = 1.15, top = 2 } = {}) { this.banner = { lines: find(`banner.${name}`), age: 0, hold, look, top }; }
 
   /** Wygrana nabija się po kolei: karta, karta, suma. */
   async tally(hand, { slow = false, step = 0 } = {}) {
@@ -334,7 +335,7 @@ export class Felt {
 
   drawCards(s) {
     const { at } = this, time = this.game.time;
-    if (this.shine > 0) rays(s, at.cx, (this.exhibit ? this.middle : at.playerY) + CARD_H / 2, time * 0.9, Math.min(1, this.shine * 2) * (at.portrait ? 105 : 125), { bottom: at.panelY });
+    if (this.shine > 0) rays(s, at.cx, (this.exhibit ? this.middle : at.playerY) + CARD_H / 2, time * 0.9, Math.min(1, this.shine * 2) * 125, { bottom: at.panelY });
     this.drawPot(s);
     for (const card of this.gone) card.draw(s, time);
     for (const hand of this.order) for (const card of hand.cards) card.draw(s, time);
@@ -345,7 +346,7 @@ export class Felt {
     const { at } = this, many = this.hands.length > 1;
     for (const hand of this.order) {
       if (!hand.shown) continue;
-      const house = hand === this.dealer, side = house ? at.badges === 'side' : at.side && !many;
+      const house = hand === this.dealer, side = house || !many;
       // przy kilku rękach suma leży na środku kart, bo niżej stoi Bolec, a po rozliczeniu zamienia się w wynik
       const below = house || this.exhibit, crowd = many && !below, text = crowd && hand.result ? hand.result : hand.shown;
       const art = tag(text, { tone: hand.tone, note: crowd && (at.tight || hand.result) ? '' : hand.note, ink: hand.ink, column: side || crowd });
@@ -361,7 +362,7 @@ export class Felt {
 
   /** Portfel w lewym górnym rogu. part: jaka część drogi do następnej zdrapki już za nami. */
   drawWallet(s, amount, part = null) {
-    const { game: { time }, at: { hud: [x, y], portrait }, pop } = this, text = (amount < (portrait ? 1e6 : 1e9) ? money : brief)(amount);
+    const { game: { time }, at: { hud: [x, y] }, pop } = this, text = (amount < 1e9 ? money : brief)(amount);
     const w = royal10.measure(text) + 24, up = Math.round(Math.max(-1, Math.min(3, pop.value)));
     s.blit(plaque(w, 21), x, y - up);
     s.blit(COIN[pop.moving ? Math.floor(time * 14) % 4 : 0], x + 5, y + 5 - up);
@@ -384,24 +385,24 @@ export class Felt {
     small7.draw(s, text, left + 4, y + 16 - up, jolt ? 'g5' : 'g4');
   }
 
-  /** Ile pikseli Bolec ustępuje, gdy na stole leży kilka rąk: w pionie się schyla, w poziomie odsuwa w bok. */
+  /** Ile pikseli Bolec odsuwa się w bok, gdy na stole leży kilka rąk. */
   get leeway() {
     const { at, hands } = this;
     if (hands.length < 2 || this.exhibit) return 0;
-    return at.portrait ? 13 : Math.max(0, at.joker[0] + 50 - Math.min(...hands.map(({ x }) => x)));
+    return Math.max(0, at.joker[0] + 50 - Math.min(...hands.map(({ x }) => x)));
   }
 
   /** Gdzie teraz jest twarz Bolca. */
   get face() {
-    const { at: { joker: [x, y], portrait } } = this, by = Math.round(this.duck.value);
-    return portrait ? [x - (by >> 1), y + by] : [x - by, y];
+    const { at: { joker: [x, y] } } = this;
+    return [x - Math.round(this.duck.value), y];
   }
 
   drawJoker(s) { this.joker.draw(s, ...this.face, this.at.jokerFrom, { clip: [0, 0, s.w, this.at.panelY] }); }
 
   drawSpeech(s) {
-    const { at: { bubble, joker }, face: [x, y] } = this, { tailAt } = bubble;
-    this.joker.drawSpeech(s, tailAt ? { ...bubble, tailAt: Math.max(16, tailAt + x - joker[0]) } : bubble, y + 10);
+    const { at: { bubble, joker }, face: [x, y] } = this;
+    this.joker.drawSpeech(s, { ...bubble, tailAt: Math.max(16, bubble.tailAt + x - joker[0]) }, y + 10);
   }
 
   /** Wszystko, co lata nad stołem: żetony, liczby, napisy i dymki. */

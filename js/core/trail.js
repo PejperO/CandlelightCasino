@@ -1,11 +1,11 @@
 /*
- * Wstecz na telefonie cofa o jeden krok w grze: ściąga, stół, podsumowanie, menu. Dopiero z menu wychodzi z gry.
+ * Wstecz na telefonie cofa o jeden krok w grze: ściąga, stół, podsumowanie, sala. Dopiero z sali wychodzi z gry.
  * Na każdy krok leży w historii przeglądarki jeden wpis. Safari i Chrome pomijają wpisy, które strona dodała bez udziału
- * gracza, więc dokładamy je tylko zaraz po dotknięciu, z góry na całą drogę do menu, a nigdy w odpowiedzi na Wstecz.
+ * gracza, więc dokładamy je tylko zaraz po dotknięciu, z góry na całą drogę do sali, a nigdy w odpowiedzi na Wstecz.
  */
 
-/** Ile razy Wstecz cofa z każdej sceny, zanim dojdzie do menu. To, co leży na wierzchu, to jeden krok więcej. */
-export const STEPS = { cellar: 1, folder: 1, hello: 1, lesson: 1, shop: 1, summary: 1, table: 2 };
+/** Ile razy Wstecz cofa z każdej sceny, zanim dojdzie do sali. To, co leży na wierzchu, to jeden krok więcej. */
+export const STEPS = { crypt: 1, folder: 1, hello: 1, shop: 1, summary: 1, lesson: 2, blackjack: 2, roulette: 2, baccarat: 2, holdem: 2, 'deep-blackjack': 2, 'deep-roulette': 2, 'deep-baccarat': 2, 'deep-holdem': 2 };
 /** Tyle ms po dotknięciu wolno dołożyć wpis. Safari uznaje to za udział gracza przez 10 sekund. */
 const FRESH = 5000;
 
@@ -24,7 +24,7 @@ export class Trail {
     return this.depth < depth && this.depth !== heading;
   }
 
-  /** Pilnuje, żeby do menu było tyle kroków, ile trzeba. */
+  /** Pilnuje, żeby do sali było tyle kroków, ile trzeba. */
   keep(steps, now) {
     if (this.heading !== null) return; // zdejmowanie wpisów jeszcze trwa
     if (this.depth > steps) {

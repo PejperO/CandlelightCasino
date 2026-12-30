@@ -4,23 +4,19 @@
 import { RGB } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 
-/** Najmniejszy obszar, w którym układ się mieści. Od niego zależy, jak duży może być piksel. */
-const MIN = { portrait: [180, 276], landscape: [384, 212] };
+/** Najmniejszy obszar, w którym układ się mieści. Od niego zależy, jak duży może być piksel. Pełne HD to równo pięć razy tyle. */
+const LEAST = [384, 212];
+/** Największy. Reszta ekranu zostaje ciemna, bo stół rozciągnięty na pół pokoju wygląda pusto. */
+const MOST = [620, 288];
 
 /** Rozmiar siatki dla ekranu o podanej liczbie pikseli. */
 export function grid(dw, dh) {
-  const most = ([mw, mh]) => Math.max(1, Math.floor(Math.min(dw / mw, dh / mh)));
-  // na prawie kwadratowym ekranie, na przykład na rozłożonym Foldzie, wygrywa ten układ, w którym wszystko jest większe
-  const portrait = dh > dw || (dw < dh * 1.25 && most(MIN.portrait) > most(MIN.landscape));
-  const pixel = most(MIN[portrait ? 'portrait' : 'landscape']);
-  return { portrait, pixel, w: Math.ceil(dw / pixel), h: Math.ceil(dh / pixel) };
+  const pixel = Math.max(1, Math.floor(Math.min(dw / LEAST[0], dh / LEAST[1])));
+  return { pixel, w: Math.min(MOST[0], Math.ceil(dw / pixel)), h: Math.min(MOST[1], Math.ceil(dh / pixel)) };
 }
 
-/** Telefon, także złożony składak. Tablet, rozłożony składak i komputer mają dość miejsca na układ poziomy. */
+/** Telefon, także złożony składak. */
 export const isPhone = ({ width, height }, touch) => touch && Math.min(width, height) < 600;
-
-/** O ile stopni system obrócił stronę, gdy telefon leży na boku: 90 albo 270, a w pionie 0. */
-export const turned = (angle) => (angle % 180 ? (angle + 360) % 360 : 0);
 
 export class Screen {
   constructor(canvas, controls) {
@@ -45,30 +41,30 @@ export class Screen {
     this.fit();
   }
 
-  /** Telefon trzyma pion. Na prawdziwą blokadę ekranu przeglądarka zgadza się co najwyżej w zainstalowanej grze, stąd obracanie w fit(). */
+  /** Telefon gra w poziomie. Na prawdziwą blokadę ekranu przeglądarka zgadza się co najwyżej w zainstalowanej grze, stąd obracanie w fit(). */
   hold(phone) {
     if (phone === this.phone) return;
     const { orientation } = window.screen;
     this.phone = phone;
-    if (phone) orientation?.lock?.('portrait').catch(() => {}); else orientation?.unlock?.();
+    if (phone) orientation?.lock?.('landscape').catch(() => {}); else orientation?.unlock?.();
   }
 
   fit() {
-    const { orientation, screen, devicePixelRatio: dpr = 1 } = window, { clientWidth, clientHeight } = this.room;
+    const { screen, devicePixelRatio: dpr = 1 } = window, { clientWidth, clientHeight } = this.room;
     this.hold(isPhone(screen, matchMedia('(pointer: coarse)').matches));
-    // strona obrócona razem z telefonem obraca grę z powrotem, więc dla kogoś, kto leży na boku, nic się nie przewraca
-    const turn = this.phone && clientWidth > clientHeight ? turned(orientation ?? screen.orientation?.angle ?? 0) : 0;
+    // na telefonie trzymanym pionowo gra leży na boku, górą w prawo, więc wystarczy obrócić telefon tak, jak zwykle do filmu
+    const turn = this.phone && clientHeight > clientWidth ? 270 : 0;
     const [cw, ch] = turn ? [clientHeight, clientWidth] : [clientWidth, clientHeight];
     const dw = Math.max(1, Math.round(cw * dpr)), dh = Math.max(1, Math.round(ch * dpr));
-    const { portrait, pixel, w, h } = grid(dw, dh), unit = pixel / dpr; // piksel gry w jednostkach CSS
+    const { pixel, w, h } = grid(dw, dh), unit = pixel / dpr; // piksel gry w jednostkach CSS
     const style = getComputedStyle(this.probe), inset = ['Top', 'Right', 'Bottom', 'Left'].map((side) => Math.ceil(parseFloat(style[`padding${side}`]) / unit) || 0);
     // wcięcia obracają się razem z grą; pasek domowy z boku jest tak cienki, że niczego nie zasłania
     const [top, right, bottom, left] = inset.map((_, i) => (turn && i % 2 ? 0 : inset[(i + 4 - turn / 90) % 4]));
     const key = [w, h, unit, top, right, bottom, left, turn].join();
     if (this.key === key) return;
-    Object.assign(this, { key, unit, w, h, portrait, turn, safe: { top, right, bottom, left } });
+    Object.assign(this, { key, unit, w, h, turn, safe: { top, right, bottom, left } });
     // obrót idzie wokół lewego górnego rogu, więc trzeba go jeszcze wsunąć z powrotem na ekran
-    const lying = { width: `${cw}px`, height: `${ch}px`, left: turn === 90 ? '0' : `${ch}px`, top: turn === 90 ? `${cw}px` : '0', transform: `rotate(${-turn}deg)` };
+    const lying = { width: `${cw}px`, height: `${ch}px`, left: `${ch}px`, top: '0', transform: 'rotate(90deg)' };
     Object.assign(this.stage.style, turn ? lying : { width: '', height: '', left: '', top: '', transform: '' });
     if (!this.surface || this.surface.w !== w || this.surface.h !== h) {
       this.surface = new Surface(w, h);
@@ -77,7 +73,7 @@ export class Screen {
       this.image = this.ctx.createImageData(w, h);
       this.out = new Uint32Array(this.image.data.buffer);
     }
-    // niepełny piksel gry wystaje po równo z obu stron, żeby obraz był na środku
+    // niepełny piksel gry wystaje po równo z obu stron, a za mały obraz stoi na środku
     const x = `${-Math.floor((w * pixel - dw) / 2) / dpr}px`, y = `${-Math.floor((h * pixel - dh) / 2) / dpr}px`;
     Object.assign(this.canvas.style, { width: `${w * unit}px`, height: `${h * unit}px`, left: x, top: y });
     Object.assign(this.controls.style, { left: x, top: y });
@@ -97,8 +93,8 @@ export class Screen {
 
   /** Zdarzenie myszy albo palca -> punkt na siatce gry. */
   point({ clientX, clientY }) {
-    const { left, right, top, bottom } = this.canvas.getBoundingClientRect(), { unit, turn } = this;
-    const [x, y] = turn === 90 ? [bottom - clientY, clientX - left] : turn === 270 ? [clientY - top, right - clientX] : [clientX - left, clientY - top];
+    const { left, right, top } = this.canvas.getBoundingClientRect(), { unit, turn } = this;
+    const [x, y] = turn ? [clientY - top, right - clientX] : [clientX - left, clientY - top];
     return [x / unit, y / unit];
   }
 }

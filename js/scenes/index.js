@@ -1,0 +1,19 @@
+/* Wszystkie sceny gry po nazwie. Do każdej wchodzi się przez game.go(nazwa). */
+import { Folder } from './folder.js';
+import { Hello } from './hello.js';
+import { Shop } from './shop.js';
+import { Summary } from './summary.js';
+import { Blackjack } from './tables/blackjack.js';
+import { Lesson } from './tables/lesson.js';
+
+/** Stoły w sali. Scena nazywa się tak samo jak gra. */
+export const TABLES = ['blackjack', 'roulette', 'baccarat', 'holdem'];
+
+export const SCENES = {
+  hello: (game) => new Hello(game),
+  blackjack: (game) => new Blackjack(game),
+  lesson: (game) => new Lesson(game),
+  summary: (game) => new Summary(game),
+  folder: (game) => new Folder(game),
+  shop: (game) => new Shop(game),
+};

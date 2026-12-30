@@ -1,5 +1,5 @@
 /* Ściąga: tabela strategii na aksamitnej karcie w złotej ramie. Każdy ruch ma kolor swojego przycisku i jego literę. */
-import { DEALER, FALLBACK, decode } from '../game/strategy.js';
+import { DEALER, FALLBACK, decode } from '../game/blackjack/strategy.js';
 import { Surface } from '../gfx/surface.js';
 import { royal10, small7, tiny5 } from './font.js';
 import { cached, suitsRow } from './ui.js';
@@ -47,7 +47,7 @@ export function drawSheet(at, words) {
     s.panel(0, 0, w, h, 'n0', 4).panel(1, 1, w - 2, h - 2, 'g2', 3).panel(1, 1, w - 3, h - 3, 'g4', 3).panel(3, 3, w - 6, h - 6, 'n0', 2).panel(4, 4, w - 8, h - 8, 'n1', 1);
     royal10.draw(s, words.title, 8, 8, 'n0');
     const end = royal10.draw(s, words.title, 8, 7, 'g4'), suits = suitsRow();
-    if (end + 8 + suits.w < w - 26) s.blit(suits, end + 6, 9);
+    if (end + 8 + suits.w < w - 110) s.blit(suits, end + 6, 9);
     for (const { x, y } of blocks) {
       s.blit(HAT, x + 5, y - 1);
       DEALER.forEach((rank, i) => {

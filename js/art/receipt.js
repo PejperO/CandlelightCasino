@@ -52,7 +52,7 @@ const SUIT = {
 };
 
 /** Karta 12x17 do listy rąk. */
-function miniCard({ rank, suit }) {
+export function miniCard({ rank, suit }) {
   return cached(`mini|${rank}|${suit}`, () => {
     const ink = suit === 'heart' || suit === 'diamond' ? 'r3' : 'n1', s = new Surface(12, 17);
     s.panel(0, 0, 12, 17, 'n1', 1).panel(1, 1, 10, 15, 'i4', 1).rect(1, 15, 10, 1, 'i2');
@@ -71,26 +71,34 @@ export function miniHand(s, cards, x, y, room) {
 /** Tarcza przy ręce z ubezpieczeniem. */
 export const SHIELD = Surface.from(['bbbbbbb', 'bBBbLLb', 'bBBbLLb', 'bLLbBBb', '.bLbBb.', '..bbb..', '...b...'], { b: 'b2', B: 'b4', L: 'i4' });
 
-/** Pieczątka z literą. ink i soft: kolor tuszu i miejsc, gdzie nie doszedł. */
+/** Okrągła pieczątka: falisty brzeg, cieńsza obręcz i rysunek big w środku. ink i soft: kolor tuszu i miejsc, gdzie nie doszedł. */
+function round(big, seed, ink, soft) {
+  const s = new Surface(52, 52), mid = 25.5, rnd = random(seed);
+  for (let y = 0; y < 52; y++) {
+    for (let x = 0; x < 52; x++) {
+      const r = Math.hypot(x - mid, y - mid), turn = Math.atan2(y - mid, x - mid);
+      const edge = 23.5 + Math.cos(turn * 16) * 1.3;
+      if ((r <= edge && r > edge - 2.6) || (r < 19.2 && r > 18)) s.set(x, y, ink);
+    }
+  }
+  const left = Math.round(mid - big.w / 2 + 0.5), top = Math.round(mid - big.h / 2 + 0.5);
+  for (let y = 0; y < big.h; y++) for (let x = 0; x < big.w; x++) if (big.get(x, y)) s.set(left + x, top + y, ink);
+  for (let i = 0; i < 70; i++) s.set(rnd() * 52, rnd() * 52, 0);
+  for (let y = 0; y < 52; y++) for (let x = 0; x < 52; x++) if (s.get(x, y) && dither(x + 1, y, (x + y - 52) / 90)) s.set(x, y, soft);
+  return s.rotated(-11);
+}
+
+/** Pieczątka z literą. */
 export function stamp(letter, ink = 'r3', soft = 'r4') {
   return cached(`stamp|${letter}|${ink}`, () => {
-    const s = new Surface(52, 52), mid = 25.5, rnd = random(letter.charCodeAt(0));
-    for (let y = 0; y < 52; y++) {
-      for (let x = 0; x < 52; x++) {
-        const r = Math.hypot(x - mid, y - mid), turn = Math.atan2(y - mid, x - mid);
-        const edge = 23.5 + Math.cos(turn * 16) * 1.3;
-        if ((r <= edge && r > edge - 2.6) || (r < 19.2 && r > 18)) s.set(x, y, ink);
-      }
-    }
     const flat = new Surface(royal10.measure(letter), 10);
     royal10.draw(flat, letter, 0, 0, 1);
-    const big = scale3x(flat);
-    for (let y = 0; y < big.h; y++) for (let x = 0; x < big.w; x++) if (big.get(x, y)) s.set(Math.round(mid - big.w / 2 + 0.5) + x, 11 + y, ink);
-    for (let i = 0; i < 70; i++) s.set(rnd() * 52, rnd() * 52, 0);
-    for (let y = 0; y < 52; y++) for (let x = 0; x < 52; x++) if (s.get(x, y) && dither(x + 1, y, (x + y - 52) / 90)) s.set(x, y, soft);
-    return s.rotated(-11);
+    return round(scale3x(flat), letter.charCodeAt(0), ink, soft);
   });
 }
+
+/** Pieczątka ze znakiem stołu. mark(crest, size, inks): jak go narysować. */
+export const seal = (crest, ink, soft, mark) => cached(`seal|${crest}|${ink}`, () => round(mark(crest, 25, { ink: 1, light: 1, dark: 1 }), crest.length * 7, ink, soft));
 
 /** Wykres salda sesji: values od 0, zero to przerywana linia. shown: jaka część już narysowana. */
 export function curve(s, values, x, y, w, h, shown = 1) {

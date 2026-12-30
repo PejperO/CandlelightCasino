@@ -1,4 +1,4 @@
-/* Start gry: pętla, przejścia za kurtyną i wejście. */
+/* Start gry: pętla, przejścia między scenami i wejście. */
 import { dress } from './art/look.js';
 import { curtain, illuminate } from './art/room.js';
 import { audio } from './core/audio.js';
@@ -7,17 +7,10 @@ import { Hotspots } from './core/hotspots.js';
 import { Screen } from './core/screen.js';
 import { store } from './core/store.js';
 import { STEPS, Trail } from './core/trail.js';
-import { Seat, TICKET_EVERY } from './game/seat.js';
+import { TICKET_EVERY } from './game/guest.js';
+import { House } from './game/house.js';
 import { address, language, setLanguage } from './i18n/index.js';
-import { Cellar } from './scenes/cellar.js';
-import { Folder } from './scenes/folder.js';
-import { Hello } from './scenes/hello.js';
-import { Lesson } from './scenes/lesson.js';
-import { Menu } from './scenes/menu.js';
-import { Shop } from './scenes/shop.js';
-import { Splash } from './scenes/splash.js';
-import { Summary } from './scenes/summary.js';
-import { Table } from './scenes/table.js';
+import { SCENES, TABLES } from './scenes/index.js';
 
 const canvas = document.getElementById('screen'), controls = document.getElementById('controls');
 const screen = new Screen(canvas, controls);
@@ -33,18 +26,25 @@ let current, name, last = 0, touched = 0, half, halfKey, stopped = false;
 const game = {
   time: 0,
   quake: null,
-  seat: new Seat(store()),
+  house: new House(store()),
+  get guest() { return this.house.guest; },
+  /** Miejsce przy stole z daną grą. deep: ten drugi komplet stołów. */
+  seat(table, deep) { return this.house.seat(table, deep); },
   get hover() { return mouse.matches; },
   /** Wstrząs ekranu; wyłączony, gdy ktoś prosi system o mniej ruchu. */
   shake(force, seconds) { if (!calm.matches) this.quake = { force, left: seconds, all: seconds }; },
   /** Wibracja telefonu. Milczy razem z dźwiękiem, a przed pierwszym dotknięciem przeglądarka jej nie pozwala. */
   buzz(pattern) { if (audio.on && !calm.matches && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(pattern); },
-  /** Przejście za kurtyną: zasłania, podmienia scenę, odsłania. closed: kurtyna już zasłania. */
-  go(next, options, { closed = false } = {}) {
+  /** Przejście za kurtyną: zasłania, podmienia scenę, odsłania. */
+  go(next, options) {
     if (this.change) return;
     audio.play('curtain');
-    this.change = { next, options, closed, age: 0, done: false };
+    this.change = { next, options, age: 0, done: false };
   },
+  /** Stawia scenę za drzwiami, zanim ktoś przez nie przejdzie. Rusza się i gra już stamtąd. */
+  peek(next, options) { return stage(next, options); },
+  /** Wchodzi do sceny, która już stoi za drzwiami. */
+  step(next) { current.leave(); name = next; current = scenes[next]; },
   /** Kurtyna zasunięta w części closed, od 0 do 1. */
   drape(s, closed) {
     if (halfKey !== screen.key) {
@@ -57,7 +57,9 @@ const game = {
   },
 };
 const SHUT = 0.36;
-const scenes = { splash: new Splash(game), hello: new Hello(game), menu: new Menu(game), table: new Table(game), lesson: new Lesson(game), summary: new Summary(game), folder: new Folder(game), shop: new Shop(game), cellar: new Cellar(game) };
+const scenes = Object.fromEntries(Object.entries(SCENES).map(([key, make]) => [key, make(game)]));
+/** Sceny, w których widać portfel albo jego skutki, więc po powrocie z innej karty przeglądarki trzeba je postawić od nowa. */
+const LIVE = new Set([...TABLES, 'crypt', 'summary', 'folder', 'shop']);
 
 /** Tło sceny maluje się dopiero, gdy jest potrzebne, zwykle za zasuniętą kurtyną, więc tego nie widać. */
 function prepare(scene) {
@@ -66,36 +68,42 @@ function prepare(scene) {
   scene.resize(screen);
 }
 
+function stage(next, options) {
+  const scene = scenes[next];
+  dress(game.guest.wardrobe.worn);
+  address(game.guest.ledger.name);
+  prepare(scene);
+  scene.enter(options);
+  return scene;
+}
+
 function show(next, options) {
   current?.leave();
   name = next;
   current = scenes[next];
-  dress(game.seat.wardrobe.worn);
-  address(game.seat.ledger.name);
-  prepare(current);
-  current.enter(options);
+  stage(next, options);
 }
 
 /** Stawia scenę od nowa z zapisu. Każdy ruch zapisuje się od razu, więc nic nie ginie. */
 function restage(next = name) {
   store().read();
-  game.seat = new Seat(store());
+  game.house = new House(store());
   game.change = null;
-  show(next === 'summary' && !game.seat.session.count ? 'menu' : next, { school: current.school });
+  show(next === 'summary' && !game.seat(current.name).session.count ? 'hall' : next, next === 'summary' ? { name: current.name } : undefined);
 }
 
 /** Wraca do gry po przerwie. Druga karta z grą mogła tymczasem coś zapisać i wtedy bierzemy to, zamiast nadpisać starym portfelem. */
 function comeBack() {
   if (document.hidden || stopped) return;
   const { stale } = store();
-  if (stale ? ['table', 'cellar', 'summary', 'folder', 'shop'].includes(name) : name === 'table' && game.seat.rested) restage();
-  else if (stale) { store().read(); game.seat = new Seat(store()); }
+  if (stale ? LIVE.has(name) : TABLES.includes(name) && current.seat.rested) restage();
+  else if (stale) { store().read(); game.house = new House(store()); }
 }
 
 let falls = 0, fell = -Infinity;
 /**
- * Błąd nie zatrzymuje gry: scena wstaje od nowa z zapisu. Drugi z rzędu prowadzi do menu, trzeci porzuca przerwaną rękę
- * i sesję, bo pewnie to one szkodzą (monety zostają), a po czwartym strona prosi o odświeżenie.
+ * Błąd nie zatrzymuje gry: scena wstaje od nowa z zapisu. Drugi z rzędu prowadzi do sali, trzeci porzuca przerwane rozdania
+ * i posiedzenia, bo pewnie to one szkodzą (monety zostają), a po czwartym strona prosi o odświeżenie.
  */
 function recover(error) {
   console.error(error);
@@ -104,8 +112,8 @@ function recover(error) {
   falls = now - fell < 8000 ? falls + 1 : 1;
   fell = now;
   if (falls > 3) { stopped = true; window.help(); return; }
-  if (falls === 3) store().set({ round: null, session: null, scratch: null, cellar: null });
-  restage(falls === 1 ? name : 'menu');
+  if (falls === 3) store().set({ tables: null, scratch: null });
+  restage(falls === 1 ? name : 'hall');
 }
 
 // Wstecz na telefonie cofa o jeden krok, zamiast zamykać grę
@@ -121,11 +129,10 @@ function transition(dt) {
     change.done = true;
     change.age = SHUT;
     // za zasuniętą kurtyną wchodzi też nowa wersja gry, więc nikomu nie przerywa ręki
-    if (fresh && change.next === 'menu' && !['splash', 'hello'].includes(name)) { stopped = true; location.reload(); return 1; }
+    if (fresh && change.next === 'hall' && !['gate', 'hello'].includes(name)) { stopped = true; location.reload(); return 1; }
     show(change.next, change.options);
   }
   if (change.age > SHUT + 0.62) game.change = null;
-  if (change.closed && change.age < SHUT) return 0; // kurtyna jest już narysowana przez scenę powitalną
   return change.age < SHUT ? ease.out(change.age / SHUT) : 1 - ease.inOut(Math.min(1, Math.max(0, (change.age - SHUT - 0.1) / 0.52)));
 }
 
@@ -167,7 +174,7 @@ function tick(now) {
 }
 
 setLanguage(language());
-show('splash');
+show('gate');
 requestAnimationFrame(frame);
 
 // od teraz błędami zajmuje się gra, a nie strona
@@ -215,5 +222,5 @@ if (['localhost', '127.0.0.1'].includes(location.hostname)) {
 } else if (navigator.serviceWorker) {
   addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 3000));
   // kto zagrał już trochę rąk, tego zapisu szkoda; Firefox pyta o zgodę okienkiem, więc tam nie prosimy
-  if (game.seat.played >= TICKET_EVERY && !/firefox/i.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {});
+  if (game.guest.played >= TICKET_EVERY && !/firefox/i.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {});
 }

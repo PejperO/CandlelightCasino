@@ -5,7 +5,7 @@
 import { royal10, small7, tiny5 } from '../art/font.js';
 import { TICKET_ICON, paper, seal } from '../art/ticket.js';
 import { audio } from '../core/audio.js';
-import { PRIZES } from '../game/seat.js';
+import { PRIZES } from '../game/guest.js';
 import { t } from '../i18n/index.js';
 import { Slip } from './slip.js';
 
@@ -15,22 +15,14 @@ export class Visit extends Slip {
   /** finish(pole, ile monet) */
   constructor(table, finish) {
     super(table);
-    Object.assign(this, { finish, field: table.seat.ledger.visits % PRIZES.length, signed: 0 });
+    Object.assign(this, { finish, field: table.guest.ledger.visits % PRIZES.length, signed: 0 });
     audio.play('ticket');
   }
 
-  resize({ w, portrait }) {
-    const { at } = this.table;
-    if (portrait) {
-      // dwa rzędy: cztery pola, a pod nimi dwa i szerokie na finał
-      const cw = Math.min(172, w - 12), ch = Math.min(124, at.panelY - 60 - at.hud[1]), side = Math.floor((cw - 22 - 15) / 4), tall = Math.floor((ch - 51) / 2);
-      Object.assign(this, { w: cw, h: ch, x: Math.round((w - cw) / 2), y: Math.max(at.hud[1], Math.round((at.panelY - 56 - ch) / 2)) });
-      this.fields = PRIZES.map((_, i) => [11 + (i % 4) * (side + 5), 37 + (i > 3 ? tall + 5 : 0), i === LAST ? cw - 22 - 2 * (side + 5) : side, tall]);
-    } else {
-      const cw = 262, ch = 92, side = 28;
-      Object.assign(this, { w: cw, h: ch, x: Math.min(w - cw - 6, Math.round(w / 2 - cw / 2 + 58)), y: Math.max(8, Math.round((at.panelY - ch) / 2) - 6) });
-      this.fields = PRIZES.map((_, i) => [11 + i * (side + 4), 38, i === LAST ? cw - 22 - LAST * (side + 4) : side, 42]);
-    }
+  resize({ w }) {
+    const { at } = this.table, cw = 262, ch = 92, side = 28;
+    Object.assign(this, { w: cw, h: ch, x: Math.min(w - cw - 6, Math.round(w / 2 - cw / 2 + 58)), y: Math.max(8, Math.round((at.panelY - ch) / 2) - 6) });
+    this.fields = PRIZES.map((_, i) => [11 + i * (side + 4), 38, i === LAST ? cw - 22 - LAST * (side + 4) : side, 42]);
   }
 
   /** Stuknięcie w kartę działa tak samo jak przycisk. */
@@ -40,7 +32,7 @@ export class Visit extends Slip {
     if (this.signed) return;
     const { table, field, fields: { [field]: [x, y, w, h] } } = this, last = field === LAST;
     this.signed = 0.001;
-    table.seat.sign(); // monety są w portfelu od razu, a licznik dogoni je za chwilę
+    table.guest.sign(); // monety są w portfelu od razu, a licznik dogoni je za chwilę
     audio.play('stamp');
     table.game.shake(last ? 5 : 3, 0.25);
     table.game.buzz(last ? [30, 40, 70] : [20, 30, 40]);
@@ -58,7 +50,7 @@ export class Visit extends Slip {
   get buttons() { return this.signed ? [] : [{ id: 'visit', ramp: 'g', label: t('ticket.take', { total: PRIZES[this.field] }), act: () => this.sign() }]; }
 
   paint(s, left, top) {
-    const { field, signed, fields, table: { seat: { ledger: { name } } } } = this, card = paper(this.w, this.h, t('visit.title'), name ? t('visit.holder', { name }) : t('visit.sub'), fields, 'b');
+    const { field, signed, fields, table: { guest: { ledger: { name } } } } = this, card = paper(this.w, this.h, t('visit.title'), name ? t('visit.holder', { name }) : t('visit.sub'), fields, 'b');
     s.shadow(card, left + 3, top + 5).blit(card, left, top);
     fields.forEach(([fx, fy, w, h], i) => {
       const x = left + fx, y = top + fy, now = i === field, done = i < field || (now && signed > 0), last = i === LAST, wide = last && w > 60, mid = x + (wide ? 16 : w / 2), art = seal(i), sum = String(PRIZES[i]);

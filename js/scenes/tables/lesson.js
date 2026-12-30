@@ -1,17 +1,18 @@
 /*
- * "Co to wgl jest BJ": Bolec uczy gry w siedmiu krótkich scenach. To prawdziwy stół z prawdziwymi zasadami,
+ * Samouczek blackjacka: Bolec uczy gry w siedmiu krótkich scenach. To prawdziwy stół z prawdziwymi zasadami,
  * tylko talia jest ułożona, a portfel na niby. Gracz klika te same przyciski, co później w grze.
  */
-import { CardActor } from '../actors/card.js';
-import { CARD_H, CARD_W } from '../art/cards.js';
-import { button } from '../art/ui.js';
-import { audio } from '../core/audio.js';
-import { Store, memory } from '../core/store.js';
-import { cards, stackedDeck } from '../game/deck.js';
-import { Seat } from '../game/seat.js';
-import { find, quip, t } from '../i18n/index.js';
-import { pile } from './felt.js';
-import { Table } from './table.js';
+import { CardActor } from '../../actors/card.js';
+import { CARD_H, CARD_W } from '../../art/cards.js';
+import { button } from '../../art/ui.js';
+import { audio } from '../../core/audio.js';
+import { Store, memory } from '../../core/store.js';
+import { BlackjackSeat } from '../../game/blackjack/seat.js';
+import { cards, stackedDeck } from '../../game/deck.js';
+import { Guest } from '../../game/guest.js';
+import { find, quip, t } from '../../i18n/index.js';
+import { pile } from '../felt.js';
+import { Blackjack } from './blackjack.js';
 
 /** Karty na wystawie: karta, ile jest warta, kwestia i mina Bolca. */
 const SHOWCASE = [['7♠', '7', 'number', 'smug'], ['K♥', '10', 'face', 'wink'], ['A♦', '1/11', 'ace', 'happy']];
@@ -22,7 +23,7 @@ const PLOT = [
   async (lesson) => {
     lesson.exhibit = true;
     await lesson.clock.wait(420);
-    lesson.headline('goal', 6);
+    lesson.headline('goal');
     lesson.tell('goal', 'happy');
     await lesson.next();
     lesson.dropHeadline();
@@ -67,9 +68,13 @@ const PLOT = [
   },
 ];
 
-export class Lesson extends Table {
+export class Lesson extends Blackjack {
   /** Portfel na niby, żeby nauka nic nie kosztowała. */
   get seat() { return this.sandbox; }
+
+  get guest() { return this.sandbox.guest; }
+
+  get hints() { return true; }
 
   get progress() { return this.step / PLOT.length; }
 
@@ -82,13 +87,13 @@ export class Lesson extends Table {
   get generous() { return false; }
 
   enter() {
-    this.sandbox = new Seat(new Store(memory()));
+    this.sandbox = new BlackjackSeat(new Guest(new Store(memory())));
     this.clean();
     this.settleDown();
     this.candles.light();
     this.joker.vanish();
     Object.assign(this, {
-      school: true, paper: null, voice: '', staked: 0, step: 0, ending: false, aside: false, told: null,
+      paper: null, sheet: null, tip: null, keep: false, dared: new Set(), voice: '', staked: 0, step: 0, ending: false, aside: false, told: null,
       want: null, lines: {}, waiting: null, onNext: null, onShown: null, nudge: 0,
     });
     this.open('bet');
@@ -98,7 +103,7 @@ export class Lesson extends Table {
 
   leave() { super.leave(); this.waiting = this.onNext = this.onShown = null; }
 
-  exit() { this.game.go('menu'); }
+  exit() { this.game.go('blackjack'); }
 
   async play() {
     for (const scene of PLOT) { await scene(this); this.step++; }
@@ -111,7 +116,7 @@ export class Lesson extends Table {
     this.party(true);
     this.shine = Infinity;
     this.tell('finale', 'happy');
-    this.game.seat.ledger.earn('course');
+    this.game.guest.ledger.earn('course');
   }
 
   /* ---------- narzędzia scenariusza ---------- */
@@ -123,9 +128,9 @@ export class Lesson extends Table {
     this.joker.say(this.told.text, mood);
   }
 
-  /** Wielki napis z promieniami, który zostaje, aż gracz pójdzie dalej. wide: największa skala na ekranie w poziomie. */
-  headline(name, wide = 2) {
-    this.show(name, { hold: Infinity, top: 6, wide });
+  /** Wielki napis z promieniami, który zostaje, aż gracz pójdzie dalej. */
+  headline(name) {
+    this.show(name, { hold: Infinity, top: 3 });
     this.shine = Infinity;
     this.fx.confetti(this.at.cx, this.at.playerY, 34);
     audio.play('win', 4);
@@ -217,7 +222,7 @@ export class Lesson extends Table {
   /** Krupier dobiera dopiero, gdy Bolec zdąży wytłumaczyć dlaczego. */
   beat({ type, to }) { return this.lines.slow && type === 'card' && to === 'dealer' ? this.clock.wait(this.lines.slow) : undefined; }
 
-  react() { if (this.lines.then) this.tell(...this.lines.then); else super.react('good'); }
+  react() { if (this.lines.then) this.tell(...this.lines.then); else super.react(null); }
 
   comment() { if (this.lines.end) this.tell(...this.lines.end); return null; }
 
@@ -228,7 +233,6 @@ export class Lesson extends Table {
   warm() {}
   reward() {}
   drawPrint() {}
-  drawBeads() {}
   drawSlot() {}
 
   /** Po żarcie na boku Bolec wraca do lekcji. */
@@ -269,11 +273,10 @@ export class Lesson extends Table {
   }
 
   drawNext(s, ui) {
-    const { at } = this, w = at.portrait ? at.content - 12 : 150, box = [Math.round(at.cx - w / 2), at.panelY + 12, w, 31], off = !this.onNext;
+    const { at } = this, w = 150, box = [Math.round(at.cx - w / 2), at.panelY + 12, w, 31], off = !this.onNext;
     const state = ui.button('next', box, t('ui.next'), () => this.forward(), { off, keys: [' ', 'enter'] });
     s.blit(button({ w, h: 31, ramp: 'g', label: t('ui.next'), off, best: !off && !state.down && this.game.time % 1.8 < 0.16, ...state }), box[0], box[1]);
-    if (at.portrait) this.drawSteps(s, at.cx, box[1] + 31 + Math.round((at.rows[0] + at.rows[1] + 2 - 31 - 7) / 2));
-    else this.drawSteps(s, box[0] + w + 48, box[1] + 11);
+    this.drawSteps(s, box[0] + w + 48, box[1] + 11);
   }
 
   /** Paciorki postępu: ile scen za nami. */
@@ -286,12 +289,19 @@ export class Lesson extends Table {
     });
   }
 
+  /** Prosto do prawdziwego stołu, z podpowiedziami albo bez. */
+  graduate(hints) {
+    const seat = this.game.seat('blackjack');
+    if (seat.hints !== hints) seat.toggle();
+    this.game.go('blackjack', { graduate: true });
+  }
+
   /** Koniec lekcji: prosto do stołu. */
   drawEnding(s, ui) {
-    const { at } = this, { portrait, rows: [r1, r2] } = at, y = at.panelY + 12, w = portrait ? at.content - 12 : 150, x = Math.round(portrait ? at.cx - w / 2 : at.cx - w - 2);
-    [['school', 'e', [x, y, w, r1], { school: true, graduate: true }], ['wild', 'r', portrait ? [x, y + r1 + 2, w, r2] : [x + w + 4, y, w, r1], {}]].forEach(([id, ramp, box, options], i) => {
-      const [[label], sub] = find(`menu.${id}`);
-      const state = ui.button(id, box, `${label}: ${sub}`, () => this.game.go('table', options), { keys: i ? ['2'] : ['1', 'enter', ' '] });
+    const { at } = this, w = 150, x = at.cx - w - 2;
+    [['helped', 'e', true], ['wild', 'r', false]].forEach(([id, ramp, hints], i) => {
+      const [label, sub] = find(`ui.${id}`), box = [x + i * (w + 4), at.panelY + 12, w, at.row];
+      const state = ui.button(id, box, `${label}: ${sub}`, () => this.graduate(hints), { keys: i ? ['2'] : ['1', 'enter', ' '] });
       s.blit(button({ w: box[2], h: box[3], ramp, label, best: !i && this.game.time % 1.8 < 0.16, ...state }), box[0], box[1]);
     });
   }

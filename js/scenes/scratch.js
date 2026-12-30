@@ -6,7 +6,7 @@ import { royal10, small7 } from '../art/font.js';
 import { gilded } from '../art/logo.js';
 import { foil, paper } from '../art/ticket.js';
 import { audio } from '../core/audio.js';
-import { TICKET_EVERY } from '../game/seat.js';
+import { TICKET_EVERY } from '../game/guest.js';
 import { t } from '../i18n/index.js';
 import { Slip } from './slip.js';
 
@@ -18,7 +18,7 @@ export class Scratch extends Slip {
   constructor(table, kind, finish) {
     super(table);
     Object.assign(this, { kind, finish, last: null, auto: 0 });
-    this.ticket = table.seat.scratch(kind);
+    this.ticket = table.guest.scratch(kind);
     this.masks = [null, null, null];
     this.clean = [0, 0, 0];
     this.open = [false, false, false];
@@ -30,22 +30,13 @@ export class Scratch extends Slip {
   get complete() { return this.open.every(Boolean); }
 
   /** Ile zdrapek czeka w zapasie poza tą. */
-  get left() { return this.kind === 'bonus' ? Math.max(0, this.table.seat.tickets - 1) : 0; }
+  get left() { return this.kind === 'bonus' ? Math.max(0, this.table.guest.tickets - 1) : 0; }
 
-  resize({ w, h, portrait }) {
-    const { at } = this.table;
-    if (portrait) {
-      const cw = Math.min(172, w - 12), half = Math.floor((cw - 30) / 2), ch = Math.min(150, at.panelY - 60 - at.hud[1]);
-      const low = ch < 142 ? 28 : 34;
-      Object.assign(this, { w: cw, h: ch, x: Math.round((w - cw) / 2), y: Math.max(at.hud[1], Math.round((at.panelY - 56 - ch) / 2)) });
-      this.fields = [[11, 38, half, low], [cw - 11 - half, 38, half, low], [11, 38 + low + 10, cw - 22, low]];
-      this.sumY = 38 + low * 2 + 10 + Math.round((ch - 38 - low * 2 - 10 - 14) / 2);
-    } else {
-      const cw = 236, ch = 104, fw = 64;
-      Object.assign(this, { w: cw, h: ch, x: Math.min(w - cw - 6, Math.round(w / 2 - cw / 2 + 58)), y: Math.max(8, Math.round((at.panelY - ch) / 2) - 6) });
-      this.fields = [0, 1, 2].map((i) => [14 + i * (fw + 8), 38, fw, 36]);
-      this.sumY = 82;
-    }
+  resize({ w }) {
+    const { at } = this.table, cw = 236, ch = 104, fw = 64;
+    Object.assign(this, { w: cw, h: ch, x: Math.min(w - cw - 6, Math.round(w / 2 - cw / 2 + 58)), y: Math.max(8, Math.round((at.panelY - ch) / 2) - 6) });
+    this.fields = [0, 1, 2].map((i) => [14 + i * (fw + 8), 38, fw, 36]);
+    this.sumY = 82;
     // folia zachowuje to, co już zdrapane, tylko gdy rozmiar pola się nie zmienił
     this.fields.forEach(([, , fw, fh], i) => {
       if (this.masks[i]?.length !== fw * fh) { this.masks[i] = new Uint8Array(fw * fh).fill(this.open[i] ? 0 : 1); this.clean[i] = this.open[i] ? 1 : 0; }
