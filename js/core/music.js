@@ -38,19 +38,19 @@ const TINES = [[1, 1, 1], [2, 0.6, 0.7], [3, 0.26, 0.45], [4, 0.1, 0.25], [14, 0
 
 /** Głośność warstw w różnych miejscach gry. */
 const PLACES = {
-  splash: { keys: 0, pad: 0, bass: 0, bell: 0, brush: 0, fire: 1.6 },
-  menu: { keys: 0.75, pad: 1, bass: 0.6, bell: 1, brush: 0, fire: 1 },
+  gate: { keys: 0, pad: 0, bass: 0, bell: 0, brush: 0, fire: 1.6 },
+  hall: { keys: 0.75, pad: 1, bass: 0.6, bell: 1, brush: 0, fire: 1 },
   table: { keys: 1, pad: 0.6, bass: 0.8, bell: 0.7, brush: 0.6, fire: 0.7 },
   lesson: { keys: 0.8, pad: 0.7, bass: 0.6, bell: 0.8, brush: 0.4, fire: 0.7 },
   summary: { keys: 0.8, pad: 0.9, bass: 0.6, bell: 0.8, brush: 0, fire: 0.8 },
   dark: { keys: 0, pad: 0.8, bass: 1, bell: 0.3, brush: 0, fire: 0 },
-  cellar: { keys: 0.45, pad: 1.5, bass: 1.1, bell: 0.75, brush: 0, fire: 1.1 },
+  crypt: { keys: 0.45, pad: 1.5, bass: 1.1, bell: 0.75, brush: 0, fire: 1.1 },
 };
 
 export class Music {
   constructor(synth, out) {
     const { ctx } = synth;
-    Object.assign(this, { synth, ctx, out, step: 0, next: 0, crackle: 0, place: 'splash', heat: 0, early: false });
+    Object.assign(this, { synth, ctx, out, step: 0, next: 0, crackle: 0, place: 'gate', heat: 0, early: false });
     // pogłos sali: szum wygasający przez dwie sekundy
     const length = Math.floor(ctx.sampleRate * 2), room = ctx.createBuffer(2, length, ctx.sampleRate);
     for (const channel of [0, 1]) {
@@ -63,7 +63,7 @@ export class Music {
     wet.gain.value = 0.5;
     this.hall.connect(wet).connect(out);
     this.layers = {};
-    for (const name of Object.keys(PLACES.menu)) {
+    for (const name of Object.keys(PLACES.hall)) {
       const gain = this.layers[name] = ctx.createGain();
       gain.gain.value = 0;
       gain.connect(out);
@@ -108,7 +108,7 @@ export class Music {
     }
   }
 
-  get grim() { return this.place === 'cellar' || this.place === 'dark'; }
+  get grim() { return this.place === 'crypt' || this.place === 'dark'; }
 
   /** Dokłada nuty na najbliższe pół sekundy. Wołane kilka razy na sekundę. */
   tick(ahead = 0.6) {

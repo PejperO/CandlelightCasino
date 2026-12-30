@@ -1,5 +1,5 @@
 /* Czaszka na szuflerze drugiego stołu: w oczodołach pali się ogień, a szczęka kłapie przy tasowaniu i po stuknięciu. */
-import { drawSkull } from '../art/cellar.js';
+import { drawSkull } from '../art/crypt.js';
 import { audio } from '../core/audio.js';
 import { Shuffler } from './cat.js';
 

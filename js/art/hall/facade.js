@@ -1,0 +1,128 @@
+/* Zamek od frontu: nocne niebo, dwie baszty, mur z blankami i wrota, przez które wchodzi się do sali. */
+import { DARKER, LIGHTER } from '../../gfx/palette.js';
+import { Surface, dither } from '../../gfx/surface.js';
+import { TORCH, banner, stones } from '../castle.js';
+import { glow, illuminate, random } from '../room.js';
+
+/** Wrota: szerokość i wysokość światła bramy. */
+export const GATE_W = 82, GATE_H = 84;
+
+/** Czy punkt światła bramy leży pod łukiem. (x, y) od lewego górnego rogu. */
+export const under = (x, y) => { const dx = (x + 0.5 - GATE_W / 2) / (GATE_W / 2), dy = Math.max(0, 1 - y / 34); return x >= 0 && x < GATE_W && y >= 0 && y < GATE_H && dx * dx + dy * dy <= 1; };
+
+/** Skrzydło wrót, lewe. Prawe to odbicie. */
+export function leaf() {
+  const w = GATE_W / 2, s = new Surface(w, GATE_H), rnd = random(12);
+  for (let x = 0, i = 0; x < w; x += 10, i++) {
+    s.rect(x, 0, 10, GATE_H, i % 2 ? 'w1' : 'w2').rect(x, 0, 1, GATE_H, 'n0').rect(x + 1, 0, 1, GATE_H, i % 2 ? 'w2' : 'w3');
+    for (let k = 0; k < 7; k++) s.rect(x + 3 + rnd() * 6, rnd() * GATE_H, 1, 5 + rnd() * 16, i % 2 ? 'w0' : 'w1');
+  }
+  // żelazne zawiasy zakończone lilią
+  for (const y of [28, 64]) {
+    s.rect(0, y - 1, 31, 7, 'n0').rect(0, y, 30, 5, 'n3').rect(0, y, 30, 1, 'n5').rect(0, y + 4, 30, 1, 'n1');
+    s.poly([[29, y - 3], [37, y + 2.5], [29, y + 8]], 'n0').poly([[30, y - 1], [35, y + 2.5], [30, y + 6]], 'n4');
+    for (const x of [4, 13, 22]) s.rect(x, y + 1, 3, 3, 'n0').rect(x, y + 1, 2, 2, 'g3').set(x, y + 1, 'g5');
+  }
+  // kołatka
+  s.ellipse(33, 50, 5, 5.5, 'n0').ellipse(33, 49.5, 4, 4.5, 'g3').ellipse(33, 50, 2.2, 2.8, 'w1').rect(31, 44, 5, 3, 'n0').rect(32, 44, 3, 2, 'g4');
+  return s.rect(w - 1, 0, 1, GATE_H, 'n0').rect(w - 2, 0, 1, GATE_H, 'w4');
+}
+
+/** Baszta z blankami i okienkami. (x, y): lewy górny róg, na wysokości blanków. */
+function tower(s, x, y, w, bottom, { roof = null, seed = 1, lights = [] } = {}) {
+  const body = new Surface(w, bottom - y);
+  stones(body, 0, 0, w, body.h, { seed, tone: 2, block: [15, 9] });
+  // okrągła: bok od księżyca jaśniejszy, drugi ginie w cieniu
+  for (let j = 0; j < body.h; j++) for (let i = 0; i < w; i++) { const u = i / w; if (u > 0.62 && dither(i, j, (u - 0.62) * 2.4)) body.set(i, j, DARKER[body.get(i, j)]); else if (u > 0.12 && u < 0.4 && dither(i, j, 0.35)) body.set(i, j, LIGHTER[body.get(i, j)]); }
+  s.blit(body, x, y + 9).rect(x - 1, y + 9, 1, bottom - y, 'n0').rect(x + w, y + 9, 1, bottom - y, 'n0');
+  // wystająca korona blanków
+  const cw = w + 8, cx = x - 4;
+  s.rect(cx - 1, y + 6, cw + 2, 10, 'n0').rect(cx, y + 7, cw, 7, 'n3').rect(cx, y + 7, cw, 1, 'n4').rect(cx, y + 13, cw, 1, 'n1');
+  for (let i = 0; i < cw; i += 6) s.rect(cx + i, y + 14, 3, 3, 'n0').rect(cx + i, y + 14, 2, 2, 'n2');
+  const teeth = Math.round(cw / 13), step = cw / teeth;
+  for (let i = 0; i < teeth; i++) { const tx = Math.round(cx + i * step + 1), tw = Math.round(step * 0.62); s.rect(tx - 1, y - 1, tw + 2, 9, 'n0').rect(tx, y, tw, 8, 'n3').rect(tx, y, tw, 1, 'n5').rect(tx, y, 1, 8, 'n4'); }
+  for (const [lx, ly] of lights) {
+    const px = x + lx, py = y + ly;
+    s.panel(px - 1, py - 1, 9, 17, 'n0', 4).panel(px, py, 7, 15, 'g3', 3).panel(px + 1, py + 1, 5, 13, 'g4', 2).rect(px + 3, py, 1, 15, 'n0').rect(px, py + 7, 7, 1, 'n0');
+  }
+  if (roof) { // stożek z proporcem
+    const mid = x + w / 2;
+    s.poly([[mid, y - roof], [x - 6, y + 4], [x + w + 6, y + 4]], 'n0').poly([[mid, y - roof + 3], [x - 4, y + 3], [x + w + 4, y + 3]], 'r1').poly([[mid, y - roof + 3], [x - 4, y + 3], [mid - 2, y + 3]], 'r2');
+  }
+  return s;
+}
+
+/**
+ * Cały front. Światło bramy zostaje puste, bo widać przez nie to, co w środku. Zwraca { art, dim, gate, torches, flags, moon }:
+ * dim to ten sam zamek, zanim ktoś zapali pochodnie.
+ */
+export function facade(w, h, cx, ground) {
+  const s = new Surface(w, h, 'b0'), rnd = random(5), wall = ground - GATE_H - 14, gate = [cx - GATE_W / 2, ground - GATE_H], moon = [cx, Math.round(wall * 0.5)];
+  // niebo
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = y / wall; s.set(x, y, dither(x, y, v * 1.7 - 1) ? 'b2' : dither(x, y, v * 1.6) ? 'b1' : 'b0'); }
+  for (let i = 0; i < (w * wall) / 210; i++) { const x = rnd() * w, y = rnd() * wall * 0.95, big = rnd(); s.set(x, y, big > 0.6 ? 'i3' : big > 0.3 ? 'b4' : 'b3'); if (big > 0.94) s.set(x + 1, y, 'b3').set(x - 1, y, 'b3').set(x, y + 1, 'b3').set(x, y - 1, 'b3'); }
+  const [mx, my] = moon, mr = 37;
+  for (const [grow, strength] of [[44, 0.4], [20, 0.8]]) glow(s, mx, my, mr + grow, mr + grow, { soft: 0.9, strength, clip: [0, 0, w, wall + 10] });
+  s.ellipse(mx, my, mr, mr, 'i2').ellipse(mx - 2, my - 2, mr - 3, mr - 3, 'i3');
+  for (const [x, y, r] of [[13, 10, 6], [-15, 17, 5], [9, -20, 5], [-22, -9, 4], [22, -6, 3], [-4, 26, 3]]) s.ellipse(mx + x, my + y, r, r * 0.9, 'i2');
+  // dalekie wzgórza
+  for (let x = 0; x < w; x++) { const hill = wall + 6 - Math.sin(x * 0.021 + 1) * 11 - Math.sin(x * 0.057) * 5; s.rect(x, hill, 1, h - hill, 'n1').set(x, hill, 'n2'); }
+
+  const tw = 58, off = 88, high = Math.max(20, wall - 74);
+  // mur po bokach i baszty w głębi
+  for (const side of [-1, 1]) {
+    const x = side < 0 ? 0 : cx + off + tw - 4, wide = side < 0 ? cx - off - tw + 4 : w - x;
+    if (wide > 4) {
+      stones(s, x, wall + 26, wide, ground - wall - 26, { seed: 7 + side, tone: 2, block: [19, 10] });
+      s.rect(x, wall + 25, wide, 1, 'n0');
+      for (let i = 0; i < wide; i += 14) s.rect(x + i, wall + 17, 10, 9, 'n0').rect(x + i + 1, wall + 18, 8, 8, 'n2').rect(x + i + 1, wall + 18, 8, 1, 'n4');
+    }
+    const far = cx + side * (off + tw + 46) - 15;
+    if (far > -30 && far < w) tower(s, far, wall - 18, 30, ground, { roof: 34, seed: 21 + side, lights: [[11, 26]] });
+  }
+  // środkowy mur z wrotami
+  stones(s, cx - off - 4, wall, off * 2 + 8, ground - wall, { seed: 3, tone: 3, block: [21, 11] });
+  s.rect(cx - off - 4, wall - 1, off * 2 + 8, 1, 'n0').rect(cx - off, wall, off * 2, 1, 'n5');
+  for (let x = cx - off + 5; x < cx + off - 8; x += 16) s.rect(x - 1, wall - 9, 12, 9, 'n0').rect(x, wall - 8, 10, 8, 'n3').rect(x, wall - 8, 10, 1, 'n5').rect(x, wall - 8, 1, 8, 'n4');
+  // kamienne obramowanie łuku, klin po klinie
+  const [gx, gy] = gate;
+  for (let y = -11; y < GATE_H; y++) {
+    for (let x = -11; x < GATE_W + 11; x++) {
+      const dx = (x + 0.5 - GATE_W / 2) / (GATE_W / 2 + 10), dy = Math.max(0, (34 - y) / 44), d = dx * dx + dy * dy;
+      if (d > 1 || under(x, y)) continue;
+      const a = y < 34 ? Math.atan2(34 - y, x - GATE_W / 2) * 5.2 : y / 9.5, seam = ((a % 1) + 1) % 1 < (y < 34 ? 0.09 : 0.11), inner = under(x + 1, y) || under(x - 1, y) || under(x, y + 1);
+      s.set(gx + x, gy + y, seam || inner || d > 0.965 ? 'n0' : d > 0.92 ? 'n5' : 'n4');
+    }
+  }
+  // zwornik z kierem
+  s.panel(cx - 9, gy - 15, 18, 19, 'n0', 2).panel(cx - 8, gy - 14, 16, 17, 'n4', 2).panel(cx - 8, gy - 14, 16, 2, 'n5', 1);
+  s.poly([[cx, gy - 11], [cx + 6, gy - 5], [cx, gy + 1], [cx - 6, gy - 5]], 'g1').poly([[cx, gy - 10], [cx + 5, gy - 5], [cx, gy], [cx - 5, gy - 5]], 'g3').poly([[cx, gy - 10], [cx - 5, gy - 5], [cx, gy - 5]], 'g4');
+
+  const torches = [cx - GATE_W / 2 - 25, cx + GATE_W / 2 + 14].map((x) => [x, gy + 26]);
+  for (const [x, y] of torches) s.shadow(TORCH, x + 2, y + 2).blit(TORCH, x, y);
+  tower(s, cx - off - tw, high, tw, ground, { seed: 11, lights: [[25, 32]] });
+  tower(s, cx + off, high, tw, ground, { seed: 13, lights: [[25, 32]] });
+  const flag = banner('spade', 25, 52), pair = banner('diamond', 25, 52);
+  for (const [art, x] of [[flag, cx - off - tw / 2 - 14], [pair, cx + off + tw / 2 - 14]]) s.shadow(art, x + 2, wall + 12).blit(art, x, wall + 10);
+
+  // bruk przed bramą
+  s.rect(0, ground, w, h - ground, 'n0');
+  for (let y = ground + 1, row = 0; y < h; row++) {
+    const deep = 4 + row * 2, wide = 11 + row * 5;
+    for (let x = cx - Math.ceil(cx / wide) * wide - (row % 2) * (wide >> 1); x < w; x += wide) { const tone = rnd() < 0.3 ? 1 : 2; s.panel(x, y, wide - 1, deep - 1, `n${tone}`, 1).rect(x + 2, y, wide - 5, 1, `n${tone + 1}`); }
+    y += deep;
+  }
+  // dziura na to, co w środku
+  for (let y = 0; y < GATE_H; y++) for (let x = 0; x < GATE_W; x++) if (under(x, y)) s.set(gx + x, gy + y, 0);
+  const sky = { x: mx, y: my, rx: w * 0.55, ry: wall * 1.25, power: 0.62 }, fires = torches.map(([x, y]) => ({ x: x + 5, y, rx: 74, ry: 66, power: 0.78 }));
+  return { art: illuminate(s.copy(), [sky, ...fires], { ambient: 0.32 }), dim: illuminate(s, [sky], { ambient: 0.2 }), gate, torches, moon, wall, ground, high, towers: [cx - off - tw / 2, cx + off + tw / 2] };
+}
+
+const BATS = [['k.......k', 'kk.k.k.kk', '.kkkkkkk.', '...kkk...'], ['...k.k...', '..kkkkk..', '.kkkkkkk.', 'kk.....kk']].map((rows) => Surface.from(rows, { k: 'n0' }));
+/** Nietoperze krążą przed księżycem. */
+export function bats(s, [mx, my], t) {
+  for (let i = 0; i < 4; i++) {
+    const a = t * (0.5 + i * 0.07) + i * 1.9, x = mx + Math.cos(a) * (62 + i * 9), y = my - 14 + Math.sin(a * 1.7) * (14 + i * 3) + i * 5;
+    s.blit(BATS[Math.floor(t * 7 + i) % 2], x - 4, y);
+  }
+}

@@ -1,33 +1,76 @@
 /*
- * Krupier: postać w cylindrze, której twarzy nikt nie widział. Widać kontur w świetle świec i oczy.
+ * Krupierzy: postacie, których twarzy nikt nie widział. Widać kontur w świetle świec i oczy, a każdy stół ma swojego:
+ * w cylindrze, w hełmie, w kapturze i w kapeluszu z piórem.
  */
 import { Surface } from '../gfx/surface.js';
 
 export const DEALER_W = 74;
-const DEALER_H = 50;
+export const DEALER_H = 50;
 const MID = 36.5;
 
 const mirror = (points) => points.map(([x, y]) => [MID * 2 - x, y]);
 
-function silhouette(rim) {
-  const s = new Surface(DEALER_W, DEALER_H);
-  // barki i płaszcz
+/** Barki, płaszcz i kołnierz. Wspólne dla całej obsługi, różnią się tym, co mają na głowie. */
+function coat(s, { fold = 'r0', bow = true } = {}) {
   s.poly([[2, 50], [5, 41], [14, 36], [25, 33], [48, 33], [59, 36], [68, 41], [71, 50]], 'n1');
-  // twarz w cieniu ronda
   s.ellipse(MID - 0.5, 22, 11, 11, 'n0');
-  // postawiony kołnierz
   const collar = [[18, 50], [20, 38], [23, 24], [27, 27], [33, 40], [36, 50]];
   s.poly(collar, 'n1').poly(mirror(collar), 'n1');
-  const fold = [[27, 50], [25, 33], [24, 26], [27, 28], [33, 40], [36, 50]];
-  s.poly(fold, 'r0').poly(mirror(fold), 'r0');
-  // koszula i mucha
+  const inside = [[27, 50], [25, 33], [24, 26], [27, 28], [33, 40], [36, 50]];
+  s.poly(inside, fold).poly(mirror(inside), fold);
+  if (!bow) return;
   s.poly([[33, 41], [40, 41], [37, 50], [36, 50]], 'i0');
   s.poly([[29, 38], [36, 41], [29, 44]], 'r2').poly([[44, 38], [37, 41], [44, 44]], 'r2').rect(35, 40, 3, 3, 'r3');
-  // cylinder
-  s.panel(24, 0, 25, 14, 'n1', 1).rect(24, 9, 25, 3, 'r1').rect(24, 9, 25, 1, 'r2');
-  s.ellipse(MID - 0.5, 14, 19.5, 2.6, 'n1');
-  s.rect(26, 15, 21, 2, 'n0');
+}
 
+const HEADS = {
+  /** Blackjack: cylinder. */
+  hat(s) {
+    coat(s);
+    s.panel(24, 0, 25, 14, 'n1', 1).rect(24, 9, 25, 3, 'r1').rect(24, 9, 25, 1, 'r2');
+    s.ellipse(MID - 0.5, 14, 19.5, 2.6, 'n1').rect(26, 15, 21, 2, 'n0');
+  },
+  /** Ruletka: rycerz w hełmie garnczkowym, z pióropuszem. */
+  helm(s) {
+    s.poly([[2, 50], [4, 41], [13, 35], [25, 32], [48, 32], [60, 35], [69, 41], [71, 50]], 'n1');
+    // naramienniki i kolczuga pod szyją
+    s.ellipse(12, 45, 12, 10, 'n2').ellipse(61, 45, 12, 10, 'n2').ellipse(11, 43, 9, 6, 'n3').ellipse(60, 43, 9, 6, 'n3');
+    for (let y = 33; y < 50; y += 2) for (let x = 25 + (y % 4 ? 0 : 1); x < 49; x += 2) s.set(x, y, 'n3');
+    // pióropusz
+    for (let i = 0; i < 26; i++) { const a = i / 25, x = 37 + a * 25, y = 5 - Math.sin(a * 2.6) * 6 + a * a * 17, thick = 3.6 - Math.abs(a - 0.45) * 3; s.ellipse(x, y, thick, thick, i % 5 === 0 ? 'r2' : 'r3').set(x, y - thick + 0.5, 'r4'); }
+    s.panel(24, 4, 25, 31, 'n2', 4).rect(24, 9, 25, 22, 'n2').rect(27, 5, 9, 28, 'n3').rect(29, 6, 3, 25, 'n4').rect(45, 8, 3, 22, 'n1');
+    s.rect(24, 17, 25, 9, 'n0').rect(24, 16, 25, 1, 'g2').rect(24, 26, 25, 1, 'g1').rect(35, 5, 3, 11, 'g2').rect(35, 27, 3, 7, 'g2').rect(35, 5, 1, 11, 'g3').rect(35, 27, 1, 7, 'g3');
+    for (const x of [28, 31, 41, 44]) for (const y of [29, 31]) s.set(x, y, 'n0');
+  },
+  /** Bakarat: zakapturzony, w szacie ze złotym sznurem. */
+  hood(s) {
+    s.poly([[3, 50], [7, 40], [17, 34], [27, 31], [46, 31], [56, 34], [66, 40], [70, 50]], 'b0');
+    s.poly([[17, 38], [18, 22], [23, 10], [32, 2], [38, -1], [41, 4], [50, 12], [55, 23], [56, 38], [46, 43], [27, 43]], 'b1');
+    s.poly([[20, 34], [21, 21], [26, 11], [34, 4], [30, 11], [25, 22], [25, 38]], 'b2');
+    s.ellipse(MID - 0.5, 23, 12.5, 15, 'n0');
+    for (const [x, y] of [[25, 17], [27, 12], [31, 9]]) { s.set(x, y, 'b2').set(73 - x, y, 'b2'); }
+    s.poly([[29, 37], [44, 37], [40, 50], [33, 50]], 'n0');
+    // sznur na piersi
+    for (let i = 0; i < 18; i++) for (const side of [-1, 1]) s.set(36.5 + side * (9 - i * 0.42), 36 + i * 0.8, i % 2 ? 'g3' : 'g2');
+    s.rect(34, 45, 5, 5, 'g2').rect(34, 45, 2, 5, 'g3');
+  },
+  /** Hold'em: kapelusz z szerokim rondem i długim piórem. */
+  feather(s) {
+    coat(s, { fold: 'w1', bow: false });
+    // chusta na szyi
+    s.poly([[28, 36], [45, 36], [37, 47], [36, 47]], 'r2').poly([[28, 36], [36, 38], [36, 47]], 'r1').rect(35, 36, 3, 3, 'r3');
+    s.panel(25, 2, 23, 13, 'w1', 3).rect(27, 3, 12, 10, 'w2').rect(25, 10, 23, 3, 'n0').rect(25, 11, 23, 1, 'g2');
+    s.ellipse(MID - 0.5, 14, 25, 3.4, 'w1').ellipse(MID - 3, 13.4, 19, 1.8, 'w2').rect(25, 16, 23, 2, 'n0');
+    // pióro
+    for (let i = 0; i < 34; i++) { const a = i / 33, x = 44 + a * 24 - a * a * 4, y = 10 - Math.sin(a * 1.9) * 13 + a * 5, thick = 0.8 + Math.sin(a * Math.PI) * 2.9; s.line(x, y - thick, x + 2, y + thick, i % 6 < 4 ? 'i2' : 'i1').set(x, y, 'i3'); }
+  },
+};
+/** Światło na krawędziach: jaki kolor łapie rondo, a jaki szata. */
+const RIMS = { hat: ['g1', 'g0', 'g1'], helm: ['g2', 'g1', 'g2'], hood: ['g1', 'g0', 'g1'], feather: ['g1', 'g0', 'g1'] };
+
+function silhouette(kind, rim) {
+  const s = new Surface(DEALER_W, DEALER_H);
+  HEADS[kind](s);
   // światło z obu stron łapie krawędzie
   const out = s.outlined('n0').crop(1, 1, DEALER_W, DEALER_H);
   for (let y = 0; y < DEALER_H; y++) {
@@ -36,11 +79,12 @@ function silhouette(rim) {
     for (const x of [row[0], row.at(-1)]) out.set(x, y, rim);
     if (y > 40) for (const x of [row[0] + 1, row.at(-1) - 1]) out.set(x, y, 'g0');
   }
-  for (let x = 25; x < 49; x++) out.set(x, 0, 'g0');
+  if (kind === 'hat') for (let x = 25; x < 49; x++) out.set(x, 0, 'g0');
   return out;
 }
 
-const BODY = ['g1', 'g0', 'g1'].map(silhouette);
+const bodies = {};
+const bodyOf = (kind, flicker) => (bodies[kind] ||= RIMS[kind].map((rim) => silhouette(kind, rim)))[flicker % 3];
 
 const L = { o: 'g5', O: 'g4', g: 'g2', d: 'g1' };
 const eye = (rows) => Surface.from(rows, L);
@@ -54,10 +98,11 @@ const EYES = {
 };
 
 /** Rysuje krupiera. (x, y): lewy górny róg, look: [-1..1, 0..1] dokąd patrzy, flicker: klatka świecy. */
-export function drawDealer(s, x, y, { eyes = 'calm', look = [0, 0], flicker = 0, clip = null } = {}) {
-  s.blit(BODY[flicker % BODY.length], x, y, { clip });
+export const dealerOf = (kind) => (s, x, y, { eyes = 'calm', look = [0, 0], flicker = 0, clip = null } = {}) => {
+  s.blit(bodyOf(kind, flicker), x, y, { clip });
   drawEyes(s, x + 28, y + 20, { eyes, look, clip });
-}
+};
+export const drawDealer = dealerOf('hat');
 
 /** Same oczy w ciemności, 18 px szerokości. */
 export function drawEyes(s, x, y, { eyes = 'calm', look = [0, 0], clip = null } = {}) {

@@ -1,0 +1,428 @@
+/*
+ * Sala: bar, kominek, cztery stoły z krupierami i Bolec za ladą. Stąd idzie się wszędzie.
+ * Każda rzecz pod myszą lekko się rozjaśnia i dostaje złoty kontur, a nad nią staje tabliczka.
+ */
+import { DealerActor } from '../actors/dealer.js';
+import { Shuffler, catOf } from '../actors/cat.js';
+import { JokerActor } from '../actors/joker.js';
+import { fullLogo } from '../art/brand.js';
+import { TORCH, banner, drawFire, stones } from '../art/castle.js';
+import { dealerOf, drawEyes } from '../art/dealer.js';
+import { royal10, small7 } from '../art/font.js';
+import { Particles } from '../art/fx.js';
+import { BOOK, TRUNK, bar, booth, drawBarman } from '../art/hall/bar.js';
+import { blaze, chandelier, flagstones, gothic, hearth, rug, shield, warmth } from '../art/hall/room.js';
+import { DEPTH, TABLE_H, drawWheel, gameTable } from '../art/hall/tables.js';
+import { look } from '../art/look.js';
+import { drawFlame } from '../art/props.js';
+import { drawPurse } from '../art/purse.js';
+import { illuminate } from '../art/room.js';
+import { CLOTHS, HATS } from '../art/styles.js';
+import { plaque } from '../art/ui.js';
+import { audio } from '../core/audio.js';
+import { Clock } from '../core/anim.js';
+import { TICKET_EVERY } from '../game/guest.js';
+import { hallQuip, money } from '../game/talk.js';
+import { find, language, t } from '../i18n/index.js';
+import { DARKER, LIGHTER, SHIFT } from '../gfx/palette.js';
+import { Surface, dither } from '../gfx/surface.js';
+import { corner } from './corner.js';
+
+const SITE = 'https://pejpero.com';
+const HOUSE = { blackjack: dealerOf('hat'), roulette: dealerOf('helm'), baccarat: dealerOf('hood'), holdem: dealerOf('feather') };
+/** Po ciemku z krupiera zostają same oczy. */
+const onlyEyes = (s, x, y, { eyes, look: at, clip }) => drawEyes(s, x + 28, y + 20, { eyes, look: at, clip });
+const BACK_ROW = ['baccarat', 'holdem'], GAMES = [...BACK_ROW, 'blackjack', 'roulette'];
+/** Światła, które da się zgasić, każde z osobna. */
+const LIGHTS = ['fire', 'left', 'right', 'ring'];
+
+/** Miejsca wszystkich rzeczy w sali. Czyste liczby, więc test sprawdza je dla wielu ekranów. */
+export function hallLayout({ w, h, safe }) {
+  const left = safe.left, right = w - safe.right, desk = left + 116, room = right - desk - 4, tall = h - 216;
+  const floor = 85 + Math.round(tall * 0.42), rows = [floor - 4 + Math.round(tall * 0.12), h - 51 - Math.round(tall * 0.16)];
+  const near = Math.min(158, Math.floor((room - 6) / 2)), far = Math.min(134, Math.floor((room - 52) / 2)), cx = Math.round(desk + room / 2);
+  // tylny rząd rozsuwa się na boki, żeby między stołami było widać kominek
+  const spread = Math.round(Math.max(26 + far / 2, Math.min(room / 2 - far / 2, 52 + far / 2 + (room - 268) * 0.12))), beside = Math.round(Math.max(3 + near / 2, Math.min(room / 2 - near / 2, 8 + near / 2)));
+  const tables = {
+    baccarat: [cx - spread, rows[0], far], holdem: [cx + spread, rows[0], far], blackjack: [cx - beside, rows[1], near], roulette: [cx + beside, rows[1], near],
+  };
+  return {
+    w, h, left, right, floor, cx, desk,
+    tables: Object.fromEntries(Object.entries(tables).map(([name, [x, y, wide]]) => [name, { x: Math.round(x - wide / 2), y, w: wide, cx: x, top: y - 37 }])),
+    bar: { x: left + 2, y: floor - 59, w: 104, h: 80, counter: 54 }, hearth: [cx - 33, floor - 55],
+    torches: [[desk - 1, floor - 56], [right - 16, floor - 56]], ring: [cx - 37, safe.top - 9 + Math.round(tall * 0.2)],
+    joker: [left + 57, h - 39 - Math.round(safe.bottom * 0.4)], counter: h - 21 - Math.round(safe.bottom * 0.4), cat: [cx - 17, floor + 16 + Math.round(tall * 0.12)],
+    bubble: { x: left + 5, bottom: h - 88 - Math.round(safe.bottom * 0.4), width: 106, tail: 'down', tailAt: 52 },
+    purse: [left + 4, safe.top + 4], icons: [right - 4, safe.top + 4],
+  };
+}
+
+export class Hall {
+  constructor(game) {
+    this.game = game;
+    this.clock = new Clock();
+    this.fx = new Particles();
+    this.joker = new JokerActor({ tilt: 5 });
+    this.dealers = Object.fromEntries(GAMES.map((name) => [name, new DealerActor(HOUSE[name])]));
+    this.barman = new DealerActor(drawBarman);
+    this.cat = new Shuffler();
+    this.lit = Object.fromEntries(LIGHTS.map((name) => [name, true]));
+    this.warm = {}; // jak mocno coś się teraz świeci pod myszą, od 0 do 1
+    this.smoke = [];
+    this.turn = 0;
+    this.time = 0;
+    this.poked = 0;
+    this.watch = 9;
+    this.side = 0;
+  }
+
+  get guest() { return this.game.guest; }
+
+  get busy() { return this.clock.busy || this.joker.busy || this.fx.busy; }
+
+  get dark() { return !LIGHTS.some((name) => this.lit[name]); }
+
+  enter({ quiet = 0 } = {}) {
+    const { game: { house }, guest } = this, first = !guest.store.get('seen');
+    guest.store.set({ seen: true });
+    for (const name of LIGHTS) this.lit[name] = true;
+    audio.scene('hall');
+    this.clock.clear();
+    this.joker.vanish();
+    this.poked = 0;
+    this.veil = quiet / 1000; // tyle sekund ktoś jeszcze wchodzi przez wrota
+    this.watch = 8 + Math.random() * 6;
+    this.clock.wait(quiet + (first ? 500 : 350)).then(() => { this.joker.enter(); return this.clock.wait(420); })
+      .then(() => this.joker.quip({ ...hallQuip(guest, { first, held: house.held(), recent: house.recent }), first }));
+  }
+
+  leave() { this.clock.clear(); this.joker.hush(); }
+
+  /* ---------- malowanie ---------- */
+
+  resize(screen) {
+    const { w, h } = screen, at = this.at = hallLayout(screen), s = new Surface(w, h), tall = h - 216;
+    this.screen = screen;
+    this.joker.setWidth(at.bubble.width);
+    stones(s, 0, 0, w, at.floor, { seed: 9, tone: 3, block: [27, 14] });
+    flagstones(s, at.floor);
+    rug(s, at.desk + 2, Math.min(w + 30, at.right + 12), at.floor + 12, h - 7, { lean: 12 });
+    // belka pod sufitem i okna między chorągwiami
+    const hall = (name) => at.tables[name], [fx, fy] = at.hearth, hood = shield(), pane = 26 + Math.round(tall * 0.12), high = 50 + Math.round(tall * 0.3);
+    for (const side of [-1, 1]) {
+      const spot = hall(side < 0 ? 'baccarat' : 'holdem'), flag = banner(side < 0 ? 'diamond' : 'club', 25, 46 + Math.round(tall * 0.25));
+      const x = Math.round((at.cx + side * 34 + spot.cx - side * 14) / 2 - pane / 2);
+      s.blit(gothic(pane, high, { seed: side < 0 ? 3 : 8, moon: side < 0 ? null : [Math.round(pane * 0.73), Math.round(high * 0.6), 4] }), x, at.floor - high - 26 - Math.round(tall * 0.05));
+      s.shadow(flag, Math.round(spot.cx - flag.w / 2) + 2, -3).blit(flag, Math.round(spot.cx - flag.w / 2), -5);
+    }
+    if (fy > 62) s.shadow(hood, at.cx - 14 + 2, fy - 31 + 2).blit(hood, at.cx - 14, fy - 31);
+    const { art, fire } = hearth();
+    s.blit(art, fx, fy);
+    at.fire = [fx + fire[0], fy + fire[1]];
+    for (const [x, y] of at.torches) s.shadow(TORCH, x + 1, y + 2).blit(TORCH, x, y);
+    // cienie pod stołami
+    for (const name of GAMES) { const { x, y, w: wide } = hall(name); s.shadow(new Surface(wide, 7, 'n0').panel(0, 0, wide, 7, 'n0', 3), x + 3, y + TABLE_H - 5); }
+    this.raw = s;
+    this.backs = new Map();
+    this.words = null;
+    this.write();
+    this.wicks = chandelier();
+  }
+
+  /** Napisy na meblach zależą od języka, więc te rysunki powstają od nowa po jego zmianie. */
+  write() {
+    if (this.words === language() + look.cloth) return;
+    this.words = language() + look.cloth;
+    const { at } = this, dye = CLOTHS[look.cloth], things = {};
+    for (const name of GAMES) {
+      const { x, y, w } = at.tables[name], art = gameTable(name, w - 2, find(`hall.${name}`)[0]);
+      things[name] = { x, y, art: dye ? art.recolored(dye) : art };
+    }
+    const { back, front } = bar(at.bar.w, at.bar.h, at.bar.counter, t('hall.closed'));
+    things.bar = { x: at.bar.x, y: at.bar.y + at.bar.counter, art: front };
+    things.shelves = { x: at.bar.x, y: at.bar.y, art: back };
+    things.folder = { x: at.left + 3, y: at.counter - BOOK.h + 3, art: BOOK };
+    things.shop = { x: at.desk - TRUNK.w - 5, y: at.counter - TRUNK.h + 3, art: TRUNK };
+    things.booth = { x: 0, y: at.counter, art: booth(at.desk - 2, this.screen.h - at.counter) };
+    this.things = things;
+    this.shades = new Map();
+    this.bright = {};
+  }
+
+  /** Skąd teraz pada światło. */
+  get lamps() {
+    const { at, lit } = this, [fx, fy] = at.fire, [rx, ry] = at.ring, list = [];
+    if (lit.fire) list.push({ x: fx, y: fy + 4, rx: 150, ry: 92, power: 0.66 });
+    at.torches.forEach(([x, y], i) => { if (lit[['left', 'right'][i]]) list.push({ x: x + 5, y: y + 2, rx: 118, ry: 100, power: 0.5 }); });
+    if (lit.ring) list.push({ x: rx + 37, y: ry + at.h * 0.68, rx: at.w * 0.72, ry: at.h * 0.8, power: 0.66 });
+    // księżyc zagląda przez okna zawsze, ale widać to dopiero w ciemności
+    list.push({ x: at.cx - 60, y: at.floor + 16, rx: 70, ry: 60, power: 0.3 }, { x: at.cx + 60, y: at.floor + 16, rx: 70, ry: 60, power: 0.3 });
+    return list;
+  }
+
+  get mix() { return LIGHTS.map((name) => Number(this.lit[name])).join(''); }
+
+  get ambient() { return this.dark ? 0.1 : 0.2; }
+
+  get back() {
+    const { backs, mix } = this;
+    if (!backs.has(mix)) { if (backs.size > 5) backs.clear(); backs.set(mix, illuminate(this.raw.copy(), this.lamps, { ambient: this.ambient })); }
+    return backs.get(mix);
+  }
+
+  /** Mebel w bieżącym świetle. */
+  shade(name) {
+    const { shades, mix } = this, key = `${name}|${mix}`;
+    if (!shades.has(key)) {
+      if (shades.size > 60) shades.clear();
+      const { x, y, art } = this.things[name];
+      shades.set(key, illuminate(art.copy(), this.lamps.map((lamp) => ({ ...lamp, x: lamp.x - x, y: lamp.y - y })), { ambient: this.ambient + (this.dark ? 0 : 0.16) }));
+    }
+    return shades.get(key);
+  }
+
+  /** Rysuje mebel, a pod myszą jaśniejszy i w złotym konturze. */
+  put(s, name) {
+    const { x, y, art } = this.things[name], heat = this.warm[name] || 0;
+    s.blit(this.shade(name), x, y);
+    if (!heat) return;
+    const glow = this.bright[name] ||= (() => { const out = art.copy(); for (let j = 0; j < out.h; j++) for (let i = 0; i < out.w; i++) if (dither(i, j, 0.3)) out.px[j * out.w + i] = LIGHTER[out.px[j * out.w + i]]; return gild(out); })();
+    if (heat >= 1) { s.blit(glow, x - 1, y - 1); return; }
+    for (let j = 0; j < glow.h; j++) for (let i = 0; i < glow.w; i++) if (glow.px[j * glow.w + i] && dither(i, j, heat)) s.set(x - 1 + i, y - 1 + j, glow.px[j * glow.w + i]);
+  }
+
+  /* ---------- klatka ---------- */
+
+  update(dt) {
+    this.time += dt;
+    this.veil = Math.max(0, this.veil - dt);
+    this.clock.update(dt);
+    this.fx.update(dt);
+    this.joker.update(dt);
+    this.barman.update(dt);
+    this.cat.update(dt);
+    for (const dealer of Object.values(this.dealers)) dealer.update(dt);
+    this.turn += dt * (this.warm.roulette ? 1.5 : 0.35);
+    for (const name of Object.keys(this.warm)) this.warm[name] = Math.max(0, Math.min(1, this.warm[name] + (this.hot === name ? dt : -dt) * 8));
+    for (const puff of this.smoke) puff.age += dt;
+    this.smoke = this.smoke.filter((puff) => puff.age < 1.6);
+    // dymek nie zasłania sali w nieskończoność
+    if (this.joker.speech && !this.joker.talking && this.joker.quiet > 7) this.joker.hush();
+    this.look();
+    this.haunt(dt);
+  }
+
+  /** Krupierzy wodzą oczami za myszą. */
+  look() {
+    const spot = this.hot && this.at.tables[this.hot];
+    if (!spot || this.gaze === this.hot) { this.gaze = spot ? this.gaze : null; return; }
+    this.gaze = this.hot;
+    this.dealers[this.hot].feel('wide', 0.5);
+    this.dealers[this.hot].look(0, 1);
+  }
+
+  draw(s, ui) {
+    this.write();
+    const { at, time, lit, game } = this;
+    ui.announce(this.joker.text?.replaceAll('*', '') || '');
+    this.hot = null;
+    s.px.set(this.back.px);
+    this.drawFire(s);
+    this.drawBar(s, ui);
+    this.drawHearth(s, ui);
+    for (const name of BACK_ROW) this.drawTable(s, ui, name);
+    this.drawCat(s);
+    for (const name of GAMES) if (!BACK_ROW.includes(name)) this.drawTable(s, ui, name);
+    this.drawDesk(s, ui);
+    this.drawLamp(s);
+    this.fx.draw(s);
+    const up = Math.min(40, Math.round(this.veil * 90)); // portfel i ikony zjeżdżają z góry
+    drawPurse(s, at.purse[0], at.purse[1] - up, this.guest.balance, { part: (this.guest.played % TICKET_EVERY) / TICKET_EVERY });
+    corner(s, ui, game, [at.icons[0], at.icons[1] - up], { onLanguage: () => this.joker.quip({ topic: 'hall.english', mood: 'wink' }) });
+    this.joker.drawSpeech(s, at.bubble, at.joker[1] - 40);
+    if (this.hot) this.drawSign(s, this.hot);
+    if (lit.fire) warmth(s, at.fire[0], at.fire[1] + 10, 46 + Math.floor(time * 7) % 3, 14, 0.35);
+  }
+
+  /** Pole do kliknięcia. Zwraca stan i pamięta, co jest pod myszą. */
+  spot(ui, name, box, label, act, keys) {
+    const state = ui.button(name, box, label, act, { keys });
+    if (state.hot || state.down) this.hot = name;
+    if (state.hot && !(name in this.warm)) this.warm[name] = 0;
+    return state;
+  }
+
+  drawTable(s, ui, name) {
+    const { at, time } = this, { x, y, w, cx, top } = at.tables[name], held = this.game.seat(name).playing;
+    this.spot(ui, name, [x + 2, top + 4, w - 4, y + TABLE_H - top - 6], this.labelOf(name, held), () => game_(this, name), [String(['blackjack', 'roulette', 'baccarat', 'holdem'].indexOf(name) + 1)]);
+    this.dealers[name].paint = this.dark ? onlyEyes : HOUSE[name];
+    this.dealers[name].draw(s, cx, top, y + 2);
+    this.put(s, name);
+    if (name === 'roulette') this.drawRoulette(s, x + 28, y + Math.round(DEPTH / 2) + 1);
+    // rozdanie, które ktoś zostawił w połowie, czeka na stole
+    if (held) s.blit(waiting(Math.floor(time * 2) % 2), Math.round(cx + 24), top - 2 - Math.round(Math.abs(Math.sin(time * 3)) * 2));
+  }
+
+  /** Koło kręci się leniwie, a pod myszą szybciej. */
+  drawRoulette(s, x, y) {
+    const wheel = this.wheel ||= new Surface(50, 30);
+    drawWheel(wheel.clear(), 25, 14, this.turn, 1.2 - this.turn * 1.7);
+    s.blit(wheel, x - 25, y - 14, { map: this.dark ? SHIFT[-2] : null });
+  }
+
+  labelOf(name, held) { return `${t('hall.enterLabel', { game: t(`games.${name}`) })}${held ? `, ${t('hall.held')}` : ''}`; }
+
+  drawBar(s, ui) {
+    const { x, y, w, h, counter } = this.at.bar;
+    this.spot(ui, 'bar', [x, y, w, h], t('hall.barLabel'), () => this.knock(), ['5']);
+    if (this.hot === 'bar') this.warm.shelves ??= 0;
+    this.warm.shelves = this.warm.bar || 0;
+    this.put(s, 'shelves');
+    this.barman.paint = this.dark ? onlyEyes : (surface, bx, by, options) => drawBarman(surface, bx, by, { ...options, rub: (this.time * (this.hot === 'bar' ? 1.6 : 0.8)) % 1 });
+    this.barman.draw(s, x + 58, y + 2, y + counter + 2);
+    this.put(s, 'bar');
+  }
+
+  /** Bar jeszcze śpi, ale barman wszystko słyszy. */
+  knock() {
+    const { ledger } = this.guest;
+    ledger.knock();
+    this.poked++;
+    this.barman.feel(this.poked % 4 === 0 ? 'smile' : 'wide', 1.4);
+    audio.play('stand');
+    if (this.dark) return;
+    this.joker.enter();
+    this.joker.quip({ topic: this.poked > 3 && this.poked % 2 ? 'bar.again' : 'bar.closed', mood: this.poked > 3 ? 'smug' : 'wink' });
+  }
+
+  drawHearth(s, ui) {
+    const { hearth: [x, y] } = this.at;
+    const state = this.spot(ui, 'fire', [x + 6, y + 6, 56, 52], t('hall.fireLabel'), () => this.stoke(), ['f']);
+    if (state.hot) this.warm.fire ??= 0;
+  }
+
+  drawFire(s) {
+    const { at: { fire: [x, y], torches }, time, lit } = this;
+    if (lit.fire) blaze(s, x, y + 1, time);
+    torches.forEach(([tx, ty], i) => { if (lit[['left', 'right'][i]]) drawFire(s, tx + 5, ty + 1, time, i * 3); });
+    for (const { x: px, y: py, age } of this.smoke) for (let i = 0; i < 5; i++) s.set(px + Math.sin(age * 4 + i) * 3, py - age * 18 - i * 3, age > 0.9 ? 'n3' : 'n5');
+  }
+
+  drawLamp(s) {
+    const { at: { ring: [x, y] }, wicks: { art, wicks }, lit, time } = this;
+    s.blit(art, x, y, { map: this.dark ? DARKER : null });
+    if (lit.ring) wicks.forEach(([wx, wy], i) => drawFlame(s, x + wx, y + wy, time, i));
+  }
+
+  drawCat(s) {
+    const [x, y] = this.at.cat, { cat } = this, frame = cat.awake > 0 ? 3 : cat.ear < 0 ? 2 : Math.sin(cat.time * 1.9) > 0.1 ? 1 : 0, art = catOf(frame), top = Math.round(y - Math.max(0, cat.hop.value)), [hat, hx, hy] = HATS[look.coat] || [];
+    s.shadow(art, x + 1, y + 2).blit(art, x, top, { map: this.dark ? SHIFT[-2] : null });
+    if (hat) s.blit(hat, x + hx, top + hy);
+    const age = (cat.time * 0.45) % 1.6;
+    if (cat.awake <= 0 && age < 1) small7.draw(s, 'z', x - 3 - Math.round(age * 4), y - 2 - Math.round(age * 9), age < 0.7 ? 'i2' : 'n5');
+  }
+
+  /** Bolec za ladą, a na niej księga gości i kufer ze sklepikiem. */
+  drawDesk(s, ui) {
+    const { at, guest } = this, [x, y] = at.joker, book = this.things.folder, trunk = this.things.shop, right = at.desk - 2;
+    this.spot(ui, 'folder', [0, book.y - 6, book.x + BOOK.w + 4, at.counter - book.y + 8], t('folder.openLabel'), () => this.game.go('folder'), ['t']);
+    this.spot(ui, 'shop', [trunk.x - 3, trunk.y - 6, right - trunk.x + 3, at.counter - trunk.y + 8], t('shop.openLabel'), () => this.game.go('shop'), ['b']);
+    this.joker.draw(s, x, y, [-20, 96], { clip: [0, 0, s.w, at.counter + 3] });
+    this.put(s, 'booth');
+    this.drawSite(s, ui);
+    this.put(s, 'folder');
+    this.put(s, 'shop');
+    const up = Math.round(Math.abs(Math.sin(this.time * 3)) * 1.4);
+    if (guest.ledger.unseen.length) dot(s, book.x + BOOK.w - 5, book.y - 2 - up);
+    if (guest.tempted && !guest.wardrobe.seen) dot(s, trunk.x + trunk.art.w - 5, trunk.y - 2 - up);
+  }
+
+  drawSite(s, ui) {
+    const { at } = this, mark = SIGNATURE.calm, x = at.left + Math.round((at.desk - at.left - 2 - mark.w) / 2), y = at.counter + 6, state = ui.button('site', [x - 4, y - 1, mark.w + 8, 17], find('ui.site'), null, { href: SITE });
+    s.shadow(mark, x + 1, y + 1).blit(state.hot || state.down ? SIGNATURE.hot : mark, x, y);
+  }
+
+  /** Tabliczka z nazwą i dopiskiem, nad tym, co jest pod myszą. */
+  drawSign(s, name) {
+    if (!this.game.hover || this.dark) return;
+    const { at, things } = this, spot = at.tables[name], seat = spot && this.game.seat(name), held = seat?.playing;
+    const [title, note] = find(`hall.${name}`), sub = held ? t('hall.held') : note.replace('{min}', seat && money(seat.min)).replace('{max}', seat && money(seat.max));
+    const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, [cx, bottom] = spot ? [spot.cx, spot.top + 1] : name === 'bar' ? [at.bar.x + at.bar.w / 2, at.bar.y + at.bar.counter + 34] : name === 'fire' ? [at.cx, at.hearth[1] + 6] : [things[name].x + things[name].art.w / 2, things[name].y - 5];
+    const x = Math.round(Math.max(at.left + 3, Math.min(at.right - w - 3, cx - w / 2))), y = Math.max(3, Math.round(bottom - 28 + (1 - (this.warm[name] ?? 1)) * 5)), art = plaque(w, 28, { edge: 'g3' });
+    s.shadow(art, x + 2, y + 3).blit(art, x, y);
+    royal10.center(s, title, x + w / 2, y + 6, 'n0');
+    royal10.center(s, title, x + w / 2, y + 5, 'g4');
+    small7.center(s, sub, x + w / 2, y + 17, held ? 'e5' : 'i2');
+  }
+
+  /* ---------- światło i mrok ---------- */
+
+  /** Gasi albo zapala jedno ze świateł. */
+  flick(name, x, y) {
+    const { lit } = this, was = this.dark;
+    lit[name] = !lit[name];
+    audio.play(lit[name] ? 'match' : 'puff');
+    if (!lit[name]) this.smoke.push({ x, y, age: 0 });
+    if (this.dark !== was) this.dim();
+  }
+
+  stoke() {
+    if (this.dark && this.stir?.()) return;
+    const [x, y] = this.at.fire;
+    this.flick('fire', x, y - 8);
+    if (!this.dark && !this.joker.talking && Math.random() < 0.6) { this.joker.enter(); this.joker.quip({ topic: 'fire', mood: 'wink' }); }
+  }
+
+  /** Zgasło ostatnie światło albo zapaliło się pierwsze. Po ciemku zostaje sam księżyc, a Bolec idzie po krzesiwo. */
+  dim() {
+    const { clock, joker, dark } = this;
+    this.watch = dark ? 3.2 : 9;
+    audio.scene(dark ? 'dark' : 'hall');
+    clock.clear();
+    joker.enter();
+    joker.quip({ topic: dark ? 'hall.dark' : 'hall.light', mood: dark ? 'shock' : 'happy' });
+    if (dark) clock.wait(2100).then(() => joker.leave());
+  }
+
+  haunt() {}
+
+  tap(x, y) {
+    const { at } = this, [rx, ry] = at.ring, [cx, cy] = at.cat;
+    const torch = at.torches.findIndex(([tx, ty]) => x > tx - 4 && x < tx + 15 && y > ty - 16 && y < ty + 18);
+    if (torch >= 0) this.flick(['left', 'right'][torch], at.torches[torch][0] + 5, at.torches[torch][1] - 4);
+    else if (x > rx - 2 && x < rx + 76 && y > ry + 8 && y < ry + 34) this.flick('ring', rx + 37, ry + 14);
+    else if (x > cx - 2 && x < cx + 36 && y > cy - 4 && y < cy + 18) this.pet();
+    else if (this.joker.hit(...at.joker, x, y)) { this.joker.poke(150); this.joker.quip(this.joker.prodded('hall.poke')); }
+  }
+
+  pet() {
+    const [x, y] = this.at.cat;
+    this.cat.pet();
+    this.guest.ledger.pet();
+    this.fx.hearts(x + 12, y);
+    if (!this.dark && !this.joker.talking && Math.random() < 0.6) { this.joker.enter(); this.joker.quip({ topic: 'cat', mood: 'wink' }); }
+  }
+}
+
+const game_ = (hall, name) => { audio.play('chip'); hall.game.go(name); };
+
+/** Złoty kontur dookoła rysunku. */
+function gild(art) {
+  const s = art.outlined('g4');
+  // ciemny kontur mebla zostaje w środku, a złoto obiega go z zewnątrz
+  return s;
+}
+
+const SIGNATURE = { calm: fullLogo({ frame: 'g2', ink: 'g4', word: 'i2' }), hot: fullLogo({ frame: 'g4', ink: 'g5', word: 'i4' }) };
+
+/** Czerwona kropka: jest coś nowego. */
+const dot = (s, x, y) => s.panel(x, y, 7, 7, 'n0', 2).panel(x + 1, y + 1, 5, 5, 'r4', 1).set(x + 2, y + 2, 'r5');
+
+/** Klepsydra nad stołem, na którym czeka rozdanie. */
+const waiting = (() => {
+  const frames = ['kWWWWWWWk\nk.IYYYI.k\nk.IIYII.k\n.k.IYI.k.\n..k.Y.k..\n.k..Y..k.\nk.I.Y.I.k\nk.IYYYI.k\nkWWWWWWWk', 'kWWWWWWWk\nk.I...I.k\nk.IYYYI.k\n.k.IYI.k.\n..k.Y.k..\n.k.IYI.k.\nk.IYYYI.k\nk.YYYYY.k\nkWWWWWWWk'].map((rows) => {
+    const s = new Surface(17, 17).panel(0, 0, 17, 17, 'n0', 4).panel(1, 1, 15, 15, 'g3', 4).panel(2, 2, 13, 13, 'n1', 3);
+    return s.blit(Surface.from(rows, { k: 'g2', W: 'g4', Y: 'g4', I: 'n3' }), 4, 4);
+  });
+  return (i) => frames[i];
+})();

@@ -14,7 +14,7 @@ const note = (step, base = 523.25) => base * 2 ** ((SCALE[((step % 5) + 5) % 5] 
 
 const MUSIC = 0.85, EFFECTS = 1.5;
 /** Przy ważnych chwilach muzyka na moment schodzi na drugi plan: [do jakiej części, na ile sekund]. */
-const DUCK = { peek: [0.3, 0.9], tension: [0.3, 0.9], ask: [0.4, 1], win: [0.45, 0.8], blackjack: [0.25, 1.9], lose: [0.45, 0.8], bust: [0.45, 0.6], stamp: [0.4, 0.5], toll: [0.35, 1.2], slam: [0.05, 2.4] };
+const DUCK = { peek: [0.3, 0.9], tension: [0.3, 0.9], ask: [0.4, 1], win: [0.45, 0.8], blackjack: [0.25, 1.9], lose: [0.45, 0.8], bust: [0.45, 0.6], stamp: [0.4, 0.5], toll: [0.35, 1.2], slam: [0.05, 2.4], spin: [0.55, 4.6] };
 
 /** Podłącza efekty i muzykę do kontekstu; osobno, żeby dało się je nagrać do bufora i zmierzyć (tools/loudness.js). */
 export function rig(ctx) {
@@ -35,7 +35,7 @@ class Sound {
     let saved = null;
     try { saved = localStorage.getItem(KEY); } catch { /* bez dostępu do pamięci */ }
     [this.on, this.tunes] = Object.hasOwn(MODES, saved) ? MODES[saved] : MODES.all;
-    this.place = 'splash';
+    this.place = 'gate';
     this.heat = 0;
   }
 
@@ -196,6 +196,30 @@ export const SOUNDS = {
   toll(a) { for (const [f, gain, decay] of [[98, 0.1, 1.6], [196, 0.08, 1.5], [233, 0.06, 1.2], [392, 0.08, 1.2], [587, 0.09, 1.1], [831, 0.07, 0.8], [1175, 0.04, 0.5]]) a.tone(f, { type: 'sine', decay, gain }); a.hiss(900, { decay: 0.04, gain: 0.12 }); },
   /** Kłapnięcie szczęką. */
   clack(a) { for (const at of [0, 0.08, 0.16]) { a.tone(1150, { to: 820, at, decay: 0.03, gain: 0.12 }); a.hiss(2300, { at, q: 3, decay: 0.016, gain: 0.2 }); } },
+  /** Wrota zamku: zasuwa, a potem długie skrzypienie zawiasów. */
+  gate(a) {
+    a.tone(110, { to: 52, type: 'sine', decay: 0.22, gain: 0.5 });
+    a.hiss(900, { decay: 0.06, gain: 0.45 });
+    a.tone(1450, { to: 900, at: 0.02, decay: 0.05, gain: 0.1 });
+    for (let i = 0; i < 24; i++) {
+      const u = i / 24, at = 0.14 + u * 0.95 + rand(0, 0.012);
+      a.tone(rand(0.96, 1.04) * (190 + Math.sin(u * 5) * 90 + u * 150), { to: 160 + u * 190, type: 'sawtooth', at, decay: 0.05, gain: 0.05 + Math.sin(u * Math.PI) * 0.05, cut: 1500 });
+      a.hiss(700 + u * 900, { at, q: 5, decay: 0.03, gain: 0.12 });
+    }
+  },
+  /** Wejście do środka: ciepły podmuch i dzwoneczki sali. */
+  rush(a) {
+    a.hiss(300, { to: 2400, attack: 0.55, decay: 0.45, gain: 0.3, q: 0.5 });
+    [0, 2, 4, 7, 9].forEach((step, i) => a.tone(note(step), { type: 'triangle', at: 0.42 + i * 0.075, decay: 0.7, gain: 0.07 }));
+  },
+  /** Kulka w ruletce: długi szum po rancie, coraz wolniejszy. value: ile sekund jedzie. */
+  spin(a, long = 4) {
+    a.hiss(2300, { to: 1100, attack: 0.08, decay: long * 0.95, gain: 0.13, q: 2.2 });
+    a.hiss(480, { to: 260, attack: 0.1, decay: long, gain: 0.16, q: 1 });
+    for (let t = 0.05, gap = 0.055; t < long * 0.8; t += gap, gap *= 1.035) a.hiss(3100, { at: t, q: 4, decay: 0.012, gain: 0.07 });
+  },
+  /** Kulka odbija się od przegródek. */
+  hop(a, step = 0) { a.tone(rand(1500, 1900) - step * 130, { to: 1000, type: 'triangle', decay: 0.045, gain: 0.13 }); a.hiss(4200, { q: 3, decay: 0.014, gain: 0.2 }); },
   /** Łapią za kołnierz. */
   grab(a) { a.tone(150, { to: 60, type: 'sine', decay: 0.14, gain: 0.45 }); a.hiss(1100, { to: 500, attack: 0.01, decay: 0.18, gain: 0.6 }); a.tone(620, { to: 320, decay: 0.09, gain: 0.24 }); },
   /** Ciężka brama: huk, echo i brzęk kołatki. */

@@ -28,7 +28,7 @@ stage.decks.push(...steps.filter(([key]) => key === 'deal').map(([, text]) => te
 stage.start(name);
 if (!steps.some(([key]) => key === 'wait')) steps.push(['wait', options.wait]);
 for (const [key, value] of steps) {
-  if (key === 'wait') await stage.run(Number(value));
+  if (key === 'wait') await stage.run(Number(value), { draw: 6 });
   else if (key === 'press') stage.press(value);
   else if (key === 'hot') { stage.draw(); stage.hot = value; }
   else if (key === 'tap' || key === 'hover') stage.scene[key]?.(...value.split(',').map(Number));

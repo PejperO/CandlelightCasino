@@ -8,9 +8,10 @@ import { Shuffler } from '../actors/cat.js';
 import { DealerActor } from '../actors/dealer.js';
 import { JokerActor } from '../actors/joker.js';
 import { CARD_H, CARD_W } from '../art/cards.js';
-import { CHIPS, COIN, chipSide, chipTop, restack } from '../art/chips.js';
+import { CHIPS, chipSide, chipTop, restack } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
 import { Particles, drawBanner, rays } from '../art/fx.js';
+import { drawPurse } from '../art/purse.js';
 import { look } from '../art/look.js';
 import { chamber } from '../art/castle.js';
 import { illuminate, panel, table } from '../art/room.js';
@@ -19,7 +20,7 @@ import { drawWhisper, plaque, tag } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Clock, Spring, ease } from '../core/anim.js';
 import { total } from '../game/deck.js';
-import { brief, money } from '../game/talk.js';
+import { brief } from '../game/talk.js';
 import { find } from '../i18n/index.js';
 import { swap } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
@@ -361,18 +362,7 @@ export class Felt {
   }
 
   /** Portfel w lewym górnym rogu. part: jaka część drogi do następnej zdrapki już za nami. */
-  drawWallet(s, amount, part = null) {
-    const { game: { time }, at: { hud: [x, y] }, pop } = this, text = (amount < 1e9 ? money : brief)(amount);
-    const w = royal10.measure(text) + 24, up = Math.round(Math.max(-1, Math.min(3, pop.value)));
-    s.blit(plaque(w, 21), x, y - up);
-    s.blit(COIN[pop.moving ? Math.floor(time * 14) % 4 : 0], x + 5, y + 5 - up);
-    royal10.draw(s, text, x + 17, y + 5 - up, 'n0');
-    royal10.draw(s, text, x + 17, y + 4 - up, pop.moving ? 'g5' : 'g4');
-    if (part === null) return;
-    const full = w - 8, done = Math.round(full * part);
-    s.rect(x + 4, y + 17 - up, full, 1, 'n0').rect(x + 4, y + 17 - up, done, 1, 'g3');
-    if (done) s.set(x + 3 + done, y + 17 - up, 'g5');
-  }
+  drawWallet(s, amount, part = null) { drawPurse(s, ...this.at.hud, amount, { part, time: this.game.time, pop: this.pop }); }
 
   /** Stosik żetonów z kwotą. Gdy coś dojdzie, górny żeton przysiada, a tabliczka podskakuje. */
   drawPot(s) {
