@@ -1,12 +1,12 @@
 /*
  * Wrota zamku na dzień dobry. Najpierw "PejperO przedstawia", potem zapalają się pochodnie i spada tytuł.
  * Dotknięcie uchyla wrota, ze środka bucha światło, a widok wjeżdża przez łuk prosto do sali. Przy okazji przeglądarka pozwala grać dźwięk.
+ * Kto jest tu pierwszy raz, zaczyna od wstępu (story/prologue.js), który stoi dokładnie przed tym samym murem.
  */
 import { Weather } from '../actors/weather.js';
 import { bigLogo, fullLogo } from '../art/brand.js';
-import { drawFire } from '../art/castle.js';
 import { small7 } from '../art/font.js';
-import { GATE_H, GATE_W, bats, facade, leaf, under } from '../art/hall/facade.js';
+import { GATE_H, GATE_W, drawLeaves, enliven, facade, leaf } from '../art/hall/facade.js';
 import { warmth } from '../art/hall/room.js';
 import { houseLogo } from '../art/logo.js';
 import { feast } from '../art/look.js';
@@ -15,13 +15,15 @@ import { PUMPKIN, drawBulbs } from '../art/seasons.js';
 import { audio } from '../core/audio.js';
 import { ease } from '../core/anim.js';
 import { t } from '../i18n/index.js';
-import { C, DARKER, LIGHTER } from '../gfx/palette.js';
+import { C, LIGHTER } from '../gfx/palette.js';
 import { Surface, dither } from '../gfx/surface.js';
 
 /** Kiedy zapalają się pochodnie i spada tytuł. */
 const LIGHT_UP = 1.7;
 /** Ile trwa otwieranie wrót i wjazd do środka. */
 const OPEN = 1.15, RUSH = 0.95;
+/** Po tylu sekundach tytuł jest już za górną krawędzią. */
+const TITLE_AWAY = 0.4;
 const MUTE = { button: () => ({ hot: false, down: false }), announce() {} };
 const between = (from, to, at) => Math.max(0, Math.min(1, (at - from) / (to - from)));
 
@@ -47,16 +49,18 @@ export class Gate {
     Object.assign(this, { w, h, cx, safe, view, title, frame: new Surface(w, h), room: new Surface(w, h) });
     // pada przed murami, a fajerwerki widać tylko tam, gdzie jest niebo
     this.weather.resize([0, 0, w, h], view.sky, [[12, view.wall * 0.7]], { air: () => true, dense: 0.8 });
-    if (this.next) this.peek();
+    if (this.inside) this.peek();
   }
 
-  /** Kto jest tu pierwszy raz, najpierw się przedstawia. */
+  /** Kto grał, zanim recepcja zaczęła pytać o imię, najpierw się przedstawia. */
   go() {
     if (this.leaving !== null || this.age < 0.15) return;
+    const { ledger, store } = this.game.guest;
     this.leaving = 0;
     this.lit = true;
+    if (ledger.name === null && !store.get('seen')) { this.next = 'prologue'; return; }
     audio.play('gate');
-    this.next = this.game.guest.ledger.name === null ? 'hello' : 'hall';
+    this.next = ledger.name === null ? 'hello' : 'hall';
     this.peek();
   }
 
@@ -70,16 +74,17 @@ export class Gate {
     if (this.leaving === null) return;
     const before = this.leaving;
     this.leaving += dt;
+    if (this.next === 'prologue') { if (this.leaving > TITLE_AWAY) this.game.cut('prologue'); return; }
     this.inside.update(dt);
     if (before < OPEN && this.leaving >= OPEN) audio.play('rush');
     if (this.leaving >= OPEN + RUSH) this.game.step(this.next);
   }
 
   draw(s, ui) {
-    const { leaving, view, cx, frame } = this, time = this.game.time, open = leaving === null ? 0 : ease.inOut(between(0.12, OPEN, leaving)), rush = leaving === null ? 0 : between(OPEN - 0.15, OPEN + RUSH, leaving);
+    const { leaving, view, cx, frame } = this, time = this.game.time, shut = leaving === null || this.next === 'prologue', open = shut ? 0 : ease.inOut(between(0.12, OPEN, leaving)), rush = shut ? 0 : between(OPEN - 0.15, OPEN + RUSH, leaving);
     frame.px.set((this.lit ? view.art : view.dim).px);
     this.drawSky(frame, time);
-    this.drawDoors(frame, open, time);
+    drawLeaves(frame, view, this.leaf, open, time);
     drawBulbs(frame, view.lamps, time, !this.lit);
     if (!this.game.calm) this.weather.draw(frame);
     if (this.inside) { this.inside.draw(this.room, MUTE); this.flood(this.room, open); }
@@ -95,36 +100,8 @@ export class Gate {
   }
 
   drawSky(s, time) {
-    const { view: { torches, moon, high, towers, pumpkins } } = this;
-    bats(s, moon, time);
-    if (this.lit) for (const [i, [x, y]] of torches.entries()) { drawFire(s, x + 5, y + 1, time, i * 3); warmth(s, x + 5, y - 2, 21 + Math.floor(time * 7 + i) % 3, 21, 0.3); }
-    for (const [i, [x, y]] of pumpkins.entries()) { s.blit(PUMPKIN[!this.lit ? 2 : Math.floor(time * 8 + i * 1.7) % 6 < 4 ? 0 : 1], x, y); if (this.lit) warmth(s, x + 9, y + 11, 17, 13, 0.3); }
-    // proporce na basztach łopoczą na wietrze
-    for (const [i, x] of towers.entries()) {
-      s.rect(x, high - 24, 1, 24, 'n0').rect(x + 1, high - 24, 1, 24, 'g2').rect(x, high - 26, 2, 2, 'g4');
-      for (let k = 0; k < 20; k++) { const wave = Math.sin(time * 6 + i - k * 0.45) * (k / 9), tall = 9 - Math.floor(k * 0.42); s.rect(x + 2 + k, Math.round(high - 23 + k * 0.2 + wave), 1, tall, Math.cos(time * 6 + i - k * 0.45) > 0.2 ? 'r3' : 'r2'); }
-    }
-  }
-
-  /** Skrzydła uchylają się do środka: im szerzej, tym węziej je widać. */
-  drawDoors(s, open, time) {
-    const { leaf: art, view: { gate: [gx, gy] } } = this, half = GATE_W / 2, wide = Math.max(3, Math.round(half * (1 - open * 0.88))), shade = open > 0.55 ? DARKER : null;
-    for (let i = 0; i < wide; i++) {
-      const from = Math.floor((i / wide) * half), deep = open * 9 * (i / wide); // dalszy brzeg jest niższy
-      for (let y = Math.round(deep); y < GATE_H - Math.round(deep * 0.5); y++) {
-        const c = art.get(from, Math.floor(((y - deep) / (GATE_H - deep * 1.5)) * GATE_H)), ink = shade ? shade[c] : c;
-        if (under(i, y)) s.set(gx + i, gy + y, ink);
-        if (under(GATE_W - 1 - i, y)) s.set(gx + GATE_W - 1 - i, gy + y, ink);
-      }
-    }
-    if (open < 0.02) {
-      // przez szparę widać, że w środku się pali
-      for (let y = 6; y < GATE_H; y++) if (Math.sin(time * 5 + y * 0.3) > -0.75) s.set(gx + half - 1, gy + y, 'g3');
-      return;
-    }
-    const { ground } = this.view, light = open * 0.7;
-    warmth(s, this.cx, gy + GATE_H * 0.55, 60 + open * 30, 62 + open * 14, light);
-    for (let y = ground; y < s.h; y++) { const reach = (half - wide) * (1 + (y - ground) * 0.06) + 6; for (let x = Math.round(this.cx - reach); x < this.cx + reach; x++) if (dither(x, y, open)) s.set(x, y, LIGHTER[LIGHTER[s.get(x, y)]]); }
+    enliven(s, this.view, time, this.lit);
+    for (const [i, [x, y]] of this.view.pumpkins.entries()) { s.blit(PUMPKIN[!this.lit ? 2 : Math.floor(time * 8 + i * 1.7) % 6 < 4 ? 0 : 1], x, y); if (this.lit) warmth(s, x + 9, y + 11, 17, 13, 0.3); }
   }
 
   /** Światło ze środka: najpierw oślepia, a potem wyłania się z niego sala. */

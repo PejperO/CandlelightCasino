@@ -35,7 +35,7 @@ function ribbon(s, line, [light, dark], side) {
   s.poly([...edge(side), ...fold], light).poly([...edge(-side), ...fold], dark);
 }
 
-const BELL = Surface.from(`
+export const BELL = Surface.from(`
 ...kkkk...
 ..kOWWYk..
 .kOWWWYYk.

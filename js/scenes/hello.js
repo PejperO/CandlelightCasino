@@ -1,5 +1,6 @@
 /*
  * Recepcja: Bolec pyta o imię, a gracz wystukuje je na naklejce. Raz, przed pierwszym wejściem do sali, i na życzenie z teczki.
+ * We wstępie (bed) ta sama recepcja stoi przy łóżku, a po niej wraca się do scenki.
  * Na ekranie jest klawiatura jak ze starej maszyny, a zwykła działa tak samo.
  */
 import { Candles } from '../actors/candles.js';
@@ -8,6 +9,7 @@ import { royal10, small7 } from '../art/font.js';
 import { Particles } from '../art/fx.js';
 import { MARK, TAG, key, nametag } from '../art/nametag.js';
 import { stones } from '../art/castle.js';
+import { chamber } from '../art/story/chamber.js';
 import { illuminate, wainscot } from '../art/room.js';
 import { button } from '../art/ui.js';
 import { audio } from '../core/audio.js';
@@ -38,10 +40,10 @@ export class Hello {
   /** Ktoś przyszedł z innej sceny i tam wróci, więc Wstecz ma o krok więcej. */
   get covered() { return Boolean(this.back); }
 
-  /** back: scena, z której ktoś przyszedł zmienić imię. */
-  enter({ back = '' } = {}) {
-    Object.assign(this, { back, name: this.game.guest.ledger.name || '', sealed: 0, done: false });
-    audio.scene('hall');
+  /** back: scena, z której ktoś przyszedł zmienić imię, bed: trwa wstęp, brief: ktoś go pominął. */
+  enter({ back = '', bed = false, brief = false } = {}) {
+    Object.assign(this, { back, bed, brief, name: this.game.guest.ledger.name || '', sealed: 0, done: false });
+    audio.scene(bed ? 'chamber' : 'hall');
     this.clock.clear();
     this.candles.light();
     this.joker.vanish();
@@ -53,6 +55,7 @@ export class Hello {
 
   ask() {
     const { back, game: { guest: { store } } } = this;
+    if (this.bed) { this.joker.say(t('story.bed.name'), 'wink'); return; }
     this.joker.quip({ topic: `hello.${back ? 'change' : store.get('seen') ? 'late' : 'ask'}`, mood: 'wink' });
   }
 
@@ -62,7 +65,12 @@ export class Hello {
     this.go();
   }
 
-  go() { this.game.go(this.back || 'hall'); }
+  go() {
+    const { bed, brief, game } = this;
+    if (!bed) game.go(this.back || 'hall');
+    else if (brief) game.cut('hall', { fresh: true });
+    else game.cut('prologue', { part: 'talk' });
+  }
 
   save(name) { this.game.guest.ledger.rename(name); address(name); }
 
@@ -125,14 +133,14 @@ export class Hello {
     at.from = [-90, 40];
     at.floor = h;
     at.bubble = { x: left + 2, bottom: h - 47 - 48, width: 118, tail: 'down', tailAt: 46 };
-    stones(back, 0, 0, w, h, { seed: 9, tone: 3, block: [27, 14] });
-    wainscot(back, 0, h - 60, w, 60);
+    if (this.bed) { const { art, front } = chamber(w, h, 'bed'); back.blit(art, 0, 0).blit(front, 0, 0); }
+    else { stones(back, 0, 0, w, h, { seed: 9, tone: 3, block: [27, 14] }); wainscot(back, 0, h - 60, w, 60); }
     back.panel(x0 - 6, top + TAG.h + 2, pitch * 10 + 12, high - TAG.h + 4, 'n0', 4).panel(x0 - 5, top + TAG.h + 3, pitch * 10 + 10, high - TAG.h + 2, 'g2', 3).panel(x0 - 4, top + TAG.h + 4, pitch * 10 + 8, high - TAG.h, 'r1', 2);
     // świece stoją na ramie klawiatury
     at.candles = [x0 + 18, x0 + pitch * 10 - 28].map((x) => [x, top + TAG.h - 11]);
     lights.push({ x: x0 + pitch * 5, y: top + 40, rx: 190, ry: 120, power: 0.7 }, { x: left + 60, y: h - 60, rx: 110, ry: 110, power: 0.6 });
     lights.push(...at.candles.map(([x, y]) => ({ x: x + 5, y, rx: 50, ry: 50, power: 0.6 })));
-    this.backdrop = illuminate(back, lights, { ambient: 0.2 });
+    this.backdrop = illuminate(back, lights, { ambient: this.bed ? 0.62 : 0.2 });
     this.joker.setWidth(at.bubble.width);
   }
 
@@ -149,8 +157,7 @@ export class Hello {
   draw(s, ui) {
     const { at, name, done, back, game: { time } } = this;
     s.px.set(this.backdrop.px);
-    royal10.draw(s, t('hello.title'), at.title[0], at.title[1] + 1, 'n0');
-    royal10.draw(s, t('hello.title'), at.title[0], at.title[1], 'g4');
+    if (!this.bed) { royal10.draw(s, t('hello.title'), at.title[0], at.title[1] + 1, 'n0'); royal10.draw(s, t('hello.title'), at.title[0], at.title[1], 'g4'); }
     this.candles.draw(s, at.candles);
     corner(s, ui, this.game, at.icons, { ...(back ? { exit: () => this.exit(), exitLabel: t('hello.back') } : {}), onLanguage: () => { this.layout(); if (!done) this.ask(); }, typing: true });
     this.drawTag(s, !done && time % 1 < 0.6);

@@ -32,22 +32,40 @@ async function serve(port, root = ROOT, ...more) {
 
 /* ---------- co sprawdzamy ---------- */
 
-/** Pierwsze wejście: wrota, imię z klawiatury na ekranie, sala, język i dźwięk. */
+/** Wstęp od bramy do wyboru przy łóżku. Kwestie zamyka się kliknięciem, jak gracz. */
+async function intro(page) {
+  await page.scene('prologue');
+  for (let i = 0; i < 60 && !await page.eval('Boolean(dev.scene.choice)'); i++) { await page.eval('dev.scene.nudge()'); await sleep(500); }
+}
+
+/** Pierwsze wejście: wrota, wstęp, imię z klawiatury na ekranie, sala, język i dźwięk. */
 async function visit({ page, url, ok, shot }) {
   await page.open(`${url}?lang=pl`);
   ok('witają wrota zamku', await page.eval('dev.now()') === 'gate');
   await sleep(1900);
   await shot('wrota');
   await page.tap(720, 500);
-  await sleep(1500);
-  await shot('wejście');
+  await sleep(3500);
+  await shot('zamieć');
+  await intro(page);
+  await sleep(400);
+  await shot('łóżko');
+  await page.press('choice-who');
+  for (let i = 0; i < 40 && await page.eval('dev.now()') === 'prologue'; i++) { await page.eval('dev.scene.nudge?.()'); await sleep(400); }
   await page.scene('hello');
   await sleep(900);
   for (const letter of ['o', 'l', 's', 'erase', 'a']) await page.press(`key-${letter}`);
   await shot('imię');
   await page.press('done');
+  await page.scene('prologue');
+  for (let i = 0; i < 40 && await page.eval("dev.scene.shot !== 'drawStairs'"); i++) { await page.eval('dev.scene.nudge?.()'); await sleep(300); }
+  await sleep(1500);
+  await shot('schody');
   await page.scene('hall');
-  ok('imię trafia do księgi gości', JSON.parse(await page.eval("localStorage.getItem('casino-save')")).ledger.name === 'Ola');
+  await sleep(1600);
+  await shot('worek');
+  const { name } = JSON.parse(await page.eval("localStorage.getItem('casino-save')")).ledger;
+  ok('imię trafia do księgi gości', name === 'Ola', String(name));
   await sleep(1600);
   await shot('sala');
   ok('dźwięk rusza po pierwszym kliknięciu', await page.eval("import('/js/core/audio.js').then(({ audio }) => audio.ctx?.state)") === 'running');
@@ -505,8 +523,11 @@ async function keyboard({ page, url, ok }) {
   await page.open(`${url}?lang=pl&balance=1000&bet=50`);
   await sleep(300);
   await page.key('Enter');
+  await page.scene('prologue');
+  await sleep(700);
+  await page.key('Escape');
   await page.scene('hello');
-  await sleep(400);
+  await sleep(900);
   for (const key of ['g', 'm', 'Backspace', 'a', 'l', 'a']) await page.key(key); // g, m i l gdzie indziej są skrótami
   await page.key('Enter');
   await page.scene('hall');

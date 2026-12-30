@@ -19,6 +19,7 @@ import { Roulette } from './tables/roulette.js';
 import { Oracle } from './tables/oracle.js';
 import { Royal } from './royal.js';
 import { Tower } from './tower.js';
+import { Prologue } from './story/prologue.js';
 
 /** Stoły w sali. Scena nazywa się tak samo jak gra. */
 export const TABLES = ['blackjack', 'roulette', 'baccarat', 'holdem', 'bandit', 'fortune', 'craps'];
@@ -43,4 +44,5 @@ export const SCENES = {
   folder: (game) => new Folder(game),
   shop: (game) => new Shop(game),
   bar: (game) => new Bar(game),
+  prologue: (game) => new Prologue(game),
 };

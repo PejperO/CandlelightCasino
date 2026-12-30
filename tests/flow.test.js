@@ -57,14 +57,20 @@ test('pierwszy wieczór: wrota, imię, sala, wszystkie gry, podsumowania i powr�
   stage.start('gate');
   await stage.run(1.5, { draw: 6 });
   stage.press('enter');
-  await stage.until(() => stage.name === 'hello');
+  // wstęp: brama, łóżko i Bolec, który czeka na pytanie
+  await stage.until(() => stage.name === 'prologue');
+  await stage.until(() => stage.can('choice-who'), 40);
+  stage.press('choice-who');
+  await stage.until(() => stage.name === 'hello', 40);
   await stage.run(2, { draw: 6 });
-  assert.ok(stage.says('hello.ask'), 'Bolec pyta o imię');
   for (const letter of ['o', 'l', 'z', 'erase', 'a']) stage.press(`key-${letter}`);
   stage.press('done');
-  await stage.until(() => stage.name === 'hall');
+  await stage.until(() => stage.name === 'prologue');
   assert.equal(guest.ledger.name, 'Ola');
-  await stage.run(2, { draw: 6 });
+  await stage.until(() => stage.name === 'hall', 40);
+  assert.ok(stage.shows('0'), 'portfel czeka na worek');
+  await stage.run(6, { draw: 6 });
+  assert.ok(stage.shows('1 000'), 'worek wpadł do portfela');
   assert.ok(stage.says('hall.first'), 'pierwsze powitanie');
   let coins = guest.balance;
   for (const game of GAMES) {

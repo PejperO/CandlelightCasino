@@ -15,6 +15,7 @@ import { House, LOFTY } from './game/house.js';
 import { address, language, setLanguage } from './i18n/index.js';
 import { SCENES, TABLES } from './scenes/index.js';
 import { Options } from './scenes/options.js';
+import { dither } from './gfx/surface.js';
 
 const canvas = document.getElementById('screen'), controls = document.getElementById('controls');
 const screen = new Screen(canvas, controls);
@@ -51,6 +52,12 @@ const game = {
     audio.play('curtain');
     this.change = { next, options, age: 0, done: false };
   },
+  /** Przejście bez kurtyny, ze scenki do scenki: stary obraz rozsypuje się punkt po punkcie, a pod nim jest już nowy. */
+  cut(next, options) {
+    if (this.change) return;
+    this.melt = { still: screen.surface.copy(), left: MELT };
+    show(next, options);
+  },
   /** Stawia scenę za drzwiami, zanim ktoś przez nie przejdzie. Rusza się i gra już stamtąd. */
   peek(next, options) { return stage(next, options); },
   /** Wchodzi do sceny, która już stoi za drzwiami. */
@@ -66,12 +73,15 @@ const game = {
     s.blit(half, -away, 0).blit(half, s.w - half.w + away, 0, { flipX: true });
   },
 };
-const SHUT = 0.36;
+const SHUT = 0.36, MELT = 0.7;
 /** Po tylu ms bez dotknięcia gra zwalnia i przestaje liczyć czas gry, bo pewnie nikogo przy niej nie ma. */
 const GONE = 120000;
 const scenes = Object.fromEntries(Object.entries(SCENES).map(([key, make]) => [key, make(game)]));
 /** Sceny, w których widać portfel albo jego skutki, więc po powrocie z innej karty przeglądarki trzeba je postawić od nowa. */
 const LIVE = new Set([...TABLES, ...TABLES.map((table) => `deep-${table}`), ...LOFTY.map((table) => `tower-${table}`), 'tower', 'crypt', 'summary', 'folder', 'shop', 'bar']);
+
+/** Tu nie wczytuje się nowa wersja, bo przepadłoby to, co ma się stać zaraz po przyjściu do sali. */
+const FILMS = new Set(['gate', 'hello', 'prologue']);
 
 /** Tło sceny maluje się dopiero, gdy jest potrzebne, zwykle za zasuniętą kurtyną, więc tego nie widać. */
 function prepare(scene) {
@@ -143,7 +153,7 @@ function transition(dt) {
     change.done = true;
     change.age = SHUT;
     // za zasuniętą kurtyną wchodzi też nowa wersja gry, więc nikomu nie przerywa ręki
-    if (fresh && change.next === 'hall' && !['gate', 'hello'].includes(name)) { stopped = true; location.reload(); return 1; }
+    if (fresh && change.next === 'hall' && !FILMS.has(name)) { stopped = true; location.reload(); return 1; }
     show(change.next, change.options);
   }
   if (change.age > SHUT + 0.62) game.change = null;
@@ -154,6 +164,13 @@ function frame(now) {
   if (stopped) return;
   requestAnimationFrame(frame);
   try { tick(now); } catch (error) { recover(error); }
+}
+
+function dissolve(s, dt) {
+  const { still, left } = game.melt;
+  if (left <= 0 || still.px.length !== s.px.length) { game.melt = null; return; }
+  game.melt.left -= dt;
+  for (let y = 0, i = 0; y < s.h; y++) for (let x = 0; x < s.w; x++, i++) if (dither(x, y, left / MELT)) s.px[i] = still.px[i];
 }
 
 function tick(now) {
@@ -178,6 +195,7 @@ function tick(now) {
   game.options.over(current, s, ui);
   ui.end();
   if (closed) game.drape(s, closed);
+  if (game.melt) dissolve(s, dt);
   let dx = 0, dy = 0;
   if (game.quake) {
     const { force, all } = game.quake, rest = (game.quake.left -= dt) / all;

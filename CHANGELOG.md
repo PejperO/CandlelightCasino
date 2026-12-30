@@ -3,6 +3,13 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.15.0 (31 December 2026)
+
+### Added
+
+- **An intro.** A new guest no longer simply walks in. The whole thing takes under a minute, is seen through the guest's own eyes and can be skipped
+  at any moment. Anyone who is already playing can watch it from the guest book: WATCH THE INTRO, at the very bottom.
+
 ## 0.14.0 (31 December 2026)
 
 ### Changed

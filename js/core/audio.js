@@ -312,6 +312,19 @@ export const SOUNDS = {
     a.hiss(1500, { to: 700, decay: 0.24, gain: 0.6 });
     for (const at of [0.19, 0.36, 0.5]) for (const f of [1244, 1865, 2960]) a.tone(f, { type: 'sine', at, decay: 0.3, gain: 0.07 * (1 - at) });
   },
+  /* ---------- scenki ---------- */
+  /** Pięść w dębowe wrota. */
+  pound(a) { a.tone(128, { to: 52, type: 'sine', decay: 0.2, gain: 0.5 }); a.tone(410, { to: 190, type: 'triangle', decay: 0.07, gain: 0.2 }); a.hiss(780, { q: 1.5, decay: 0.06, gain: 0.4 }); a.hiss(300, { type: 'lowpass', at: 0.05, decay: 0.2, gain: 0.16 }); },
+  /** Podmuch wiatru. value: siła od 0 do 1. */
+  wind(a, force = 1) { a.hiss(rand(260, 420), { to: rand(600, 900), attack: 1.3, decay: 2.6, gain: 0.2 * force, q: 1.6 }); a.hiss(rand(900, 1300), { to: rand(500, 800), at: rand(0.2, 1), attack: 0.9, decay: 1.6, gain: 0.07 * force, q: 6 }); },
+  /** Krok w głębokim śniegu: chrupnięcie na dwa razy. */
+  snow(a, step = 0) { const low = step % 2 ? 0.88 : 1; for (const [at, gain] of [[0, 0.24], [0.07, 0.15]]) for (let i = 0; i < 3; i++) a.hiss(rand(1500, 2600) * low, { at: at + i * 0.016, q: 1.4, attack: 0.006, decay: 0.045, gain }); a.hiss(420 * low, { type: 'lowpass', decay: 0.09, gain: 0.26 }); },
+  /** Krok na kamiennym stopniu przykrytym dywanem. */
+  tread(a, step = 0) { a.tone(step % 2 ? 118 : 132, { to: 62, type: 'sine', decay: 0.09, gain: 0.3 }); a.hiss(900, { decay: 0.03, gain: 0.13 }); },
+  /** Ktoś pada w zaspę. */
+  fall(a) { a.hiss(1600, { to: 300, attack: 0.02, decay: 0.4, gain: 0.34, q: 0.6 }); a.tone(96, { to: 38, type: 'sine', at: 0.04, decay: 0.3, gain: 0.46 }); },
+  /** Coś ciężkiego jedzie po posadzce. */
+  drag(a) { a.hiss(520, { to: 360, attack: 0.08, decay: 0.3, gain: 0.24, q: 1 }); for (let i = 0; i < 4; i++) a.hiss(rand(1100, 1700), { at: i * 0.07, q: 3, decay: 0.02, gain: 0.1 }); },
   /** Przewijany paragon terkocze o ząbki. */
   tick(a) { a.hiss(2200, { decay: 0.01, gain: 0.1 }); a.tone(620, { to: 480, type: 'sine', decay: 0.014, gain: 0.08 }); },
   /** Liczby w podsumowaniu wskakują jak na starej maszynie. */

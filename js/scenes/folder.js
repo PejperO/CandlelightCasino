@@ -324,16 +324,18 @@ export class Folder extends Papers {
 
   say(topic, mood, params = {}) { this.joker.enter(); this.joker.quip({ topic: `folder.${topic}`, mood, params }); }
 
-  /** Co z monetami i prywatnością, odnośnik do autora i kasowanie zapisu. */
+  /** Co z monetami i prywatnością, odnośnik do autora, wstęp jeszcze raz i kasowanie zapisu. */
   about(w) {
-    const text = this.notes(w, 'folder.about', find('folder.facts')), s = new Surface(w, text.h + 61).blit(text, 0, 0), box = (i) => [9, text.h + 3 + i * 23, w - 18, 20];
-    small7.center(s, t('folder.version', { version: VERSION }), w / 2, text.h + 53, 'i0');
+    const text = this.notes(w, 'folder.about', find('folder.facts')), s = new Surface(w, text.h + 84).blit(text, 0, 0), box = (i) => [9, text.h + 3 + i * 23, w - 18, 20];
+    small7.center(s, t('folder.version', { version: VERSION }), w / 2, text.h + 76, 'i0');
     this.label(s, box(0), t('folder.contact'));
-    this.label(s, box(1), t('folder.reset'));
+    this.label(s, box(1), t('story.replay'));
+    this.label(s, box(2), t('folder.reset'));
     return {
       art: s, spots: [
         { id: 'contact', box: box(0), label: t('folder.contact'), href: CONTACT, paint: (screen, at, state) => this.label(screen, at, t('folder.contact'), state) },
-        { id: 'reset', box: box(1), label: t('folder.reset'), act: () => this.reset(), paint: (screen, at, state) => this.label(screen, at, t(this.wiping ? 'folder.sure' : 'folder.reset'), { ...state, sure: this.wiping }) },
+        { id: 'replay', box: box(1), label: t('story.replayLabel'), act: () => this.game.go('prologue', { replay: true }), paint: (screen, at, state) => this.label(screen, at, t('story.replay'), state) },
+        { id: 'reset', box: box(2), label: t('folder.reset'), act: () => this.reset(), paint: (screen, at, state) => this.label(screen, at, t(this.wiping ? 'folder.sure' : 'folder.reset'), { ...state, sure: this.wiping }) },
       ],
     };
   }
@@ -361,7 +363,7 @@ export class Folder extends Papers {
     this.game.house.renew();
     forgetLines();
     audio.play('puff');
-    this.game.go('hello');
+    this.game.go('prologue');
   }
 
   /* ---------- klatka ---------- */

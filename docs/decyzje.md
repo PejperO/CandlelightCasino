@@ -2,6 +2,17 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31: wstęp
+
+Autor chciał, żeby gra miała początek i koniec. Zasady dla wszystkich scenek:
+
+- **Pierwsza osoba.** Gracza nigdy nie widać, najwyżej brzeg kaptura. Bez rąk i bez zgadywania, kim jest.
+- **Nic nowego w wyglądzie.** Te same wrota co na ekranie tytułowym, te same kamienie, dymki i Bolec, żeby scenka nie wyglądała jak z innej gry.
+- **Do minuty i zawsze do pominięcia.** Pominięty wstęp i tak kończy się pytaniem o imię i workiem monet.
+- Po scenkach chodzi się bez kurtyny: stary obraz rozsypuje się punkt po punkcie (`game.cut`).
+- W zapisie nowy gość ma swoje 1000 monet od razu, a worek tylko pokazuje, jak wpadają. Zamknięta w połowie karta niczego nie gubi.
+- W scenkach zawsze jest zima, niezależnie od daty i ozdób.
+
 ## 2026-12-31: kręte schody na wieżę
 
 Autorowi nie podobały się proste schody nad bandytą i trudno było w nie trafić: klikały się same drzwiczki. Teraz są kręte, wokół słupa, w szybie między

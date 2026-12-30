@@ -1,0 +1,142 @@
+/*
+ * Komnata z łóżkiem, na dwa sposoby: oczami kogoś, kto w nim leży, i oczami kogoś, kto nad nim stoi. Oraz kręte schody, po których się stąd schodzi.
+ */
+import { C, SHIFT } from '../../gfx/palette.js';
+import { Surface, dither } from '../../gfx/surface.js';
+import { drawFire, stones } from '../castle.js';
+import { gothic, warmth } from '../hall/room.js';
+import { CANDLES, WICKS, drawFlame } from '../props.js';
+import { illuminate, random } from '../room.js';
+
+/** Belki pod sufitem. */
+function beams(s, h) {
+  const { w } = s;
+  for (const [y, tall] of [[0, 9], [h, 6]]) { s.rect(0, y, w, tall, 'w1').rect(0, y, w, 1, 'w3').rect(0, y + tall - 1, w, 1, 'n0'); for (let x = 7; x < w; x += 13) s.rect(x, y + 2 + (x % 3), 8, 1, 'w0'); }
+  for (let x = 24; x < w; x += 76) s.rect(x - 1, 0, 14, h + 6, 'n0').rect(x, 0, 12, h + 5, 'w2').rect(x, 0, 2, h + 5, 'w3').rect(x + 10, 0, 2, h + 5, 'w1').rect(x + 4, 3, 1, h - 2, 'w1');
+}
+
+const PATCH = [['r1', 'r2', 'r3'], ['b1', 'b2', 'b3'], ['w1', 'w2', 'w3'], ['r0', 'r1', 'r2'], ['e1', 'e2', 'e3'], ['n1', 'n2', 'n3']];
+/**
+ * Kołdra z łat, w skrócie: u góry wąska, na dole szeroka. lump(x, y): o ile coś pod nią wystaje.
+ * top: gdzie się zaczyna, [near, far]: połowa szerokości na dole i u góry.
+ */
+function quilt(s, cx, top, bottom, far, near, lump) {
+  const rnd = random(9), tone = Array.from({ length: 200 }, () => Math.floor(rnd() * PATCH.length));
+  for (let y = top; y < bottom; y++) {
+    const u = (y - top) / (bottom - top), half = far + (near - far) * u ** 0.8, deep = 1 / (1.5 - u * 1.1);
+    for (let x = Math.max(0, Math.round(cx - half)); x < Math.min(s.w, cx + half); x++) {
+      const lift = lump(x, y), v = deep * 7 + lift * 0.02, side = ((x - cx) / half) * 5, col = Math.floor(side + 50), row = Math.floor(v), fx = side + 50 - col, fy = v - row;
+      const [dark, mid, light] = PATCH[tone[(row * 11 + col * 5) % tone.length]], edge = Math.abs((x - cx) / half) > 0.97;
+      const slope = lump(x + 2, y + 1) - lump(x - 2, y - 1) + Math.sin(x * 0.13 + y * 0.09) * 0.5;
+      const seam = fx < 0.05 || fy < 0.07;
+      s.set(x, Math.round(y - lift), edge ? 'n0' : seam ? (Math.floor(x + y) % 3 ? 'i1' : dark) : slope > 0.9 ? light : slope < -0.9 ? dark : dither(x, y, 0.2 + slope * 0.4) ? light : mid);
+    }
+  }
+}
+const hump = (x, at, wide, high) => high * Math.exp(-(((x - at) / wide) ** 2));
+
+/** Rzeźbione wezgłowie albo szczyt w nogach łóżka: drewno, złota kula na każdym słupku i romby. */
+function board(s, cx, top, half, bottom) {
+  s.rect(cx - half, top, half * 2, bottom - top, 'n0').rect(cx - half + 1, top + 1, half * 2 - 2, bottom - top - 1, 'w2').rect(cx - half + 1, top + 1, half * 2 - 2, 2, 'w4').rect(cx - half + 1, top + 5, half * 2 - 2, 1, 'w1');
+  for (let x = cx - half + 14; x < cx + half - 20; x += 24) {
+    s.frame(x, top + 9, 20, bottom - top - 12, 'w1').rect(x + 1, bottom - 4, 19, 1, 'w3');
+    const [mx, my, r] = [x + 9.5, (top + 9 + bottom - 4) / 2, Math.min(6, (bottom - top - 16) / 2)];
+    s.poly([[mx, my - r], [mx + r, my], [mx, my + r], [mx - r, my]], 'w1').poly([[mx, my - r + 2], [mx + r - 2, my], [mx, my + r - 2], [mx - r + 2, my]], 'g1');
+  }
+  for (const x of [cx - half - 3, cx + half - 6]) s.rect(x - 1, top - 6, 11, bottom - top + 6, 'n0').rect(x, top - 5, 9, bottom - top + 5, 'w2').rect(x, top - 5, 2, bottom - top + 5, 'w4').rect(x + 7, top - 5, 2, bottom - top + 5, 'w1').ellipse(x + 4, top - 10, 5.6, 5.6, 'n0').ellipse(x + 4, top - 10, 4.6, 4.6, 'g2').ellipse(x + 3, top - 11, 3, 3, 'g4').set(x + 2, top - 13, 'g5');
+}
+
+/**
+ * from: 'bed' (leżysz, w nogach stanie Bolec) albo 'floor' (stoisz, a na poduszce ktoś leży). Zwraca { art, front, at }:
+ * front to łóżko do narysowania na tym, kto za nim stoi, a at mówi, gdzie co jest.
+ */
+export function chamber(w, h, from) {
+  const lying = from === 'bed', back = new Surface(w, h), front = new Surface(w, h), cx = Math.round(w * (lying ? 0.5 : 0.5));
+  const floor = Math.round(h * 0.62), foot = Math.round(h * (lying ? 0.58 : 0.33)), top = Math.round(h * (lying ? 0.7 : 0.6));
+  stones(back, 0, 0, w, h, { seed: lying ? 15 : 27, tone: 3, block: [27, 14] });
+  beams(back, 13);
+  const pane = [38, 64], win = [Math.round(lying ? w * 0.74 : w * 0.13), 24], { art: glazed, glass } = gothic(...pane, { seed: 5, moon: [27, 36, 5], snow: true });
+  back.blit(glazed, ...win);
+  back.rect(win[0] - 3, win[1] + pane[1], pane[0] + 6, 5, 'n0').rect(win[0] - 2, win[1] + pane[1], pane[0] + 4, 3, 'n5').rect(win[0] - 2, win[1] + pane[1], pane[0] + 4, 1, 'i4');
+  // stolik ze świecami przy łóżku
+  const table = [Math.round(lying ? w * 0.86 : w * 0.8), Math.round(h * (lying ? 0.6 : 0.5))], wax = [table[0] - 14, table[1] - 17];
+  back.rect(table[0] - 21, table[1], 43, 5, 'n0').rect(table[0] - 20, table[1] + 1, 41, 3, 'w3').rect(table[0] - 20, table[1] + 1, 41, 1, 'w5').rect(table[0] - 17, table[1] + 5, 35, h, 'n0').rect(table[0] - 16, table[1] + 5, 33, h, 'w2').rect(table[0] - 12, table[1] + 10, 25, 14, 'w1').frame(table[0] - 12, table[1] + 10, 25, 14, 'n0').rect(table[0] - 1, table[1] + 16, 3, 3, 'g3');
+  back.blit(CANDLES, ...wax);
+  if (lying) {
+    board(front, cx, foot, Math.round(w * 0.3), top + 12);
+    quilt(front, cx, top, h + 8, w * 0.27, w * 0.62, (x, y) => (hump(x, cx - 27, 15, 13) + hump(x, cx + 24, 14, 11)) * Math.max(0, 1 - (y - top) / (h * 0.34)));
+    // brzeg prześcieradła tuż pod brodą
+    for (let x = 0; x < w; x++) { const y = h - 9 + Math.round(Math.sin(x * 0.05) * 2 + Math.abs(x - cx) * 0.03); front.rect(x, y, 1, h - y, 'i2').set(x, y, 'i4').set(x, y + 1, 'i3').set(x, y - 1, 'n0'); }
+  } else {
+    const half = Math.round(Math.min(92, w * 0.23));
+    board(back, cx, foot, half, h);
+    // poduszka z dołkiem na głowę
+    const py = Math.round(h * 0.5);
+    front.ellipse(cx, py, half * 0.86, 17, 'n0').ellipse(cx, py, half * 0.84, 15.6, 'i2').ellipse(cx - 2, py - 2, half * 0.8, 13, 'i3').ellipse(cx - 6, py - 5, half * 0.62, 7, 'i4').ellipse(cx, py + 1, 25, 11, 'i1').ellipse(cx, py + 2, 23, 10, 'i2');
+    quilt(front, cx, top + 6, h + 26, half * 0.98, half * 1.6, (x, y) => hump(x, cx, half * 0.52, 15) * Math.max(0, 1 - (y - top) / (h * 0.8)));
+    for (let x = Math.round(cx - half * 0.98); x < cx + half * 0.98; x++) { const y = Math.round(top + 7 - hump(x, cx, half * 0.52, 15)); front.rect(x, y - 1, 1, 1, 'n0').rect(x, y, 1, 7, 'i2').set(x, y, 'i4').set(x, y + 1, 'i3').set(x, y + 7, 'i0'); }
+  }
+  const flames = WICKS.map(([x, y]) => [wax[0] + x, wax[1] + y]), lamps = [{ x: flames[0][0], y: flames[0][1], rx: w * 0.62, ry: h * 0.95, power: 0.95 }, { x: win[0] + 20, y: win[1] + 60, rx: 90, ry: 90, power: 0.3 }];
+  illuminate(back, lamps, { ambient: 0.16 });
+  illuminate(front, lamps, { ambient: 0.22 });
+  return { art: back, front, glass, at: { cx, foot, top, window: [...win, ...pane], flames, table, pillow: [cx, Math.round(h * 0.5)] } };
+}
+
+/** Płomienie na stoliku i ciepło dookoła nich. */
+export function drawCandles(s, flames, time) {
+  flames.forEach(([x, y], i) => drawFlame(s, x, y, time, i * 3));
+  warmth(s, flames[0][0], flames[0][1] - 3, 34 + Math.floor(time * 7) % 3, 27, 0.28);
+}
+
+/** Głowa w kapturze na poduszce. eyes: od 0 (śpi) do 1 (patrzy). To ktoś, kogo gra nigdy nie pokazuje, więc twarz jest w cieniu. */
+export function drawSleeper(s, x, y, eyes, breath = 0) {
+  const dy = Math.round(breath);
+  s.ellipse(x, y + dy, 17, 18, 'n0').ellipse(x, y + dy, 15.6, 16.6, 'n3').ellipse(x - 2, y - 2 + dy, 12.6, 13, 'n4').ellipse(x, y + 3 + dy, 11.4, 12.6, 'n0').ellipse(x, y + 4 + dy, 10, 11, 'n1');
+  for (let a = -2.6; a < -0.5; a += 0.09) s.set(Math.round(x + Math.cos(a) * 14.4), Math.round(y + Math.sin(a) * 15.4) + dy, 'n5');
+  for (const side of [-1, 1]) {
+    const ex = x + side * 5 - (side > 0 ? 2 : 1), ey = y + 3 + dy;
+    if (eyes < 0.25) s.rect(ex, ey + 1, 4, 1, 'i0').set(side < 0 ? ex : ex + 3, ey, 'i0');
+    else s.rect(ex, ey + (eyes < 0.7 ? 1 : 0), 4, eyes < 0.7 ? 1 : 3, 'i3').rect(ex + 1, ey + 1, 2, 1, 'i4');
+  }
+}
+
+/* ---------- schody w dół ---------- */
+
+const LAPS = 64, NEAR = 0.42, FAR = 1.65;
+/** Ściana szybu, zwinięta w rulon: kamienie i co pewien czas pochodnia. */
+const SHAFT = (() => { const s = new Surface(LAPS * 8, 96); return stones(s, 0, 0, s.w, s.h, { seed: 33, tone: 4, block: [23, 12] }); })();
+
+/** Dwa sąsiednie odcienie i próg między nimi. tone: 1 to kolor namalowany, a każda całość w dół to stopień ciemniej. */
+const tones = (tone) => { const v = Math.max(-2, Math.min(1, tone)), low = Math.floor(v); return [SHIFT[Math.max(-3, low - 1)], SHIFT[Math.min(0, low)], v - low]; };
+
+/**
+ * Zejście kręconymi schodami, widziane oczami schodzącego. angle: ile radianów już za nami, bob: kołysanie kroku.
+ * Każda kolumna ekranu to jeden promień: idzie po stopniach aż do słupa albo do muru, a to, co bliżej, zasłania to, co dalej.
+ */
+export function descend(s, angle, bob, time) {
+  const { w, h } = s, wide = Math.min(1.75, 1.05 + w / h * 0.3), ex = Math.cos(angle) * 1.06, ey = Math.sin(angle) * 1.06, look = angle + Math.PI / 2 + 0.66, step = Math.PI / 8, drop = 0.16, eye = 0.86, zoom = h * 0.5, horizon = h * 0.3 + bob;
+  const torch = (Math.PI * 2) / 2.5, here = -(angle / step) * drop, fires = [], glow = (a) => Math.abs((((a % torch) + torch) % torch) - torch / 2) / (torch / 2);
+  for (let x = 0; x < w; x++) {
+    const ray = look - (x / w - 0.5) * wide, dx = Math.cos(ray), dy = Math.sin(ray), straight = Math.cos(ray - look);
+    let low = h, hit = 0, turn = angle, inner = false;
+    for (let d = 0.16; d < 4.2; d += 0.03 + d * 0.022) {
+      const px = ex + dx * d, py = ey + dy * d, r = Math.hypot(px, py);
+      let a = Math.atan2(py, px); while (a < turn - Math.PI) a += Math.PI * 2;
+      hit = d; turn = a;
+      if (r <= NEAR) { inner = true; break; }
+      if (r >= FAR) break;
+      const at = a / step, part = at - Math.floor(at), y = Math.max(0, Math.round(horizon + ((eye + Math.floor(at) * drop + here) / (d * straight)) * zoom));
+      if (y >= low) continue;
+      const u = (r - NEAR) / (FAR - NEAR), rug = u > 0.24 && u < 0.78, nose = part > 0.84, ink = C[rug ? (nose ? 'r4' : 'r3') : u > 0.21 && u < 0.81 ? 'g3' : nose ? 'n5' : 'n4'], [dark, lit, mix] = tones(0.55 + glow(a) * 0.75 + part * 0.6 - d * 0.5);
+      for (let yy = y; yy < low; yy++) s.px[yy * w + x] = dither(x, yy, mix) ? lit[ink] : dark[ink];
+      low = y;
+    }
+    const scale = zoom / (hit * straight), base = -(turn / step) * drop - here, u = Math.floor(turn * (inner ? 26 : 62)) & (SHAFT.w - 1), [dark, lit, mix] = tones((inner ? 0.75 : 0.5) + glow(turn) * 1.05 - hit * 0.42), from = (base - eye) * 46 - (horizon / scale) * 46, by = 46 / scale;
+    for (let y = 0; y < low; y++) { const c = SHAFT.px[(((Math.floor(from + y * by) % 96) + 96) % 96) * SHAFT.w + u]; s.px[y * w + x] = dither(x, y, mix) ? lit[c] : dark[c]; }
+    // pochodnie wiszą na zewnętrznej ścianie, tam, gdzie jest najjaśniej
+    const near = ((turn % torch) + torch) % torch;
+    if (!inner && (near < 0.02 || near > torch - 0.02) && !fires.some(([fx]) => Math.abs(fx - x) < 14)) fires.push([x, Math.round(horizon + (eye - (base + 1.3)) * scale), Math.round(turn / torch)]);
+  }
+  for (const [x, y, id] of fires) { s.rect(x - 2, y + 2, 5, 11, 'n0').rect(x - 1, y + 2, 3, 10, 'w3').rect(x - 4, y + 1, 9, 4, 'n0').rect(x - 3, y + 2, 7, 2, 'g3').rect(x - 3, y + 2, 7, 1, 'g5'); drawFire(s, x, y + 1, time, id * 3); warmth(s, x, y, 38 + Math.floor(time * 7 + id) % 3, 36, 0.4); }
+  return s;
+}

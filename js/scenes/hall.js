@@ -15,6 +15,8 @@ import { Particles } from '../art/fx.js';
 import { BOOK, TRUNK, bar, booth, drawBarman } from '../art/hall/bar.js';
 import { blaze, chandelier, flagstones, gothic, hearth, rug, shield, warmth } from '../art/hall/room.js';
 import { BARREL_H, BARREL_W, barrel, drawPair } from '../art/tables/craps.js';
+import { drawSack } from '../art/tables/trials.js';
+import { COIN } from '../art/chips.js';
 import { ROBBER_H, ROBBER_W, drawStandWheel, nameBoard, robber, robberArm, robberEyes } from '../art/hall/stands.js';
 import { DEPTH, SLIM, TABLE_H, drawWheel, gameTable } from '../art/hall/tables.js';
 import { PATRONS } from '../art/patrons.js';
@@ -120,7 +122,8 @@ export class Hall {
 
   get dark() { return !LIGHTS.some((name) => this.lit[name]); }
 
-  enter({ quiet = 0 } = {}) {
+  /** quiet: tyle ms ktoś jeszcze wchodzi, fresh: prosto ze wstępu, więc najpierw należy się worek na dobry początek. */
+  enter({ quiet = 0, fresh = false } = {}) {
     const { game: { house }, guest } = this, first = !guest.store.get('seen');
     guest.store.set({ seen: true });
     for (const name of LIGHTS) this.lit[name] = true;
@@ -131,12 +134,43 @@ export class Hall {
     // nowicjusz ma na początku dość wrażeń bez wydarzeń
     const toast = this.greet(quiet + 900), gala = guest.played >= TICKET_EVERY && guest.bar.herald();
     this.veil = quiet / 1000; // tyle sekund ktoś jeszcze wchodzi przez wrota
-    Object.assign(this, { watch: 14 + Math.random() * 14, peep: 0, side: 0, eyes: null, sink: null, whisper: '' });
+    Object.assign(this, { watch: 14 + Math.random() * 14, peep: 0, side: 0, eyes: null, sink: null, whisper: '', sack: null, purse: fresh ? 0 : null });
     this.clock.wait(quiet + (first ? 500 : 350)).then(() => { this.joker.enter(); return this.clock.wait(420); })
+      .then(() => (fresh ? this.endow() : null))
       .then(() => this.joker.quip({ ...hallQuip(guest, { first, held: house.held(), recent: house.recent, company: this.company.size, toast, gala }), first }));
   }
 
   leave() { this.clock.clear(); this.joker.hush(); this.company.hush(); this.offer = null; }
+
+  /** Worek na ladę, a z niego monety, jedna po drugiej, do pustego portfela. W zapisie leżą tam od początku, więc nic nie zginie. */
+  async endow() {
+    const { clock, joker, guest: { balance }, at: { purse: [px, py] } } = this;
+    this.sack = { age: 0, left: 2 };
+    joker.say(t('story.bag'), 'smug');
+    await clock.wait(180);
+    audio.play('grab');
+    await clock.wait(900);
+    let step = 0;
+    await clock.run(1500, (u) => {
+      const now = Math.round((balance * u) / 50) * 50;
+      if (now === this.purse) return;
+      this.purse = now;
+      this.sack.left = 2 - Math.floor(u * 2.5);
+      audio.play('coin', step++ >> 1);
+    });
+    this.fx.sparks(px, py, 60, 20, 16);
+    audio.play('charm');
+    await clock.wait(1500);
+    Object.assign(this, { sack: null, purse: null });
+  }
+
+  /** Worek i monety w locie. */
+  drawEndow(s) {
+    const { sack: { left }, purse, at, guest: { balance } } = this, [px, py] = at.purse, x = at.joker[0] + 26, y = at.counter + 2;
+    drawSack(s, x, y, Math.max(0, left));
+    if (!purse || purse >= balance) return;
+    for (let i = 0; i < 7; i++) { const u = (this.time * 1.6 + i / 7) % 1, v = 1 - u; s.blit(COIN[Math.floor(this.time * 14 + i) % 4], x - 4 + (px + 6 - x) * u + Math.sin(u * Math.PI) * 26, y - 26 + (py - y + 32) * u - Math.sin(u * Math.PI) * 14 * v); }
+  }
 
   /** Kto jest teraz w sali. now: od razu na miejscach, bo gracz dopiero wchodzi. */
   gather(now = false) {
@@ -341,7 +375,8 @@ export class Hall {
     this.drawLamp(s);
     this.fx.draw(s);
     const up = Math.min(40, Math.round(this.veil * 90)); // portfel i ikony zjeżdżają z góry
-    drawPurse(s, at.purse[0], at.purse[1] - up, this.guest.balance, { part: (this.guest.played % TICKET_EVERY) / TICKET_EVERY });
+    drawPurse(s, at.purse[0], at.purse[1] - up, this.purse ?? this.guest.balance, { part: (this.guest.played % TICKET_EVERY) / TICKET_EVERY });
+    if (this.sack) this.drawEndow(s);
     corner(s, ui, game, [at.icons[0], at.icons[1] - up], { onLanguage: () => this.joker.quip({ topic: 'hall.english', mood: 'wink' }) });
     this.joker.drawSpeech(s, at.bubble, at.joker[1] - 40);
     if (this.joker.speech && this.joker.talking) this.company.hush(); // dwa dymki naraz to już tłok

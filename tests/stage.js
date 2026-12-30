@@ -61,6 +61,7 @@ export class Stage {
       options: new Options(() => { decorate(this.date); this.scene.resize(this.screen); }),
       shake() {}, buzz() {}, drape() {},
       go(name, options) { stage.visited.push([name, options]); if (stage.whole) stage.show(name, options); },
+      cut(name, options) { this.go(name, options); },
       peek(name, options) { return stage.make(name, options); },
       step(name) { stage.visited.push([name]); stage.scene.leave(); stage.name = name; stage.scene = stage.made[name]; },
       rig: (name) => { const hand = this.decks.shift(); return hand === undefined ? undefined : RIG[name.replace(/^\w+-/, '')](hand); },
