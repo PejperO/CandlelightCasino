@@ -17,10 +17,10 @@ Każda rzecz osobno, dopiero gdy poprzednia dobrze działa. Pomysły, nie obietn
   rzeczy ze sklepiku.
 - **Wydarzenia wieczoru.** Autorowi się podobają, ale najpierw trzeba wymyślić, jak mają działać: czy z kalendarza (piątek z ruletką),
   czy losowane codziennie, i czy zmieniają zasady, czy tylko wystrój i zlecenia barmana. Bez serwera wszystko musi wynikać z zegara.
-- **Siódma gra: kości (craps).** Jedyny wielki klasyk, którego tu nie ma. Dalej w kolejce video poker, bo ma prawdziwe decyzje i Bolec
-  miałby co podpowiadać. Sic bo i keno to czysty los, a tego mamy już dość. Sala jest prawie pełna, więc najpierw trzeba znaleźć
-  miejsce. Dodanie stołu opisuje `architektura.md`.
-- Piątka dnia, czyli te same karty dla wszystkich jednego dnia, z notatek BlackJacka.
+- **Wieża dla bogatych gości.** Piętro wyżej, po schodach: stoły ze stawkami ponad te z sali, miejsce na jeszcze jedną grę i bardziej
+  królewski wystrój. W sali samej nic już nie przybywa, bo jest pełna w sam raz.
+- **Video poker.** Ma prawdziwe decyzje, więc Bolec miałby co podpowiadać. Czeka, aż będzie na niego miejsce. Sic bo i keno to czysty los,
+  a tego mamy już dość.
 
 ## 3. Komputer, w pełni offline
 
@@ -35,7 +35,7 @@ Co już dziś robimy z myślą o tym:
 
 Co będzie trzeba zrobić:
 
-- okno z pełnym ekranem i wyborem skali, wyjście z gry z sali, zapis na dysku z kopią zapasową,
+- okno z wyborem skali, wyjście z gry z sali, zapis na dysku z kopią zapasową,
 - przeniesienie zapisu ze strony do aplikacji (plik `.candle` z księgi gości już to umie),
 - osiągnięcia Steama podpięte pod `ledger.earn`, sterowanie padem, ikony i podpisane instalatory,
 - decyzja autora: cena, licencja i czy strona zostaje jako darmowa wersja.

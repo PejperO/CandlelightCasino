@@ -5,6 +5,7 @@ import { audio } from './core/audio.js';
 import { ease } from './core/anim.js';
 import { Hotspots } from './core/hotspots.js';
 import { Screen } from './core/screen.js';
+import { prefs } from './core/prefs.js';
 import { store } from './core/store.js';
 import { STEPS, Trail } from './core/trail.js';
 import { files } from './core/files.js';
@@ -12,6 +13,7 @@ import { TICKET_EVERY } from './game/guest.js';
 import { House } from './game/house.js';
 import { address, language, setLanguage } from './i18n/index.js';
 import { SCENES, TABLES } from './scenes/index.js';
+import { Options } from './scenes/options.js';
 
 const canvas = document.getElementById('screen'), controls = document.getElementById('controls');
 const screen = new Screen(canvas, controls);
@@ -30,6 +32,8 @@ const game = {
   house: new House(store()),
   get guest() { return this.house.guest; },
   files,
+  /** Panel ustawień. Po zmianie ozdób każda scena maluje się od nowa, gdy przyjdzie jej kolej. */
+  options: new Options(() => { for (const scene of Object.values(scenes)) scene.sized = null; }),
   /** Miejsce przy stole z daną grą. deep: ten drugi komplet stołów. */
   seat(table, deep) { return this.house.seat(table, deep); },
   get hover() { return mouse.matches; },
@@ -114,6 +118,7 @@ let falls = 0, fell = -Infinity;
  */
 function recover(error) {
   console.error(error);
+  game.options.fold();
   if (stopped) return;
   const now = performance.now();
   falls = now - fell < 8000 ? falls + 1 : 1;
@@ -152,24 +157,25 @@ function frame(now) {
 function tick(now) {
   if (back && !game.change) {
     back = false;
-    if (!current.fold?.()) current.exit?.();
+    if (!game.options.fold() && !current.fold?.()) current.exit?.();
   }
   // Gdy coś się rusza, gra bierze każdą klatkę, jaką daje ekran. Dawny próg 10 ms na monitorze 100 Hz gubił co szóstą, i to nierówno.
   // W spokojnej chwili starcza około 60, a grze zostawionej samej sobie 20 na świece i oddech kotki, żeby oszczędzać baterię.
   const rest = now - last, away = now - touched, live = current.busy || game.change || game.quake || away < 900;
-  if (rest < (live ? 3 : away < ALONE ? 11.5 : 48)) return;
+  // 30 klatek z ustawień: próg tuż poniżej 1/30 s, bo ekran 60 Hz podaje klatkę raz po 33,3, a raz po 33,2 ms
+  if (rest < Math.max(prefs.slow ? 31 : 0, live ? 3 : away < ALONE ? 11.5 : 48)) return;
   const dt = Math.min(0.05, rest / 1000), s = screen.surface;
   last = now;
   game.time += dt;
   if (away < GONE && name !== 'gate') game.guest.ledger.spend(Math.min(1, rest / 1000));
   const closed = transition(dt);
   // scena docelowa jest znana, zanim zasunie się kurtyna, a im bliżej dotknięcia, tym pewniej przeglądarka uzna wpis za ruch gracza
-  if (!back) trail.keep((STEPS[game.change?.next ?? name] || 0) + (current.covered ? 1 : 0), now);
+  if (!back) trail.keep((STEPS[game.change?.next ?? name] || 0) + (current.covered || game.options.open ? 1 : 0), now);
   prepare(current);
   ui.enabled = !game.change;
   current.update(dt);
   ui.begin(Boolean(current.moving));
-  current.draw(s, ui);
+  game.options.over(current, s, ui);
   ui.end();
   if (closed) game.drape(s, closed);
   let dx = 0, dy = 0;
@@ -197,26 +203,28 @@ const wake = () => { touched = performance.now(); audio.unlock(); };
 for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(type, wake, { passive: true });
 for (const type of ['pointerup', 'click', 'keydown']) addEventListener(type, () => trail.touch(performance.now()), { capture: true, passive: true });
 // najpierw poganianie, potem przycisk: inaczej klawisz ruchu poganiałby animację, którą sam zaczyna
-for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { if (!game.change) current.rush?.(); }, { capture: true, passive: true });
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { if (!game.change && !game.options.open) current.rush?.(); }, { capture: true, passive: true });
 let pressed = false;
 /** Dotknięcie sceny, wprost na płótnie albo przez przycisk na przesuwanym papierze. Fałsz: niech ten przycisk nie działa. */
 function touch(event) {
   if (game.change || !event.isPrimary) return false;
   pressed = true;
+  if (game.options.open) { game.options.tap(...screen.point(event)); return true; }
   return current.tap(...screen.point(event));
 }
 canvas.addEventListener('pointerdown', touch);
 addEventListener('pointermove', (event) => {
   touched = performance.now();
+  if (game.options.open) { if (pressed && event.isPrimary) game.options.drag(...screen.point(event)); return; }
   if (pressed && event.isPrimary) for (const step of event.getCoalescedEvents?.() || [event]) current.drag?.(...screen.point(step));
   else if (event.pointerType === 'mouse') current.hover?.(...screen.point(event));
 });
-for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { pressed = false; current.drop?.(); });
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { pressed = false; game.options.drop(); current.drop?.(); });
 // na całym oknie, bo nad odznaką i każdym innym przyciskiem kółko kręci się na nim, a nie na płótnie
-addEventListener('wheel', ({ deltaY, ctrlKey }) => { if (!ctrlKey && !game.change) { touched = performance.now(); current.wheel?.(deltaY); } }, { passive: true });
+addEventListener('wheel', ({ deltaY, ctrlKey }) => { if (!ctrlKey && !game.change && !game.options.open) { touched = performance.now(); current.wheel?.(deltaY); } }, { passive: true });
 /** Klawisze do przewijania papierów. */
 const SCROLL = { ArrowDown: 100, ArrowUp: -100, PageDown: 400, PageUp: -400, Home: -1e5, End: 1e5 };
-addEventListener('keydown', ({ key }) => { if (SCROLL[key] && !game.change) { touched = performance.now(); current.wheel?.(SCROLL[key]); } });
+addEventListener('keydown', ({ key }) => { if (SCROLL[key] && !game.change && !game.options.open) { touched = performance.now(); current.wheel?.(SCROLL[key]); } });
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 document.addEventListener('visibilitychange', () => { comeBack(); if (document.hidden) { game.guest.ledger.clockOut(); audio.sleep(); } else if (audio.ctx) audio.unlock(); });
 for (const type of ['focus', 'pageshow', 'storage']) addEventListener(type, comeBack);

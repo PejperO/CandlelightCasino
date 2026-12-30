@@ -1,5 +1,10 @@
 /* Polskie teksty. *Gwiazdki* wyróżniają słowa w dymku. Formy bez rodzaju: nie wiemy, kto gra. */
 export const pl = {
+  options: {
+    title: 'USTAWIENIA', done: 'GOTOWE', music: 'Muzyka', effects: 'Dźwięki', full: 'Pełny ekran', slow: 'Oszczędne 30 klatek', festive: 'Ozdoby na święta',
+    openLabel: 'Ustawienia', musicLabel: 'Muzyka', effectsLabel: 'Dźwięki', fullLabel: 'Pełny ekran', slowLabel: 'Najwyżej 30 klatek na sekundę, oszczędza baterię',
+    festiveLabel: 'Ozdoby na święta', onLabel: 'włączone', offLabel: 'wyłączone', lessLabel: '{what}, teraz {level} z 10. Ciszej', moreLabel: '{what}, teraz {level} z 10. Głośniej',
+  },
   ui: {
     deal: 'ROZDAJ',
     dealLabel: 'Rozdaj za {bet}',

@@ -1,5 +1,10 @@
 /* English texts. Same keys as pl.js, checked by tests. *Stars* highlight words in the bubble. */
 export const en = {
+  options: {
+    title: 'SETTINGS', done: 'DONE', music: 'Music', effects: 'Sounds', full: 'Full screen', slow: 'Battery saver, 30 fps', festive: 'Holiday decorations',
+    openLabel: 'Settings', musicLabel: 'Music', effectsLabel: 'Sounds', fullLabel: 'Full screen', slowLabel: 'At most 30 frames a second, saves the battery',
+    festiveLabel: 'Holiday decorations', onLabel: 'on', offLabel: 'off', lessLabel: '{what}, now {level} of 10. Quieter', moreLabel: '{what}, now {level} of 10. Louder',
+  },
   ui: {
     deal: 'DEAL',
     dealLabel: 'Deal for {bet}',

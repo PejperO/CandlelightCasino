@@ -48,3 +48,28 @@ test('obie ikony są w rogu i działają', async () => {
   stage.press('music');
   assert.ok(audio.tuned);
 });
+
+test('ustawienia: suwaki, ozdoby i panel, który zasłania przyciski sceny', async () => {
+  saved.clear();
+  const { audio } = await import('../js/core/audio.js'), { prefs } = await import('../js/core/prefs.js'), { feast } = await import('../js/art/look.js');
+  const stage = new Stage(DEVICES[0], { date: new Date(2026, 11, 24, 20) });
+  audio.set(true, true);
+  stage.open('hall');
+  await stage.run(0.5);
+  stage.press('options');
+  assert.ok(stage.can('option-done') && !stage.spots.has('bar'), 'pod panelem nic się nie klika');
+  stage.press('music-less');
+  assert.deepEqual([prefs.music, prefs.effects], [9, 10], 'ścisza samą muzykę');
+  const [x, y] = stage.game.options.tracks.music;
+  stage.game.options.tap(x - 2, y + 5);
+  assert.deepEqual([audio.tuned, audio.level('music')], [false, 0], 'na zerze muzyka milknie');
+  stage.game.options.drag(x + 35, y + 5);
+  assert.deepEqual([audio.tuned, audio.level('music')], [true, 5], 'i wraca, gdy suwak jedzie w górę');
+  stage.game.options.drop();
+  assert.ok(feast.xmas && stage.scene.tree);
+  stage.press('option-festive');
+  assert.ok(!feast.xmas && !stage.scene.tree && feast.season === 'winter', 'choinka znika, a śnieg za oknem zostaje');
+  stage.press('option-festive');
+  stage.press('option-done');
+  assert.ok(stage.can('bar') && stage.scene.tree);
+});

@@ -130,6 +130,30 @@ WWWW..WWWW.
 WWWW..q...q
 WWWW.......
 .WW........`),
+  gear: icon(`
+....WWW....
+.WW.WWW.WW.
+.WWWWWWWWW.
+..WWWWWWW..
+WWWW...WWWW
+WWWW...WWWW
+WWWW...WWWW
+..WWWWWWW..
+.WWWWWWWWW.
+.WW.WWW.WW.
+....WWW....`),
+  minus: icon(`
+WWWWWWW
+WWWWWWW`),
+  plus: icon(`
+...WW...
+...WW...
+...WW...
+WWWWWWWW
+WWWWWWWW
+...WW...
+...WW...
+...WW...`),
   exit: icon(`
 WWWWWW.....
 W....W.....
@@ -237,6 +261,16 @@ export function hintSwitch(on, { down = false, hot = false } = {}) {
     const x = 26, y = top + 5;
     s.panel(x, y, 16, 9, 'n0', 3).panel(x + 1, y + 1, 14, 7, on ? 'e3' : 'n2', 2);
     return s.panel(on ? x + 8 : x + 1, y + 1, 7, 7, on ? 'g3' : 'n4', 2).panel(on ? x + 8 : x + 1, y + 1, 6, 6, on ? 'g4' : 'n5', 2);
+  });
+}
+
+/** Sam przełącznik, 26x18: do ustawień. */
+export function switcher(on, { down = false, hot = false } = {}) {
+  return cached(`w|${on}|${down}|${hot}`, () => {
+    const s = new Surface(26, 18), y = down ? 3 : 2;
+    s.panel(0, y, 26, 13, 'n0', 3).panel(1, y + 1, 24, 11, hot ? 'g4' : 'g2', 3).panel(2, y + 2, 22, 9, on ? 'e3' : 'n2', 2);
+    const x = on ? 13 : 3;
+    return s.panel(x, y + 2, 10, 9, on ? 'g3' : 'n4', 2).panel(x, y + 2, 9, 8, on ? 'g4' : 'n5', 2);
   });
 }
 

@@ -17,6 +17,7 @@ import { ALL, GAMES, gameDay, today } from '../js/game/ledger.js';
 import { Surface } from '../js/gfx/surface.js';
 import { address, fill, find, setLanguage } from '../js/i18n/index.js';
 import { SCENES } from '../js/scenes/index.js';
+import { Options } from '../js/scenes/options.js';
 import { mouse, screenOf } from './devices.js';
 
 // w testach brakujący znak to błąd, a nie znak zapytania na ekranie
@@ -55,6 +56,7 @@ export class Stage {
       get guest() { return this.house.guest; },
       files: { save: (name, bytes) => { this.saved = [name, bytes]; }, open: (done) => { this.asked = done; } },
       seat(name, deep) { return this.house.seat(name, deep); },
+      options: new Options(() => { decorate(this.date); this.scene.resize(this.screen); }),
       shake() {}, buzz() {}, drape() {},
       go(name, options) { stage.visited.push([name, options]); if (stage.whole) stage.show(name, options); },
       peek(name, options) { return stage.make(name, options); },
@@ -105,7 +107,7 @@ export class Stage {
   draw() {
     this.spots.clear();
     written = [];
-    this.scene.draw(this.surface, this.ui);
+    this.game.options.over(this.scene, this.surface, this.ui);
     this.written = written;
     return this.surface;
   }

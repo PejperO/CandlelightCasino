@@ -60,6 +60,34 @@ async function visit({ page, url, ok, shot }) {
   }
 }
 
+/** Ustawienia: suwak łapany myszą, 30 klatek i pełny ekran. */
+async function options({ page, url, ok, shot }) {
+  await page.load(`${url}?go=hall&name=Ola&lang=pl`);
+  await sleep(1200);
+  const prefs = (name) => page.eval(`import('/js/core/prefs.js').then(({ prefs }) => prefs.${name})`);
+  const rate = () => page.eval(`new Promise((done) => { const from = performance.now(), seen = new Set(); const look = () => { seen.add(dev.game.time); if (performance.now() - from < 1500) requestAnimationFrame(look); else done(seen.size / 1.5); }; look(); })`);
+  await page.press('options');
+  await sleep(300);
+  await shot('ustawienia');
+  await page.tap(...await page.pixel('[dev.game.options.tracks.music[0] + 28, dev.game.options.tracks.music[1] + 10]'));
+  ok('suwak muzyki słucha myszy', await prefs('music') === 4);
+  const before = await rate();
+  await page.press('option-slow');
+  const after = await rate();
+  ok(`30 klatek z ustawień (${Math.round(before)} → ${Math.round(after)})`, after > 22 && after < 33 && before > after + 8);
+  await page.press('option-slow');
+  if (await page.eval('Boolean(document.fullscreenEnabled)')) {
+    // Chrome bez okna odmawia pełnego ekranu każdej stronie, więc sprawdzamy samą prośbę: czy pada od razu po dotknięciu
+    await page.eval("(Element.prototype.requestFullscreen = () => { window.asked = navigator.userActivation.isActive; return Promise.resolve(); }).length");
+    await page.press('option-full');
+    await sleep(200);
+    ok('prośba o pełny ekran', await page.eval('window.asked === true'));
+  }
+  await page.press('option-done');
+  await sleep(200);
+  ok('panel się zamyka', await page.eval("!dev.game.options.open && dev.now() === 'hall'"));
+}
+
 /** Mysz w sali: wszystko, co da się kliknąć, świeci pod kursorem i gaśnie, gdy kursor odjedzie. */
 async function hover({ page, url, ok, shot }) {
   await page.open(`${url}?go=hall&lang=pl&name=Ola`);
@@ -646,7 +674,7 @@ const PORT = 8032, SETS = [
   ['chrome', Chrome, {}, [bandit, fortune, craps]],
   ['chrome', Chrome, {}, [cheat]],
   ['chrome', Chrome, {}, [keyboard]],
-  ['chrome', Chrome, {}, [savefile, crypt]],
+  ['chrome', Chrome, {}, [savefile, options, crypt]],
   ['chrome', Chrome, PHONE, [phone]],
   ['chrome', Chrome, PHONE, [retreat]],
   ['chrome', Chrome, {}, [offline], PORT + 1],
@@ -655,7 +683,7 @@ const PORT = 8032, SETS = [
   ['safari', Safari, {}, [visit, shop]],
   ['safari', Safari, {}, [blackjack]],
   ['safari', Safari, {}, [roulette, baccarat]],
-  ['safari', Safari, {}, [holdem, papers, savefile]],
+  ['safari', Safari, {}, [holdem, papers, savefile, options]],
   ['safari', Safari, {}, [bandit, fortune, craps]],
   ['safari', Safari, {}, [cheat, crypt]],
   ['safari', Safari, {}, [retreat]],

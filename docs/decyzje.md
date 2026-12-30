@@ -2,6 +2,14 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: ustawienia
+
+- **Suwak umie tylko ściszać.** Dziesiątka to głośność zmierzona dla całej gry. Wyżej ogranicznik zacząłby zgniatać dźwięk.
+- **Szybkie wyłączniki w rogu zostają** obok suwaków: wyciszyć grę trzeba czasem w sekundę.
+- **30 klatek to wybór, a nie domyślne.** Gra i tak sama zwalnia, gdy nic się nie dzieje. Przełącznik jest dla laptopa na baterii.
+- **Wyłączone ozdoby nie zabierają pory roku.** Śnieg za oknem to pogoda, a nie święto.
+- **Piątka dnia odpada.** Bez serwera nie ma rankingu, oszukać jest banalnie, a powód do codziennego powrotu dają zlecenia barmana.
+
 ## 2026-12-30: zapis w pliku
 
 - **Plik jest zaszyfrowany i zapieczętowany (HMAC-SHA256).** Autor bał się, że ktoś wrzuci go do czatu z AI i poprosi o milion monet. Sam plik

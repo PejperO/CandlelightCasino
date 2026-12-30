@@ -2,7 +2,7 @@
 
 Ostatnia aktualizacja: 2026-12-30
 
-**Wersja 0.7.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+**Wersja 0.8.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 do grających: najpierw testy, potem push.
 
 ## Następny krok
@@ -25,6 +25,7 @@ do grających: najpierw testy, potem push.
 - [x] jednoręki bandyta i koło fortuny z trzema przygodami, z policzonymi szansami i ściągą
 - [x] górna półka w sklepiku i wspólna pula u bandyty
 - [x] bar: trzy zlecenia dziennie, plotki barmana i dziesięć napojów
+- [x] ustawienia: głośność muzyki i dźwięków, pełny ekran, 30 klatek, ozdoby na święta
 - [x] zapis do zapieczętowanego pliku i z powrotem
 - [x] czas gry w księdze gości, trzymany Enter i powtórka zakładu
 - [x] goście przy stołach, tylu, ilu pasuje do pory dnia

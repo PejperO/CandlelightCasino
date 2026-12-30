@@ -1,7 +1,7 @@
 {
   "name": "candlelight-casino",
   "private": true,
-  "description": "A cosy pixel art casino in an old castle: blackjack, roulette, baccarat and casino hold'em",
+  "description": "A cosy pixel art casino in an old castle: blackjack, roulette, baccarat, casino hold'em, craps, a one-armed bandit and a wheel of fortune",
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",

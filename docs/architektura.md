@@ -55,6 +55,9 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
   się od razu, a stół dogania go w `earned()`.
 - `Ledger` dostaje każde skończone rozdanie. Odznakę daje `earn(id)`: trafia do `news`, skąd ogłasza ją stół, i do `unseen`, od którego
   świeci kropka w sali. Dzień do pieczątek i ratunkowych zdrapek to `gameDay()`, od 5 rano. Daty odznak są zwykłe.
+- Ustawienia: `core/prefs.js` trzyma je pod własnym kluczem, a panel `scenes/options.js` leży nad dowolną sceną. Pętla gry i `Stage` w testach
+  rysują przez `options.over(scena, …)`: scena pod panelem rusza się dalej, ale jej przyciski dostają głuche `ui`. Ozdoby gasi `art/look.js`,
+  więc rysunki dalej pytają tylko o `feast`.
 - Zapis w pliku: `core/vault.js` szyfruje i pieczętuje, `core/files.js` rozmawia z przeglądarką (jako `game.files`, więc w testach da się
   go podmienić), a `Guest.pack`, `weigh` i `unpack` decydują, co wychodzi i co wolno wczytać. Pliki leżą u ludzi na dyskach, więc sposobu
   szyfrowania nie wolno już zmienić. Nowy musi mieć inny nagłówek, a stary ma się dalej otwierać.

@@ -1,4 +1,4 @@
-/* Ikony w prawym górnym rogu: dźwięk, muzyka, wyjście, ściąga, podpowiedzi i język. Wspólne dla wszystkich scen. */
+/* Ikony w prawym górnym rogu: dźwięk, muzyka, ustawienia, wyjście, ściąga, podpowiedzi i język. Wspólne dla wszystkich scen. */
 import { small7 } from '../art/font.js';
 import { hintSwitch, iconButton, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
@@ -12,11 +12,13 @@ const reach = (x, top, w, last = false) => [x - 1, top - 4, w + (last ? 5 : 2), 
  * jeszcze nie widział, toggle: włącza i wyłącza podpowiedzi, a hints mówi, czy są włączone, onLanguage: co po zmianie języka, typing: litery służą teraz do pisania, więc nie są skrótami.
  */
 export function corner(s, ui, game, [right, top], { exit = null, exitLabel = t('ui.hallLabel'), sheet = null, fresh = false, toggle = null, hints = false, onLanguage = null, typing = false } = {}) {
-  const { on, tuned } = audio, keys = (letter) => ({ keys: typing ? [] : [letter] });
+  const { silent, tuned } = audio, keys = (letter) => ({ keys: typing ? [] : [letter] });
   let x = right - 19;
-  s.blit(iconButton(on ? 'sound' : 'mute', ui.button('sound', reach(x, top, 19, true), t(on ? 'ui.soundOn' : 'ui.soundOff'), () => audio.toggle(), keys('m'))), x, top);
+  s.blit(iconButton(!silent ? 'sound' : 'mute', ui.button('sound', reach(x, top, 19, true), t(!silent ? 'ui.soundOn' : 'ui.soundOff'), () => audio.toggle(), keys('m'))), x, top);
   x -= 21;
   s.blit(iconButton(tuned ? 'music' : 'hush', ui.button('music', reach(x, top, 19), t(tuned ? 'ui.musicOn' : 'ui.musicOff'), () => audio.toggleMusic(), keys('g'))), x, top);
+  x -= 21;
+  s.blit(iconButton('gear', ui.button('options', reach(x, top, 19), t('options.openLabel'), () => game.options.show(), keys(','))), x, top);
   if (exit) {
     x -= 21;
     s.blit(iconButton('exit', ui.button('exit', reach(x, top, 19), exitLabel, exit, { keys: ['escape'] })), x, top);

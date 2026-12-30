@@ -1,8 +1,9 @@
 /*
  * Dźwięki kasyna składane w locie z prostych tonów i szumu, bez żadnych plików.
- * Dwa wyłączniki: cały dźwięk i sama muzyka.
+ * Dwa wyłączniki: cały dźwięk i sama muzyka. Głośność obu z osobna siedzi w ustawieniach (prefs.js).
  */
 import { Music } from './music.js';
+import { LOUD, gain, prefs } from './prefs.js';
 import { Synth, rand } from './synth.js';
 
 const KEY = 'casino-sound';
@@ -27,7 +28,7 @@ export function rig(ctx) {
   quiet.connect(squash);
   squash.connect(ctx.destination);
   const synth = new Synth(ctx, effects);
-  return { synth, quiet, music: new Music(synth, quiet) };
+  return { synth, effects, quiet, music: new Music(synth, quiet) };
 }
 
 class Sound {
@@ -50,7 +51,8 @@ class Sound {
       try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* starszy system */ }
       this.ctx = new Context();
       Object.assign(this, rig(this.ctx));
-      if (!this.tunes) this.quiet.gain.value = 0;
+      this.effects.gain.value = EFFECTS * gain(prefs.effects);
+      this.quiet.gain.value = this.tunes ? this.hum : 0;
       this.music.set(this.place, this.heat);
       setInterval(() => this.tick(), 200);
     }
@@ -62,6 +64,24 @@ class Sound {
 
   /** Czy słychać też muzykę. */
   get tuned() { return this.on && this.tunes; }
+
+  /** Czy nic nie słychać, także wtedy, gdy oba suwaki stoją na zerze. */
+  get silent() { return !this.on || (!this.tunes && !prefs.effects); }
+
+  /** Głośność muzyki wprost dla wzmacniacza. */
+  get hum() { return MUSIC * gain(prefs.music); }
+
+  /** Co pokazuje suwak: music albo effects, od 0 do LOUD. */
+  level(name) { return (name === 'music' ? this.tuned : this.on) ? prefs[name] : 0; }
+
+  /** Przesuwa suwak. Podniesiony z zera włącza też to, co było wyciszone wyłącznikiem. */
+  tune(name, level) {
+    const { on } = this;
+    if (name === 'music') { if (level) prefs.music = level; this.set(on || level > 0, level > 0); return; }
+    prefs.effects = level;
+    if (this.effects) this.effects.gain.setTargetAtTime(EFFECTS * gain(level), this.ctx.currentTime, 0.02);
+    if (!on && level) this.set(true, false);
+  }
 
   get live() { return this.on && this.ctx?.state === 'running'; }
 
@@ -78,7 +98,11 @@ class Sound {
   sleep() { this.ctx?.suspend().catch(() => {}); }
 
   /** Cały dźwięk. Po włączeniu muzyka wraca taka, jaka była. */
-  toggle() { this.set(!this.on, this.tunes); }
+  toggle() {
+    if (!this.silent) { this.set(false, this.tunes); return; }
+    if (!this.tunes && !prefs.effects) this.tune('effects', LOUD);
+    this.set(true, this.tunes);
+  }
 
   /** Sama muzyka. Gdy wszystko było wyciszone, włącza też resztę. */
   toggleMusic() { this.set(true, !this.tuned); }
@@ -88,7 +112,7 @@ class Sound {
     try { localStorage.setItem(KEY, this.mode); } catch { /* tryb prywatny */ }
     if (!on) { this.sleep(); return; }
     this.unlock();
-    this.fade(tunes ? MUSIC : 0, 0.1);
+    this.fade(tunes ? this.hum : 0, 0.1);
   }
 
   /** Nowa głośność muzyki; kasuje powrót zaplanowany po wcześniejszym przyciszeniu. */
@@ -111,8 +135,8 @@ class Sound {
     SOUNDS[name](this.synth, value);
     if (!DUCK[name] || !this.tunes) return;
     const [level, hold] = DUCK[name];
-    this.fade(MUSIC * level, 0.04);
-    this.quiet.gain.setTargetAtTime(MUSIC, this.ctx.currentTime + hold, 0.4);
+    this.fade(this.hum * level, 0.04);
+    this.quiet.gain.setTargetAtTime(this.hum, this.ctx.currentTime + hold, 0.4);
   }
 }
 

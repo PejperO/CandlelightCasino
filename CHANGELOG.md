@@ -3,6 +3,14 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.8.0 (30 December 2026)
+
+### Added
+
+- **Settings**, behind the cog in the corner or the comma key, in every room and even in the middle of a hand: separate volume for music and
+  for sounds, full screen, a battery saver that holds the game at 30 frames a second, and a switch for the holiday decorations. They
+  belong to the computer, so they do not travel with a save file and survive starting from zero.
+
 ## 0.7.0 (30 December 2026)
 
 ### Added
