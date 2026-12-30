@@ -87,3 +87,10 @@ test('każda gra ma komplet powitań, a kwestia mieści się w czterech wierszac
     for (const [path, text] of walk(say)) assert.ok(layoutSpeech(filled(text), 96).lines.length <= 4, `${lang} ${path}: ${text}`);
   }
 });
+
+test('duża kwota zostaje w dymku w jednym kawałku', () => {
+  for (const sum of ['12 500', '2 543 210', '1 002 543 210']) {
+    const words = layoutSpeech(`Uuaa, *${sum}* monet! Pożyczysz?`, 96).lines.flat();
+    assert.ok(words.some(({ text, strong }) => text === sum && strong), sum);
+  }
+});

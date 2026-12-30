@@ -3,6 +3,12 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.10.2 (30 December 2026)
+
+### Fixed
+
+- Amounts in the millions are written properly in the speech bubbles.
+
 ## 0.10.1 (30 December 2026)
 
 ### Changed

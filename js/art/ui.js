@@ -365,7 +365,7 @@ export function layoutSpeech(text, width) {
   let used = 0, strong = false;
   for (const raw of text.replace(/(\d) (?=\d{3}\b)/g, '$1_').split(' ')) { // tysiące zostają w jednym wierszu
     if (raw.startsWith('*')) strong = true;
-    const word = { text: raw.replaceAll('*', '').replace('_', ' '), strong };
+    const word = { text: raw.replaceAll('*', '').replaceAll('_', ' '), strong };
     if (/\*[.,!?…]*$/.test(raw)) strong = false;
     const w = small7.measure(word.text);
     if (used && used + 4 + w > width) { lines.push([]); used = 0; }
