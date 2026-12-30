@@ -674,7 +674,7 @@ export const pl = {
       ],
       done: [
         '*+{total}.* Jutro czeka *{next}*.', '*+{total}* na dobry start. Od jutra *{next}*.', 'Proszę, *+{total}*. Kolejny dzień to *{next}*.',
-        '*+{total}* za obecność. Od jutra czeka *{next}*.', '*+{total}!* A kolejny dzień daje *{next}*.', 'Łap *+{total}*. Po północy będzie *{next}*.',
+        '*+{total}* za obecność. Od jutra czeka *{next}*.', '*+{total}!* A kolejny dzień daje *{next}*.', 'Łap *+{total}*. Od piątej rano *{next}*.',
         '{name}, *+{total}*. Kolejny dzień to *{next}*.',
       ],
       full: [
@@ -922,7 +922,7 @@ export const pl = {
     how: 'Wiersz to ty, kolumna to krupier.', strip: 'Nie da się podwoić? Graj kolor paska.',
     insurance: 'Ubezpieczenie? Nigdy.', never: 'Na dłuższą metę zawsze się traci.',
   },
-  visit: { title: 'KARTA GOŚCIA', sub: 'jedna pieczątka dziennie', holder: 'imię: {name}' },
+  visit: { title: 'KARTA GOŚCIA', sub: 'pieczątka co dzień od 5:00', holder: '{name}, co dzień od 5:00' },
   ticket: { title: 'ZDRAPKA', rescue: 'na nowy start', bonus: 'za {n} rozdań', extra: 'większa o {extra}% za odznaki',
     hint: 'drap palcem', mouse: 'drap kursorem', auto: 'ZDRAP ZA MNIE', take: 'BIORĘ {total}', next: 'DRAP DALEJ', left: 'w zapasie jeszcze {n}', in: 'za {left}', wait: 'Rozdań do następnej zdrapki: {left}' },
 };

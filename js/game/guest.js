@@ -2,7 +2,7 @@
  * Gość kasyna: wspólny portfel, zdrapki, karta stałego gościa, szafa i teczka. Przy stołach siada przez game/seat.js.
  * Bez grafiki. Każda zmiana od razu trafia do zapisu.
  */
-import { Ledger, today } from './ledger.js';
+import { Ledger, gameDay } from './ledger.js';
 import { ticket } from './ticket.js';
 import { RESERVE, Wardrobe } from './wardrobe.js';
 
@@ -54,7 +54,7 @@ export class Guest {
   }
 
   /** Czy należy się dzisiejsza pieczątka. Ktoś, kto jest tu pierwszy raz w życiu, najpierw niech zagra. */
-  get due() { return this.played > 0 && this.ledger.visit !== today(); }
+  get due() { return this.played > 0 && this.ledger.visit !== gameDay(); }
 
   /** Podbija kartę stałego gościa i daje monety. Zwraca numer pola, od zera. */
   sign() {

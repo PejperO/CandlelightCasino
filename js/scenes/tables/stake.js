@@ -50,6 +50,8 @@ export class StakeTable extends Table {
     const { seat, hints } = this;
     if (this.phase !== 'bet' || this.game.time < this.guard || this.paper) return null;
     if (seat.broke) { this.rescue(); return null; }
+    // pieczątka czekała, aż skończy się przerwane rozdanie. Kto nie ma jeszcze żadnej, pozna kartę przy następnym siadaniu
+    if (!this.deep && this.guest.due && this.guest.ledger.visits) { this.visit(); return null; }
     this.settleDown();
     const all = seat.bet === seat.balance && seat.bet >= 200, events = seat.deal(this.deck()), stake = this.pot = this.staked = seat.round.stake;
     this.sweep();

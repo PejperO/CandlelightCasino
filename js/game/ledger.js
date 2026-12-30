@@ -53,6 +53,10 @@ export function neat(text) {
 
 /** Dzień z zegara gracza, np. '2026-12-29'. */
 export const today = (date = new Date()) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+/** O tej godzinie w grze zaczyna się nowy dzień, więc granie po północy należy jeszcze do wczoraj. */
+const DAWN = 5;
+/** Dzień w grze. Liczą się nim pieczątki i zdrapki ratunkowe, a daty w księdze są z kalendarza. */
+export const gameDay = (date = new Date()) => { const day = new Date(date); day.setHours(day.getHours() - DAWN); return today(day); };
 const isDay = (text) => /^\d{4}-\d\d-\d\d$/.test(text);
 
 const natural = (text) => { const list = cards(text); return list.length === 2 && total(list).sum === 21; };
@@ -216,11 +220,11 @@ export class Ledger {
   scratch() { this.scratched++; this.save(); if (this.scratched >= GOALS.scratch) this.earn('scratch'); }
 
   /** Ile razy dziś Bolec ratował już portfel. */
-  get fallen() { return this.fallAt === today() ? this.falls : 0; }
+  get fallen() { return this.fallAt === gameDay() ? this.falls : 0; }
 
   /** Bolec dał zdrapkę ratunkową. Od tej chwili można się odbić od dna. */
   fall() {
-    Object.assign(this, { falls: this.fallen + 1, fallAt: today(), fell: true });
+    Object.assign(this, { falls: this.fallen + 1, fallAt: gameDay(), fell: true });
     this.save();
   }
 
@@ -228,7 +232,7 @@ export class Ledger {
   sign() {
     const field = this.visits % GOALS.guest;
     this.visits++;
-    this.visit = today();
+    this.visit = gameDay();
     this.save();
     if (field === GOALS.guest - 1) this.earn('guest');
     return field;

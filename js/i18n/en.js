@@ -675,7 +675,7 @@ export const en = {
       ],
       done: [
         '*+{total}.* Tomorrow it\'s *{next}*.', '*+{total}* to get you going. Another day, *{next}*.', 'There you go, *+{total}*. Next day it\'s *{next}*.',
-        '*+{total}* for showing up. From tomorrow, *{next}*.', '*+{total}!* Another day gets you *{next}*.', 'Catch: *+{total}*. After midnight, *{next}*.',
+        '*+{total}* for showing up. From tomorrow, *{next}*.', '*+{total}!* Another day gets you *{next}*.', 'Catch: *+{total}*. From 5 am, *{next}*.',
         '{name}, *+{total}*. Another day, *{next}*.',
       ],
       full: [
@@ -937,7 +937,7 @@ export const en = {
     how: 'Rows are you, columns the dealer.', strip: 'Can\'t double? Play the strip colour.',
     insurance: 'Insurance? Never.', never: 'It loses money in the long run.',
   },
-  visit: { title: 'GUEST CARD', sub: 'one stamp a day', holder: 'name: {name}' },
+  visit: { title: 'GUEST CARD', sub: 'a stamp every day from 5 am', holder: '{name}, daily from 5 am' },
   ticket: { title: 'SCRATCH CARD', rescue: 'for a fresh start', bonus: 'for {n} hands', extra: '{extra}% bigger for badges',
     hint: 'scratch with your finger', mouse: 'scratch with the cursor', auto: 'SCRATCH FOR ME', take: 'TAKE {total}', next: 'NEXT ONE', left: '{n} more in your stash', in: 'in {left}', wait: 'Hands until the next scratch card: {left}' },
 };

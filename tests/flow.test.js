@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { small7 } from '../js/art/font.js';
 import { STEPS } from '../js/core/trail.js';
 import { cards, total } from '../js/game/deck.js';
-import { GAMES, today } from '../js/game/ledger.js';
+import { GAMES, gameDay } from '../js/game/ledger.js';
 import { BOOKS, find, language, t } from '../js/i18n/index.js';
 import { SCENES } from '../js/scenes/index.js';
 import { DEVICES } from './devices.js';
@@ -97,7 +97,7 @@ test('pierwszy wieczór: wrota, imię, sala, wszystkie stoły, podsumowania i po
 });
 
 test('sala: bar jest zamknięty, ale barman odpowiada, a kot i światła działają', async () => {
-  const stage = new Stage(HD, { ledger: { visit: today() } }), { ledger } = stage.game.guest;
+  const stage = new Stage(HD, { ledger: { visit: gameDay() } }), { ledger } = stage.game.guest;
   stage.start('hall');
   await stage.run(2, { draw: 6 });
   stage.press('bar');
@@ -165,7 +165,7 @@ test('imię: można go nie podać, dopisać w księdze i się rozmyślić', asyn
 
 test('Wstecz: w historii leży tyle wpisów, ile kroków naprawdę dzieli scenę od sali', async () => {
   for (const [name, make] of Object.entries(SCENES)) {
-    const stage = new Stage(HD, { balance: 50000, ledger: { visit: today() } });
+    const stage = new Stage(HD, { balance: 50000, ledger: { visit: gameDay() } });
     assert.equal(name in STEPS, 'exit' in make(stage.game), `${name}: każda scena z wyjściem musi być w STEPS`);
     if (!(name in STEPS)) continue;
     const game = GAMES.includes(name) ? name : 'blackjack';

@@ -10,7 +10,7 @@ import { stacked as shoe } from '../js/game/baccarat/round.js';
 import { stackedDeck } from '../js/game/deck.js';
 import { stacked as pack } from '../js/game/holdem/round.js';
 import { House } from '../js/game/house.js';
-import { ALL, GAMES, today } from '../js/game/ledger.js';
+import { ALL, GAMES, gameDay, today } from '../js/game/ledger.js';
 import { Surface } from '../js/gfx/surface.js';
 import { address, fill, find, setLanguage } from '../js/i18n/index.js';
 import { SCENES } from '../js/scenes/index.js';
@@ -166,7 +166,7 @@ export function print({ scene, game: { guest } }) {
  */
 export async function sit(game, decks = [], { device, hints = false, bet, table = {}, ...save } = {}) {
   const badges = Object.fromEntries(ALL.map((id) => [id, today()]));
-  const stage = new Stage(device, { ledger: { visit: today(), badges, paid: ALL.length }, tables: { [game]: { hints, bet, ...table } }, ...save });
+  const stage = new Stage(device, { ledger: { visit: gameDay(), badges, paid: ALL.length }, tables: { [game]: { hints, bet, ...table } }, ...save });
   stage.decks.push(...[decks].flat());
   stage.open(game);
   await stage.run(0.6);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { restack, worth } from '../js/art/chips.js';
 import { TICKET_ICON, ticketStack } from '../js/art/ticket.js';
-import { ALL, today } from '../js/game/ledger.js';
+import { ALL, gameDay } from '../js/game/ledger.js';
 import { PREMIUM, PRIZES } from '../js/game/guest.js';
 import { HELP } from '../js/game/ticket.js';
 import { fill, find } from '../js/i18n/index.js';
@@ -406,7 +406,7 @@ test('karta stałego gościa: raz dziennie, bez kary za przerwę, a po siedmiu d
 });
 
 test('premia za odznakę wpada raz, także za te, które ktoś miał, zanim premie się pojawiły', async () => {
-  const stage = await sit('A♠ 6♥ K♦ 10♦', { ledger: { visit: today() } }), { seat } = stage;
+  const stage = await sit('A♠ 6♥ K♦ 10♦', { ledger: { visit: gameDay() } }), { seat } = stage;
   await play(stage, 'deal');
   assert.equal(stage.scene.shown, 1075, 'najpierw wygrana, premia dopiero po plakietce');
   for (let last = 0; stage.scene.shown < 1075 + PREMIUM || !calm(stage.scene); last = stage.scene.shown) { await stage.run(0.05); assert.ok(stage.scene.shown >= last, 'licznik się nie cofa'); }
@@ -415,7 +415,7 @@ test('premia za odznakę wpada raz, także za te, które ktoś miał, zanim prem
   assert.equal(seat.session.net, 75, 'premia to nie wygrana');
 
   const badges = Object.fromEntries(ALL.slice(0, 5).map((id) => [id, '2026-12-01'])), sum = 1000 + 5 * PREMIUM;
-  const old = await sit([], { ledger: { visit: today(), badges } });
+  const old = await sit([], { ledger: { visit: gameDay(), badges } });
   await old.until((scene) => scene.shown === sum && calm(scene));
   assert.ok(old.says('premium', { total: 5 * PREMIUM }));
   tidy(old);
@@ -425,14 +425,29 @@ test('premia za odznakę wpada raz, także za te, które ktoś miał, zanim prem
 });
 
 test('karta gościa nie wchodzi w drogę: ani na pierwszej wizycie, ani w środku ręki', async () => {
-  const fresh = await sit([], { ledger: {}, played: 0 });
-  assert.ok(!fresh.scene.paper, 'kto siada pierwszy raz, od razu gra');
-  const stage = await sit('10♠ 9♥ 6♦ 8♦ 2♣', { played: 3 });
+  const hand = '10♠ 9♥ 6♦ 8♦ 2♣', fresh = await sit([hand, hand], { ledger: {}, played: 0 });
+  await play(fresh, 'deal', 'stand');
+  await play(fresh, 'deal');
+  assert.ok(!fresh.scene.paper && fresh.can('hit'), 'kto siada pierwszy raz, od razu gra');
+  const stage = await sit([hand, hand], { played: 3 }), { guest: { ledger } } = stage.seat;
   await play(stage, 'deal');
-  stage.seat.ledger.visit = '2026-01-01';
+  Object.assign(ledger, { visit: '2026-01-01', visits: 2 });
   stage.open('blackjack');
   await stage.run(0.6);
   assert.ok(!stage.scene.paper && stage.can('hit'), 'przerwana ręka ma pierwszeństwo');
+  await play(stage, 'stand');
+  await play(stage, 'deal');
+  assert.ok(stage.scene.paper && stage.can('visit'), 'a po niej karta przychodzi przed następnym rozdaniem');
+  stage.press('visit');
+  await stage.until((scene) => !scene.paper && calm(scene));
+  tidy(stage);
+  assert.equal(ledger.visits, 3);
+  await play(stage, 'deal');
+  assert.ok(stage.can('hit'), 'i gra się dalej');
+});
+
+test('dzień w grze zaczyna się o piątej rano', () => {
+  assert.deepEqual([new Date(2026, 11, 30, 4, 59), new Date(2026, 11, 30, 5), new Date(2027, 0, 1, 0, 30)].map(gameDay), ['2026-12-29', '2026-12-30', '2026-12-31']);
 });
 
 test('bankrut, który wróci do stołu, od razu dostaje zdrapkę', async () => {

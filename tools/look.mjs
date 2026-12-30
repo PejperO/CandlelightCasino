@@ -8,7 +8,7 @@
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { savePNG } from './png.mjs';
-import { ALL, today } from '../js/game/ledger.js';
+import { ALL, gameDay, today } from '../js/game/ledger.js';
 import { Stage } from '../tests/stage.js';
 
 const [name = 'hall', ...rest] = process.argv.slice(2), steps = [], options = { scale: 3, wait: 1.5 };
@@ -19,7 +19,7 @@ for (let i = 0; i < rest.length; i++) {
   else steps.push([key, rest[++i]]);
 }
 const [w, h] = (options.size || '1920x1080').split('x').map(Number), game = name.replace('deep-', '');
-const met = options.new ? { met: [] } : { ledger: { visit: today(), name: 'Ola', badges: Object.fromEntries(ALL.map((id) => [id, today()])), paid: ALL.length } };
+const met = options.new ? { met: [] } : { ledger: { visit: gameDay(), name: 'Ola', badges: Object.fromEntries(ALL.map((id) => [id, today()])), paid: ALL.length } };
 const save = { ...met, tables: { [game]: { hints: Boolean(options.hints) } }, ...(options.save ? JSON.parse(options.save) : {}) };
 const stage = new Stage(['pełne HD', w, h, 1], { lang: options.lang || 'pl', ...save });
 const cut = (s) => (options.crop ? s.crop(...options.crop.split(',').map(Number)) : s);

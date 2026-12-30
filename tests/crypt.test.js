@@ -1,13 +1,13 @@
 /* Miejsce, o którym w sali się nie mówi. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { today } from '../js/game/ledger.js';
+import { gameDay } from '../js/game/ledger.js';
 import { FEE } from '../js/game/seat.js';
 import { DEVICES } from './devices.js';
 import { Stage, calm } from './stage.js';
 
 async function arrive(save = {}) {
-  const stage = new Stage(DEVICES[0], { balance: 5000, ledger: { visit: today() }, ...save });
+  const stage = new Stage(DEVICES[0], { balance: 5000, ledger: { visit: gameDay() }, ...save });
   stage.start('hall');
   await stage.run(2);
   return stage;
