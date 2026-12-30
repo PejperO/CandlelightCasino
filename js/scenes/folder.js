@@ -12,10 +12,11 @@ import { pip } from '../art/suits.js';
 import { seal } from '../art/ticket.js';
 import { plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
+import { seal as lock, unseal } from '../core/vault.js';
 import { VERSION } from '../core/version.js';
 import { brief, lasted, money, signed } from '../game/talk.js';
-import { ALL, BADGES, EXTRA, GAMES, GOALS, SAMPLE, gameDay } from '../game/ledger.js';
-import { PREMIUM, PRIZES } from '../game/guest.js';
+import { ALL, BADGES, EXTRA, GAMES, GOALS, SAMPLE, gameDay, neat, today } from '../game/ledger.js';
+import { PREMIUM, PRIZES, whole } from '../game/guest.js';
 import { DEALER, SHEET, decode } from '../game/blackjack/strategy.js';
 import { BOOST } from '../game/ticket.js';
 import { dayName, fill, find, forgetLines, t } from '../i18n/index.js';
@@ -50,7 +51,7 @@ export class Folder extends Papers {
 
   enter() {
     const { ledger } = this.game.guest;
-    Object.assign(this, { ledger, fresh: [...ledger.unseen], doubt: 0, patience: 4, told: false });
+    Object.assign(this, { ledger, fresh: [...ledger.unseen], doubt: 0, found: null, patience: 4, told: false });
     this.chosen = this.fresh.at(-1) || this.next;
     ledger.see();
     audio.scene('summary');
@@ -100,7 +101,7 @@ export class Folder extends Papers {
     this.front = this.numbers(sheet.w, sheet.h + 6);
     this.spots = [];
     let y = 6;
-    const parts = [this.stamps, this.badges, this.tables, this.homework, this.fairness, this.about].map((part) => {
+    const parts = [this.stamps, this.badges, this.tables, this.homework, this.fairness, this.keep, this.about].map((part) => {
       const { art, spots = [] } = part.call(this, w), at = y;
       this.spots.push(...spots.map((spot) => ({ ...spot, box: [spot.box[0], spot.box[1] + at, spot.box[2], spot.box[3]] })));
       y += art.h + 9;
@@ -279,6 +280,50 @@ export class Folder extends Papers {
     return s;
   }
 
+  /** Zapis do pliku i z pliku. */
+  keep(w) {
+    const text = this.notes(w, 'folder.keep', find('folder.file')), s = new Surface(w, text.h + 49).blit(text, 0, 0), box = (i) => [9, text.h + 3 + i * 23, w - 18, 20], load = () => (this.found ? t('folder.swap', this.found) : t('folder.load'));
+    this.label(s, box(0), t('folder.save'));
+    this.label(s, box(1), t('folder.load'));
+    return {
+      art: s, spots: [
+        { id: 'save', box: box(0), label: t('folder.save'), act: () => this.store(), paint: (screen, at, state) => this.label(screen, at, t('folder.save'), state) },
+        { id: 'load', box: box(1), label: t('folder.load'), act: () => this.fetch(), paint: (screen, at, state) => this.label(screen, at, load(), { ...state, sure: Boolean(this.found) }) },
+      ],
+    };
+  }
+
+  /** Zapisuje całą grę w zapieczętowanym pliku. */
+  store() {
+    const { guest, files } = this.game, plain = guest.ledger.name?.toLowerCase().replaceAll('ł', 'l').normalize('NFD').replace(/[^a-z]/g, '');
+    files.save(`${['candlelight', plain, today()].filter(Boolean).join('-')}.candle`, lock(guest.pack()));
+    audio.play('stamp');
+    this.say('kept', 'happy');
+  }
+
+  /** Pierwsze stuknięcie pyta o plik, a drugie, już po sprawdzeniu, co w nim jest, wczytuje go. */
+  fetch() {
+    const { game, found } = this;
+    if (!found) { game.files.open((bytes) => { if (this.laid && this.game.guest) this.inspect(unseal(bytes)); }); return; }
+    if (this.doubt > DOUBT * 2 - 0.6) return;
+    game.guest.unpack(found.data);
+    game.house.renew();
+    forgetLines();
+    audio.play('ticket');
+    game.go('hall');
+  }
+
+  /** Co jest w pliku. Zapis tego samego gościa sprzed ostatnich rozdań nie wchodzi, bo inaczej każdą przegraną dałoby się cofnąć. */
+  inspect(data) {
+    const state = this.game.guest.weigh(data);
+    if (state !== 'good') { audio.play('push'); this.say(state, state === 'broken' ? 'shock' : 'smug'); return; }
+    this.found = { data, sum: brief(whole(data.balance, 0)), who: neat(data.ledger?.name ?? '') || t('folder.nameless') };
+    this.doubt = DOUBT * 2;
+    this.say('found', 'wink', { who: this.found.who, sum: this.found.sum });
+  }
+
+  say(topic, mood, params = {}) { this.joker.enter(); this.joker.quip({ topic: `folder.${topic}`, mood, params }); }
+
   /** Co z monetami i prywatnością, odnośnik do autora i kasowanie zapisu. */
   about(w) {
     const text = this.notes(w, 'folder.about', find('folder.facts')), s = new Surface(w, text.h + 61).blit(text, 0, 0), box = (i) => [9, text.h + 3 + i * 23, w - 18, 20];
@@ -288,7 +333,7 @@ export class Folder extends Papers {
     return {
       art: s, spots: [
         { id: 'contact', box: box(0), label: t('folder.contact'), href: CONTACT, paint: (screen, at, state) => this.label(screen, at, t('folder.contact'), state) },
-        { id: 'reset', box: box(1), label: t('folder.reset'), act: () => this.reset(), paint: (screen, at, state) => this.label(screen, at, t(this.doubt ? 'folder.sure' : 'folder.reset'), { ...state, sure: this.doubt > 0 }) },
+        { id: 'reset', box: box(1), label: t('folder.reset'), act: () => this.reset(), paint: (screen, at, state) => this.label(screen, at, t(this.wiping ? 'folder.sure' : 'folder.reset'), { ...state, sure: this.wiping }) },
       ],
     };
   }
@@ -299,9 +344,13 @@ export class Folder extends Papers {
     small7.center(s, text, x + w / 2, y + 7, hot || sure ? 'g5' : 'i4');
   }
 
+  /** Czy czeka na potwierdzenie kasowania. */
+  get wiping() { return this.doubt > 0 && !this.found; }
+
   /** Pierwsze stuknięcie pyta, drugie kasuje wszystko oprócz języka i dźwięku. */
   reset() {
-    if (!this.doubt) {
+    if (!this.wiping) {
+      this.found = null;
       this.doubt = DOUBT;
       this.joker.enter();
       this.joker.quip({ topic: 'folder.sure', mood: 'shock' });
@@ -309,6 +358,7 @@ export class Folder extends Papers {
     }
     if (this.doubt > DOUBT - 0.6) return; // dwa szybkie stuknięcia to jeszcze nie decyzja
     this.game.guest.forget();
+    this.game.house.renew();
     forgetLines();
     audio.play('puff');
     this.game.go('hello');
@@ -319,6 +369,7 @@ export class Folder extends Papers {
   update(dt) {
     super.update(dt);
     this.doubt = Math.max(0, this.doubt - dt);
+    if (!this.doubt) this.found = null;
   }
 
   get buttons() { return [{ id: 'quit', ramp: 'n', label: t('ui.back'), spoken: t('ui.hallLabel'), act: () => this.exit(), keys: ['escape', 'enter', ' '] }]; }

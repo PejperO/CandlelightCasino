@@ -18,6 +18,9 @@ export class House {
     this.recent = null; // ostatnie zamknięte posiedzenie: { game, count, net }
   }
 
+  /** Po podmianie całego zapisu: stoły biorą wszystko od nowa. */
+  renew() { this.seats = {}; this.recent = null; this.guest.load(); }
+
   /** deep: ten drugi komplet stołów. */
   seat(game, deep = false) { return this.seats[(deep ? 'deep-' : '') + game] ||= new SEATS[game](this.guest, { deep }); }
 

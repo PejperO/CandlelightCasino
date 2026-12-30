@@ -35,7 +35,7 @@ Co już dziś robimy z myślą o tym:
 
 Co będzie trzeba zrobić:
 
-- okno z pełnym ekranem i wyborem skali, wyjście z gry z sali, zapis w pliku z kopią zapasową,
-- przeniesienie zapisu ze strony do aplikacji (eksport i import tekstu),
+- okno z pełnym ekranem i wyborem skali, wyjście z gry z sali, zapis na dysku z kopią zapasową,
+- przeniesienie zapisu ze strony do aplikacji (plik `.candle` z księgi gości już to umie),
 - osiągnięcia Steama podpięte pod `ledger.earn`, sterowanie padem, ikony i podpisane instalatory,
 - decyzja autora: cena, licencja i czy strona zostaje jako darmowa wersja.

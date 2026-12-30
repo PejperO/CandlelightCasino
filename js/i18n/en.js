@@ -862,6 +862,11 @@ export const en = {
         'Take a break, *lose nothing*. The card will wait.', '{name}, one *a day*. A full card means a scratch card too.',
       ],
       sure: ['Coins, badges, *everything will be gone*. Sure?', '{name}, *your name goes too*. Sure?'],
+      kept: ['Sealed! *Look in your downloads.*', '{name}, your whole life *in one file*. Keep it safe.'],
+      found: ['The seal holds. *{who}, {sum}*. What is here will be gone!', '{name}, the file has *{who}, {sum}*. Swap?'],
+      broken: ['The seal is *broken!* Someone meddled, no entry.', '{name}, this file is *not ours*, or someone touched it.'],
+      older: ['This save is *a few hands old*. We do not undo losses.', '{name}, *nice try*. That file is older than your game.'],
+      same: ['This file is *exactly what you have*. Done!', '{name}, *nothing new* in this file. Good.'],
     },
     summary: {
       topWin: [
@@ -953,6 +958,8 @@ export const en = {
     clean: 'Empty. No mistakes to fix!', unknown: 'Mistakes from the table land here, so you know what to practise.',
     fair: 'IS IT RIGGED?', was: 'was', due: 'should be', mine: 'your BJs', house: 'dealer BJs', broken: 'dealer busts',
     few: 'We\'ll do the maths after {n} hands, {left} to go.', calm: 'All normal. The differences are pure chance.', odd: 'Way off, but still chance. It happens to one guest in a hundred.',
+    keep: 'SAVE FILE', file: ['The game keeps everything in this browser. A file takes it to another computer, or waits for a rainy day.', 'It is sealed. Touch it and you break it.'],
+    save: 'SAVE TO A FILE', load: 'LOAD FROM A FILE', swap: '{who}, {sum}: LOAD?',
     about: 'ABOUT THE GAME',
     contact: 'WRITE TO THE AUTHOR', reset: 'START FROM ZERO', sure: 'WIPE EVERYTHING?', version: 'version {version}',
   },

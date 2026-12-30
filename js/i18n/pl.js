@@ -852,6 +852,11 @@ export const pl = {
         'Przerwa *nic nie kasuje*. Karta poczeka.', '{name}, jedna *na dzień*. Komplet to też zdrapka.',
       ],
       sure: ['Monety, odznaki, *wszystko zniknie*. Na pewno?', '{name}, *imię też przepadnie*. Na pewno?'],
+      kept: ['Zapieczętowane! *Szukaj w pobranych.*', '{name}, całe życie *w jednym pliku*. Nie zgub.'],
+      found: ['Pieczęć cała. *{who}, {sum}*. To, co tu jest, przepadnie!', '{name}, w pliku jest *{who}, {sum}*. Podmienić?'],
+      broken: ['Pieczęć *złamana!* Ktoś tu grzebał, nie wpuszczam.', '{name}, ten plik *nie jest nasz* albo ktoś go ruszał.'],
+      older: ['To zapis *sprzed kilku rozdań*. Przegranych nie cofamy.', '{name}, *niezła próba*. Ten plik jest starszy niż twoja gra.'],
+      same: ['Ten plik to *dokładnie to samo*, co tu. Gotowe!', '{name}, *nic nowego* w tym pliku. I dobrze.'],
     },
     summary: {
       topWin: [
@@ -943,6 +948,8 @@ export const pl = {
     clean: 'Pusto. Żadnych błędów do poprawki!', unknown: 'Błędy z gry trafią tutaj, żeby było wiadomo, co ćwiczyć.',
     fair: 'CZY KASYNO OSZUKUJE?', was: 'było', due: 'powinno', mine: 'twoje BJ', house: 'BJ krupiera', broken: 'krupier: za dużo',
     few: 'Policzymy po {n} rozdaniach, jeszcze {left}.', calm: 'Wszystko w normie. Różnice robi przypadek.', odd: 'Mocno odstaje, ale to nadal przypadek. Taki trafia się raz na stu gości.',
+    keep: 'ZAPIS W PLIKU', file: ['Gra pamięta wszystko w tej przeglądarce. Plik przeniesie to na inny komputer albo poczeka na czarną godzinę.', 'Jest zapieczętowany. Kto go ruszy, ten go zepsuje.'],
+    save: 'ZAPISZ DO PLIKU', load: 'WCZYTAJ Z PLIKU', swap: '{who}, {sum}: WCZYTAĆ?',
     about: 'O GRZE',
     contact: 'NAPISZ DO AUTORA', reset: 'ZACZNIJ OD ZERA', sure: 'SKASOWAĆ WSZYSTKO?', version: 'wersja {version}',
   },

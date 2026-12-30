@@ -3,6 +3,18 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.7.0 (30 December 2026)
+
+### Added
+
+- **Save files.** At the bottom of the guest's file you can save the whole game to a file and load it on another computer. The file is
+  encrypted and sealed: change a single byte and it will not open. Before loading, the game says whose save it is and asks once more, and it
+  refuses a file older than the game you have, so a lost hand stays lost.
+
+### Fixed
+
+- Starting from zero now also clears the sittings at the tables, without having to reload the page.
+
 ## 0.6.0 (30 December 2026)
 
 ### Added

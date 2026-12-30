@@ -55,7 +55,8 @@ It is play money only: coins cannot be bought and win nothing.
 - **A secret.** There is one. That is all you get.
 
 When the coins run out, Bolec hands you a rescue card and you play on. There is no server either: everything the game
-remembers, your name included, stays in your browser.
+remembers, your name included, stays in your browser. To take it to another computer, save it to a sealed file at the bottom of the guest's
+file and load it there.
 
 ![The receipt after a sitting, the guest's file and Bolec's shop](images/extras.png)
 

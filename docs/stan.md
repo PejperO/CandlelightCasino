@@ -2,13 +2,13 @@
 
 Ostatnia aktualizacja: 2026-12-30
 
-**Wersja 0.6.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+**Wersja 0.7.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 do grających: najpierw testy, potem push.
 
 ## Następny krok
 
 1. Uwagi autora po graniu na żywo. Zmiany dopisuj do `CHANGELOG.md`, a numer podnoś w `js/core/version.js`.
-2. Po kolei, każde osobnym pushem: zapis do pliku. Prosił o niego autor.
+2. Pomysły odłożone na później czekają w `roadmapa.md`.
 
 ## Zrobione
 
@@ -25,6 +25,8 @@ do grających: najpierw testy, potem push.
 - [x] jednoręki bandyta i koło fortuny z trzema przygodami, z policzonymi szansami i ściągą
 - [x] górna półka w sklepiku i wspólna pula u bandyty
 - [x] bar: trzy zlecenia dziennie, plotki barmana i dziesięć napojów
+- [x] zapis do zapieczętowanego pliku i z powrotem
+- [x] czas gry w księdze gości, trzymany Enter i powtórka zakładu
 - [x] goście przy stołach, tylu, ilu pasuje do pory dnia
 - [x] pory roku, święta i scenki przy stołach przeniesione z BlackJacka 1.5 i nowszych
 - [x] dźwięki kasyna, zmierzona głośność

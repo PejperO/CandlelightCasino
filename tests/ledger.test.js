@@ -1,8 +1,10 @@
 /* Księga gości: odznaki, bilans i pola do poćwiczenia. */
 import assert from 'node:assert/strict';
+import { createHash, createHmac } from 'node:crypto';
 import { test } from 'node:test';
 import { medal } from '../js/art/badges.js';
 import { small7 } from '../js/art/font.js';
+import { hmac, seal, sha256, unseal } from '../js/core/vault.js';
 import { Store, memory } from '../js/core/store.js';
 import { stacked as shoe } from '../js/game/baccarat/round.js';
 import { stackedDeck } from '../js/game/deck.js';
@@ -142,4 +144,43 @@ test('czas gry: rośnie, zapisuje się co minutę i na wyjściu, a nie cofa zapi
   ledger.spend(70);
   assert.equal(new Store(store.storage).get('balance'), 9999);
   assert.deepEqual([40, 1500, 12000, 36000, 4000000].map(lasted), ['0m', '25m', '3h 20m', '10h', '1 111h']);
+});
+
+test('zapis w pliku: wraca cały, ruszony się nie otwiera, a w środku nie widać monet', () => {
+  const text = new TextEncoder().encode('Zażółć gęślą jaźń'.repeat(9)), key = text.slice(0, 20);
+  for (const size of [0, 55, 56, 64, 200]) assert.equal(Buffer.from(sha256(text.slice(0, size))).toString('hex'), createHash('sha256').update(text.slice(0, size)).digest('hex'));
+  assert.equal(Buffer.from(hmac(key, text)).toString('hex'), createHmac('sha256', key).update(text).digest('hex'));
+  const data = { balance: 123456, ledger: { name: 'Żaneta' }, mark: 'abc' }, file = seal(data);
+  assert.deepEqual(unseal(file), data);
+  assert.ok(!/balance|123456|aneta/.test(Buffer.from(file).toString('latin1')));
+  for (const at of [0, 25, 60, file.length - 1]) { const bad = file.slice(); bad[at] ^= 1; assert.equal(unseal(bad), null, `bajt ${at}`); }
+  for (const junk of [new Uint8Array(), new TextEncoder().encode(JSON.stringify(data)), file.slice(0, -5)]) assert.equal(unseal(junk), null);
+});
+
+test('plik przenosi grę do innej przeglądarki, a starszego nie da się wczytać, żeby cofnąć przegraną', async () => {
+  const home = new Stage(undefined, { balance: 7000, played: 50, ledger: { name: 'Łucja', hands: 50, time: 7200 }, wardrobe: { owned: ['back:ruby'], worn: {} } });
+  home.open('folder');
+  await home.run(3, { draw: 6 });
+  home.scene.store();
+  const [name, bytes] = home.saved, { guest } = home.game;
+  assert.match(name, /^candlelight-lucja-\d{4}-\d\d-\d\d\.candle$/);
+  const load = async (stage, file = bytes) => { stage.scene.fetch(); stage.asked(file); await stage.run(1, { draw: 6 }); };
+  await load(home);
+  assert.ok(home.says('folder.same'));
+  Object.assign(guest, { played: 51, balance: 6500 });
+  guest.save();
+  await load(home);
+  assert.ok(home.says('folder.older'));
+  assert.equal(guest.balance, 6500);
+  const away = new Stage(undefined, { balance: 1000 });
+  away.open('folder');
+  await away.run(3, { draw: 6 });
+  await load(away, bytes.slice(1));
+  assert.ok(away.says('folder.broken'));
+  await load(away);
+  assert.ok(away.says('folder.found', { who: 'Łucja', sum: '7 000' }));
+  assert.equal(away.game.guest.balance, 1000, 'najpierw pyta');
+  away.scene.fetch();
+  assert.deepEqual([away.game.guest.balance, away.game.guest.ledger.name, away.game.guest.ledger.time, away.visited.at(-1)[0]], [7000, 'Łucja', 7200, 'hall']);
+  assert.equal(new Store(away.store.storage).get('balance'), 7000);
 });

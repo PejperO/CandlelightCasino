@@ -53,6 +53,7 @@ export class Stage {
     this.game = {
       time: 0, hover: mouse(device), house: new House(this.store),
       get guest() { return this.house.guest; },
+      files: { save: (name, bytes) => { this.saved = [name, bytes]; }, open: (done) => { this.asked = done; } },
       seat(name, deep) { return this.house.seat(name, deep); },
       shake() {}, buzz() {}, drape() {},
       go(name, options) { stage.visited.push([name, options]); if (stage.whole) stage.show(name, options); },

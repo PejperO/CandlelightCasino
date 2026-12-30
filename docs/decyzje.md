@@ -2,6 +2,17 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: zapis w pliku
+
+- **Plik jest zaszyfrowany i zapieczętowany (HMAC-SHA256).** Autor bał się, że ktoś wrzuci go do czatu z AI i poprosi o milion monet. Sam plik
+  nic takiemu komuś nie powie: nie widać w nim ani jednej liczby, a po zmianie bajtu się nie otwiera.
+- **Czego to nie załatwia.** Kod gry jest jawny i działa u gracza, więc ktoś, kto przeczyta go razem z plikiem, dorobi sobie klucz. To samo da
+  się zrobić dziś w narzędziach przeglądarki, bez żadnego pliku. Pewną ochronę dałby tylko serwer, a gra ma działać bez niego. Kto oszuka, oszuka
+  siebie: nie ma tu tabeli wyników ani innych graczy.
+- **Starszego zapisu tego samego gościa nie da się wczytać**, bo inaczej każdą przegraną cofałoby się plikiem. Poznaje to po znaku zapisu
+  i liczbie rozdań. Po skasowaniu gry stary plik wchodzi, bo wtedy to kopia zapasowa, a nie sztuczka.
+- **Najpierw widać, czyj to zapis i ile ma monet, a dopiero drugie stuknięcie go wczytuje.** Inaczej jeden zły plik zabrałby całą grę.
+
 ## 2026-12-30: nowe ceny w barze
 
 - **Autor miał rację, że ceny się nie zgadzały**, choć nie wszystkie. Kufel rycerza za 150 oddawał 300, więc przy grubszej grze był

@@ -500,6 +500,39 @@ async function keyboard({ page, url, ok }) {
   ok('a puszczony przestaje', await page.eval('dev.scene.seat.session.count') === pulls);
 }
 
+/** Zapis do pliku i z powrotem. Okna systemu nie da się kliknąć, więc plik przechodzi z rąk do rąk na stronie, ale reszta drogi jest prawdziwa. */
+async function savefile({ page, url, ok }) {
+  await page.open(`${url}?lang=pl&balance=4321&name=ola`);
+  await page.eval(`(() => {
+    const make = URL.createObjectURL.bind(URL), press = HTMLElement.prototype.click;
+    URL.createObjectURL = (blob) => { window.kept = blob; return make(blob); };
+    HTMLAnchorElement.prototype.click = function () { window.keptAs = this.download; };
+    HTMLInputElement.prototype.click = function () {
+      if (this.type !== 'file') { press.call(this); return; }
+      const box = new DataTransfer();
+      box.items.add(new File([window.kept], window.keptAs));
+      this.files = box.files;
+      this.dispatchEvent(new Event('change'));
+    };
+  })()`);
+  await page.eval("dev.game.go('folder')");
+  await page.scene('folder');
+  await sleep(1800);
+  const spot = async (id) => { await page.eval(`dev.scene.wheel((dev.scene.spots.find((it) => it.id === '${id}').box[1] - dev.scene.scroll - 60) / 0.4)`); await page.until('!dev.scene.moving'); await sleep(200); await page.press(id); await sleep(400); };
+  await spot('save');
+  ok('zapis wychodzi do pliku', /^candlelight-ola-.*\.candle$/.test(await page.eval('window.keptAs')) && await page.eval('window.kept.size > 100'));
+  await page.eval("[dev.game.guest.forget(), dev.game.house.renew(), dev.game.go('folder')].length");
+  await sleep(1500);
+  await page.scene('folder');
+  await sleep(1500);
+  await spot('load');
+  await page.until('dev.scene.found');
+  await sleep(900);
+  await page.press('load');
+  await page.scene('hall');
+  ok('i wraca z pliku po skasowaniu gry', await page.eval('dev.game.guest.balance === 4321 && dev.game.guest.ledger.name === "Ola"'));
+}
+
 async function offline({ page, url, ok, port }) {
   let server = await serve(port);
   await page.open(`${url}?lang=pl&name=`);
@@ -613,7 +646,7 @@ const PORT = 8032, SETS = [
   ['chrome', Chrome, {}, [bandit, fortune, craps]],
   ['chrome', Chrome, {}, [cheat]],
   ['chrome', Chrome, {}, [keyboard]],
-  ['chrome', Chrome, {}, [crypt]],
+  ['chrome', Chrome, {}, [savefile, crypt]],
   ['chrome', Chrome, PHONE, [phone]],
   ['chrome', Chrome, PHONE, [retreat]],
   ['chrome', Chrome, {}, [offline], PORT + 1],
@@ -622,7 +655,7 @@ const PORT = 8032, SETS = [
   ['safari', Safari, {}, [visit, shop]],
   ['safari', Safari, {}, [blackjack]],
   ['safari', Safari, {}, [roulette, baccarat]],
-  ['safari', Safari, {}, [holdem, papers]],
+  ['safari', Safari, {}, [holdem, papers, savefile]],
   ['safari', Safari, {}, [bandit, fortune, craps]],
   ['safari', Safari, {}, [cheat, crypt]],
   ['safari', Safari, {}, [retreat]],

@@ -158,6 +158,32 @@ export class Guest {
     this.gift(amount);
   }
 
+  /* ---------- zapis w pliku ---------- */
+
+  /** Wszystko, co wie zapis, gotowe do zapieczętowania. Znak zapisu wędruje razem z nim, więc po czasie widać, że to ten sam gość. */
+  pack() {
+    const { store, ledger } = this;
+    ledger.clockOut();
+    if (typeof store.get('mark') !== 'string') store.set({ mark: Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) => n.toString(16).padStart(2, '0')).join('') });
+    return { ...store.data };
+  }
+
+  /** Co zrobić z zapisem z pliku: 'broken' (nie nasz albo ruszany), 'older' (ten sam gość, ale z wcześniej), 'same' albo 'good'. */
+  weigh(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.mark !== 'string') return 'broken';
+    const { store, played } = this, theirs = whole(data.played, 0);
+    if (data.mark !== store.get('mark') || theirs > played) return 'good';
+    return theirs === played && whole(data.balance, 0) === this.balance ? 'same' : 'older';
+  }
+
+  /** Bierze zapis z pliku zamiast tego, co jest. Zostaje tylko język. */
+  unpack(data) {
+    const { store } = this, lang = store.get('lang');
+    store.data = {};
+    store.set({ ...data, lang });
+    this.load();
+  }
+
   /** Zapomina wszystko oprócz języka, jakby nikt tu jeszcze nie grał. */
   forget() {
     const { store } = this, lang = store.get('lang');

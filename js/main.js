@@ -7,6 +7,7 @@ import { Hotspots } from './core/hotspots.js';
 import { Screen } from './core/screen.js';
 import { store } from './core/store.js';
 import { STEPS, Trail } from './core/trail.js';
+import { files } from './core/files.js';
 import { TICKET_EVERY } from './game/guest.js';
 import { House } from './game/house.js';
 import { address, language, setLanguage } from './i18n/index.js';
@@ -28,6 +29,7 @@ const game = {
   quake: null,
   house: new House(store()),
   get guest() { return this.house.guest; },
+  files,
   /** Miejsce przy stole z daną grą. deep: ten drugi komplet stołów. */
   seat(table, deep) { return this.house.seat(table, deep); },
   get hover() { return mouse.matches; },
