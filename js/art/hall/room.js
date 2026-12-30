@@ -1,7 +1,7 @@
 /*
  * Sala zamkowa bez stołów: ściana, posadzka, dywan, kominek, żyrandol i okna. Wszystko w pełnym świetle; mrok dokłada scena.
  */
-import { DARKER, LIGHTER } from '../../gfx/palette.js';
+import { C, DARKER, LIGHTER } from '../../gfx/palette.js';
 import { Surface, dither } from '../../gfx/surface.js';
 import { drawFire } from '../castle.js';
 import { brandMark } from '../brand.js';
@@ -48,8 +48,8 @@ export function rug(s, x0, x1, y0, y1, { lean = 14 } = {}) {
   return s;
 }
 
-/** Gotyckie okno z kamiennym maswerkiem. */
-export function gothic(w, h, { seed = 3, moon = null } = {}) {
+/** Gotyckie okno z kamiennym maswerkiem. snow: czy na dachach za oknem leży śnieg. Zwraca rysunek i glass(x, y): czy ten punkt to szyba. */
+export function gothic(w, h, { seed = 3, moon = null, snow = false } = {}) {
   const s = new Surface(w, h), mid = (w - 1) / 2, arch = Math.min(h * 0.5, w * 0.95);
   // ostrołuk to część wspólna dwóch kół
   const inside = (x, y, d) => {
@@ -58,7 +58,7 @@ export function gothic(w, h, { seed = 3, moon = null } = {}) {
     const r = w * 1.02 - d, dy = arch - y;
     return Math.hypot(x - (w - 1) * 1.02, dy) < r + 0.3 && Math.hypot(x + (w - 1) * 0.02, dy) < r + 0.3;
   };
-  const sky = nightWindow(w + 40, h + 60, { seed, moon: moon ? [moon[0] + 20, moon[1] + 56, moon[2]] : [8, 60, 7] }).crop(20, 56, w, h);
+  const sky = nightWindow(w + 40, h + 60, { seed, snow, moon: moon ? [moon[0] + 20, moon[1] + 56, moon[2]] : [8, 60, 7] }).crop(20, 56, w, h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       if (!inside(x, y, 0)) continue;
@@ -76,8 +76,8 @@ export function gothic(w, h, { seed = 3, moon = null } = {}) {
   for (let y = Math.round(arch) + 9; y < h - 4; y += 9) for (let x = 0; x < w; x++) if (inside(x, y, 4)) s.set(x, y, 'n1');
   const cy = arch * 0.62, r = Math.max(2.4, w * 0.13);
   for (let y = 0; y < arch; y++) for (let x = 0; x < w; x++) { const d = Math.hypot(x - mid, y - cy); if (inside(x, y, 3) && d > r && d < r + 1.4) s.set(x, y, 'n4'); }
-  // parapet
-  return s;
+  const lead = s.px.map((c, i) => (inside(i % w, Math.floor(i / w), 4) && c === (sky.get(i % w, Math.floor(i / w)) || C.b0) ? 1 : 0));
+  return { art: s, glass: (x, y) => x >= 0 && y >= 0 && x < w && y < h && lead[y * w + x] === 1 };
 }
 
 /** Kominek: kamienny gzyms, palenisko i herb nad nim. Zwraca rysunek i miejsce ognia [x, y] względem rogu. */

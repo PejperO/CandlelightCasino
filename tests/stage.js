@@ -3,7 +3,7 @@
  */
 import assert from 'node:assert/strict';
 import { worth } from '../js/art/chips.js';
-import { dress } from '../js/art/look.js';
+import { decorate, dress } from '../js/art/look.js';
 import { Font } from '../js/art/font.js';
 import { Store, memory } from '../js/core/store.js';
 import { stacked as shoe } from '../js/game/baccarat/round.js';
@@ -33,8 +33,10 @@ Font.prototype.draw = function (target, text, ...rest) {
 export const RIG = { blackjack: (text) => stackedDeck(text), roulette: Number, baccarat: (text) => shoe(text), holdem: (text) => pack(text) };
 
 export class Stage {
-  constructor(device = ['pełne HD', 1920, 1080, 1], { lang = 'pl', ...save } = {}) {
+  /** date: dzień, na który stroi się sala; bez niego zwykły dzień jesieni, żeby testy szły tak samo cały rok. */
+  constructor(device = ['pełne HD', 1920, 1080, 1], { lang = 'pl', date = new Date(2026, 8, 15, 20), ...save } = {}) {
     setLanguage(lang);
+    this.date = date;
     this.store = new Store(memory());
     this.store.set({ balance: 1000, met: [...GAMES], ...save });
     this.decks = [];
@@ -68,6 +70,7 @@ export class Stage {
   make(name, options) {
     const scene = this.made[name] ||= SCENES[name](this.game);
     dress(this.game.guest.wardrobe.worn);
+    decorate(this.date);
     address(this.game.guest.ledger.name);
     scene.resize(this.screen);
     scene.enter(options);
@@ -147,6 +150,9 @@ export class Stage {
   }
 
   can(id) { this.draw(); const spot = this.spots.get(id); return Boolean(spot) && !spot.off; }
+
+  /** Kręci kółkiem nad papierem i czeka, aż dojedzie. */
+  async wheel(by) { this.scene.wheel(by); await this.until(({ goal }) => goal === null); }
 }
 
 /* ---------- stół ---------- */

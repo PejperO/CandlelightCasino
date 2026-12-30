@@ -19,6 +19,9 @@ const MOVES = [['hit', 'e', 'h'], ['stand', 'r', 's'], ['double', 'g', 'd'], ['s
 export class Blackjack extends StakeTable {
   get name() { return 'blackjack'; }
 
+  /** Cylinder i szufler blisko krupiera są tylko tutaj, więc i dwie scenki więcej. */
+  get acts() { return ['coin', 'moth', 'hat', 'mouse']; }
+
   /** Czy krupier pyta o ubezpieczenie. */
   get asks() { return this.phase === 'insurance'; }
 

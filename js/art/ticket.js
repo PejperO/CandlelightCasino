@@ -25,6 +25,9 @@ export const TICKET_ICON = (() => {
   return s;
 })();
 
+/** Wysokość niskiego licznika, który leży pod zdrapką. */
+export const LOW = 13;
+
 /** Zapas zdrapek: jedna na drugiej i liczba w rogu, najwyżej 99+. Pierwsza leży w lewym dolnym rogu rysunku. */
 export function ticketStack(n) {
   if (n < 2) return TICKET_ICON;
@@ -52,15 +55,18 @@ export function seal(i) {
   });
 }
 
-/** Miejsce na następną zdrapkę: ile rozdań zostało, a pod spodem pasek. felt: nadruk na suknie, inaczej tabliczka na ścianie. */
-export function ticketSlot(text, part, felt) {
-  const w = TICKET_ICON.w + 2, { h } = TICKET_ICON, full = Math.round((w - 6) * part), [edge, back, rail, ink] = felt ? ['e4', 'e0', 'e2', 'e5'] : ['n4', 'n0', 'n2', 'i1'];
-  return cached(`slot|${text}|${full}|${felt}`, () => {
-    const s = new Surface(w, h);
-    s.panel(0, 0, w, h, edge, 2).panel(1, 1, w - 2, h - 2, back, 1).rect(3, h - 5, w - 6, 2, rail).rect(3, h - 5, full, 2, 'g3');
-    if (full) s.rect(2 + full, h - 5, 1, 2, 'g5');
-    for (const y of [5, 9, 13]) for (const x of [0, w - 1]) s.set(x, y, 0).set(x, y + 1, 0);
-    small7.center(s, text, w / 2, 4, ink);
+/**
+ * Licznik do następnej zdrapki: ile rozdań zostało, a pod spodem pasek. felt: nadruk na suknie, inaczej tabliczka na ścianie.
+ * low: niższy, na miejsce pod zdrapką, która już czeka. fresh: właśnie coś doszło.
+ */
+export function ticketSlot(text, part, { felt, low = false, fresh = false }) {
+  const w = TICKET_ICON.w + 2, h = low ? LOW : TICKET_ICON.h, full = Math.round((w - 6) * part), [edge, back, rail, ink] = felt ? ['e4', 'e0', 'e2', 'e5'] : ['n4', 'n0', 'n2', 'i1'];
+  return cached(`slot|${text}|${full}|${felt}|${low}|${fresh}`, () => {
+    const s = new Surface(w, h), thick = low ? 1 : 2, y = h - (low ? 3 : 5);
+    s.panel(0, 0, w, h, fresh ? 'g3' : edge, 2).panel(1, 1, w - 2, h - 2, back, 1).rect(3, y, w - 6, thick, rail).rect(3, y, full, thick, 'g3');
+    if (full) s.rect(2 + full, y, 1, thick, 'g5');
+    for (const notch of low ? [5] : [5, 9, 13]) for (const x of [0, w - 1]) s.set(x, notch, 0).set(x, notch + 1, 0);
+    small7.center(s, text, w / 2, low ? 2 : 4, fresh ? 'g5' : ink);
     return s;
   });
 }

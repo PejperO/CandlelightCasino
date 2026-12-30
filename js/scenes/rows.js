@@ -10,10 +10,11 @@ import { money, signed } from '../game/talk.js';
 import { find, t } from '../i18n/index.js';
 import { Surface } from '../gfx/surface.js';
 
-/** Kwota dosunięta do prawej. Zwraca, gdzie się zaczyna. */
-function amount(s, net, y) {
-  const text = signed(net), x = s.w - 8 - small7.measure(text);
-  small7.draw(s, text, x, y, net > 0 ? 'e3' : net < 0 ? 'r3' : 'i0');
+/** Numer rozdania, a pod nim kwota, oba dosunięte do prawej. Zwraca, gdzie zaczyna się kwota. */
+function amount(s, net, y, n) {
+  const text = signed(net), x = s.w - 8 - small7.measure(text), number = `#${n}`;
+  small7.draw(s, number, s.w - 8 - small7.measure(number), y, 'i0');
+  small7.draw(s, text, x, y + 10, net > 0 ? 'e3' : net < 0 ? 'r3' : 'i0');
   return x;
 }
 
@@ -26,15 +27,15 @@ function remarks(s, lines, y) {
 }
 const wrong = (notes) => notes.filter((note) => note.grade !== 'good');
 
-function blackjack({ hands, dealer, net, notes, insurance }, w) {
+function blackjack({ hands, dealer, net, notes, insurance }, w, n) {
   const rows = hands.length, half = Math.floor((w - 60) / 2);
   const lines = wrong(notes).flatMap((note) => small7.wrap(note.move === 'insure' ? t('summary.insurance') : t('summary.better', { move: LABEL[note.move], sum: total(cards(note.cards)).sum, best: LABEL[note.best] }), w - 34));
   const s = new Surface(w, rows * 19 + lines.length * 10 + 7).rect(8, 0, w - 16, 1, 'i2'), y = 4 + ((rows - 1) * 19) / 2;
   hands.forEach((one, i) => miniHand(s, cards(one.cards), 9, 4 + i * 19, half));
   miniHand(s, cards(dealer), 9 + half + 10, y, half);
   small7.draw(s, ':', 9 + half + 3, y + 5, 'i0');
-  const x = amount(s, net, y + 5);
-  if (insurance) s.blit(SHIELD, x - 10, y + 5);
+  const x = amount(s, net, y, n);
+  if (insurance) s.blit(SHIELD, x - 10, y + 10);
   remarks(s, lines, rows * 19 + 4);
   return s;
 }
@@ -47,15 +48,15 @@ export function pocket(number) {
   return s;
 }
 
-function roulette({ number, bets, bet, net }, w) {
-  const s = new Surface(w, 23).rect(8, 0, w - 16, 1, 'i2'), hit = net + bet > 0;
-  s.blit(pocket(number), 9, 5);
-  const x = amount(s, net, 8), text = t('summary.spots', { n: Object.keys(bets).length, sum: money(bet) });
-  small7.draw(s, small7.measure(text) < x - 36 ? text : money(bet), 32, 8, hit ? 'n2' : 'i0');
+function roulette({ number, bets, bet, net }, w, n) {
+  const s = new Surface(w, 26).rect(8, 0, w - 16, 1, 'i2'), hit = net + bet > 0;
+  s.blit(pocket(number), 9, 7);
+  const x = amount(s, net, 4, n), text = t('summary.spots', { n: Object.keys(bets).length, sum: money(bet) });
+  small7.draw(s, small7.measure(text) < x - 36 ? text : money(bet), 32, 10, hit ? 'n2' : 'i0');
   return s;
 }
 
-function baccarat({ player, banker, winner, bets, net }, w) {
+function baccarat({ player, banker, winner, bets, net }, w, n) {
   const s = new Surface(w, 35).rect(8, 0, w - 16, 1, 'i2'), half = Math.floor((w - 60) / 2);
   [['player', player, 9], ['banker', banker, 19 + half]].forEach(([side, text, x]) => {
     const list = cards(text), ink = winner === side ? 'e3' : winner === 'tie' ? 'b3' : 'i0', at = small7.draw(s, find(`baccarat.${side}`), x, 5, ink);
@@ -63,19 +64,19 @@ function baccarat({ player, banker, winner, bets, net }, w) {
     if (bets[side]) s.rect(x, 13, at - x - 1, 1, 'g3');
     miniHand(s, list, x, 16, half);
   });
-  amount(s, net, 21);
-  if (bets.tie) { const text = find('baccarat.tie'), x = w - 8 - small7.measure(text); small7.draw(s, text, x, 6, winner === 'tie' ? 'b3' : 'i0'); s.rect(x, 14, small7.measure(text) - 1, 1, 'g3'); }
+  amount(s, net, 14, n);
+  if (bets.tie) { const text = find('baccarat.tie'), x = w - 8 - small7.measure(text); small7.draw(s, text, x, 4, winner === 'tie' ? 'b3' : 'i0'); s.rect(x, 12, small7.measure(text) - 1, 1, 'g3'); }
   return s;
 }
 
-function holdem({ mine, house, board, result, net, notes }, w) {
+function holdem({ mine, house, board, result, net, notes }, w, n) {
   const all = cards(board), his = hand([...cards(house), ...all]), fold = result === 'fold';
   const lines = wrong(notes).flatMap((note) => small7.wrap(t(`summary.${note.move === 'fold' ? 'folded' : 'called'}`), w - 34));
   const s = new Surface(w, 38 + lines.length * 10).rect(8, 0, w - 16, 1, 'i2'), half = 26;
   miniHand(s, cards(mine), 9, 4, half);
   miniHand(s, all, 42, 4, 66);
   miniHand(s, cards(house), w - 9 - 23 - 40, 4, half);
-  amount(s, net, 9);
+  amount(s, net, 4, n);
   const said = fold ? t('summary.fold') : find(`hands.${hand([...cards(mine), ...all]).name}`), other = fold ? '' : his.value >= QUALIFY ? find(`hands.${his.name}`) : t('holdem.idle');
   small7.draw(s, said, 9, 25, fold ? 'i0' : 'n2');
   small7.draw(s, other, w - 8 - small7.measure(other), 25, 'i0');

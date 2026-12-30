@@ -24,12 +24,16 @@ export function letterhead(w, h, title = 'CANDLELIGHT CASINO') {
   return s.rect(8, 19, w - 16, 1, 'i1');
 }
 
-/** Wiersz rachunku: nazwa, kropki i wartość dosunięta do prawej. */
-export function entry(s, y, label, value, ink = 'n2', right = 118) {
-  const text = String(value), end = right - small7.measure(text);
+/** Znaczek „i” w kółku, zwykły i najechany: stuknij, a Bolec wyjaśni. */
+export const INFO = ['b3', 'r3'].map((ink) => Surface.from(['..bbbbb..', '.bbbbbbb.', 'bbbbibbbb', 'bbbbbbbbb', 'bbbiibbbb', 'bbbbibbbb', 'bbbiiibbb', '.bbbbbbb.', '..bbbbb..'], { b: ink, i: 'i4' }));
+
+/** Wiersz rachunku: nazwa, kropki i wartość dosunięta do prawej. mark: znaczek zaraz za nazwą. */
+export function entry(s, y, label, value, ink = 'n2', right = 118, mark = null) {
+  const text = String(value), end = right - small7.measure(text), wide = small7.measure(label);
   small7.draw(s, label, 9, y, 'n3');
+  if (mark) s.blit(mark, 12 + wide, y - 1);
   small7.draw(s, text, end, y, ink);
-  for (let dot = 12 + small7.measure(label); dot < end - 3; dot += 3) s.set(dot, y + 6, 'i1');
+  for (let dot = 12 + wide + (mark ? mark.w + 3 : 0); dot < end - 3; dot += 3) s.set(dot, y + 6, 'i1');
 }
 
 /** Wygrane, remisy i przegrane jako pasek. */

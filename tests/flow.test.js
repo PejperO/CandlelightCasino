@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { small7 } from '../js/art/font.js';
 import { STEPS } from '../js/core/trail.js';
-import { cards, total } from '../js/game/deck.js';
+import { cards, stackedDeck, total } from '../js/game/deck.js';
 import { GAMES, gameDay } from '../js/game/ledger.js';
 import { BOOKS, find, language, t } from '../js/i18n/index.js';
 import { SCENES } from '../js/scenes/index.js';
@@ -237,15 +237,17 @@ test('podsumowanie: przewijanie, same błędy i wyjaśnienia liczb', async () =>
     const { scene } = stage, { joker, sheet } = scene;
     assert.ok(scene.stamped && joker.text, 'pieczątka spadła, a Bolec podsumował');
     assert.ok(scene.limit > 100, 'jest co przewijać');
-    for (const [row, topic] of [[62, 'cost'], [75, 'luck']]) {
-      scene.tap(sheet.x + 40, sheet.y + row - (scene.list ? 0 : scene.scroll));
-      scene.drop();
-      assert.ok(joker.here && find(`say.summary.explain.${topic}`).includes(joker.text), `${device[0]}: ${topic}`);
+    for (const topic of ['cost', 'luck']) {
+      stage.press(topic);
+      assert.ok(joker.here && joker.text === find(`say.summary.explain.${topic}`)[0], `${device[0]}: ${topic}: ${joker.text}`);
     }
-    for (const by of [1e5, -1e5]) scene.wheel(by);
+    scene.wheel(500);
+    await stage.run(0.05);
+    assert.ok(scene.scroll > 0 && scene.scroll < scene.goal, `papier jedzie do celu, a nie skacze: ${scene.scroll}`);
+    for (const by of [1e5, -1e5]) await stage.wheel(by);
     assert.equal(scene.scroll, 0);
     const { limit } = scene;
-    for (let i = 0; !stage.can('only'); i++) { assert.ok(i < 99, `${device[0]}: nie widać przycisku z samymi błędami, przewinięte ${scene.scroll} z ${scene.limit}`); scene.wheel(40); }
+    for (let i = 0; !stage.can('only'); i++) { assert.ok(i < 99, `${device[0]}: nie widać przycisku z samymi błędami, przewinięte ${scene.scroll} z ${scene.limit}`); await stage.wheel(40); }
     stage.press('only');
     assert.ok(scene.only && scene.limit <= limit);
     stage.press('only');
@@ -265,9 +267,20 @@ test('podsumowanie długiego posiedzenia przy każdym stole', async () => {
     stage.open('summary', { name: game });
     await stage.run(4, { draw: 10 });
     assert.ok(stage.scene.joker.text && stage.voice, game);
-    for (let i = 0; i < 40; i++) { stage.scene.wheel(60); stage.draw(); }
+    for (let i = 0; i < 12; i++) { await stage.wheel(200); stage.draw(); }
     assert.ok(stage.scene.limit > 100, game);
   }
+});
+
+test('ręka w historii ma swój numer, także wśród samych błędów i gdy najstarsze już wypadły z zapisu', () => {
+  const stage = new Stage(HD, { balance: 5000 }), seat = stage.game.seat('blackjack'), plays = 130, wrong = [20, 100, 129];
+  for (let i = 1; i <= plays; i++) { seat.deal(stackedDeck('10♠ 9♥ 2♦ 7♦ 9♣')); seat.act(wrong.includes(i) ? 'stand' : 'hit'); if (seat.playing) seat.act('stand'); }
+  stage.start('summary', { name: 'blackjack' });
+  const numbers = () => { stage.draw(); stage.scene.write(); return stage.written.filter((text) => /^#\d+$/.test(text)).map((text) => Number(text.slice(1))).sort((a, b) => b - a); };
+  const all = numbers();
+  assert.deepEqual([all[0], all.at(-1), all.length], [plays, plays - seat.session.hands.length + 1, seat.session.hands.length]);
+  stage.scene.only = true;
+  assert.deepEqual(numbers(), wrong.toReversed());
 });
 
 test('podsumowanie po jednej ręce i bez żadnych ruchów też działa', async () => {

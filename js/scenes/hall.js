@@ -3,8 +3,9 @@
  * Każda rzecz pod myszą lekko się rozjaśnia i dostaje złoty kontur, a nad nią staje tabliczka.
  */
 import { DealerActor } from '../actors/dealer.js';
-import { Shuffler, catOf } from '../actors/cat.js';
+import { Shuffler, catOf, hatOf } from '../actors/cat.js';
 import { JokerActor } from '../actors/joker.js';
+import { Weather } from '../actors/weather.js';
 import { fullLogo } from '../art/brand.js';
 import { TORCH, banner, drawFire, stones } from '../art/castle.js';
 import { dealerOf, drawEyes } from '../art/dealer.js';
@@ -13,12 +14,13 @@ import { Particles } from '../art/fx.js';
 import { BOOK, TRUNK, bar, booth, drawBarman } from '../art/hall/bar.js';
 import { blaze, chandelier, flagstones, gothic, hearth, rug, shield, warmth } from '../art/hall/room.js';
 import { DEPTH, TABLE_H, drawWheel, gameTable } from '../art/hall/tables.js';
-import { look } from '../art/look.js';
+import { feast, look } from '../art/look.js';
 import { drawFlame } from '../art/props.js';
 import { recede, watch } from '../art/crypt.js';
 import { drawPurse } from '../art/purse.js';
 import { illuminate } from '../art/room.js';
-import { CLOTHS, HATS } from '../art/styles.js';
+import { GARLAND, PUMPKIN, bulbs, drawBulbs, spruce } from '../art/seasons.js';
+import { CLOTHS } from '../art/styles.js';
 import { drawWhisper, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Clock } from '../core/anim.js';
@@ -81,12 +83,13 @@ export class Hall {
     this.time = 0;
     this.poked = 0;
     this.panes = [];
+    this.skies = [new Weather(), new Weather()]; // pogoda za każdym z okien
     this.mouse = [0, 0];
   }
 
   get guest() { return this.game.guest; }
 
-  get busy() { return this.clock.busy || this.joker.busy || this.fx.busy || Boolean(this.eyes || this.sink !== null); }
+  get busy() { return this.clock.busy || this.joker.busy || this.fx.busy || Boolean(this.eyes || this.sink !== null) || this.skies.some((sky) => sky.busy); }
 
   get dark() { return !LIGHTS.some((name) => this.lit[name]); }
 
@@ -121,14 +124,18 @@ export class Hall {
     for (const side of [-1, 1]) {
       const spot = hall(side < 0 ? 'baccarat' : 'holdem'), flag = banner(side < 0 ? 'diamond' : 'club', 25, 46 + Math.round(tall * 0.25));
       const x = Math.round((at.cx + side * 34 + spot.cx - side * 14) / 2 - pane / 2);
-      s.blit(gothic(pane, high, { seed: side < 0 ? 3 : 8, moon: side < 0 ? null : [Math.round(pane * 0.73), Math.round(high * 0.6), 4] }), x, at.floor - high - 26 - Math.round(tall * 0.05));
-      this.panes.push([x, at.floor - high - 26 - Math.round(tall * 0.05), pane, high]);
+      const { art: glazed, glass } = gothic(pane, high, { seed: side < 0 ? 3 : 8, moon: side < 0 ? null : [Math.round(pane * 0.73), Math.round(high * 0.6), 4], snow: feast.season === 'winter' });
+      const box = [x, at.floor - high - 26 - Math.round(tall * 0.05), pane, high];
+      s.blit(glazed, box[0], box[1]);
+      this.skies[this.panes.length].resize(box, glass, [[high * 0.25, high * 0.6]], { dense: 2.4, seed: 17 + side });
+      this.panes.push(box);
       s.shadow(flag, Math.round(spot.cx - flag.w / 2) + 2, -3).blit(flag, Math.round(spot.cx - flag.w / 2), -5);
     }
     if (fy > 62) s.shadow(hood, at.cx - 14 + 2, fy - 31 + 2).blit(hood, at.cx - 14, fy - 31);
     const { art, fire } = hearth();
     s.blit(art, fx, fy);
     at.fire = [fx + fire[0], fy + fire[1]];
+    this.trim(s);
     for (const [x, y] of at.torches) s.shadow(TORCH, x + 1, y + 2).blit(TORCH, x, y);
     // cienie pod stołami
     for (const name of GAMES) { const { x, y, w: wide } = hall(name); s.shadow(new Surface(wide, 7, 'n0').panel(0, 0, wide, 7, 'n0', 3), x + 3, y + TABLE_H - 5); }
@@ -137,6 +144,15 @@ export class Hall {
     this.words = null;
     this.write();
     this.wicks = chandelier();
+  }
+
+  /** Ozdoby na święta: gałązki na gzymsie, lampki nad barem i choinka przy kominku. */
+  trim(s) {
+    const { at } = this, [fx, fy] = at.hearth, { x, y, w } = at.bar;
+    this.bulbs = feast.xmas ? bulbs([[x + 6, y + 1], [x + 6 + (w - 12) / 2, y + 1], [x + w - 6, y + 1]], 5, 9) : [];
+    this.tree = feast.xmas ? { ...spruce(27, 42, { gifts: true }), x: fx - 31, y: fy + 16 } : null;
+    this.pumpkins = feast.halloween ? [[fx - 7, fy - 5], [fx + 54, fy - 5], [fx - 22, fy + 41]] : [];
+    if (feast.xmas) s.blit(GARLAND, fx - 1, fy + 8).blit(GARLAND, fx + 33, fy + 8, { flipX: true });
   }
 
   /** Napisy na meblach zależą od języka, więc te rysunki powstają od nowa po jego zmianie. */
@@ -154,6 +170,7 @@ export class Hall {
     things.folder = { x: at.left + 3, y: at.counter - BOOK.h + 3, art: BOOK };
     things.shop = { x: at.desk - TRUNK.w - 5, y: at.counter - TRUNK.h + 3, art: TRUNK };
     things.booth = { x: 0, y: at.counter, art: booth(at.desk - 2, this.screen.h - at.counter) };
+    if (this.tree) things.tree = this.tree;
     this.things = things;
     this.shades = new Map();
     this.bright = {};
@@ -212,6 +229,7 @@ export class Hall {
     this.barman.update(dt);
     this.cat.update(dt);
     for (const dealer of Object.values(this.dealers)) dealer.update(dt);
+    if (!this.game.calm) for (const sky of this.skies) sky.update(dt);
     this.turn += dt * (this.warm.roulette ? 1.5 : 0.35);
     for (const name of Object.keys(this.warm)) this.warm[name] = Math.max(0, Math.min(1, this.warm[name] + (this.hot === name ? dt : -dt) * 8));
     for (const puff of this.smoke) puff.age += dt;
@@ -239,8 +257,11 @@ export class Hall {
     this.hot = null;
     s.px.set(this.back.px);
     this.drawFire(s);
+    if (!game.calm) for (const sky of this.skies) sky.draw(s);
     this.drawGuests(s);
+    this.drawTrim(s);
     this.drawBar(s, ui);
+    drawBulbs(s, this.bulbs, time, this.dark);
     this.drawHearth(s, ui);
     for (const name of BACK_ROW) this.drawTable(s, ui, name);
     this.drawCat(s);
@@ -322,6 +343,13 @@ export class Hall {
     for (const { x: px, y: py, age } of this.smoke) for (let i = 0; i < 5; i++) s.set(px + Math.sin(age * 4 + i) * 3, py - age * 18 - i * 3, age > 0.9 ? 'n3' : 'n5');
   }
 
+  /** Choinka i dynie. Gdy ogień zgaśnie, gasną razem z nim. */
+  drawTrim(s) {
+    const { tree, pumpkins, time, lit } = this;
+    if (tree) { this.put(s, 'tree'); drawBulbs(s, tree.lamps.map(([dx, dy, color]) => [tree.x + dx, tree.y + dy, color]), time, this.dark); }
+    for (const [i, [x, y]] of pumpkins.entries()) { s.blit(PUMPKIN[!lit.fire ? 2 : Math.floor(time * 8 + i * 1.7) % 6 < 4 ? 0 : 1], x, y, { map: this.dark ? SHIFT[-2] : null }); if (lit.fire) warmth(s, x + 9, y + 11, 16, 12, 0.3); }
+  }
+
   drawLamp(s) {
     const { at: { ring: [x, y] }, wicks: { art, wicks }, lit, time } = this;
     s.blit(art, x, y, { map: this.dark ? DARKER : null });
@@ -329,9 +357,9 @@ export class Hall {
   }
 
   drawCat(s) {
-    const [x, y] = this.at.cat, { cat } = this, frame = cat.awake > 0 ? 3 : cat.ear < 0 ? 2 : Math.sin(cat.time * 1.9) > 0.1 ? 1 : 0, art = catOf(frame), top = Math.round(y - Math.max(0, cat.hop.value)), [hat, hx, hy] = HATS[look.coat] || [];
+    const [x, y] = this.at.cat, { cat } = this, frame = cat.awake > 0 ? 3 : cat.ear < 0 ? 2 : Math.sin(cat.time * 1.9) > 0.1 ? 1 : 0, art = catOf(frame), top = Math.round(y - Math.max(0, cat.hop.value)), [hat, hx, hy] = hatOf();
     s.shadow(art, x + 1, y + 2).blit(art, x, top, { map: this.dark ? SHIFT[-2] : null });
-    if (hat) s.blit(hat, x + hx, top + hy);
+    if (hat) s.blit(hat, x + hx, top + hy, { map: this.dark ? SHIFT[-2] : null });
     const age = (cat.time * 0.45) % 1.6;
     if (cat.awake <= 0 && age < 1) small7.draw(s, 'z', x - 3 - Math.round(age * 4), y - 2 - Math.round(age * 9), age < 0.7 ? 'i2' : 'n5');
   }

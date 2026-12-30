@@ -76,7 +76,7 @@ export const buttons = (devices) => devices.forEach((device) => {
       await stage.run(scene === 'gate' ? 3 : 1.6);
       check(stage, `${name}, ${scene}`);
       if (scene === 'shop') for (const slot of ['back', 'coat', 'suit', 'cloth']) { stage.press(`tab-${slot}`); await stage.run(0.3); check(stage, `${name}, sklepik, ${slot}`); }
-      if (scene === 'folder') for (let at = 0; at < stage.scene.limit; at += 90) { stage.scene.wheel(90); check(stage, `${name}, księga przewinięta o ${at + 90}`); }
+      if (scene === 'folder') for (let at = 0; at < stage.scene.limit; at += 90) { await stage.wheel(90 / 0.4); check(stage, `${name}, księga przewinięta o ${at + 90}`); }
     }
   });
 });

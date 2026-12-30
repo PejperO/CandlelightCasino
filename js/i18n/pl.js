@@ -515,6 +515,25 @@ export const pl = {
       'Romantycznie. *Tylko krupier się wierci.*', 'Zapal z powrotem, *bo nie widzę kart*.', 'Prąd? *Nie w tym zamku.*',
       '{name}, *nie dmuchaj*. To królewskie świece.',
     ],
+    // po małej scence przy stole
+    skit: {
+      coin: [
+        'Ona *zawsze* zrzuca. Taki ma fach.', 'Moneta spadła *sama*. Tak zeznała kotka.', 'Tak wyglądają *podatki* w tym kasynie.',
+        '{name}, *nie podnoś*. To już jej.',
+      ],
+      moth: [
+        'Ćma przyleciała do światła, *została dla kotki*.', 'Nawet ćma wie, że *ogień to zły zakład*.', 'Inni mają asa w rękawie, *ona ćmę na uchu*.',
+        '{name}, nie machaj, *spłoszysz gościa*.',
+      ],
+      hat: [
+        'Pod kapeluszem ktoś mieszka. *Nie pytaj.*', 'To jego *doradca*. Bierze w serze.', 'Mówiłem, że pod tym kapeluszem *jest ciasno*.',
+        '{name}, umówmy się, że *nic nie było*.',
+      ],
+      mouse: [
+        'Myszy tu *nie ma*. Tak stoi w regulaminie.', 'Talia dała jej *fory*. Jak zwykle.', 'Tak blisko kotki? To jak *HIT na 19*.',
+        '{name}, ta mysz ma *lepsze nerwy* niż my.',
+      ],
+    },
     welcome: {
       any: [
         'Postaw coś i *ROZDAJ*. Będę patrzył ci na ręce.', 'Znowu ty! Krupier się ucieszył. *Po swojemu.*', 'Stawka, *ROZDAJ*, reszta to matma.',
@@ -722,6 +741,13 @@ export const pl = {
         friday13: ['Piątek 13. *Karty nie znają kalendarza.*', 'Piątek 13. *Ręka z 13 jest gorsza.*', '{name}, *pecha nie ma*. Jest wariancja.'],
         twentyone: ['Dziś *21*. Lepszej daty nie będzie.', '21. dzień miesiąca. *To znak. Albo kalendarz.*', '{name}, dziś *21*. Wypada zagrać.'],
       },
+      // to, co akurat leci za oknem, z almanac() w game/calendar.js
+      seasons: {
+        winter: ['Pada śnieg. *Karty nie marzną.*', 'Zima? *Przy świecach ciepło.*', 'Bałwan za oknem. *Drugi przy kartach.*', '{name}, wchodź. *Tam zimno.*'],
+        spring: ['Wiosna! *Nawet trefle kwitną.*', 'Płatki za oknem, *asy w talii*.', '{name}, wiosna! *Katar i karty.*'],
+        summer: ['Świetliki za oknem, *świece u nas*.', 'Upał? *Krupier od lat siedzi w cieniu.*', '{name}, lato! *Kotka śpi jak spała.*'],
+        autumn: ['Liście lecą. *Karty też.*', 'Jesień. *Idealna na parę rąk.*', '{name}, plucha. *Zostań na rękę.*'],
+      },
       won: [
         'Ostatnio *+{net}*. Krupier źle sypia.', 'Pamiętam to *+{net}*. Kasyno też.', '*+{net}* ostatnim razem. Dokładka?', '{name}, *+{net}* i co? Dokładka?',
       ],
@@ -806,6 +832,10 @@ export const pl = {
         'Pusto jak w portfelu po weekendzie. *Zagraj coś.*', 'Czysta kartoteka. *Zaraz to zmienimy.*', 'Biała kartka. *Zapiszmy ją kartami.*',
         '{name}, na razie mamy tylko *imię*. Zagraj coś.',
       ],
+      stamps: [
+        'Jedna pieczątka *na dzień*, od piątej rano. Czeka przy stole.', 'Siedem pieczątek to *zdrapka ekstra*. Dni nie muszą być z rzędu.',
+        'Przerwa *nic nie kasuje*. Karta poczeka.', '{name}, jedna *na dzień*. Komplet to też zdrapka.',
+      ],
       sure: ['Monety, odznaki, *wszystko zniknie*. Na pewno?', '{name}, *imię też przepadnie*. Na pewno?'],
     },
     summary: {
@@ -834,9 +864,17 @@ export const pl = {
       ],
       explain: {
         cost: [
-          '*Cena błędów:* tyle średnio kosztują złe ruchy.', 'Każdy zły ruch ma cenę. *Tu jest rachunek.*', '{name}, to *cena błędów*. Im mniej, tym lepiej.',
+          '*Cena błędów:* tyle średnio kosztują złe ruchy.', '{name}, tyle *średnio* kosztowały cię złe ruchy.',
+          'Każdy zły ruch ma cenę. *Tu jest rachunek.*', '{name}, to *cena błędów*. Im mniej, tym lepiej.',
         ],
-        luck: ['*Szczęście* i pech to reszta. Karty, nie ty.', 'Tego się *nie wyćwiczy*. To tylko karty.', '{name}, na to *nikt nie ma wpływu*. Nawet kot.'],
+        luck: [
+          'Reszta wyniku to *szczęście albo pech*. Karty, nie ty.', '{name}, reszta wyniku to *karty, nie ty*.', 'Tego się *nie wyćwiczy*. To tylko karty.',
+          '{name}, na to *nikt nie ma wpływu*. Nawet kot.',
+        ],
+        rest: [
+          'Przy grze bez błędów wychodzi się tu *na zero*.', 'Liczy się ruch, *nie wynik*. Karty nie słuchają.', 'Stuknij w niebieskie *i*, to wyjaśnię.',
+          '{name}, *patrz na ruchy*, nie na wynik.',
+        ],
       },
     },
     // premia za odznaki, które stół ogłasza hurtem
@@ -882,6 +920,8 @@ export const pl = {
     openLabel: 'Księga gości: odznaki i liczby', lockedLabel: 'Jeszcze nie zdobyta',
     naturals: 'blackjacki', best: 'największy zysk', streak: 'najdłuższa passa', net: 'BILANS', now: 'dziś',
     nameless: 'bez imienia', nameLabel: 'Zmień imię',
+    /** Karta gościa w teczce: co z dzisiejszą pieczątką. */
+    stamps: { in: 'Na dziś już jest, kolejna od 5:00.', wait: 'Dzisiejsza czeka przy stole.', full: 'Karta pełna! Nowa od 5:00.', none: 'Zagraj choć raz, a pierwsza pieczątka będzie czekać przy stole.' },
     badges: 'ODZNAKI', earned: 'NOWA ODZNAKA', secret: ['???', 'Sekret. Tyle wolno powiedzieć.'],
     premium: 'Każda daje {sum} monet i o {extra}% większe zdrapki za rozdania. Teraz: +{now}%.',
     homework: 'DO POĆWICZENIA', spot: '{you} przeciw {up}:', drill: 'Dwa dobre ruchy w tej samej sytuacji skreślają pole z listy.',

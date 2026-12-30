@@ -98,14 +98,20 @@ function wood(s, x0, y0, w, h, { base = 'w2', dark = 'w1', light = 'w3', seed = 
   return s;
 }
 
-/** Okno z półokrągłą górą. Zwraca rysunek z przezroczystością poza ramą. moon: [x, y, promień]. */
-export function nightWindow(w, h, { seed = 3, moon = null } = {}) {
-  const s = new Surface(w, h), rnd = random(seed), mid = (w - 1) / 2, archH = Math.min(w * 0.36, h * 0.42);
-  const inside = (x, y, inset) => {
+/** Kształt okna z półokrągłą górą: czy punkt leży co najmniej inset pikseli od brzegu. */
+export function arch(w, h) {
+  const mid = (w - 1) / 2, top = Math.min(w * 0.36, h * 0.42);
+  return (x, y, inset) => {
     if (x < inset || x > w - 1 - inset || y > h - 1 - inset || y < inset) return false;
-    if (y >= archH) return true;
-    return ((x - mid) / (mid + 0.5 - inset)) ** 2 + ((y - archH) / (archH + 0.5 - inset)) ** 2 <= 1;
+    return y >= top || ((x - mid) / (mid + 0.5 - inset)) ** 2 + ((y - top) / (top + 0.5 - inset)) ** 2 <= 1;
   };
+}
+/** Od tylu pikseli od brzegu zaczyna się szyba. */
+export const GLASS = 4;
+
+/** Okno z widokiem na miasteczko. Zwraca rysunek z przezroczystością poza ramą. moon: [x, y, promień], snow: czy na dachach leży śnieg. */
+export function nightWindow(w, h, { seed = 3, moon = null, snow = false } = {}) {
+  const s = new Surface(w, h), rnd = random(seed), archH = Math.min(w * 0.36, h * 0.42), inside = arch(w, h);
   const sky = ['b0', 'b0', 'b1', 'b1', 'b2', 'n4'];
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
@@ -114,11 +120,11 @@ export function nightWindow(w, h, { seed = 3, moon = null } = {}) {
       if (inside(x, y, 1)) c = inside(x - 1, y - 1, 1) ? 'g2' : 'g4';
       if (inside(x, y, 2)) c = 'g1';
       if (inside(x, y, 3)) c = 'n0';
-      if (inside(x, y, 4)) c = blend(sky, y / h, x, y);
+      if (inside(x, y, GLASS)) c = blend(sky, y / h, x, y);
       s.set(x, y, c);
     }
   }
-  const put = (x, y, c) => { if (inside(x, y, 4)) s.set(x, y, c); };
+  const put = (x, y, c) => { if (inside(x, y, GLASS)) s.set(x, y, c); };
   for (let i = 0; i < (w * h) / 260; i++) {
     const x = Math.floor(rnd() * w), y = Math.floor(rnd() * h * 0.75), big = rnd();
     put(x, y, big > 0.6 ? 'i3' : big > 0.3 ? 'b4' : 'b3');
@@ -132,6 +138,8 @@ export function nightWindow(w, h, { seed = 3, moon = null } = {}) {
   for (const [cx, cy, cr] of [[3, 2, 2], [-3, 4, 1.4], [2, -5, 1.4], [-5, -2, 1]]) s.ellipse(mx + cx * k, my + cy * k, cr * k, cr * k, 'i2');
 
   // miasteczko z zamkiem
+  // śnieg przykrywa cały dach, od szczytu po okap
+  const cap = (x, from, to) => { if (snow) for (let y = from; y < to; y++) put(x, y, y === from ? 'i4' : dither(x, y, 0.5) ? 'b4' : 'b3'); };
   const ground = h - 5, roofs = (scale, color, seedAt) => {
     const r = random(seedAt);
     for (let x = 3; x < w - 3; ) {
@@ -139,6 +147,7 @@ export function nightWindow(w, h, { seed = 3, moon = null } = {}) {
       for (let i = 0; i < bw; i++) {
         const peak = Math.round(Math.min(i, bw - 1 - i) * 1.1);
         for (let y = top - peak; y <= ground; y++) put(x + i, y, color);
+        cap(x + i, top - peak, top + 1);
       }
       if (color === 'n1') {
         for (let wy = top + 3; wy < ground - 2; wy += 5) {
@@ -154,7 +163,7 @@ export function nightWindow(w, h, { seed = 3, moon = null } = {}) {
     for (let i = 0; i < tw; i++) {
       for (let y = ground - th; y <= ground; y++) put(cx + dx + i, y, 'n2');
       const cone = Math.round(Math.min(i, tw - 1 - i) * 2.2);
-      if (tw < 10) for (let y = ground - th - cone - 1; y < ground - th; y++) put(cx + dx + i, y, 'n2');
+      if (tw < 10) { for (let y = ground - th - cone - 1; y < ground - th; y++) put(cx + dx + i, y, 'n2'); cap(cx + dx + i, ground - th - cone - 1, ground - th); }
       else if (i % 3 !== 2) put(cx + dx + i, ground - th - 1, 'n2');
     }
     put(cx + dx + (tw >> 1), ground - th + 4, 'g3');
@@ -212,13 +221,18 @@ kWGYGgk
 kYkGkgk
 .k.k.k.`, { k: 'n0', W: 'g4', Y: 'g3', G: 'g2', g: 'g1' });
 
+/** Na ile półkoli dzieli się lambrekin i jak nisko zwisa w punkcie x, od 0 do 1. */
+const swagsOf = (w) => Math.max(3, Math.round(w / 46));
+const sagAt = (x, w) => { const span = w / swagsOf(w); return Math.sin(((x % span) / span) * Math.PI); };
+/** Dolny brzeg lambrekinu w punkcie x. */
+export const hem = (x, w, drop) => Math.round(5 + drop * 0.72 * sagAt(x, w));
+
 /** Lambrekin: półkola aksamitu ze złotymi frędzlami. */
 export function valance(w, drop = 16) {
-  const swags = Math.max(3, Math.round(w / 46)), span = w / swags, h = drop + 9;
+  const swags = swagsOf(w), span = w / swags, h = drop + 9;
   const s = new Surface(w, h);
   for (let x = 0; x < w; x++) {
-    const u = (x % span) / span, sag = Math.sin(u * Math.PI);
-    const bottom = Math.round(5 + drop * 0.72 * sag);
+    const sag = sagAt(x, w), bottom = hem(x, w, drop);
     for (let y = 0; y <= bottom; y++) {
       // fałdy biegną równolegle do dolnej krawędzi
       const ring = (y / Math.max(1, bottom)) * 3.2 + sag * 0.6;
@@ -269,13 +283,15 @@ const CREST = Surface.from(`
 ..........##.##.##.##.#.##.##.##.##..........
 ..........#########################..........`, { '#': 'e2' });
 
+/** Górna krawędź stołu w punkcie x ekranu szerokiego na w. */
+export const brink = (x, w, { arcY, sag }) => { const mid = (w - 1) / 2; return Math.round(arcY + sag * Math.abs((x - mid) / mid) ** 2.2); };
+
 /**
  * Stół widziany z góry: łukowata krawędź z drewna i złota, a pod spodem sukno.
  * arcY: gdzie zaczyna się stół na środku, sag: o ile opada po bokach.
  */
 export function table(s, { arcY, sag, bottom, crest = null, seam = true }) {
-  const { w } = s, mid = (w - 1) / 2;
-  const edge = (x) => Math.round(arcY + sag * Math.abs((x - mid) / mid) ** 2.2);
+  const { w } = s, mid = (w - 1) / 2, edge = (x) => brink(x, w, { arcY, sag });
   const rail = ['n0', 'w4', 'w5', 'w4', 'w3', 'w3', 'w2', 'w1', 'n0', 'g4', 'g2', 'n0'];
   for (let x = 0; x < w; x++) {
     const top = edge(x), felt = top + rail.length;

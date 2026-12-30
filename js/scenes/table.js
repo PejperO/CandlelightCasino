@@ -6,7 +6,7 @@ import { award } from '../art/badges.js';
 import { COIN, change } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
 import { pip } from '../art/suits.js';
-import { TICKET_ICON, ticketSlot, ticketStack } from '../art/ticket.js';
+import { LOW, TICKET_ICON, ticketSlot, ticketStack } from '../art/ticket.js';
 import { button } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { ease } from '../core/anim.js';
@@ -22,6 +22,8 @@ import { Visit } from './visit.js';
 
 /** Tyle sekund wisi nad stołem nowa odznaka. */
 const AWARD = 2.8;
+/** Po tylu sekundach bez dotknięcia krupier przysypia. */
+const DROWSY = 40;
 const MUTE = { button: () => ({ hot: false, down: false }), announce() {} };
 
 /**
@@ -35,7 +37,10 @@ export class Table extends Felt {
     this.phase = 'bet';
     this.shown = 0;
     this.still = 0; // od ilu klatek na stole nic się nie dzieje
+    this.idle = 0; // od ilu sekund nikt nie dotknął ekranu
+    this.ticked = -Infinity;
     this.voice = '';
+    this.skits.done = (name) => this.gossip(name);
   }
 
   /** Czy to ten drugi komplet stołów. */
@@ -96,8 +101,12 @@ export class Table extends Felt {
   /** Muzyka gęstnieje z każdą wygraną z rzędu. */
   warm() { audio.scene('table', Math.max(0, Math.min(3, this.seat.session.streak - 1))); }
 
-  /** Dotknięcie w trakcie rozdawania przyspiesza karty. */
-  rush() { if (this.phase === 'busy' && !this.sheet?.open) this.hurry = true; }
+  /** Każde dotknięcie: budzi krupiera, a w trakcie rozdawania przyspiesza karty. */
+  rush() {
+    this.idle = 0;
+    this.house.rouse();
+    if (this.phase === 'busy' && !this.sheet?.open) this.hurry = true;
+  }
 
   /** Wierzch stosiku, tu ląduje żeton. */
   get top() { const [x, y] = this.at.stack; return [x + 11, y - (this.heap.length + this.chips.size) * 4]; }
@@ -175,6 +184,8 @@ export class Table extends Felt {
     this.keep = false;
     this.open('bet');
     this.asked = 0;
+    this.ticked = this.game.time; // licznik do zdrapki właśnie się przesunął
+    this.skits.count();
   }
 
   /** Od takiej wygranej jest co świętować. */
@@ -291,6 +302,29 @@ export class Table extends Felt {
     for (let i = 0; i < 25; i++) for (let j = 0; j < 4; j++) { const px = x + 4 + Math.round((age - 0.3) * 60) - i + j, py = y + 3 + i; if (px >= x + 5 && px < x + 28 && Math.hypot(px - x - 16, py - y - 15) < 11) s.set(px, py, LIGHTER[s.get(px, py)]); }
   }
 
+  /* ---------- życie sali ---------- */
+
+  /** Scenki, które mogą się tu rozegrać: po kolei nazwy z actors/skits.js. */
+  get acts() { return ['moth', 'mouse']; }
+
+  /** Czy przy tym stole wolno się rozpraszać. */
+  get playful() { return true; }
+
+  /** W spokojnej chwili raz na kilkanaście rozdań rozgrywa się mała scenka, a krupier bez zajęcia przysypia. */
+  amuse(dt) {
+    const { phase, clock, paper, prize, game, skits, house } = this;
+    this.idle += dt;
+    if (!this.playful || game.calm || clock.busy || paper || prize || !['bet', 'play'].includes(phase)) return;
+    skits.wait(dt);
+    if (this.idle > DROWSY && !skits.busy) house.doze();
+  }
+
+  /** Z włączonymi podpowiedziami Bolec powie coś o scence, o ile nie ma teraz nic ważniejszego do powiedzenia. */
+  gossip(name) {
+    const { hints, phase, joker, paper, lost } = this;
+    if (hints && phase === 'bet' && joker.here && !joker.talking && !paper && !lost) this.speak({ topic: `skit.${name}`, mood: 'wink' });
+  }
+
   /* ---------- ściąga ---------- */
 
   /** Ściąga nad stołem, w każdej chwili. Dopóki leży, gra stoi. */
@@ -363,7 +397,7 @@ export class Table extends Felt {
     this.sheet?.update(dt);
     if (this.sheet?.open) {
       // ręka czeka w pół ruchu, a sala dalej żyje
-      for (const it of [this.cat, this.candles, this.house]) it.update(dt);
+      for (const it of [this.cat, this.candles, this.house, this.skits]) it.update(dt);
       return;
     }
     if (this.sheet && !this.sheet.moving) this.sheet = null;
@@ -371,6 +405,7 @@ export class Table extends Felt {
     this.pop.update(dt);
     this.paper?.update(dt);
     this.honour(dt);
+    this.amuse(dt);
     this.listen();
   }
 
@@ -417,12 +452,19 @@ export class Table extends Felt {
     if (half * 2 + 26 <= room) s.blit(pip('spade', ink), Math.round(cx - half - 13), y + 2).blit(pip('heart', ink), Math.round(cx + half + 6), y + 2);
   }
 
-  /** Dopóki nie ma zdrapki, w jej miejscu widać, za ile rozdań będzie. Stuknięcie tłumaczy, o co chodzi. */
+  /** Ile rozdań zostało do następnej zdrapki. */
+  get toGo() { return TICKET_EVERY - (this.guest.played % TICKET_EVERY); }
+
+  /**
+   * Za ile rozdań będzie następna zdrapka. Dopóki żadnej nie ma, licznik zajmuje jej miejsce, a stuknięcie tłumaczy, o co chodzi.
+   * Gdy jakaś już czeka, zostaje pod nią w niższej wersji, bo rozdania liczą się dalej także wtedy, gdy nikt nie drapie.
+   */
   drawSlot(s, ui) {
-    if (this.guest.tickets || this.phase !== 'bet') return;
-    const [x, y] = this.at.ticket, left = TICKET_EVERY - (this.guest.played % TICKET_EVERY);
-    const state = ui.button('ticket-wait', this.ticketBox, t('ticket.wait', { left }), () => this.explain(left), { keys: ['z'] });
-    s.blit(ticketSlot(t('ticket.in', { left }), this.progress, false), x - 1, y - (state.hot ? 1 : 0) + (state.down ? 1 : 0));
+    if (this.phase !== 'bet') return;
+    const { toGo: left, guest: { tickets }, at: { ticket: [x, y] } } = this, low = tickets > 0;
+    const state = low ? {} : ui.button('ticket-wait', this.ticketBox, t('ticket.wait', { left }), () => this.explain(left), { keys: ['z'] });
+    const art = ticketSlot(t('ticket.in', { left }), this.progress, { low, fresh: this.game.time - this.ticked < 0.9 });
+    s.blit(art, x - 1, y + (low ? TICKET_ICON.h - 1 : 0) - (state.hot ? 1 : 0) + (state.down ? 1 : 0));
   }
 
   explain(left) {
@@ -430,12 +472,12 @@ export class Table extends Felt {
     this.explained = true;
   }
 
-  get ticketBox() { const [x, y] = this.at.ticket; return [x - 3, y - 4, TICKET_ICON.w + 6, TICKET_ICON.h + 8]; }
+  get ticketBox() { const [x, y] = this.at.ticket; return [x - 3, y - 4, TICKET_ICON.w + 6, TICKET_ICON.h + 8 + (this.guest.tickets ? LOW - 1 : 0)]; }
 
   drawTicket(s, ui) {
     if (!this.guest.tickets || this.phase !== 'bet') return;
     const { tickets } = this.guest, [x, y] = this.at.ticket, [left, top, w, h] = this.ticketBox, stack = ticketStack(tickets), up = TICKET_ICON.h - stack.h;
-    const state = ui.button('ticket', [left, top, Math.max(w, Math.min(42, stack.w + 3)), h], `${t('ticket.title')}: ${tickets}`, () => { this.settleDown(); this.joker.hush(); this.scratch('bonus'); }, { keys: ['z'] });
+    const state = ui.button('ticket', [left, top, Math.max(w, Math.min(42, stack.w + 3)), h], `${t('ticket.title')}: ${tickets}. ${t('ticket.wait', { left: this.toGo })}`, () => { this.settleDown(); this.joker.hush(); this.scratch('bonus'); }, { keys: ['z'] });
     const time = this.game.time % 2.4, tilt = time < 0.5 ? Math.sin(time * 38) * 6 : 0, art = tilt ? stack.rotated(tilt) : stack;
     s.shadow(art, x + 1, y + up + 2).blit(art, x, y + up - (state.hot ? 2 : 0) + (state.down ? 1 : 0));
   }

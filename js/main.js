@@ -1,5 +1,5 @@
 /* Start gry: pętla, przejścia między scenami i wejście. */
-import { dress } from './art/look.js';
+import { decorate, dress } from './art/look.js';
 import { curtain, illuminate } from './art/room.js';
 import { audio } from './core/audio.js';
 import { ease } from './core/anim.js';
@@ -31,10 +31,12 @@ const game = {
   /** Miejsce przy stole z daną grą. deep: ten drugi komplet stołów. */
   seat(table, deep) { return this.house.seat(table, deep); },
   get hover() { return mouse.matches; },
-  /** Wstrząs ekranu; wyłączony, gdy ktoś prosi system o mniej ruchu. */
-  shake(force, seconds) { if (!calm.matches) this.quake = { force, left: seconds, all: seconds }; },
+  /** Czy ktoś prosi system o mniej ruchu. */
+  get calm() { return calm.matches; },
+  /** Wstrząs ekranu. */
+  shake(force, seconds) { if (!this.calm) this.quake = { force, left: seconds, all: seconds }; },
   /** Wibracja telefonu. Milczy razem z dźwiękiem, a przed pierwszym dotknięciem przeglądarka jej nie pozwala. */
-  buzz(pattern) { if (audio.on && !calm.matches && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(pattern); },
+  buzz(pattern) { if (audio.on && !this.calm && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(pattern); },
   /** Przejście za kurtyną: zasłania, podmienia scenę, odsłania. */
   go(next, options) {
     if (this.change) return;
@@ -57,6 +59,8 @@ const game = {
   },
 };
 const SHUT = 0.36;
+/** Po tylu ms bez dotknięcia gra zwalnia. */
+const ALONE = 30000;
 const scenes = Object.fromEntries(Object.entries(SCENES).map(([key, make]) => [key, make(game)]));
 /** Sceny, w których widać portfel albo jego skutki, więc po powrocie z innej karty przeglądarki trzeba je postawić od nowa. */
 const LIVE = new Set([...TABLES, ...TABLES.map((table) => `deep-${table}`), 'crypt', 'summary', 'folder', 'shop']);
@@ -71,6 +75,7 @@ function prepare(scene) {
 function stage(next, options) {
   const scene = scenes[next];
   dress(game.guest.wardrobe.worn);
+  decorate();
   address(game.guest.ledger.name);
   prepare(scene);
   scene.enter(options);
@@ -147,10 +152,10 @@ function tick(now) {
     back = false;
     if (!current.fold?.()) current.exit?.();
   }
-  // na baterii oszczędza podwójnie: ekran 120 Hz dostaje co drugą klatkę, a gdy nic się nie dzieje,
-  // wystarczy 20 na świece i oddech kota
-  const rest = now - last, idle = !current.busy && !game.change && !game.quake && now - touched > 900;
-  if (rest < (idle ? 48 : 10)) return;
+  // Gdy coś się rusza, gra bierze każdą klatkę, jaką daje ekran. Dawny próg 10 ms na monitorze 100 Hz gubił co szóstą, i to nierówno.
+  // W spokojnej chwili starcza około 60, a grze zostawionej samej sobie 20 na świece i oddech kotki, żeby oszczędzać baterię.
+  const rest = now - last, away = now - touched, live = current.busy || game.change || game.quake || away < 900;
+  if (rest < (live ? 3 : away < ALONE ? 11.5 : 48)) return;
   const dt = Math.min(0.05, rest / 1000), s = screen.surface;
   last = now;
   game.time += dt;
@@ -160,7 +165,7 @@ function tick(now) {
   prepare(current);
   ui.enabled = !game.change;
   current.update(dt);
-  ui.begin();
+  ui.begin(Boolean(current.moving));
   current.draw(s, ui);
   ui.end();
   if (closed) game.drape(s, closed);
@@ -204,8 +209,8 @@ addEventListener('pointermove', (event) => {
   else if (event.pointerType === 'mouse') current.hover?.(...screen.point(event));
 });
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { pressed = false; current.drop?.(); });
-// nad przyciskiem też, bo odznaki na przewijanym papierze to przyciski
-addEventListener('wheel', (event) => { touched = performance.now(); current.wheel?.(event.deltaY); }, { passive: true });
+// na całym oknie, bo nad odznaką i każdym innym przyciskiem kółko kręci się na nim, a nie na płótnie
+addEventListener('wheel', ({ deltaY, ctrlKey }) => { if (!ctrlKey && !game.change) { touched = performance.now(); current.wheel?.(deltaY); } }, { passive: true });
 /** Klawisze do przewijania papierów. */
 const SCROLL = { ArrowDown: 100, ArrowUp: -100, PageDown: 400, PageUp: -400, Home: -1e5, End: 1e5 };
 addEventListener('keydown', ({ key }) => { if (SCROLL[key] && !game.change) { touched = performance.now(); current.wheel?.(SCROLL[key]); } });

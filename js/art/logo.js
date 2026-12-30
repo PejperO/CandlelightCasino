@@ -1,5 +1,6 @@
 /* Logo z liter czcionki royal: powiększone, wygładzone i pozłocone. */
 import { C } from '../gfx/palette.js';
+import { snowed } from './seasons.js';
 import { Surface } from '../gfx/surface.js';
 import { royal10 } from './font.js';
 import { CANDLE, WICK } from './props.js';
@@ -96,9 +97,9 @@ export function logo(scale = 3) {
   return s;
 }
 
-/** Logo gry: Candlelight nad wielkim CASINO, a na skrajnych literach stoją dwie świece. Płomienie rysuje się osobno w punktach wicks. */
-export function houseLogo() {
-  const top = gilded('CANDLELIGHT', { scale: 1, depth: 2 }), big = gilded('CASINO', { scale: 3, depth: 4, bow: 6 }), up = top.h - 2;
+/** Logo gry: Candlelight nad wielkim CASINO, a na skrajnych literach stoją dwie świece. Płomienie rysuje się osobno w punktach wicks. snow: na wielkich literach leży śnieg. */
+export function houseLogo({ snow = false } = {}) {
+  const top = gilded('CANDLELIGHT', { scale: 1, depth: 2 }), word = gilded('CASINO', { scale: 3, depth: 4, bow: 6 }), big = snow ? snowed(word) : word, up = top.h - 2;
   const s = new Surface(big.w, big.h + up).blit(big, 0, up).blit(top, Math.round((big.w - top.w) / 2), 0), wicks = [];
   // druga świeca pali się już dłużej, więc jest krótsza
   for (const [x, burnt] of [[9, 0], [big.w - 21, 3]]) {

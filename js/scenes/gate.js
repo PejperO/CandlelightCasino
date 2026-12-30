@@ -2,13 +2,16 @@
  * Wrota zamku na dzień dobry. Najpierw "PejperO przedstawia", potem zapalają się pochodnie i spada tytuł.
  * Dotknięcie uchyla wrota, ze środka bucha światło, a widok wjeżdża przez łuk prosto do sali. Przy okazji przeglądarka pozwala grać dźwięk.
  */
+import { Weather } from '../actors/weather.js';
 import { bigLogo, fullLogo } from '../art/brand.js';
 import { drawFire } from '../art/castle.js';
 import { small7 } from '../art/font.js';
 import { GATE_H, GATE_W, bats, facade, leaf, under } from '../art/hall/facade.js';
 import { warmth } from '../art/hall/room.js';
 import { houseLogo } from '../art/logo.js';
+import { feast } from '../art/look.js';
 import { drawFlame } from '../art/props.js';
+import { PUMPKIN, drawBulbs } from '../art/seasons.js';
 import { audio } from '../core/audio.js';
 import { ease } from '../core/anim.js';
 import { t } from '../i18n/index.js';
@@ -27,12 +30,12 @@ export class Gate {
     this.game = game;
     this.brand = bigLogo();
     this.small = fullLogo({ frame: 'g3', ink: 'g5', word: 'i3' });
-    this.title = houseLogo();
+    this.weather = new Weather();
     this.leaf = leaf();
     this.age = 0;
   }
 
-  get busy() { return this.age < 2.6 || this.leaving !== null; }
+  get busy() { return this.age < 2.6 || this.leaving !== null || this.weather.busy; }
 
   enter() { this.age = 0; this.leaving = null; this.lit = false; this.next = null; audio.scene('gate'); }
 
@@ -40,7 +43,10 @@ export class Gate {
 
   resize({ w, h, safe }) {
     const cx = Math.round(w / 2), ground = h - Math.max(18, Math.round((h - 216) * 0.3) + 18);
-    Object.assign(this, { w, h, cx, safe, view: facade(w, h, cx, ground), frame: new Surface(w, h), room: new Surface(w, h) });
+    const view = facade(w, h, cx, ground), title = houseLogo({ snow: feast.xmas });
+    Object.assign(this, { w, h, cx, safe, view, title, frame: new Surface(w, h), room: new Surface(w, h) });
+    // pada przed murami, a fajerwerki widać tylko tam, gdzie jest niebo
+    this.weather.resize([0, 0, w, h], view.sky, [[12, view.wall * 0.7]], { air: () => true, dense: 0.8 });
     if (this.next) this.peek();
   }
 
@@ -59,6 +65,7 @@ export class Gate {
 
   update(dt) {
     this.age += dt;
+    if (!this.game.calm) this.weather.update(dt);
     if (!this.lit && this.age > LIGHT_UP) { this.lit = true; audio.play('match'); }
     if (this.leaving === null) return;
     const before = this.leaving;
@@ -73,6 +80,8 @@ export class Gate {
     frame.px.set((this.lit ? view.art : view.dim).px);
     this.drawSky(frame, time);
     this.drawDoors(frame, open, time);
+    drawBulbs(frame, view.lamps, time, !this.lit);
+    if (!this.game.calm) this.weather.draw(frame);
     if (this.inside) { this.inside.draw(this.room, MUTE); this.flood(this.room, open); }
     if (rush > 0) this.dive(s, rush); else this.fill(s);
     const gone = between(0, 0.35, leaving ?? 0);
@@ -86,9 +95,10 @@ export class Gate {
   }
 
   drawSky(s, time) {
-    const { view: { torches, moon, high, towers } } = this;
+    const { view: { torches, moon, high, towers, pumpkins } } = this;
     bats(s, moon, time);
     if (this.lit) for (const [i, [x, y]] of torches.entries()) { drawFire(s, x + 5, y + 1, time, i * 3); warmth(s, x + 5, y - 2, 21 + Math.floor(time * 7 + i) % 3, 21, 0.3); }
+    for (const [i, [x, y]] of pumpkins.entries()) { s.blit(PUMPKIN[!this.lit ? 2 : Math.floor(time * 8 + i * 1.7) % 6 < 4 ? 0 : 1], x, y); if (this.lit) warmth(s, x + 9, y + 11, 17, 13, 0.3); }
     // proporce na basztach łopoczą na wietrze
     for (const [i, x] of towers.entries()) {
       s.rect(x, high - 24, 1, 24, 'n0').rect(x + 1, high - 24, 1, 24, 'g2').rect(x, high - 26, 2, 2, 'g4');

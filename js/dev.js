@@ -2,8 +2,9 @@
  * Skróty do testów, tylko na localhoście. W konsoli:
  *   dev.next('A♠ 10♥ K♦ 7♣')  następne rozdanie z tych kart, w kolejności rozdawania; w ruletce dev.next('17') to numer
  *   dev.go('roulette'), dev.go('summary', { name: 'holdem' }), dev.set({ balance: 5 }), dev.reset()
+ *   dev.skit('mouse')         mała scenka przy stole od razu: coin, moth, hat albo mouse
  *   dev.offline(true) włącza pracę bez internetu, a dev.offline(false) ją sprząta
- * To samo z adresu: ?go=blackjack&deck=A♠,10♥,K♦,7♣&hints=1&balance=1000&bet=50&lang=en&name=Ola
+ * To samo z adresu: ?go=blackjack&deck=A♠,10♥,K♦,7♣&hints=1&balance=1000&bet=50&lang=en&name=Ola, a ?date=2026-12-31T23:50 przestawia zegar gry
  */
 import { stacked as shoe } from './game/baccarat/round.js';
 import { stackedDeck } from './game/deck.js';
@@ -33,6 +34,7 @@ export function dev({ game, scenes, screen, ui, show, now }) {
       }
       return guest.balance;
     },
+    skit(name) { scenes[now()].skits.play(name); },
     reset() { for (const key of ['casino-save', 'casino-said']) localStorage.removeItem(key); location.reload(); },
     async offline(on) {
       if (on) { await navigator.serviceWorker.register('sw.js'); return (await navigator.serviceWorker.ready).active.state; }
@@ -43,6 +45,10 @@ export function dev({ game, scenes, screen, ui, show, now }) {
   game.rig = (name) => { const hand = queue.shift(); return hand === undefined ? undefined : RIG[name.replace('deep-', '')](hand); };
   window.dev = api;
   const query = new URLSearchParams(location.search);
+  if (query.has('date')) {
+    const Real = Date, late = Real.now() - new Real(query.get('date').includes('T') ? query.get('date') : `${query.get('date')}T21:00`);
+    globalThis.Date = class extends Real { constructor(...args) { super(...(args.length ? args : [Real.now() - late])); } static now() { return Real.now() - late; } };
+  }
   if (query.has('lang')) setLanguage(query.get('lang'));
   if (query.has('deck')) for (const hand of query.getAll('deck')) api.next(hand.replaceAll(',', ' '));
   const number = (key) => (query.has(key) ? Number(query.get(key)) : undefined);

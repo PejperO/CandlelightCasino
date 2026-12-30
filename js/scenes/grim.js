@@ -142,6 +142,7 @@ export const Grim = (Base) => class extends Base {
   get progress() { return null; }
   get generous() { return false; }
   get worthy() { return false; }
+  get playful() { return false; }
 
   comment() { return null; }
   tease() {}

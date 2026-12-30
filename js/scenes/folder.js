@@ -1,19 +1,21 @@
 /*
- * Teczka gracza: imię, liczby od pierwszego rozdania, odznaki, bilans każdego stołu, rzeczy do poćwiczenia, sprawdzian
- * z uczciwości kasyna i kilka zdań o grze.
+ * Teczka gracza: imię, liczby od pierwszego rozdania, pieczątki za kolejne dni, odznaki, bilans każdego stołu, rzeczy do poćwiczenia,
+ * sprawdzian z uczciwości kasyna i kilka zdań o grze.
  */
 import { medal } from '../art/badges.js';
-import { royal10, small7 } from '../art/font.js';
+import { COIN } from '../art/chips.js';
+import { royal10, small7, tiny5 } from '../art/font.js';
 import { sticker } from '../art/nametag.js';
-import { curve, entry, score, strip } from '../art/receipt.js';
+import { INFO, curve, entry, score, strip } from '../art/receipt.js';
 import { field, rowName } from '../art/sheet.js';
 import { pip } from '../art/suits.js';
+import { seal } from '../art/ticket.js';
 import { plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { VERSION } from '../core/version.js';
 import { brief, money, signed } from '../game/talk.js';
-import { ALL, BADGES, EXTRA, GAMES, GOALS, SAMPLE } from '../game/ledger.js';
-import { PREMIUM } from '../game/guest.js';
+import { ALL, BADGES, EXTRA, GAMES, GOALS, SAMPLE, gameDay } from '../game/ledger.js';
+import { PREMIUM, PRIZES } from '../game/guest.js';
 import { DEALER, SHEET, decode } from '../game/blackjack/strategy.js';
 import { BOOST } from '../game/ticket.js';
 import { dayName, fill, find, forgetLines, t } from '../i18n/index.js';
@@ -22,6 +24,7 @@ import { Surface } from '../gfx/surface.js';
 import { Papers } from './papers.js';
 
 const TAG = 7; // góra naklejki z imieniem
+const HEAD = 155; // tu kończy się karta z liczbami
 const ROW = 6; // tyle odznak w rzędzie
 const SPOTS = 4; // tyle pól do poćwiczenia naraz
 const SUITS = ['spade', 'heart', 'club', 'diamond'];
@@ -36,7 +39,7 @@ export class Folder extends Papers {
 
   enter() {
     const { ledger } = this.game.guest;
-    Object.assign(this, { ledger, fresh: [...ledger.unseen], doubt: 0, patience: 4 });
+    Object.assign(this, { ledger, fresh: [...ledger.unseen], doubt: 0, patience: 4, told: false });
     this.chosen = this.fresh.at(-1) || this.next;
     ledger.see();
     audio.scene('summary');
@@ -71,6 +74,13 @@ export class Folder extends Papers {
 
   explain() { this.joker.enter(); this.joker.quip({ topic: 'folder.hello', mood: 'smug' }); }
 
+  /** Jak działają pieczątki. Najważniejsze zdanie idzie jako pierwsze. */
+  tell() {
+    this.joker.enter();
+    this.joker.quip({ topic: 'folder.stamps', mood: 'smug', first: !this.told });
+    this.told = true;
+  }
+
   /* ---------- papier ---------- */
 
   /** Papier maluje się raz. Każda część podaje rysunek i miejsca do stuknięcia: { id, box, label, act, href, paint }. */
@@ -79,7 +89,7 @@ export class Folder extends Papers {
     this.front = this.numbers(sheet.w, sheet.h + 6);
     this.spots = [];
     let y = 6;
-    const parts = [this.badges, this.tables, this.homework, this.fairness, this.about].map((part) => {
+    const parts = [this.stamps, this.badges, this.tables, this.homework, this.fairness, this.about].map((part) => {
       const { art, spots = [] } = part.call(this, w), at = y;
       this.spots.push(...spots.map((spot) => ({ ...spot, box: [spot.box[0], spot.box[1] + at, spot.box[2], spot.box[3]] })));
       y += art.h + 9;
@@ -89,31 +99,37 @@ export class Folder extends Papers {
     for (const [art, at] of parts) this.paper.blit(art, 0, at);
   }
 
-  /** Imię na naklejce, liczby od pierwszej ręki, a na dole ogólny bilans i jego wykres od pierwszego dnia do dziś. */
+  /**
+   * Imię na naklejce, liczby od pierwszego rozdania, a na dole ogólny bilans i jego wykres od pierwszego dnia do dziś.
+   * W poziomie ta kartka się nie przewija, więc na niskim oknie wiersze stoją ciaśniej, a wykres jest niższy. Inaczej wchodził pod panel.
+   */
   numbers(w, h) {
     const { ledger } = this, { hands, decisions, accuracy, naturals, best, streak, since, net } = ledger, s = strip(w, h, { bottom: false });
+    const foot = this.list ? Math.min(HEAD, this.sheet.h - 4) : HEAD, tight = foot < HEAD, step = tight ? 10 : 11, line = 54 + step * 4, wave = line + (tight ? 15 : 18);
     s.blit(this.nameTag(w - 17), 8, TAG);
     entry(s, 31, t('summary.hands'), money(hands));
     score(s, 9, 41, ledger);
     entry(s, 54, t('summary.right'), decisions ? `${Math.round(accuracy * 100)}%` : '-', accuracy >= 0.8 ? 'e3' : 'r3');
-    entry(s, 65, t('folder.naturals'), money(naturals));
-    entry(s, 76, t('folder.best'), best ? signed(best, brief) : '-', best ? 'e3' : 'n2');
-    entry(s, 87, t('folder.streak'), streak || '-');
+    entry(s, 54 + step, t('folder.naturals'), money(naturals));
+    entry(s, 54 + step * 2, t('folder.best'), best ? signed(best, brief) : '-', best ? 'e3' : 'n2');
+    entry(s, 54 + step * 3, t('folder.streak'), streak || '-');
     const sum = signed(net, brief), now = t('folder.now');
-    s.rect(8, 98, 111, 1, 'n3');
-    small7.draw(s, t('folder.net'), 9, 103, 'n1');
-    royal10.draw(s, sum, 118 - royal10.measure(sum), 101, net > 0 ? 'e3' : net < 0 ? 'r3' : 'n2');
-    curve(s, [...ledger.curve, net], 9, 116, w - 20, 26);
-    if (since) small7.draw(s, dayName(since), 9, 145, 'i0');
-    if (since) small7.draw(s, now, w - 11 - small7.measure(now), 145, 'i0');
+    s.rect(8, line, 111, 1, 'n3');
+    small7.draw(s, t('folder.net'), 9, line + 5, 'n1');
+    royal10.draw(s, sum, 118 - royal10.measure(sum), line + 3, net > 0 ? 'e3' : net < 0 ? 'r3' : 'n2');
+    curve(s, [...ledger.curve, net], 9, wave, w - 20, foot - 13 - wave);
+    if (since) small7.draw(s, dayName(since), 9, foot - 10, 'i0');
+    if (since) small7.draw(s, now, w - 11 - small7.measure(now), foot - 10, 'i0');
     return s;
   }
 
   nameTag(w, state) { return sticker(this.ledger.name, w, t('folder.nameless'), state); }
 
-  /** Nagłówek części z linią do końca wiersza. */
-  header(s, name, more = '') {
-    const from = small7.draw(s, t(name), 9, 8, 'r2') + 3, to = s.w - 9 - (more ? small7.measure(more) + 4 : 0);
+  /** Nagłówek części z linią do końca wiersza. mark: znaczek zaraz za nazwą. */
+  header(s, name, more = '', mark = null) {
+    let from = small7.draw(s, t(name), 9, 8, 'r2') + 3;
+    if (mark) { s.blit(mark, from, 7); from += mark.w + 3; }
+    const to = s.w - 9 - (more ? small7.measure(more) + 4 : 0);
     s.rect(from, 11, to - from, 1, 'i1');
     if (more) small7.draw(s, more, s.w - 9 - small7.measure(more), 8, 'n3');
   }
@@ -124,10 +140,27 @@ export class Folder extends Papers {
     return y;
   }
 
+  /** Karta stałego gościa: ile pieczątek już jest i co z dzisiejszą, żeby nikt nie musiał pamiętać, czy ją odebrał. */
+  stamps(w) {
+    const { ledger: { visits, visit }, game: { guest: { played } } } = this, all = PRIZES.length, today = visit === gameDay(), done = visits % all || (today ? all : 0);
+    const state = today ? (done === all ? 'full' : 'in') : played ? 'wait' : 'none', text = t(`folder.stamps.${state}`), lines = small7.wrap(text, w - 18);
+    const s = new Surface(w, 49 + lines.length * 10), count = `${done}/${all}`, pitch = Math.min(28, Math.floor((w - 16) / all)), left = Math.round((w - pitch * all + 1) / 2), font = pitch < 24 ? tiny5 : small7;
+    this.header(s, 'visit.title', count, INFO[0]);
+    PRIZES.forEach((prize, i) => {
+      const x = left + i * pitch, mid = x + (pitch - 1) / 2, next = !today && i === done;
+      s.panel(x, 20, pitch - 1, 24, next ? 'r3' : today && i === done - 1 ? 'e3' : 'i1', 1).rect(x + 1, 21, pitch - 3, 22, 'i4');
+      if (i < done) { const art = seal(i); s.blit(art, Math.round(mid - art.w / 2), Math.round(32 - art.h / 2)); } else font.center(s, String(prize), mid, font === small7 ? 29 : 30, next ? 'r3' : 'i0');
+    });
+    this.text(s, lines, 9, 49, { in: 'e3', full: 'e3', wait: 'r3', none: 'n2' }[state]);
+    const paint = (to, [x, y], { hot }) => { if (hot) to.blit(INFO[1], x + 6 + small7.measure(t('visit.title')), y + 3); };
+    return { art: s, spots: [{ id: 'stamps', box: [6, 4, w - 12, 42], label: `${t('visit.title')}: ${count}. ${text}`, act: () => this.tell(), paint }] };
+  }
+
+  /** Odznaki, pod nimi karteczka z opisem tej wybranej, a osobno, przy monecie, zdanie o tym, co każda daje. */
   badges(w) {
-    const { ledger: { badges, earned }, chosen } = this, pitch = Math.floor((w - 12) / ROW), left = Math.round((w - pitch * ROW) / 2) + Math.floor((pitch - 25) / 2), foot = 21 + (ALL.length / ROW) * 28 + 3;
-    const [name, how] = this.badge(chosen), progress = this.progress(chosen), day = badges[chosen];
-    const gain = small7.wrap(t('folder.premium', { sum: PREMIUM, extra: BOOST * 100, now: Math.round(earned * BOOST * 100) }), w - 18), s = new Surface(w, foot + 36 + gain.length * 10);
+    const { ledger: { badges, earned }, chosen } = this, pitch = Math.floor((w - 12) / ROW), left = Math.round((w - pitch * ROW) / 2) + Math.floor((pitch - 25) / 2), foot = 21 + (ALL.length / ROW) * 28 + 8;
+    const [name, how] = this.badge(chosen), progress = this.progress(chosen), day = badges[chosen], arrow = left + (ALL.indexOf(chosen) % ROW) * pitch + 12;
+    const gain = small7.wrap(t('folder.premium', { sum: PREMIUM, extra: BOOST * 100, now: Math.round(earned * BOOST * 100) }), w - 30), s = new Surface(w, foot + 45 + gain.length * 10);
     this.header(s, 'folder.badges', `${earned}/${ALL.length}`);
     const spots = ALL.map((id, i) => {
       const x = left + (i % ROW) * pitch, y = 21 + Math.floor(i / ROW) * 28;
@@ -135,11 +168,14 @@ export class Folder extends Papers {
       if (id === chosen) for (const [cx, cy, dx, dy] of [[-1, -1, 1, 1], [25, -1, -1, 1], [-1, 25, 1, -1], [25, 25, -1, -1]]) s.rect(Math.min(x + cx, x + cx + dx * 4), y + cy, 5, 1, 'r3').rect(x + cx, Math.min(y + cy, y + cy + dy * 4), 1, 5, 'r3');
       return { id: `badge-${id}`, box: [x - 1, y - 1, Math.min(27, pitch), 27], label: this.describe(id), act: () => this.choose(id), paint: (screen, [at, top], state) => this.shine(screen, at, top, id, state) };
     });
-    small7.draw(s, name, 9, foot, day ? 'r3' : 'n2');
+    s.panel(5, foot - 5, w - 10, 42, 'i1', 2).panel(6, foot - 4, w - 12, 40, 'i4', 1);
+    for (let i = 0; i < 5; i++) s.set(arrow - 4 + i, foot - 5 - i, 'i1').set(arrow + 4 - i, foot - 5 - i, 'i1').rect(arrow - 3 + i, foot - 5 - i, 7 - i * 2, 1, 'i4');
+    small7.draw(s, name, 10, foot, day ? 'r3' : 'n2');
     const note = day ? dayName(day) : progress ? progress.map(money).join('/') : '';
-    small7.draw(s, note, w - 9 - small7.measure(note), foot, 'i0');
-    this.text(s, small7.wrap(how, w - 18), 9, foot + 12, 'n3');
-    this.text(s, gain, 9, foot + 35, 'i0');
+    small7.draw(s, note, w - 10 - small7.measure(note), foot, 'i0');
+    this.text(s, small7.wrap(how, w - 20), 10, foot + 12, 'n3');
+    s.blit(COIN[0], 9, foot + 44);
+    this.text(s, gain, 21, foot + 44, 'i0');
     return { art: s, spots };
   }
 

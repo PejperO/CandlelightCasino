@@ -4,7 +4,7 @@
  */
 import { royal10, small7 } from '../art/font.js';
 import { crestMark } from '../art/castle.js';
-import { curve, entry, letterhead, score, seal, strip } from '../art/receipt.js';
+import { INFO, curve, entry, letterhead, score, seal, strip } from '../art/receipt.js';
 import { plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { money, signed, summaryQuip } from '../game/talk.js';
@@ -13,6 +13,8 @@ import { Papers } from './papers.js';
 import { ROWS } from './rows.js';
 
 const HEAD = 143; // tu kończą się liczby, a zaczyna wykres
+/** Wysokość na papierze, na której stykają się dwa wiersze ze znaczkiem „i”. */
+const SEAM = 70;
 /** Tusz pieczątki za szczęście. */
 const FATES = { lucky: ['g1', 'g2'], unlucky: ['r3', 'r4'], even: ['b3', 'b4'] };
 const CRESTS = { blackjack: 'spade', roulette: 'wheel', baccarat: 'diamond', holdem: 'club' };
@@ -22,7 +24,7 @@ export class Summary extends Papers {
 
   /** name: przy którym stole skończyło się posiedzenie. */
   enter({ name = this.name } = {}) {
-    Object.assign(this, { name, session: this.game.seat(name).session, only: false, rows: 0 });
+    Object.assign(this, { name, session: this.game.seat(name).session, only: false, rows: 0, told: new Set() });
     audio.scene('summary');
     this.lay();
     this.clock.wait(500).then(() => this.reveal());
@@ -60,8 +62,9 @@ export class Summary extends Papers {
 
   /** Lista maluje się raz na osobnej powierzchni, a potem tylko się przesuwa. */
   write() {
-    const { w } = this.list, top = 26, draw = ROWS[this.name];
-    const records = (this.only ? this.session.mistakes : this.session.hands).slice().reverse(), parts = records.map((record) => draw(record, w));
+    const { only, name, session: { count, hands, mistakes } } = this, { w } = this.list, top = 26, draw = ROWS[name];
+    // zapis trzyma ostatnie rozdania, więc numer liczy się od końca; wśród samych błędów każde zachowuje swój
+    const parts = hands.map((record, i) => [record, count - hands.length + i + 1]).filter(([record]) => !only || mistakes.includes(record)).reverse().map(([record, n]) => draw(record, w, n));
     const body = parts.reduce((sum, part) => sum + part.h, 0) || 26;
     this.paper = strip(w, top + body + 14);
     let y = top;
@@ -69,13 +72,31 @@ export class Summary extends Papers {
     if (!parts.length) small7.center(this.paper, t('summary.none'), w / 2, y + 6, 'e3');
   }
 
-  explain(topic) { this.joker.enter(); this.joker.quip({ topic: `summary.explain.${topic || 'rest'}`, mood: 'smug' }); }
+  /** O czym są dwa wiersze ze znaczkiem „i”. */
+  get asked() { return [this.skilled ? 'cost' : 'edge', 'luck']; }
 
-  /** Co wyjaśnić po stuknięciu w tym miejscu paragonu. */
+  /** Mówi, co znaczy stuknięta liczba. Za pierwszym razem ma paść wyjaśnienie, a dopiero potem żarty. */
+  explain(what) {
+    const topic = what || 'rest';
+    this.joker.enter();
+    this.joker.quip({ topic: `summary.explain.${topic}`, mood: 'smug', first: this.asked.includes(topic) && !this.told.has(topic) });
+    this.told.add(topic);
+  }
+
+  /** Wysokość wiersza ze znaczkiem „i”. Na ekranach z drobnym pikselem jest wyższy, żeby palec w niego trafił. */
+  get tall() { return Math.max(13, Math.ceil(26 / this.screen.unit)); }
+
+  /** Co wyjaśnić po stuknięciu w tym miejscu paragonu. Wiersze ze znaczkiem „i” mają własne przyciski. */
   what(x, y) {
     const { x: left, y: top, w } = this.sheet, row = y - top;
     if (this.clock.busy || x < left || x > left + w || y < top || row > HEAD) return null;
-    return (this.skilled ? [null, 'cost', 'luck'] : [null, 'edge', 'luck'])[Math.floor((row - 46) / 12)] || 'rest';
+    return Math.abs(row - SEAM) <= this.tall && x < left + 120 ? null : 'rest';
+  }
+
+  /** Znaczek „i” przy wierszu, a pod nim przycisk na całą jego szerokość. */
+  info(ui, i, label, x, y, clip) {
+    const { tall, asked: { [i]: topic } } = this, box = [x + 6, Math.round(y) + SEAM - (i ? 0 : tall), 114, tall];
+    return INFO[this.ready && this.reachable(box, clip) && ui.button(topic, box, label, () => this.explain(topic), { slide: true }).hot ? 1 : 0];
   }
 
   /* ---------- klatka ---------- */
@@ -93,20 +114,17 @@ export class Summary extends Papers {
   }
 
   /** Lewa karta z liczbami. */
-  drawHead(s, x, y, clip) {
+  drawHead(s, x, y, clip, ui) {
     const { session, rows, age, skilled, name, sheet: { w, h } } = this, { net, decisions, wagered } = session, due = Math.round(session.expected), cost = Math.round(session.cost), luck = net - due;
     const { name: guest } = this.game.guest.ledger, p = letterhead(w, h + 6, guest ? t('summary.guest', { name: guest }) : undefined);
     const line = (n, ...more) => { if (rows > n) entry(p, 24 + n * 12, ...more); };
+    const asked = (i, label, value, ink) => line(3 + i, label, value, ink, 118, this.info(ui, i, `${label}: ${value}`, x, y, clip));
     line(0, t('summary.hands'), session.count);
     if (rows > 1) score(p, 9, 35, session);
-    if (skilled) {
-      line(2, t('summary.right'), decisions ? `${session.right}/${decisions}` : '-', session.accuracy >= 0.8 ? 'e3' : 'r3');
-      line(3, t('summary.cost'), cost ? signed(-cost) : '0', cost ? 'r3' : 'e3');
-    } else {
-      line(2, t('summary.wagered'), money(wagered));
-      line(3, t('summary.edge'), signed(due), due < 0 ? 'r3' : 'n2');
-    }
-    line(4, t(luck < 0 ? 'summary.bad' : 'summary.luck'), signed(luck), luck < 0 ? 'r3' : 'e3');
+    if (skilled) line(2, t('summary.right'), decisions ? `${session.right}/${decisions}` : '-', session.accuracy >= 0.8 ? 'e3' : 'r3');
+    else line(2, t('summary.wagered'), money(wagered));
+    if (skilled) asked(0, t('summary.cost'), cost ? signed(-cost) : '0', cost ? 'r3' : 'e3'); else asked(0, t('summary.edge'), signed(due), due < 0 ? 'r3' : 'n2');
+    asked(1, t(luck < 0 ? 'summary.bad' : 'summary.luck'), signed(luck), luck < 0 ? 'r3' : 'e3');
     if (rows > 5) {
       const text = signed(net), ink = net > 0 ? 'e3' : net < 0 ? 'r3' : 'n2';
       p.rect(8, 84, 111, 1, 'n3');

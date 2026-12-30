@@ -1,11 +1,13 @@
 /* Bolec, czyli Joker: wychyla się zza krawędzi, mruga, gada w dymku, a dzwonki bujają się za ruchem. */
 import { FINGER, HORNS, drawJoker } from '../art/joker.js';
+import { look } from '../art/look.js';
 import { drawBubble, layoutSpeech, speechLength } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Spring, ease } from '../core/anim.js';
 import { opener, quip } from '../i18n/index.js';
 
-const FRAME = 1 / 15; // klatki jak w ręcznie rysowanej animacji
+/** Co ile sekund Bolec może zmienić pozę. Przy 15 na sekundę wyglądał, jakby gra się przycinała. */
+const FRAME = 1 / 30;
 /** Ręce do nastroju: [rękawiczka, odstęp od środka twarzy, w dół]. front: ta od strony stołu. */
 const HANDS = {
   idle: {},
@@ -118,8 +120,9 @@ export class JokerActor {
     this.blinkAt -= dt;
     if (this.blinkAt < -0.13) this.blinkAt = 1.8 + Math.random() * 3.4;
     this.tick += dt;
-    if (this.tick > FRAME || !this.frame) {
-      this.tick %= FRAME;
+    // z zapasem, bo dwie klatki ekranu to raz trochę mniej, a raz trochę więcej niż 1/30 s
+    if (this.tick > FRAME * 0.85 || !this.frame) {
+      this.tick = 0;
       if (this.here || this.show.moving || !this.frame) this.render();
     }
   }
@@ -133,12 +136,13 @@ export class JokerActor {
       const [glove, by] = GESTURES[name]?.(this.since) || [name, 0];
       hands[side] = [glove, gap, down + Math.round(by)];
     }
-    const art = drawJoker({
-      mood: this.mood, mouth, blink: this.blinkAt < 0,
-      sway: this.sway.map(([x, y]) => [limit(x.value), limit(y.value)]),
-      ...hands,
-    });
-    this.frame = art.rotated(this.tilt + Math.max(-6, Math.min(6, this.show.speed * 2.2)), 52, 100);
+    const blink = this.blinkAt < 0, sway = this.sway.map(([x, y]) => [limit(x.value), limit(y.value)]);
+    const tilt = Math.round((this.tilt + Math.max(-6, Math.min(6, this.show.speed * 2.2))) * 4) / 4;
+    // namalowanie Bolca trwa osiem razy dłużej niż cała reszta stołu, więc tej samej pozy nie maluje się drugi raz
+    const pose = JSON.stringify([look.suit, this.mood, mouth, blink, sway, hands, tilt]);
+    if (pose === this.pose && this.frame) return;
+    this.pose = pose;
+    this.frame = drawJoker({ mood: this.mood, mouth, blink, sway, ...hands }).rotated(tilt, 52, 100);
   }
 
   /** (x, y): gdzie ma być środek twarzy, gdy Bolec jest w pełni wychylony; from: skąd wyjeżdża. */

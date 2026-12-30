@@ -515,6 +515,24 @@ export const en = {
       'Romantic. *Only the dealer is fidgeting.*', 'Light it again, *I can\'t see the cards*.', 'Electricity? *Not in this castle.*',
       '{name}, *don\'t blow*. Those are royal candles.',
     ],
+    skit: {
+      coin: [
+        'She *always* pushes it off. It\'s a craft.', 'The coin fell *by itself*. So says the cat.', 'That\'s what *tax* looks like in this casino.',
+        '{name}, *leave it*. It\'s hers now.',
+      ],
+      moth: [
+        'The moth came for the light, *stayed for the cat*.', 'Even a moth knows *fire is a bad bet*.', 'Others have an ace up a sleeve. *She has a moth.*',
+        '{name}, don\'t wave, *you\'ll scare our guest*.',
+      ],
+      hat: [
+        'Somebody lives under that hat. *Don\'t ask.*', 'That\'s his *adviser*. Paid in cheese.', 'I told you it gets *crowded* under there.',
+        '{name}, let\'s agree *that never happened*.',
+      ],
+      mouse: [
+        'We have *no mice* here. It\'s in the rules.', 'Shuffles gave it a *head start*. As usual.', 'That close to a cat? That\'s a *HIT on 19*.',
+        '{name}, that mouse has *better nerves* than us.',
+      ],
+    },
     welcome: {
       any: [
         'Bet something and *DEAL*. I\'ll watch your hands.', 'You again! The dealer is thrilled. *In his way.*', 'Bet, *DEAL*, the rest is maths.',
@@ -726,6 +744,12 @@ export const en = {
         friday13: ['Friday the 13th. *Cards don\'t own a calendar.*', 'Friday the 13th. *A hard 13 is scarier.*', '{name}, *no bad luck here*. Just variance.'],
         twentyone: ['Today is the *21st*. Dates don\'t get better.', 'The 21st. *It\'s a sign. Or a calendar.*', '{name}, it\'s the *21st*. We have to play.'],
       },
+      seasons: {
+        winter: ['It\'s snowing. *Cards don\'t freeze.*', 'Winter? *Warm by the candles.*', 'Snowman outside. *Another one plays cards.*', '{name}, come in. *It\'s cold out.*'],
+        spring: ['Spring! *Even the clubs bloom.*', 'Petals outside, *aces inside*.', '{name}, spring! *Sneezes and aces.*'],
+        summer: ['Fireflies outside, *candles inside*.', 'Too hot? *The dealer lives in the shade.*', '{name}, summer! *The cat sleeps on.*'],
+        autumn: ['Leaves fall. *So do cards.*', 'Autumn. *Perfect for a few hands.*', '{name}, rain? *Stay for a hand.*'],
+      },
       won: [
         'Last time: *+{net}*. The dealer sleeps badly.', 'I remember that *+{net}*. So does the casino.', '*+{net}* last time. Seconds?',
         '{name}, *+{net}*, and now? Seconds?',
@@ -818,6 +842,10 @@ export const en = {
         'Empty as a wallet on Monday. *Go play something.*', 'A clean record. *We\'ll soon fix that.*', 'A blank page. *Let\'s write it in cards.*',
         '{name}, all we have is *a name*. Go play something.',
       ],
+      stamps: [
+        'One stamp *a day*, from 5 am. It waits at the table.', 'Seven stamps get you *a bonus scratch card*. No streak needed.',
+        'Take a break, *lose nothing*. The card will wait.', '{name}, one *a day*. A full card means a scratch card too.',
+      ],
       sure: ['Coins, badges, *everything will be gone*. Sure?', '{name}, *your name goes too*. Sure?'],
     },
     summary: {
@@ -847,11 +875,17 @@ export const en = {
       ],
       explain: {
         cost: [
-          '*Mistakes cost* that much on average.', 'Every bad move has a price. *Here\'s the bill.*', '{name}, that\'s *what mistakes cost*. Less is better.',
+          'That\'s what bad moves cost you *on average*.', '{name}, bad moves cost you that much *on average*.',
+          'Every bad move has a price. *Here\'s the bill.*', '{name}, that\'s *what mistakes cost*. Less is better.',
         ],
         luck: [
-          '*Luck* is the rest. That\'s the cards, not you.', 'You can\'t *train* this part. It\'s just cards.',
+          'The rest of the result is *luck*. The cards, not you.', '{name}, the rest is *luck*. The cards, not you.',
+          'You can\'t *train* this part. It\'s just cards.',
           '{name}, *nobody controls that*. Not even the cat.',
+        ],
+        rest: [
+          'Play without mistakes and you *break even* here.', 'The move counts, *not the result*. Cards don\'t listen.', 'Tap the blue *i* and I\'ll explain.',
+          '{name}, *watch the moves*, not the result.',
         ],
       },
     },
@@ -897,6 +931,7 @@ export const en = {
     openLabel: 'Guest book: badges and numbers', lockedLabel: 'Not earned yet',
     naturals: 'blackjacks', best: 'biggest win', streak: 'longest streak', net: 'BALANCE', now: 'today',
     nameless: 'no name', nameLabel: 'Change your name',
+    stamps: { in: 'Today\'s is in, next one from 5 am.', wait: 'Today\'s is waiting at the table.', full: 'Card full! A new one from 5 am.', none: 'Play once and your first stamp will be waiting at the table.' },
     badges: 'BADGES', earned: 'NEW BADGE', secret: ['???', 'A secret. That\'s all I can say.'],
     premium: 'Each one gives {sum} coins and {extra}% bigger scratch cards for hands. Now: +{now}%.',
     homework: 'TO PRACTISE', spot: '{you} against {up}:', drill: 'Two right moves in the same spot take it off the list.',

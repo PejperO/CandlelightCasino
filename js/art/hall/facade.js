@@ -1,8 +1,10 @@
 /* Zamek od frontu: nocne niebo, dwie baszty, mur z blankami i wrota, przez które wchodzi się do sali. */
-import { DARKER, LIGHTER } from '../../gfx/palette.js';
+import { C, DARKER, LIGHTER } from '../../gfx/palette.js';
 import { Surface, dither } from '../../gfx/surface.js';
 import { TORCH, banner, stones } from '../castle.js';
+import { feast } from '../look.js';
 import { glow, illuminate, random } from '../room.js';
+import { bulbs, snowed, spruce } from '../seasons.js';
 
 /** Wrota: szerokość i wysokość światła bramy. */
 export const GATE_W = 82, GATE_H = 84;
@@ -53,20 +55,22 @@ function tower(s, x, y, w, bottom, { roof = null, seed = 1, lights = [] } = {}) 
 }
 
 /**
- * Cały front. Światło bramy zostaje puste, bo widać przez nie to, co w środku. Zwraca { art, dim, gate, torches, flags, moon }:
- * dim to ten sam zamek, zanim ktoś zapali pochodnie.
+ * Cały front, przystrojony na dzisiejszy dzień. Światło bramy zostaje puste, bo widać przez nie to, co w środku.
+ * Zwraca { art, dim, gate, torches, moon, sky, lamps, pumpkins }: dim to ten sam zamek, zanim ktoś zapali pochodnie,
+ * sky(x, y): czy widać tu niebo, lamps: lampki na święta, pumpkins: rogi dyń.
  */
 export function facade(w, h, cx, ground) {
-  const s = new Surface(w, h, 'b0'), rnd = random(5), wall = ground - GATE_H - 14, gate = [cx - GATE_W / 2, ground - GATE_H], moon = [cx, Math.round(wall * 0.5)];
+  const night = new Surface(w, h, 'b0'), s = new Surface(w, h), winter = feast.season === 'winter', rnd = random(5), wall = ground - GATE_H - 14, gate = [cx - GATE_W / 2, ground - GATE_H], moon = [cx, Math.round(wall * 0.5)];
   // niebo
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = y / wall; s.set(x, y, dither(x, y, v * 1.7 - 1) ? 'b2' : dither(x, y, v * 1.6) ? 'b1' : 'b0'); }
-  for (let i = 0; i < (w * wall) / 210; i++) { const x = rnd() * w, y = rnd() * wall * 0.95, big = rnd(); s.set(x, y, big > 0.6 ? 'i3' : big > 0.3 ? 'b4' : 'b3'); if (big > 0.94) s.set(x + 1, y, 'b3').set(x - 1, y, 'b3').set(x, y + 1, 'b3').set(x, y - 1, 'b3'); }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = y / wall; night.set(x, y, dither(x, y, v * 1.7 - 1) ? 'b2' : dither(x, y, v * 1.6) ? 'b1' : 'b0'); }
+  for (let i = 0; i < (w * wall) / 210; i++) { const x = rnd() * w, y = rnd() * wall * 0.95, big = rnd(); night.set(x, y, big > 0.6 ? 'i3' : big > 0.3 ? 'b4' : 'b3'); if (big > 0.94) night.set(x + 1, y, 'b3').set(x - 1, y, 'b3').set(x, y + 1, 'b3').set(x, y - 1, 'b3'); }
   const [mx, my] = moon, mr = 37;
-  for (const [grow, strength] of [[44, 0.4], [20, 0.8]]) glow(s, mx, my, mr + grow, mr + grow, { soft: 0.9, strength, clip: [0, 0, w, wall + 10] });
-  s.ellipse(mx, my, mr, mr, 'i2').ellipse(mx - 2, my - 2, mr - 3, mr - 3, 'i3');
-  for (const [x, y, r] of [[13, 10, 6], [-15, 17, 5], [9, -20, 5], [-22, -9, 4], [22, -6, 3], [-4, 26, 3]]) s.ellipse(mx + x, my + y, r, r * 0.9, 'i2');
+  for (const [grow, strength] of [[44, 0.4], [20, 0.8]]) glow(night, mx, my, mr + grow, mr + grow, { soft: 0.9, strength, clip: [0, 0, w, wall + 10] });
+  night.ellipse(mx, my, mr, mr, 'i2').ellipse(mx - 2, my - 2, mr - 3, mr - 3, 'i3');
+  for (const [x, y, r] of [[13, 10, 6], [-15, 17, 5], [9, -20, 5], [-22, -9, 4], [22, -6, 3], [-4, 26, 3]]) night.ellipse(mx + x, my + y, r, r * 0.9, 'i2');
   // dalekie wzgórza
-  for (let x = 0; x < w; x++) { const hill = wall + 6 - Math.sin(x * 0.021 + 1) * 11 - Math.sin(x * 0.057) * 5; s.rect(x, hill, 1, h - hill, 'n1').set(x, hill, 'n2'); }
+  const hill = (x) => Math.round(wall + 6 - Math.sin(x * 0.021 + 1) * 11 - Math.sin(x * 0.057) * 5);
+  for (let x = 0; x < w; x++) { const y = hill(x); night.rect(x, y, 1, h - y, 'n1').set(x, y, 'n2'); if (winter) for (let k = 0; k < 12; k++) if (dither(x, k, 1 - k / 12)) night.set(x, y + k, k < 2 ? 'b4' : 'b3'); }
 
   const tw = 58, off = 88, high = Math.max(20, wall - 74);
   // mur po bokach i baszty w głębi
@@ -105,6 +109,8 @@ export function facade(w, h, cx, ground) {
   const flag = banner('spade', 25, 52), pair = banner('diamond', 25, 52);
   for (const [art, x] of [[flag, cx - off - tw / 2 - 14], [pair, cx + off + tw / 2 - 14]]) s.shadow(art, x + 2, wall + 12).blit(art, x, wall + 10);
 
+  if (winter) s.px.set(snowed(s).px);
+
   // bruk przed bramą
   s.rect(0, ground, w, h - ground, 'n0');
   for (let y = ground + 1, row = 0; y < h; row++) {
@@ -112,10 +118,27 @@ export function facade(w, h, cx, ground) {
     for (let x = cx - Math.ceil(cx / wide) * wide - (row % 2) * (wide >> 1); x < w; x += wide) { const tone = rnd() < 0.3 ? 1 : 2; s.panel(x, y, wide - 1, deep - 1, `n${tone}`, 1).rect(x + 2, y, wide - 5, 1, `n${tone + 1}`); }
     y += deep;
   }
+  // śnieg leży wszędzie poza ścieżką, którą ktoś odgarnął
+  if (winter) for (let y = ground - 3; y < h; y++) for (let x = 0; x < w; x++) {
+    const bank = Math.sin(x * 0.13) + Math.sin(x * 0.31 + 2) * 0.7, away = Math.abs(x + 0.5 - cx) - GATE_W / 2 - 14 - (y - ground) * 0.9 + Math.sin(y * 0.9 + (x < cx ? 0 : 2)) * 2;
+    if (away < 0 || y < ground - 1.4 - bank) continue;
+    s.set(x, y, away < 1.5 ? 'b2' : y < ground + 0.5 - bank ? 'i4' : dither(x, y, 0.4 + Math.sin(x * 0.07 + y * 0.5) * 0.3) ? 'b4' : 'b3');
+  }
+  // choinki po obu stronach wrót, a w Halloween dynie
+  const lamps = [], pumpkins = [];
+  if (feast.xmas) {
+    const tall = Math.min(46, GATE_H - 40), tree = spruce(29, tall, { snow: true });
+    for (const side of [-1, 1]) { const x = Math.round(cx + side * (GATE_W / 2 + 33) - tree.art.w / 2), y = ground + 3 - tall; s.blit(tree.art, x, y); lamps.push(...tree.lamps.map(([dx, dy, color]) => [x + dx, y + dy, color])); }
+    const arc = Array.from({ length: 9 }, (_, i) => { const a = Math.PI - (i / 8) * Math.PI; return [cx + Math.cos(a) * (GATE_W / 2 + 14), gy + 34 - Math.sin(a) * 48]; });
+    lamps.push(...bulbs(arc, 0, 11).filter(([x]) => Math.abs(x - cx) > 12));
+  }
+  if (feast.halloween) for (const side of [-1, 1]) pumpkins.push([cx + side * (GATE_W / 2 + 19) - 9, ground - 13], [cx + side * (GATE_W / 2 + 37) - 9, ground - 8]);
+  const open = (x, y) => x >= 0 && x < w && y >= 0 && y < hill(x) && !s.px[Math.floor(y) * w + Math.floor(x)], clear = Uint8Array.from({ length: w * h }, (_, i) => (open(i % w, Math.floor(i / w)) ? 1 : 0));
+  for (let i = 0; i < s.px.length; i++) if (!s.px[i]) s.px[i] = night.px[i] || C.b0;
   // dziura na to, co w środku
   for (let y = 0; y < GATE_H; y++) for (let x = 0; x < GATE_W; x++) if (under(x, y)) s.set(gx + x, gy + y, 0);
-  const sky = { x: mx, y: my, rx: w * 0.55, ry: wall * 1.25, power: 0.62 }, fires = torches.map(([x, y]) => ({ x: x + 5, y, rx: 74, ry: 66, power: 0.78 }));
-  return { art: illuminate(s.copy(), [sky, ...fires], { ambient: 0.32 }), dim: illuminate(s, [sky], { ambient: 0.2 }), gate, torches, moon, wall, ground, high, towers: [cx - off - tw / 2, cx + off + tw / 2] };
+  const shine = { x: mx, y: my, rx: w * 0.55, ry: wall * 1.25, power: 0.62 }, fires = torches.map(([x, y]) => ({ x: x + 5, y, rx: 74, ry: 66, power: 0.78 }));
+  return { art: illuminate(s.copy(), [shine, ...fires], { ambient: 0.32 }), dim: illuminate(s, [shine], { ambient: 0.2 }), sky: (x, y) => x >= 0 && y >= 0 && x < w && y < h && clear[y * w + x] === 1, lamps, pumpkins, gate, torches, moon, wall, ground, high, towers: [cx - off - tw / 2, cx + off + tw / 2] };
 }
 
 const BATS = [['k.......k', 'kk.k.k.kk', '.kkkkkkk.', '...kkk...'], ['...k.k...', '..kkkkk..', '.kkkkkkk.', 'kk.....kk']].map((rows) => Surface.from(rows, { k: 'n0' }));

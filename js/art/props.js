@@ -72,6 +72,31 @@ export const CAT = [
     .replace('...kbpbbqqbbbpbbkb', '...kbkkkqqkkkbbbkb')),
 ];
 
+/** Biała mysz z profilu, patrzy w prawo. Klatki: dwie w biegu, pierwsza służy też za stojącą. */
+export const MOUSE = [`
+.......pp...
+..IIIIIpIII.
+qIIIIIIIIkIp
+.IIIIIIIIII.
+..iiiiiiii..
+..q..q.q.q..`, `
+.......pp...
+..IIIIIpIII.
+.IIIIIIIIkIp
+qIIIIIIIIII.
+..iiiiiiii..
+...qq...qq..`].map((rows) => sprite(rows).outlined());
+/** Ta sama mysz na wprost, bez oczu, bo te się rozglądają. */
+export const SNOUT = sprite(`
+pp.....pp
+pIIIIIIIp
+.IIIIIII.
+.IIIpIII.
+..iiiii..`);
+
+/** Ćma: skrzydła w górze i w dole. */
+export const MOTH = ['II.II\nIIdII\n.IdI.', '.IdI.\nIIdII\nI...I'].map(sprite);
+
 const FLAMES = [`
 ....q....
 ...qY....

@@ -80,6 +80,9 @@ export class Lesson extends Blackjack {
 
   get exitLabel() { return t('ui.skip'); }
 
+  /** Podczas nauki nikt nie rozprasza. */
+  get playful() { return false; }
+
   /** Ściąga przyjdzie później, najpierw podstawy. */
   get help() { return {}; }
 

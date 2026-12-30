@@ -52,6 +52,9 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
   świeci kropka w sali. Dzień do pieczątek i ratunkowych zdrapek to `gameDay()`, od 5 rano. Daty odznak są zwykłe.
 - Ozdoby: `Wardrobe` pamięta, co kupione, `art/styles.js` ma wzory, a `art/look.js` mówi, co widać teraz. Rysunki pytają o `look`
   w chwili malowania, więc wszystko, co trzymają na później, musi mieć wystrój w kluczu.
+- Pory roku i święta: `game/calendar.js` mówi, co jest dziś, a `feast` w `art/look.js` trzyma to dla rysunków. Ozdoby są w `art/seasons.js`,
+  a pogoda w `actors/weather.js`, po jednym obiekcie na okno. Dzień podmienia `?date=2026-12-31T23:50`, a w `look.mjs` opcja `--date`.
+- Scenki przy stole są w `actors/skits.js`. Stół mówi w `acts`, które może zagrać, a `dev.skit('mouse')` puszcza jedną od razu.
 - Scenariusze to funkcje `async` czekające na `Clock`. `clock.clear()` porzuca je razem ze sceną.
 - `Screen` wybiera rozmiar piksela (`grid`) i przelicza dotknięcia na siatkę gry (`point`). Na telefonie trzymanym pionowo kładzie całą
   grę na bok (`turn`), więc sceny o niczym nie wiedzą.
@@ -108,6 +111,7 @@ Opis wszystkich opcji jest na górze pliku.
 | `node tools/economy.mjs` | jak rośnie portfel przy każdym stole i po ilu dniach stać na sklepik; po zmianie nagród, cen albo zasad |
 | `tools/loudness.js` | głośność każdego dźwięku i muzyki; instrukcja w pliku |
 
+- Testy i obrazki do README mają ustawiony dzień, bo inaczej w grudniu wyglądałyby inaczej niż w maju.
 - Testy długie są rozbite na osobne pliki, bo Node puszcza pliki równolegle. Nowe długie dokładaj tak samo.
 - Losowy gracz podaje swoje ziarno. `SEED=123 node --test tests/random-holdem.test.js` powtarza tę samą partię, a `ROUNDS=300` gra dłużej.
 - `check.mjs` przyjmuje nazwę przeglądarki i sprawdzenia (`chrome roulette`), a z `--shots folder` zapisuje zrzuty.

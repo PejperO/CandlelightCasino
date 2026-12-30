@@ -6,6 +6,7 @@ import { TICKET_ICON, ticketStack } from '../js/art/ticket.js';
 import { ALL, gameDay } from '../js/game/ledger.js';
 import { PREMIUM, PRIZES } from '../js/game/guest.js';
 import { HELP } from '../js/game/ticket.js';
+import { C } from '../js/gfx/palette.js';
 import { fill, find } from '../js/i18n/index.js';
 import { DEVICES } from './devices.js';
 import { calm, play, sit as take, tidy } from './stage.js';
@@ -367,13 +368,13 @@ test('na stosie zdrapek widać ich liczbę, najwyżej 99+', async () => {
   for (const [tickets, alone] of [[1, true], [2], [99], [100], [5000]]) {
     const stage = await sit([], { tickets });
     stage.draw();
-    assert.ok(stage.spots.get('ticket').label.endsWith(`: ${tickets}`));
+    assert.ok(stage.spots.get('ticket').label.startsWith(`${find('ticket.title')}: ${tickets}.`));
     assert.equal(ticketStack(tickets) === TICKET_ICON, Boolean(alone));
   }
   assert.equal(ticketStack(100), ticketStack(5000));
   const { h } = ticketStack(100);
   for (const device of DEVICES) {
-    const { at } = (await sit([], { device })).scene;
+    const { at } = (await sit([], { device, tickets: 100 })).scene;
     assert.ok(at.ticket[1] + TICKET_ICON.h - h >= at.hud[1] + 21, `${device[0]}: stos nie chowa się pod licznikiem`);
   }
 });
@@ -470,6 +471,19 @@ test('między rozdaniami widać, za ile będzie zdrapka, a Bolec tłumaczy po co
     assert.match(stage.spots.get('ticket-wait').label, /: 1$/);
     await play(stage, 'deal', 'stand');
     assert.ok(stage.can('ticket') && !stage.can('ticket-wait'), 'bilet zajmuje swoje miejsce');
+  }
+});
+
+test('rozdania do następnej zdrapki widać także wtedy, gdy jedna już czeka', async () => {
+  for (const device of [DEVICES[0], DEVICES[12]]) {
+    const stage = await sit('10♠ 9♥ 10♦ 8♦', { played: 11, tickets: 1, device }), left = () => { stage.draw(); return stage.spots.get('ticket').label.match(/\d+$/)[0]; };
+    /** Długość złotego paska w liczniku pod zdrapką. */
+    const bar = () => { const { at: { ticket: [x, y] } } = stage.scene; let n = 0; while (stage.surface.get(x + 2 + n, y + TICKET_ICON.h - 1 + 10) === C.g3) n++; return n; };
+    assert.equal(left(), '10');
+    const before = bar();
+    await play(stage, 'deal', 'stand');
+    assert.equal(left(), '9');
+    assert.ok(before > 5 && bar() > before, `${device[0]}: pasek urósł z ${before} do ${bar()}`);
   }
 });
 
@@ -629,4 +643,33 @@ test('najwyższą i najniższą stawkę Bolec komentuje raz na posiedzenie', asy
     await play(stage, 'stand');
     tidy(stage);
   }
+});
+
+test('małe scenki przy stole same się kończą, nikogo nie zatrzymują i niczego nie zmieniają', async () => {
+  for (const [game, deck, acts, device] of [['blackjack', '10♠ 9♥ 9♦ 7♦ 9♣', ['coin', 'hat', 'moth', 'mouse'], DEVICES[0]], ['holdem', '9♠ 4♥ 2♦ 7♣ K♦ J♣ 5♠ 3♥ 8♦', ['moth', 'mouse'], DEVICES[12]]]) {
+    const stage = await take(game, Array(8).fill(deck), { device }), { scene, seat } = stage, seen = [], move = { blackjack: 'stand', holdem: 'fold' }[game];
+    scene.skits.done = (name) => seen.push(name);
+    for (let i = 0; i < acts.length; i++) {
+      scene.skits.left = 1;
+      await play(stage, 'deal', move);
+      await stage.until(() => scene.skits.busy, 3);
+      stage.press('deal'); // w połowie scenki też można rozdawać
+      await stage.until(({ phase }) => phase === 'play');
+      await play(stage, move);
+      await stage.until(() => seen.length > i, 12);
+      tidy(stage, `${device[0]} ${seen.at(-1)}`);
+    }
+    assert.deepEqual(seen.toSorted(), acts, device[0]);
+    assert.equal(seat.session.count, acts.length * 2);
+    assert.ok(!scene.skits.busy && scene.skits.left > 0 && !scene.house.hat && !scene.cat.paw, device[0]);
+  }
+});
+
+test('krupier bez zajęcia przysypia, a każde dotknięcie go budzi', async () => {
+  const stage = await sit('10♠ 9♥ 9♦ 7♦'), { scene } = stage;
+  await stage.run(45, { fps: 20 });
+  assert.ok(scene.house.asleep > 0);
+  stage.press('deal');
+  assert.equal(scene.house.asleep, 0);
+  await stage.until(({ phase }) => phase === 'play');
 });

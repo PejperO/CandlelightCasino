@@ -25,6 +25,7 @@ export class Screen {
     this.stage = canvas.parentElement;
     this.room = this.stage.parentElement;
     this.phone = false;
+    this.same = 0; // ile klatek z rzędu nie poszło na ekran
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.colors = new Uint32Array(256);
     RGB.forEach(([r, g, b], i) => { this.colors[i] = (255 << 24 | b << 16 | g << 8 | r) >>> 0; });
@@ -79,15 +80,26 @@ export class Screen {
     Object.assign(this.controls.style, { left: x, top: y });
   }
 
-  /** Pokazuje powierzchnię; dx, dy to wstrząs ekranu. */
+  /**
+   * Pokazuje powierzchnię; dx, dy to wstrząs ekranu. Klatka taka sama jak poprzednia nie idzie na ekran: w spokojnej chwili jest ich
+   * prawie połowa, a każda wysłana kosztuje baterię. Co trzydziesta idzie mimo to, bo telefon potrafi w tle wyczyścić płótno.
+   */
   present(dx = 0, dy = 0) {
     const { surface: { px }, out, colors, w, h } = this;
-    if (dx || dy) {
+    let fresh = Boolean(dx || dy);
+    if (fresh) {
       for (let y = 0; y < h; y++) {
         const from = Math.max(0, Math.min(h - 1, y - dy)) * w;
         for (let x = 0; x < w; x++) out[y * w + x] = colors[px[from + Math.max(0, Math.min(w - 1, x - dx))]];
       }
-    } else for (let i = 0; i < px.length; i++) out[i] = colors[px[i]];
+    } else {
+      for (let i = 0; i < px.length; i++) {
+        const c = colors[px[i]];
+        if (out[i] !== c) { out[i] = c; fresh = true; }
+      }
+    }
+    if (!fresh && ++this.same < 30) return;
+    this.same = 0;
     this.ctx.putImageData(this.image, 0, 0);
   }
 

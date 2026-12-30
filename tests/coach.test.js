@@ -216,7 +216,7 @@ test('powitanie pasuje do dnia i godziny', () => {
   assert.equal(at(2026, 10, 17, 6), 'hall.morning');
   assert.equal(at(2026, 10, 20, 17), 'hall.friday');
   assert.equal(at(2026, 10, 22, 11), 'hall.weekend');
-  assert.equal(at(2026, 10, 22, 20), 'hall.any');
+  assert.equal(at(2026, 10, 22, 20), 'hall.seasons.autumn');
   const seen = new Set();
   for (let hour = 0; hour < 366 * 24; hour += 5) {
     const date = new Date(2028, 0, 1, hour), day = occasion(date);

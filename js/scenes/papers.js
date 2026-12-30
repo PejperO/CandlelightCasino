@@ -17,6 +17,11 @@ import { corner } from './corner.js';
 /** Tusz pieczątki dla każdej oceny. */
 const INKS = { S: ['g1', 'g2'], A: ['e3', 'e4'], B: ['e3', 'e4'], C: ['b3', 'b4'], D: ['r3', 'r4'], E: ['r3', 'r4'], '?': ['n3', 'n4'] };
 
+/** Jak szybko papier dojeżdża tam, dokąd ciągnie go kółko. */
+const PULL = 16;
+/** Opór po puszczeniu palca: rosnący z prędkością i stały. Bez stałego papier dopełzał do końca po jednym pikselu. */
+const DRAG = 4.2, FRICTION = 60;
+
 /**
  * Scena, która po tym dziedziczy, podaje: title, spoken, buttons (na dole), write(), które maluje this.paper, czyli część
  * do przewijania, oraz drawHead (lewa karta z liczbami) i drawPaper. explain(co) odpowiada na stuknięcie
@@ -29,15 +34,18 @@ export class Papers {
     this.joker = new JokerActor({ tilt: -7 });
     this.fx = new Particles();
     this.speed = 0;
-    this.held = null;
+    this.held = this.goal = null;
     this.patience = 6; // tyle sekund dymek zostaje po przeczytaniu
   }
 
-  get busy() { return this.clock.busy || this.joker.busy || this.fx.busy || this.age < 4 || Math.abs(this.speed) > 1 || this.held !== null; }
+  get busy() { return this.clock.busy || this.joker.busy || this.fx.busy || this.age < 4 || this.moving || this.held !== null; }
+
+  /** Czy papier teraz jedzie: ciągnie go palec, kółko albo rozpęd. */
+  get moving() { return Math.abs(this.speed) > 1 || this.goal !== null || (this.held !== null && !this.poked); }
 
   /** Kładzie papier od początku. */
   lay() {
-    Object.assign(this, { laid: true, age: 0, scroll: 0, speed: 0, held: null, poked: null, stamped: 0, hurry: false });
+    Object.assign(this, { laid: true, age: 0, scroll: 0, speed: 0, held: null, poked: null, goal: null, stamped: 0, hurry: false });
     this.clock.clear();
     this.joker.vanish();
     this.write();
@@ -67,6 +75,7 @@ export class Papers {
     this.joker.setWidth(this.at.bubble.width);
     if (!this.laid) return;
     this.write();
+    this.goal = null;
     this.scroll = Math.min(this.scroll, this.limit);
   }
 
@@ -79,9 +88,11 @@ export class Papers {
     const next = Math.max(0, Math.min(this.limit, to));
     if (Math.floor(next / 19) !== Math.floor(this.scroll / 19)) audio.play('tick');
     this.scroll = next;
-    // Bolec schodzi z drogi, gdy ktoś chce poczytać, także wtedy, gdy nie ma już czego przewijać
-    if ((next > 24 || to > next) && this.joker.here) this.joker.leave();
+    this.clear(next, to);
   }
+
+  /** Bolec schodzi z drogi, gdy ktoś chce poczytać, także wtedy, gdy nie ma już czego przewijać. */
+  clear(next, to) { if ((next > 24 || to > next) && this.joker.here) this.joker.leave(); }
 
   /** Czy Bolec siedzi na tekście. */
   get covers() {
@@ -94,10 +105,11 @@ export class Papers {
   /** Zwraca fałsz, gdy to dotknięcie nie ma już nic kliknąć. */
   tap(x, y) {
     if (this.joker.hit(...this.at.joker, x, y)) { this.explain(null); return false; }
-    const still = Math.abs(this.speed) < 1; // palec na jadącym papierze tylko go zatrzymuje
+    const still = !this.moving; // palec na jadącym papierze tylko go zatrzymuje
     this.poked = still ? { y, what: this.what(x, y) } : null;
     this.held = y;
     this.speed = 0;
+    this.goal = null;
     return still;
   }
 
@@ -116,7 +128,14 @@ export class Papers {
     if (poked?.what) this.explain(poked.what);
   }
 
-  wheel(by) { this.move(this.scroll + by * 0.4); }
+  /** Kółko i strzałki mówią, dokąd papier ma dojechać. Przestawiany skokami wyglądał, jakby gra się przycinała. */
+  wheel(by) {
+    if (this.held !== null) return;
+    const to = (this.goal ?? this.scroll) + by * 0.4;
+    this.speed = 0;
+    this.goal = Math.max(0, Math.min(this.limit, to));
+    this.clear(this.goal, to);
+  }
 
   /* ---------- klatka ---------- */
 
@@ -129,7 +148,15 @@ export class Papers {
     this.fx.update(dt);
     // przeczytany dymek znika, a Bolec razem z nim, jeśli zasłania tekst
     if (this.joker.here && !this.joker.talking && this.joker.quiet > this.patience) { if (this.covers) this.joker.leave(); else this.joker.hush(); }
-    if (this.held === null && Math.abs(this.speed) > 1) { this.move(this.scroll + this.speed * dt); this.speed *= Math.exp(-dt * 4.2); }
+    if (this.goal !== null) {
+      const left = this.goal - this.scroll;
+      this.move(Math.abs(left) < 0.5 ? this.goal : this.scroll + left * (1 - Math.exp(-dt * PULL)));
+      if (this.scroll === this.goal) this.goal = null;
+    } else if (this.held === null && this.speed) {
+      this.move(this.scroll + this.speed * dt);
+      const end = this.scroll === 0 || this.scroll === this.limit; // na końcu papier po prostu staje
+      this.speed = end ? 0 : Math.sign(this.speed) * Math.max(0, Math.abs(this.speed) * Math.exp(-dt * DRAG) - FRICTION * dt);
+    }
   }
 
   draw(s, ui) {
@@ -193,7 +220,7 @@ export class Papers {
   arrow(s, ui) {
     const { below } = this;
     if (!below) return;
-    const state = ui.button('down', below, t('summary.scroll'), () => { this.speed = 330; }), x = below[0] + 1, y = below[1] + 3 + Math.round(Math.abs(Math.sin(this.game.time * 3)) * -3);
+    const state = ui.button('down', below, t('summary.scroll'), () => { this.goal = null; this.speed = 380; }), x = below[0] + 1, y = below[1] + 3 + Math.round(Math.abs(Math.sin(this.game.time * 3)) * -3);
     s.blit(plaque(18, 18, { fill: state.hot ? 'r3' : 'r2', edge: 'g3' }), x, y);
     for (let i = 0; i < 5; i++) s.rect(x + 4 + i, y + 6 + i, 10 - i * 2, 1, 'g5');
   }

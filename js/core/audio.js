@@ -117,6 +117,10 @@ class Sound {
 }
 
 export const SOUNDS = {
+  /** Moneta spada na sukno i odbija się coraz niżej. */
+  clink(a) { for (const [at, gain] of [[0, 0.06], [0.26, 0.035], [0.44, 0.02]]) for (const f of [3136, 4699]) a.tone(f, { type: 'sine', at, decay: 0.09, gain }); },
+  /** Mysz piszczy i już jej nie ma. */
+  squeak(a) { for (const at of [0, 0.09]) a.tone(2300, { to: 3300, type: 'sine', at, decay: 0.05, gain: 0.035 }); },
   /** Najechanie: stonowany stuk o drewno. */
   hover(a) { a.tone(230, { to: 150, type: 'sine', decay: 0.045, gain: 0.13 }); a.hiss(1300, { type: 'lowpass', decay: 0.012, gain: 0.07 }); },
   /** Wciśnięcie, zaraz po nim click: razem brzmią jak prawdziwy przycisk. */

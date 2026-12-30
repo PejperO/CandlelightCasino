@@ -2,6 +2,20 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: co przeszło z BlackJacka 1.5 i nowszych
+
+- **Pory roku i święta są w całym zamku.** Pogoda wisi w obu oknach sali i pada przed bramą, zimą na murach leży śnieg, na Boże Narodzenie
+  stoją choinki i świecą lampki, w Halloween dynie. Przy stołach stroją się świece i kotka. Kiedy co, mówi `game/calendar.js`, taki sam
+  jak w BlackJacku.
+- **Scenki przy stołach** (kotka z monetą, ćma, lokator cylindra, mysz) są przy każdym stole, ale nie wszystkie. Przy szerokich stołach
+  kotka leży po lewej od krupiera, za świecami, więc moneta nie ma się gdzie toczyć, a cylinder nosi tylko krupier od blackjacka.
+- **Teczka pokazuje dzisiejszą pieczątkę**, licznik do zdrapki zostaje widoczny, gdy jakaś już czeka, podsumowanie ma numery rozdań
+  i niebieskie „i” przy dwóch liczbach, o które najczęściej ktoś pyta, a papiery jadą za kółkiem płynnie.
+- **Powtórka z błędami nie przeszła.** To dziesięć zadań z blackjacka na ustawionych kartach i bez monet. W grze o nauce blackjacka
+  ma sens, a tu byłaby drugą, bezbarwną salą obok sześciu gier. Listę pól do poćwiczenia dalej widać w teczce.
+- **Paciorki z wynikami i układ na składane telefony nie przeszły**, bo kasyno jest zawsze poziome i ma na to tablice przy stołach.
+- **Autor zdecydował, że zmiany wypycha się bez pytania**, tak jak w BlackJacku.
+
 ## 2026-12-30: nazwa
 
 - **Candlelight Casino** zamiast roboczego Casino The Game. Mówi, że to kasyno, i od razu daje klimat, bo cała grafika stoi na świetle

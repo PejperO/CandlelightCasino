@@ -31,8 +31,9 @@ export function t(path, params) {
   return fill(text, params);
 }
 
-/** Dzień z zapisu, np. '2026-12-29', po ludzku: 29 gru 2026. */
-export const dayName = (day) => new Intl.DateTimeFormat(language() === 'pl' ? 'pl' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${day}T12:00`));
+const calendars = {};
+/** Dzień z zapisu, np. '2026-12-29', po ludzku: 29 gru 2026. Formater powstaje raz, bo na telefonie to trwa. */
+export const dayName = (day) => (calendars[language()] ||= new Intl.DateTimeFormat(language() === 'pl' ? 'pl' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })).format(new Date(`${day}T12:00`));
 
 /** Numery kwestii, które już padły, osobno dla tematu i języka. Pamiętane między wizytami, bo kto wpada na pięć minut, słyszałby w kółko te same. */
 const said = () => store('casino-said');

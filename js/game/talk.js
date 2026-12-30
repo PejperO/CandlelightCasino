@@ -3,6 +3,7 @@
  * i zapis kwot. Rozmowy przy stołach mają osobne pliki: game/<gra>/coach.js.
  */
 import { find, t } from '../i18n/index.js';
+import { almanac } from './calendar.js';
 import { EXTRA } from './ledger.js';
 
 export const percent = (p) => Math.round(p * 100);
@@ -55,7 +56,8 @@ export function hallQuip(guest, { first = false, held = null, recent = null, dat
   if (balance >= 5000 && random() < 0.3) return { topic: 'hall.rich', mood: 'shock', params: { balance: money(balance) } };
   if (balance <= 200 && random() < 0.5) return { topic: 'hall.poor', mood: 'sad' };
   if (recent?.count >= 5 && Math.abs(recent.net) >= 300 && random() < 0.4) return { topic: recent.net > 0 ? 'hall.won' : 'hall.lost', mood: recent.net > 0 ? 'happy' : 'wink', params: { net: money(Math.abs(recent.net)) } };
-  return { topic: now.length && random() < 0.5 ? `hall.${oneOf(now, random)}` : 'hall.any', mood: oneOf(['wink', 'happy', 'smug'], random) };
+  const topic = now.length && random() < 0.5 ? oneOf(now, random) : random() < 0.2 ? `seasons.${almanac(date).season}` : 'any';
+  return { topic: `hall.${topic}`, mood: oneOf(['wink', 'happy', 'smug'], random) };
 }
 
 /** Pierwsze słowa przy stole. first: gracz siada do tej gry pierwszy raz w życiu, więc słyszy, o co w niej chodzi. */

@@ -37,6 +37,7 @@ Najpierw komputer, telefon ma tylko działać. Na razie w przeglądarce, docelow
 - Każdy tekst w obu językach (`js/i18n`). Kwestie Bolca bez rodzaju gramatycznego gracza.
 - Testy obejmują minimum: najczęstsze sytuacje i błędy, które mają realną szansę się zdarzyć. Żadnego wymyślania egzotycznych
   przypadków ani psucia gry na siłę. Do nowej rzeczy jeden test, a przed pushem raz `node --test` i `check.mjs`.
+- Po każdym skończonym etapie: testy, commit i `git push origin main` bez pytania, a potem sprawdzenie na żywej stronie.
 - Układ jest zawsze poziomy. Najpierw komputer z myszą, a telefon ma być grywalny, nic więcej.
 - Wszystko, co rysowane na płótnie, używa tylko kolorów z `js/gfx/palette.js` i jednej siatki pikseli.
 

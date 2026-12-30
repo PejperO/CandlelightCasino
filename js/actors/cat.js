@@ -1,7 +1,8 @@
 /* Talia, kotka na szuflerze: śpi, zastrzyże uchem, podskoczy przy tasowaniu, a pogłaskana mruczy. */
 import { small7 } from '../art/font.js';
-import { look } from '../art/look.js';
+import { feast, look } from '../art/look.js';
 import { CAT, SHUFFLER } from '../art/props.js';
+import { CAPS } from '../art/seasons.js';
 import { COATS, HATS } from '../art/styles.js';
 import { audio } from '../core/audio.js';
 import { Spring } from '../core/anim.js';
@@ -9,6 +10,8 @@ import { Spring } from '../core/anim.js';
 const cats = {};
 /** Kotka w futrze, które teraz nosi. */
 export const catOf = (frame, coat = look.coat) => (cats[coat + frame] ||= COATS[coat](CAT[frame]));
+/** Co ma na głowie: koronę do królewskiego futra, a poza tym czapkę na święto. */
+export const hatOf = () => HATS[look.coat] || CAPS[['newyear', 'xmas', 'halloween'].find((name) => feast[name])] || [];
 
 export class Shuffler {
   constructor() {
@@ -16,7 +19,9 @@ export class Shuffler {
     this.rattle = 0;
     this.awake = 0;
     this.ear = 3;
+    this.paw = 0; // na ile pikseli wyciąga łapkę
     this.hop = new Spring(0, { stiffness: 260, damping: 11 });
+    this.flip = false; // czy leży głową w prawo
   }
 
   get busy() { return this.rattle > 0 || this.hop.moving; }
@@ -58,12 +63,13 @@ export class Shuffler {
   draw(s, x, y) {
     this.drawBox(s, x, y);
     const cat = this.awake > 0 ? 3 : this.ear < 0 ? 2 : Math.sin(this.time * 1.9) > 0.1 ? 1 : 0;
-    const top = y - 13 - Math.max(0, this.hop.value), [hat, hx, hy] = HATS[look.coat] || [];
-    s.blit(catOf(cat), x + 4, top);
-    if (hat) s.blit(hat, x + 4 + hx, top + hy);
+    const top = y - 13 - Math.max(0, this.hop.value), [hat, hx, hy] = hatOf(), art = catOf(cat), reach = Math.round(this.paw);
+    if (reach > 0) s.rect(x + 7 - reach, top + 10, reach + 2, 4, 'n0').rect(x + 8 - reach, top + 11, reach + 2, 2, art.get(5, 12));
+    s.blit(art, x + 4, top, { flipX: this.flip });
+    if (hat) s.blit(hat, x + 4 + (this.flip ? art.w - hx - hat.w : hx), top + hy, { flipX: this.flip });
     if (this.awake <= 0) {
       const t = (this.time * 0.45) % 1.6;
-      if (t < 1) small7.draw(s, 'z', x + 1 - Math.round(t * 5), y - 14 - Math.round(t * 10), t < 0.7 ? 'i2' : 'n5');
+      if (t < 1) small7.draw(s, 'z', this.flip ? x + 37 + Math.round(t * 5) : x + 1 - Math.round(t * 5), y - 14 - Math.round(t * 10), t < 0.7 ? 'i2' : 'n5');
     }
   }
 
