@@ -134,6 +134,18 @@ export class Stage {
     return spot.action();
   }
 
+  /** Miejsce przy stole, przy którym się teraz siedzi. */
+  get seat() { return this.scene.seat; }
+
+  /** Strona wczytana od nowa, z tym samym zapisem. */
+  reload(name = this.name, options) {
+    this.store = new Store(this.store.storage);
+    this.game.house = new House(this.store);
+    this.made = {};
+    this.scene = null;
+    return this.open(name, options);
+  }
+
   can(id) { this.draw(); const spot = this.spots.get(id); return Boolean(spot) && !spot.off; }
 }
 

@@ -1,12 +1,13 @@
 {
-  "name": "BlackJack z Bolcem",
-  "short_name": "BlackJack",
-  "description": "Blackjack w cosy pixel arcie: na żywioł albo z Bolcem, który uczy strategii.",
+  "name": "Casino The Game",
+  "short_name": "Casino",
+  "description": "Całe kasyno w cosy pixel arcie, w starym zamku: blackjack, ruletka, bakarat i casino hold'em.",
   "lang": "pl",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "landscape",
   "background_color": "#0e0815",
   "theme_color": "#0e0815",
   "categories": ["games"],
@@ -16,9 +17,9 @@
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "screenshots": [
-    { "src": "images/shot-menu.png", "sizes": "780x1328", "type": "image/png", "form_factor": "narrow", "label": "Trzy sposoby na partię" },
-    { "src": "images/shot-table.png", "sizes": "780x1328", "type": "image/png", "form_factor": "narrow", "label": "Szkółka: szanse każdego ruchu i Bolec" },
-    { "src": "images/shot-shop.png", "sizes": "780x1328", "type": "image/png", "form_factor": "narrow", "label": "Sklepik Bolca" },
-    { "src": "images/shot-wide.png", "sizes": "1440x780", "type": "image/png", "form_factor": "wide", "label": "Stół na komputerze" }
+    { "src": "images/shot-hall.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Sala: cztery stoły, bar i kominek" },
+    { "src": "images/shot-blackjack.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Blackjack z podpowiedziami" },
+    { "src": "images/shot-roulette.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Ruletka europejska" },
+    { "src": "images/shot-holdem.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Casino hold'em" }
   ]
 }

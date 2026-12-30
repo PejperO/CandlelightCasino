@@ -1,9 +1,9 @@
 /*
  * Praca bez internetu. Gra otwiera się od razu z pamięci, a chwilę później sprawdza w tle, czy na serwerze są nowsze
- * pliki. Gdy są, mówi o tym stronie, a ta wczytuje je przy najbliższym powrocie do menu. Listą plików są odnośniki
+ * pliki. Gdy są, mówi o tym stronie, a ta wczytuje je przy najbliższym powrocie do sali. Listą plików są odnośniki
  * z index.html, więc nie trzeba jej tu powtarzać.
  */
-const CACHE = 'blackjack'; // na tej samej domenie są inne gry ze swoją pamięcią, cudzych nie ruszamy
+const CACHE = 'casino'; // na tej samej domenie są inne gry ze swoją pamięcią, cudzych nie ruszamy
 const PAGE = './';
 
 /** Pobiera plik do końca. Bez czytania treści połączenia zostają zajęte i przy tylu plikach naraz wszystko staje. */

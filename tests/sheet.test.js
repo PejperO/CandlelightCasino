@@ -4,13 +4,16 @@ import { test } from 'node:test';
 import { rowName } from '../js/art/sheet.js';
 import { small7 } from '../js/art/font.js';
 import { total } from '../js/game/deck.js';
-import { DEALER, FALLBACK, SHEET, chart, decode, locate } from '../js/game/strategy.js';
+import { GAMES } from '../js/game/ledger.js';
+import { DEALER, FALLBACK, SHEET, chart, decode, locate } from '../js/game/blackjack/strategy.js';
 import { BOOKS, find } from '../js/i18n/index.js';
-import { sheetLayout } from '../js/scenes/sheet.js';
-import { DEVICES, WIDE, screenOf } from './devices.js';
-import { play, print, sit, tidy } from './stage.js';
+import { sheetLayout } from '../js/scenes/sheets/blackjack.js';
+import { DEVICES, screenOf } from './devices.js';
+import { play, print, sit as take, tidy } from './stage.js';
 
-const SCHOOL = { school: true };
+const sit = (decks, options) => take('blackjack', decks, options);
+
+const SCHOOL = { hints: true };
 const card = (value) => ({ rank: value === 1 ? 'A' : String(value), suit: 'spade' });
 
 test('pole ściągi to zawsze ruch z tabeli, którą zna Bolec', () => {
@@ -29,7 +32,7 @@ test('pole ściągi to zawsze ruch z tabeli, którą zna Bolec', () => {
 });
 
 test('ściąga mieści się w całości na każdym ekranie', () => {
-  for (const device of [...DEVICES, ...WIDE]) {
+  for (const device of DEVICES) {
     const screen = screenOf(device), { w, h, safe } = screen, { card: [x, y, cw, ch], rows, legend, titles, ...at } = sheetLayout(screen), note = device[0];
     const low = at.back ? at.back[1] + at.back[3] : y + ch;
     assert.ok(x >= safe.left && y >= safe.top && x + cw <= w - safe.right && low <= h - Math.round(safe.bottom * 0.45), `${note}: karta [${[x, y, cw, ch]}] na ekranie ${w}x${h}`);
@@ -49,31 +52,31 @@ test('ściąga mieści się w całości na każdym ekranie', () => {
 });
 
 test('ściągę można otworzyć w każdej chwili, a gra wraca do tego samego miejsca', async () => {
-  const peek = async (stage, close = 'sheet-close') => {
+  const peek = async (stage) => {
     const before = print(stage), { phase } = stage.scene;
     stage.press('sheet');
     await stage.run(3);
     assert.ok(print(stage) === before, `ściąga w fazie ${phase} coś zmieniła`);
     stage.draw();
-    assert.deepEqual([...stage.spots.keys()].filter((id) => !id.startsWith('sheet')), [], 'pod spodem nic nie działa');
-    stage.press(close);
+    assert.deepEqual([...stage.spots.keys()].filter((id) => !id.startsWith('sheet') && id !== 'lesson'), [], 'pod spodem nic nie działa');
+    stage.press('sheet-close');
     await stage.run(0.5);
     assert.equal(stage.scene.phase, phase);
   };
-  for (const device of [DEVICES[0], DEVICES[3], WIDE[1]]) {
+  for (const device of [DEVICES[0], DEVICES[13]]) {
     const stage = await sit(['10♠ A♥ 6♦ 7♣ 3♠'], { ...SCHOOL, device });
     await peek(stage);
     stage.press('deal');
     await stage.run(0.5);
     assert.equal(stage.scene.phase, 'busy');
-    await peek(stage, device === DEVICES[3] ? 'sheet-back' : undefined);
+    await peek(stage);
     await stage.until(({ phase }) => phase === 'insurance');
     await peek(stage);
     stage.press('decline');
     await stage.until(({ phase }) => phase === 'play');
     await peek(stage);
     await play(stage, 'hit', 'stand');
-    assert.equal(stage.game.seat.balance, 1050);
+    assert.equal(stage.seat.balance, 1050);
     tidy(stage);
   }
 });
@@ -132,8 +135,8 @@ test('chowająca się ściąga nie zagląda do gry, która poszła już dalej', 
   }
 });
 
-test('ściąga jest tylko w Szkółce, a Wstecz najpierw ją zamyka', async () => {
-  assert.ok(!(await sit()).can('sheet'));
+test('ściąga jest pod ręką także bez podpowiedzi, a Wstecz najpierw ją zamyka', async () => {
+  for (const game of GAMES) assert.ok((await take(game, [], { hints: false })).can('sheet'), game);
   const stage = await sit([], SCHOOL);
   assert.equal(stage.scene.fold(), false);
   stage.press('sheet');
@@ -143,8 +146,8 @@ test('ściąga jest tylko w Szkółce, a Wstecz najpierw ją zamyka', async () =
 });
 
 test('palec od krawędzi telefonu nie zamyka ściągi, bo to początek gestu Wstecz', async () => {
-  for (const device of [DEVICES[3], DEVICES[12], WIDE[5], WIDE[0]]) {
-    const stage = await sit([], { school: true, device });
+  for (const device of [DEVICES[0], DEVICES[12], DEVICES[13], DEVICES[15]]) {
+    const stage = await sit([], { hints: true, device });
     stage.press('sheet');
     await stage.run(1);
     const { scene: { sheet }, screen: { w, h }, game } = stage;

@@ -1,11 +1,10 @@
 /* Wyłączniki dźwięku: cały dźwięk i sama muzyka. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Menu } from '../js/scenes/menu.js';
 import { DEVICES } from './devices.js';
 import { Stage } from './stage.js';
 
-const KEY = 'blackjack-sound', saved = new Map();
+const KEY = 'casino-sound', saved = new Map();
 globalThis.localStorage = { getItem: (key) => saved.get(key) ?? null, setItem: (key, value) => { saved.set(key, value); } };
 let copy = 0;
 /** Dźwięk po ponownym otwarciu gry: moduł czyta zapis przy wczytaniu. */
@@ -28,7 +27,7 @@ test('muzykę wycisza się osobno, a głośnik pamięta, czy grała', async () =
   assert.deepEqual([audio.on, audio.tuned], [true, true], 'nuta włącza wszystko');
 });
 
-test('dawny zapis wyłączonego dźwięku i śmieci w zapisie', async () => {
+test('śmieci w zapisie nie wyłączają dźwięku', async () => {
   for (const [word, on, tuned] of [['off', false, false], ['fx', true, false], ['all', true, true], ['constructor', true, true], ['', true, true]]) {
     saved.set(KEY, word);
     const audio = await reopen();
@@ -39,7 +38,7 @@ test('dawny zapis wyłączonego dźwięku i śmieci w zapisie', async () => {
 test('obie ikony są w rogu i działają', async () => {
   saved.clear();
   const { audio } = await import('../js/core/audio.js'), stage = new Stage(DEVICES[0]);
-  stage.open(Menu);
+  stage.open('hall');
   await stage.run(0.5);
   assert.ok(audio.tuned);
   stage.press('music');

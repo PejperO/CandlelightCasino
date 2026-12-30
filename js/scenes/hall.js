@@ -311,7 +311,7 @@ export class Hall {
 
   drawHearth(s, ui) {
     const { hearth: [x, y] } = this.at;
-    const state = this.spot(ui, 'fire', [x + 6, y + 6, 56, 52], t('hall.fireLabel'), () => this.stoke(), ['f']);
+    const state = this.spot(ui, 'fire', [x + 6, y + 6, 54, 52], t('hall.fireLabel'), () => this.stoke(), ['f']);
     if (state.hot) this.warm.fire ??= 0;
   }
 
@@ -339,7 +339,7 @@ export class Hall {
   /** Bolec za ladą, a na niej księga gości i kufer ze sklepikiem. */
   drawDesk(s, ui) {
     const { at, guest } = this, [x, y] = at.joker, book = this.things.folder, trunk = this.things.shop, right = at.desk - 2;
-    this.spot(ui, 'folder', [0, book.y - 6, book.x + BOOK.w + 4, at.counter - book.y + 8], t('folder.openLabel'), () => this.game.go('folder'), ['t']);
+    this.spot(ui, 'folder', [at.left, book.y - 6, book.x - at.left + BOOK.w + 4, at.counter - book.y + 8], t('folder.openLabel'), () => this.game.go('folder'), ['t']);
     this.spot(ui, 'shop', [trunk.x - 3, trunk.y - 6, right - trunk.x + 3, at.counter - trunk.y + 8], t('shop.openLabel'), () => this.game.go('shop'), ['b']);
     this.joker.draw(s, x, y, [-20, 96], { clip: [0, 0, s.w, at.counter + 3] });
     this.put(s, 'booth');
@@ -352,7 +352,7 @@ export class Hall {
   }
 
   drawSite(s, ui) {
-    const { at } = this, mark = SIGNATURE.calm, x = at.left + Math.round((at.desk - at.left - 2 - mark.w) / 2), y = at.counter + 6, state = ui.button('site', [x - 4, y - 1, mark.w + 8, 17], find('ui.site'), null, { href: SITE });
+    const { at } = this, mark = SIGNATURE.calm, x = at.left + Math.round((at.desk - at.left - 2 - mark.w) / 2), y = at.counter + 6, state = ui.button('site', [x - 4, y - 1, mark.w + 8, 16], find('ui.site'), null, { href: SITE });
     s.shadow(mark, x + 1, y + 1).blit(state.hot || state.down ? SIGNATURE.hot : mark, x, y);
   }
 

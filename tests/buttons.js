@@ -1,0 +1,82 @@
+/* Przyciski na wszystkich ekranach: nie wystają, nie nachodzą na siebie, a każdy da się trafić i ma swój klawisz. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { GAMES } from '../js/game/ledger.js';
+import { DEVICES, mouse } from './devices.js';
+import { play, sit } from './stage.js';
+
+/** Najmniejszy bok przycisku w pikselach CSS: palcem i myszą. Pola ruletki są z natury małe, więc na telefonie wolno im mniej. */
+const FINGER = 24, POINTER = 15;
+
+function check(stage, note) {
+  stage.draw();
+  const { screen: { w, h, safe, unit }, spots, device } = stage, list = [...spots.values()], least = mouse(device) ? POINTER : FINGER;
+  for (const { id, box: [x, y, bw, bh], label } of list) {
+    if (id === 'enter') continue; // wrota otwiera kliknięcie gdziekolwiek
+    assert.ok(x >= safe.left && y >= safe.top && x + bw <= w - safe.right && y + bh <= h, `${note}: ${id} [${[x, y, bw, bh]}] poza ekranem ${w}x${h}`);
+    assert.ok(label && !/undefined|NaN|\{/.test(label), `${note}: ${id} nazywa się "${label}"`);
+    if (id === 'site') continue; // podpis autora, a nie przycisk gry
+    if (stage.scene.at?.zones?.[id] || /^(n\d|split|street|corner|line|dozen|column|low|even|red|black|odd|high)/.test(id)) continue;
+    assert.ok(Math.min(bw, bh) * unit >= least, `${note}: ${id} ma ${Math.round(Math.min(bw, bh) * unit)} px`);
+  }
+  const keys = list.flatMap((spot) => spot.keys);
+  assert.equal(new Set(keys).size, keys.length, `${note}: jeden klawisz robi dwie rzeczy: ${keys.sort().join(' ')}`);
+  for (const [i, { id, box: a }] of list.entries()) for (const { id: other, box: b } of list.slice(i + 1)) assert.ok(a[0] >= b[0] + b[2] || b[0] >= a[0] + a[2] || a[1] >= b[1] + b[3] || b[1] >= a[1] + a[3], `${note}: ${id} [${a}] nachodzi na ${other} [${b}]`);
+}
+
+const HANDS = { blackjack: ['10♠ A♥ 9♦ 7♣', '8♠ 6♥ 8♦ 10♦'], roulette: [17], baccarat: ['2♠ 7♥ 3♦ K♣ 4♥'], holdem: ['A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠'] };
+/** Zakład, z którym da się nacisnąć główny przycisk. */
+const BETS = { roulette: ['red', 'n17'], baccarat: ['player'] };
+const rest = async (stage) => { await stage.until(({ phase }) => phase === 'bet', 40); await stage.run(3); };
+
+/** Wszystkie sceny na podanych ekranach. Ekrany leżą w kilku plikach *.test.js, bo Node puszcza pliki równolegle. */
+export const buttons = (devices) => devices.forEach((device) => {
+  const [name] = device;
+  test(`przyciski: ${name}`, async () => {
+    const lang = DEVICES.indexOf(device) % 2 ? 'en' : 'pl', save = { device, lang, balance: 123450, tickets: 120, hints: true };
+    for (const game of GAMES) {
+      const note = `${name}, ${game}`, table = await sit(game, HANDS[game], save);
+      check(table, `${note}, stawka`);
+      for (const spot of BETS[game] || []) table.press(spot);
+      await table.run(1.2);
+      check(table, `${note}, zakłady`);
+      table.press('sheet');
+      await table.run(1);
+      check(table, `${note}, ściąga`);
+      table.press('sheet-close');
+      await table.run(1);
+      table.press('deal');
+      if (game === 'blackjack' || game === 'holdem') await table.until(({ phase }) => phase !== 'busy');
+      check(table, `${note}, gra`);
+      if (game === 'blackjack') {
+        await play(table, 'decline');
+        check(table, `${note}, ruch`);
+        await play(table, 'stand');
+        await play(table, 'deal', 'split');
+        check(table, `${note}, dwie ręce`);
+        await play(table, 'stand', 'stand');
+      }
+      if (game === 'holdem') table.press('call');
+      await rest(table);
+      check(table, `${note}, po rozdaniu`);
+      table.open('summary', { name: game });
+      await table.run(3.5);
+      check(table, `${note}, podsumowanie`);
+    }
+
+    const stage = await sit('blackjack', [], save);
+    stage.press('ticket');
+    await stage.run(1);
+    check(stage, `${name}, zdrapka`);
+    stage.press('auto');
+    await stage.until(({ paper }) => paper.complete);
+    check(stage, `${name}, zdrapka i zapas`);
+    for (const [scene, options] of [['gate'], ['hello'], ['hello', { back: 'folder' }], ['hall'], ['folder'], ['shop'], ['crypt'], ['lesson']]) {
+      stage.open(scene, options);
+      await stage.run(scene === 'gate' ? 3 : 1.6);
+      check(stage, `${name}, ${scene}`);
+      if (scene === 'shop') for (const slot of ['back', 'coat', 'suit', 'cloth']) { stage.press(`tab-${slot}`); await stage.run(0.3); check(stage, `${name}, sklepik, ${slot}`); }
+      if (scene === 'folder') for (let at = 0; at < stage.scene.limit; at += 90) { stage.scene.wheel(90); check(stage, `${name}, księga przewinięta o ${at + 90}`); }
+    }
+  });
+});

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const root = normalize(join(fileURLToPath(import.meta.url), '../..'));
 const args = process.argv.slice(2);
 const lan = args.includes('--lan'), live = args.includes('--live');
-const port = Number(args.find((a) => /^\d+$/.test(a))) || 8021;
+const port = Number(args.find((a) => /^\d+$/.test(a))) || 8022;
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json',

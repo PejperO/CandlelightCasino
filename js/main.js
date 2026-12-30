@@ -204,7 +204,8 @@ addEventListener('pointermove', (event) => {
   else if (event.pointerType === 'mouse') current.hover?.(...screen.point(event));
 });
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { pressed = false; current.drop?.(); });
-canvas.addEventListener('wheel', (event) => { touched = performance.now(); current.wheel?.(event.deltaY); }, { passive: true });
+// nad przyciskiem też, bo odznaki na przewijanym papierze to przyciski
+addEventListener('wheel', (event) => { touched = performance.now(); current.wheel?.(event.deltaY); }, { passive: true });
 /** Klawisze do przewijania papierów. */
 const SCROLL = { ArrowDown: 100, ArrowUp: -100, PageDown: 400, PageUp: -400, Home: -1e5, End: 1e5 };
 addEventListener('keydown', ({ key }) => { if (SCROLL[key] && !game.change) { touched = performance.now(); current.wheel?.(SCROLL[key]); } });

@@ -64,7 +64,7 @@ export class Table extends Felt {
     this.arrange(true);
     this.stackUp();
     this.jolt = 0; // stosik już leżał, nikt go teraz nie dokłada
-    if (guest.due && !this.deep) { this.visit(); return; }
+    if (guest.due && !seat.playing && !this.deep) { this.visit(); return; }
     if (seat.broke) { this.rescue(); return; }
     if (!this.hints && !first) { if (seat.playing) this.proceed(); return; }
     if (first) guest.store.set({ met: [...met, this.name] });

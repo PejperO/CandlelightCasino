@@ -28,7 +28,7 @@ export function corner(s, ui, game, [right, top], { exit = null, exitLabel = t('
   }
   if (toggle) {
     x -= 47;
-    const state = ui.button('hints', reach(x, top, 45), t(hints ? 'hints.onLabel' : 'hints.offLabel'), toggle, keys('p'));
+    const state = ui.button('hints', reach(x, top, 45), t(hints ? 'hints.onLabel' : 'hints.offLabel'), toggle, keys('w'));
     s.blit(hintSwitch(hints, state), x, top);
   }
   if (onLanguage) {

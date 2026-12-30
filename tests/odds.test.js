@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DECKS, cards, freshDeck, stackedDeck, total, worth } from '../js/game/deck.js';
-import { insuranceOdds, odds } from '../js/game/odds.js';
-import { Round } from '../js/game/round.js';
-import { EDGE } from '../js/game/session.js';
-import { BLUNDER, CLOSE, advise, chart, judge } from '../js/game/strategy.js';
+import { insuranceOdds, odds } from '../js/game/blackjack/odds.js';
+import { Round } from '../js/game/blackjack/round.js';
+import { EDGE } from '../js/game/blackjack/seat.js';
+import { BLUNDER, CLOSE, advise, chart, judge } from '../js/game/blackjack/strategy.js';
 
 const ALL = { hit: true, stand: true, double: true, split: true };
 const hand = (text) => cards(text);

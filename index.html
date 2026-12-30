@@ -2,40 +2,39 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<title>BlackJack | PejperO</title>
-<meta name="description" content="Blackjack w cosy pixel arcie: zagraj na żywioł albo daj się uczyć Bolcowi. Cosy pixel art blackjack: play it wild or let Bolec the joker teach you basic strategy.">
+<title>Casino The Game | PejperO</title>
+<meta name="description" content="Całe kasyno w cosy pixel arcie, w starym zamku: blackjack, ruletka, bakarat i casino hold'em, a po sali prowadzi Joker Bolec. A whole cosy pixel art casino in an old castle: blackjack, roulette, baccarat and casino hold'em.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e0815">
 <meta name="color-scheme" content="dark">
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="BlackJack">
+<meta name="apple-mobile-web-app-title" content="Casino">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PejperO">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="og:url" content="https://pejpero.com/BlackJack/">
-<meta property="og:title" content="BlackJack z Bolcem">
-<meta property="og:description" content="Blackjack w cosy pixel arcie. Na żywioł albo z Bolcem, który liczy procenty i trashtalkuje.">
-<meta property="og:image" content="https://pejpero.com/BlackJack/images/og.png">
+<meta property="og:url" content="https://pejpero.com/CasinoTheGame/">
+<meta property="og:title" content="Casino The Game">
+<meta property="og:description" content="Kasyno w starym zamku, cosy pixel art. Cztery stoły, a przy każdym Bolec, który liczy procenty i trashtalkuje.">
+<meta property="og:image" content="https://pejpero.com/CasinoTheGame/images/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Pikselowy stół do blackjacka przy świecach: as i król gracza, krupier z 16 i zdumiony joker Bolec">
+<meta property="og:image:alt" content="Pikselowa brama zamku nocą, dwie baszty z pochodniami i złoty napis Casino The Game">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://pejpero.com/BlackJack/">
+<link rel="canonical" href="https://pejpero.com/CasinoTheGame/">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": ["VideoGame", "WebApplication"],
-  "name": "BlackJack z Bolcem",
-  "alternateName": "BlackJack with Bolec",
-  "url": "https://pejpero.com/BlackJack/",
-  "image": "https://pejpero.com/BlackJack/images/og.png",
-  "description": "Blackjack w cosy pixel arcie: na żywioł albo z Bolcem, który uczy strategii podstawowej. Bez reklam, kont i prawdziwych pieniędzy.",
+  "name": "Casino The Game",
+  "url": "https://pejpero.com/CasinoTheGame/",
+  "image": "https://pejpero.com/CasinoTheGame/images/og.png",
+  "description": "Całe kasyno w cosy pixel arcie, w starym zamku: blackjack, ruletka, bakarat i casino hold'em, a po sali prowadzi Joker Bolec. Bez reklam, kont i prawdziwych pieniędzy.",
   "inLanguage": ["pl", "en"],
-  "genre": ["Card game", "Educational game"],
+  "genre": ["Casino game", "Card game"],
   "applicationCategory": "GameApplication",
   "operatingSystem": "Any",
   "playMode": "SinglePlayer",
@@ -58,67 +57,108 @@
 <link rel="modulepreload" href="js/core/screen.js">
 <link rel="modulepreload" href="js/core/store.js">
 <link rel="modulepreload" href="js/core/trail.js">
-<link rel="modulepreload" href="js/game/seat.js">
+<link rel="modulepreload" href="js/game/guest.js">
+<link rel="modulepreload" href="js/game/house.js">
 <link rel="modulepreload" href="js/i18n/index.js">
-<link rel="modulepreload" href="js/scenes/cellar.js">
-<link rel="modulepreload" href="js/scenes/folder.js">
-<link rel="modulepreload" href="js/scenes/hello.js">
-<link rel="modulepreload" href="js/scenes/lesson.js">
-<link rel="modulepreload" href="js/scenes/menu.js">
-<link rel="modulepreload" href="js/scenes/shop.js">
-<link rel="modulepreload" href="js/scenes/splash.js">
-<link rel="modulepreload" href="js/scenes/summary.js">
-<link rel="modulepreload" href="js/scenes/table.js">
+<link rel="modulepreload" href="js/scenes/index.js">
 <link rel="modulepreload" href="js/game/wardrobe.js">
 <link rel="modulepreload" href="js/gfx/palette.js">
 <link rel="modulepreload" href="js/gfx/surface.js">
 <link rel="modulepreload" href="js/core/music.js">
 <link rel="modulepreload" href="js/core/synth.js">
-<link rel="modulepreload" href="js/game/deck.js">
 <link rel="modulepreload" href="js/game/ledger.js">
-<link rel="modulepreload" href="js/game/odds.js">
-<link rel="modulepreload" href="js/game/round.js">
-<link rel="modulepreload" href="js/game/session.js">
-<link rel="modulepreload" href="js/game/strategy.js">
 <link rel="modulepreload" href="js/game/ticket.js">
+<link rel="modulepreload" href="js/game/baccarat/seat.js">
+<link rel="modulepreload" href="js/game/blackjack/seat.js">
+<link rel="modulepreload" href="js/game/holdem/seat.js">
+<link rel="modulepreload" href="js/game/roulette/seat.js">
 <link rel="modulepreload" href="js/i18n/en.js">
+<link rel="modulepreload" href="js/i18n/en-tables.js">
 <link rel="modulepreload" href="js/i18n/pl.js">
+<link rel="modulepreload" href="js/i18n/pl-tables.js">
+<link rel="modulepreload" href="js/scenes/crypt.js">
+<link rel="modulepreload" href="js/scenes/folder.js">
+<link rel="modulepreload" href="js/scenes/gate.js">
+<link rel="modulepreload" href="js/scenes/grim.js">
+<link rel="modulepreload" href="js/scenes/hall.js">
+<link rel="modulepreload" href="js/scenes/hello.js">
+<link rel="modulepreload" href="js/scenes/shop.js">
+<link rel="modulepreload" href="js/scenes/summary.js">
+<link rel="modulepreload" href="js/scenes/tables/baccarat.js">
+<link rel="modulepreload" href="js/scenes/tables/blackjack.js">
+<link rel="modulepreload" href="js/scenes/tables/holdem.js">
+<link rel="modulepreload" href="js/scenes/tables/lesson.js">
+<link rel="modulepreload" href="js/scenes/tables/roulette.js">
+<link rel="modulepreload" href="js/game/deck.js">
+<link rel="modulepreload" href="js/game/blackjack/strategy.js">
+<link rel="modulepreload" href="js/game/holdem/odds.js">
+<link rel="modulepreload" href="js/game/session.js">
+<link rel="modulepreload" href="js/game/seat.js">
+<link rel="modulepreload" href="js/game/baccarat/round.js">
+<link rel="modulepreload" href="js/game/blackjack/odds.js">
+<link rel="modulepreload" href="js/game/blackjack/round.js">
+<link rel="modulepreload" href="js/game/holdem/round.js">
+<link rel="modulepreload" href="js/game/roulette/wheel.js">
 <link rel="modulepreload" href="js/actors/candles.js">
 <link rel="modulepreload" href="js/actors/dealer.js">
-<link rel="modulepreload" href="js/actors/skull.js">
-<link rel="modulepreload" href="js/art/cards.js">
-<link rel="modulepreload" href="js/art/cellar.js">
-<link rel="modulepreload" href="js/art/chips.js">
+<link rel="modulepreload" href="js/art/crypt.js">
 <link rel="modulepreload" href="js/art/font.js">
-<link rel="modulepreload" href="js/game/coach.js">
-<link rel="modulepreload" href="js/game/cellar.js">
+<link rel="modulepreload" href="js/art/hall/room.js">
+<link rel="modulepreload" href="js/art/hall/tables.js">
+<link rel="modulepreload" href="js/art/purse.js">
+<link rel="modulepreload" href="js/art/ui.js">
+<link rel="modulepreload" href="js/game/talk.js">
+<link rel="modulepreload" href="js/scenes/corner.js">
 <link rel="modulepreload" href="js/art/badges.js">
 <link rel="modulepreload" href="js/art/nametag.js">
 <link rel="modulepreload" href="js/art/receipt.js">
 <link rel="modulepreload" href="js/art/sheet.js">
 <link rel="modulepreload" href="js/art/suits.js">
-<link rel="modulepreload" href="js/art/ui.js">
 <link rel="modulepreload" href="js/core/version.js">
 <link rel="modulepreload" href="js/scenes/papers.js">
-<link rel="modulepreload" href="js/actors/joker.js">
-<link rel="modulepreload" href="js/art/fx.js">
-<link rel="modulepreload" href="js/scenes/corner.js">
-<link rel="modulepreload" href="js/actors/card.js">
-<link rel="modulepreload" href="js/scenes/felt.js">
 <link rel="modulepreload" href="js/art/brand.js">
-<link rel="modulepreload" href="js/art/dealer.js">
+<link rel="modulepreload" href="js/art/castle.js">
+<link rel="modulepreload" href="js/art/hall/facade.js">
 <link rel="modulepreload" href="js/art/logo.js">
-<link rel="modulepreload" href="js/art/shelf.js">
-<link rel="modulepreload" href="js/art/props.js">
-<link rel="modulepreload" href="js/art/ticket.js">
-<link rel="modulepreload" href="js/scenes/scratch.js">
-<link rel="modulepreload" href="js/scenes/sheet.js">
-<link rel="modulepreload" href="js/scenes/visit.js">
+<link rel="modulepreload" href="js/actors/skull.js">
+<link rel="modulepreload" href="js/art/cards.js">
+<link rel="modulepreload" href="js/art/chips.js">
 <link rel="modulepreload" href="js/actors/cat.js">
-<link rel="modulepreload" href="js/art/courts.js">
+<link rel="modulepreload" href="js/actors/joker.js">
+<link rel="modulepreload" href="js/art/dealer.js">
+<link rel="modulepreload" href="js/art/fx.js">
+<link rel="modulepreload" href="js/art/hall/bar.js">
+<link rel="modulepreload" href="js/art/props.js">
 <link rel="modulepreload" href="js/art/styles.js">
-<link rel="modulepreload" href="js/art/joker.js">
+<link rel="modulepreload" href="js/art/shelf.js">
+<link rel="modulepreload" href="js/scenes/felt.js">
+<link rel="modulepreload" href="js/scenes/rows.js">
+<link rel="modulepreload" href="js/art/tables/road.js">
+<link rel="modulepreload" href="js/game/baccarat/coach.js">
 <link rel="modulepreload" href="js/scenes/layout.js">
+<link rel="modulepreload" href="js/scenes/sheets/baccarat.js">
+<link rel="modulepreload" href="js/scenes/tables/spots.js">
+<link rel="modulepreload" href="js/game/blackjack/coach.js">
+<link rel="modulepreload" href="js/scenes/sheets/blackjack.js">
+<link rel="modulepreload" href="js/scenes/tables/stake.js">
+<link rel="modulepreload" href="js/art/tables/ladder.js">
+<link rel="modulepreload" href="js/game/holdem/coach.js">
+<link rel="modulepreload" href="js/game/holdem/hands.js">
+<link rel="modulepreload" href="js/scenes/sheets/holdem.js">
+<link rel="modulepreload" href="js/actors/card.js">
+<link rel="modulepreload" href="js/art/tables/layout.js">
+<link rel="modulepreload" href="js/art/tables/wheel.js">
+<link rel="modulepreload" href="js/game/roulette/coach.js">
+<link rel="modulepreload" href="js/scenes/sheets/roulette.js">
+<link rel="modulepreload" href="js/art/ticket.js">
+<link rel="modulepreload" href="js/art/courts.js">
+<link rel="modulepreload" href="js/art/joker.js">
+<link rel="modulepreload" href="js/art/leaflet.js">
+<link rel="modulepreload" href="js/scenes/sheet.js">
+<link rel="modulepreload" href="js/art/tables/disc.js">
+<link rel="modulepreload" href="js/scenes/table.js">
+<link rel="modulepreload" href="js/scenes/scratch.js">
+<link rel="modulepreload" href="js/scenes/visit.js">
 <link rel="modulepreload" href="js/scenes/slip.js">
 </head>
 <body>
@@ -140,7 +180,7 @@ function help(event) {
 function retry() {
   var again = function () { location.reload(); }, files = [].slice.call(document.querySelectorAll('link[rel^=module], script[src]'));
   var anew = function () { return Promise.all(files.map(function (el) { return fetch(el.href || el.src, { cache: 'reload' }); })); };
-  if (window.caches) caches.delete('blackjack').then(anew).then(again, again); else again();
+  if (window.caches) caches.delete('casino').then(anew).then(again, again); else again();
 }
 addEventListener('error', help, true);
 </script>

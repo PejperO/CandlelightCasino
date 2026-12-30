@@ -28,7 +28,7 @@ test('wszystko, do czego odsyła strona, istnieje i ma ścieżkę względną', (
     const png = readFileSync(root + src);
     assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, sizes, src);
   }
-  const image = readFileSync(root + html.match(/og:image" content="https:\/\/pejpero\.com\/BlackJack\/([^"]+)"/)[1]);
+  const image = readFileSync(root + html.match(/og:image" content="https:\/\/pejpero\.com\/CasinoTheGame\/([^"]+)"/)[1]);
   assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [1200, 630]);
   const about = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(about.url, html.match(/rel="canonical" href="([^"]+)"/)[1], 'opis dla wyszukiwarek');
@@ -50,7 +50,7 @@ test('gra nie sięga do obcych serwerów i nie wpisuje kolorów z ręki', () => 
 
 /** Udaje przeglądarkę wokół sw.js: pamięć, sieć i zdarzenia. */
 function worker(files) {
-  const saved = new Map(), on = {}, wait = [], told = [], scope = 'https://pejpero.com/BlackJack/', href = (key) => new URL(key.url || key, scope).href.split('?')[0];
+  const saved = new Map(), on = {}, wait = [], told = [], scope = 'https://pejpero.com/CasinoTheGame/', href = (key) => new URL(key.url || key, scope).href.split('?')[0];
   const cache = {
     put: async (key, value) => { saved.set(href(key), await value.text()); }, match: async (key) => (saved.has(href(key)) ? new Response(saved.get(href(key))) : undefined),
     keys: async () => [...saved.keys()].map((url) => ({ url })), delete: async (key) => saved.delete(href(key)),
@@ -63,7 +63,7 @@ function worker(files) {
     if (!net.up) throw new Error('brak sieci');
     return new Response(files[path] ?? '', { status: path in files ? 200 : 404 });
   };
-  new Function('self', 'caches', 'fetch', 'setTimeout', read('sw.js'))(self, { open: async (name) => { assert.equal(name, 'blackjack'); return cache; } }, fetch, (done) => done());
+  new Function('self', 'caches', 'fetch', 'setTimeout', read('sw.js'))(self, { open: async (name) => { assert.equal(name, 'casino'); return cache; } }, fetch, (done) => done());
   const event = (more = {}) => ({ ...more, waitUntil: (promise) => wait.push(promise), respondWith(answer) { this.answer = answer; } });
   return {
     saved, asked, net, told,
@@ -92,17 +92,17 @@ test('praca bez internetu: komplet plików, nowa wersja przy następnym otwarciu
 
   game.net.up = false;
   assert.equal(await game.open(''), page, 'strona bez sieci');
-  assert.equal(await game.open('index.html?go=menu'), page);
+  assert.equal(await game.open('index.html?go=hall'), page);
   assert.equal(await game.open('js/main.js'), 'js/main.js v1', 'nieudane sprawdzanie niczego nie psuje');
 
   game.net.up = true;
   files['js/main.js'] = 'js/main.js v2';
-  files[''] = html.replace('<link rel="modulepreload" href="js/scenes/menu.js">\n', '');
+  files[''] = html.replace('<link rel="modulepreload" href="js/scenes/shop.js">\n', '');
   assert.equal(await game.open(''), page, 'najpierw wersja z pamięci');
   assert.equal(await game.open('js/main.js'), 'js/main.js v2', 'a po chwili nowa');
-  assert.notEqual(mark(await game.open(''), modules().filter((path) => path !== 'js/scenes/menu.js')), first, 'nowe wydanie, nowe adresy');
-  assert.ok(![...game.saved.keys()].some((url) => url.endsWith('menu.js')), 'niepotrzebny plik zniknął');
-  assert.deepEqual(game.told.splice(0), ['https://pejpero.com/BlackJack/ fresh'], 'strona gry wie o nowej wersji, a inne strony z domeny nie');
+  assert.notEqual(mark(await game.open(''), modules().filter((path) => path !== 'js/scenes/shop.js')), first, 'nowe wydanie, nowe adresy');
+  assert.ok(![...game.saved.keys()].some((url) => url.endsWith('shop.js')), 'niepotrzebny plik zniknął');
+  assert.deepEqual(game.told.splice(0), ['https://pejpero.com/CasinoTheGame/ fresh'], 'strona gry wie o nowej wersji, a inne strony z domeny nie');
 
   delete files['style.css'];
   files['js/main.js'] = 'js/main.js v3';

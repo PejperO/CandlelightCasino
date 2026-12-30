@@ -1,0 +1,81 @@
+/* Miejsce, o którym w sali się nie mówi. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { today } from '../js/game/ledger.js';
+import { FEE } from '../js/game/seat.js';
+import { DEVICES } from './devices.js';
+import { Stage, calm } from './stage.js';
+
+async function arrive(save = {}) {
+  const stage = new Stage(DEVICES[0], { balance: 5000, ledger: { visit: today() }, ...save });
+  stage.start('hall');
+  await stage.run(2);
+  return stage;
+}
+
+/** Gasi wszystkie światła, tak jak gracz: kliknięciem. */
+function darken({ scene, ...stage }) {
+  const { at } = scene;
+  for (const [x, y] of at.torches) scene.tap(x + 5, y);
+  scene.tap(at.ring[0] + 37, at.ring[1] + 16);
+  scene.stoke();
+  return stage;
+}
+
+test('wpuszcza tylko tego, kogo stać', async () => {
+  for (const [balance, name] of [[FEE - 1, 'hall'], [FEE, 'crypt']]) {
+    const stage = await arrive({ balance });
+    darken(stage);
+    assert.ok(stage.scene.dark);
+    await stage.run(4, { draw: 12 });
+    stage.press('fire');
+    await stage.run(5, { draw: 12 });
+    assert.equal(stage.name, name, `${balance}`);
+  }
+});
+
+test('każdy stół gra, wygrana i przegrana idą do tego samego portfela, a wyjście prowadzi z powrotem', async () => {
+  const stage = await arrive({ balance: 50000 }), { guest } = stage.game;
+  stage.game.go('crypt');
+  await stage.run(3, { draw: 12 });
+  for (const [game, deck, spot, move] of [['blackjack', '10♠ 9♥ 10♦ 8♦', null, 'stand'], ['roulette', 2, 'red'], ['baccarat', '9♠ 7♥ K♦ K♣', 'player'], ['holdem', 'A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠', null, 'call']]) {
+    stage.press(`deep-${game}`);
+    await stage.run(2.5, { draw: 12 });
+    assert.ok(!stage.can('hints'), 'tu nikt nie podpowiada');
+    const before = guest.balance;
+    stage.decks.push(deck);
+    if (spot) stage.press(spot);
+    await stage.run(0.6);
+    stage.press('deal');
+    await stage.until(({ phase }) => phase !== 'busy', 40);
+    if (move) stage.press(move);
+    await stage.until(({ phase }) => phase === 'bet', 40);
+    await stage.until(calm);
+    assert.notEqual(guest.balance, before, game);
+    assert.equal(stage.scene.shown, guest.balance, game);
+    stage.press('exit');
+    assert.equal(stage.name, 'crypt');
+    await stage.run(3, { draw: 12 });
+  }
+  stage.press('exit');
+  assert.equal(stage.name, 'hall');
+  assert.equal(guest.played, 0, 'nic z tego nie liczy się do zdrapek');
+});
+
+test('kto przegra za dużo, wylatuje, a przerwane rozdanie czeka mimo pustego portfela', async () => {
+  const stage = await arrive({ balance: FEE });
+  stage.game.go('deep-blackjack');
+  await stage.run(3);
+  stage.decks.push('10♠ 9♥ 6♦ 10♦ K♣');
+  stage.press('deal');
+  await stage.until(({ phase }) => phase === 'play');
+  stage.reload('crypt');
+  stage.whole = true;
+  await stage.run(3);
+  assert.equal(stage.name, 'crypt', 'ma tu jeszcze coś do dokończenia');
+  stage.press('deep-blackjack');
+  await stage.until(({ phase }) => phase === 'play');
+  stage.press('hit');
+  await stage.until(() => stage.name === 'hall', 30);
+  assert.equal(stage.game.guest.balance, 0);
+});

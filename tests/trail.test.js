@@ -49,7 +49,7 @@ class Browser {
 /** To samo, co pętla w main.js, tylko bez rysowania. */
 class Game {
   constructor(name) {
-    Object.assign(this, { browser: new Browser(name), scene: 'menu', sheet: false, hands: 0, pressed: false });
+    Object.assign(this, { browser: new Browser(name), scene: 'hall', sheet: false, hands: 0, pressed: false });
     this.trail = new Trail(this.browser);
     this.browser.onpopstate = () => { if (this.trail.moved()) this.pressed = true; };
   }
@@ -62,7 +62,7 @@ class Game {
     for (let i = 0; i < 4; i++) { this.browser.wait(ms / 4); this.trail.keep((STEPS[this.scene] || 0) + (this.sheet ? 1 : 0), this.browser.now); }
   }
 
-  exit() { this.scene = this.scene === 'table' && this.hands ? 'summary' : 'menu'; }
+  exit() { this.scene = this.scene === 'lesson' ? 'roulette' : this.scene === 'roulette' && this.hands ? 'summary' : 'hall'; }
 
   tap(change) { this.browser.tap(); this.trail.touch(this.browser.now); change(); this.settle(); }
 
@@ -73,24 +73,24 @@ class Game {
 }
 
 for (const name of ['safari', 'chrome']) {
-  test(`${name}: samo Wstecz po długiej przerwie idzie krok po kroku do menu`, () => {
+  test(`${name}: samo Wstecz po długiej przerwie idzie krok po kroku do sali`, () => {
     const game = new Game(name), seen = [];
-    game.tap(() => { game.scene = 'table'; });
+    game.tap(() => { game.scene = 'roulette'; });
     game.tap(() => { game.hands = 1; });
     game.tap(() => { game.sheet = true; });
     while (!game.out) { seen.push(game.sheet ? 'ściąga' : game.scene); game.browser.wait(60000); game.back(); }
-    assert.deepEqual(seen, ['ściąga', 'table', 'summary', 'menu']);
+    assert.deepEqual(seen, ['ściąga', 'roulette', 'summary', 'hall']);
   });
 
-  test(`${name}: przy dowolnym klikaniu Wstecz zamyka grę tylko z menu`, () => {
+  test(`${name}: przy dowolnym klikaniu Wstecz zamyka grę tylko z sali`, () => {
     const seed = Number(process.env.SEED) || Math.ceil(Math.random() * 1e9), chance = random(seed), pick = (list) => list[Math.floor(chance() * list.length)];
     for (let round = 0; round < 60; round++) {
       const game = new Game(name), road = [];
       const moves = {
-        menu: [() => { game.scene = 'table'; game.hands = 0; }, () => { game.scene = 'lesson'; }],
-        lesson: [() => { game.scene = 'table'; game.hands = 0; }, () => game.exit(), () => {}],
-        table: [() => { game.hands++; }, () => { game.hands++; }, () => { game.sheet = true; }, () => { game.sheet = true; }, () => game.exit()],
-        summary: [() => { game.scene = 'table'; }, () => game.exit(), () => {}],
+        hall: [() => { game.scene = 'roulette'; game.hands = 0; }, () => { game.scene = 'roulette'; game.hands = 0; }],
+        lesson: [() => { game.scene = 'roulette'; game.hands = 0; }, () => game.exit(), () => {}],
+        roulette: [() => { game.hands++; }, () => { game.hands++; }, () => { game.scene = 'lesson'; }, () => { game.sheet = true; }, () => { game.sheet = true; }, () => game.exit()],
+        summary: [() => { game.scene = 'roulette'; }, () => game.exit(), () => {}],
       };
       for (let step = 0; step < 60; step++) {
         const { scene, sheet, hands } = game, before = `SEED ${seed}: ${road.slice(-8).join(' > ')}`;
@@ -98,16 +98,16 @@ for (const name of ['safari', 'chrome']) {
         if (chance() < 0.55) { game.tap(sheet ? () => { game.sheet = false; } : pick(moves[scene])); road.push(`${game.scene}${game.sheet ? '+ściąga' : ''}`); continue; }
         if (chance() < 0.5) game.back(); else game.swipe();
         road.push('WSTECZ');
-        if (scene === 'menu') { assert.ok(game.out, `${before}: z menu wychodzi się z gry`); break; }
+        if (scene === 'hall') { assert.ok(game.out, `${before}: z sali wychodzi się z gry`); break; }
         assert.ok(!game.out, `${before}: ${scene}${sheet ? ' ze ściągą' : ''}, a Wstecz zamknęło grę`);
         assert.equal(game.sheet, false, before);
-        assert.equal(game.scene, sheet ? 'table' : scene === 'table' && hands ? 'summary' : 'menu', before);
+        assert.equal(game.scene, sheet || scene === 'lesson' ? 'roulette' : scene === 'roulette' && hands ? 'summary' : 'hall', before);
       }
     }
   });
 }
 
-test('po przeładowaniu w środku gry zbędne wpisy znikają, a menu dalej ma z czego wyjść', () => {
+test('po przeładowaniu w środku gry zbędne wpisy znikają, a sala dalej ma z czego wyjść', () => {
   const browser = new Browser('safari');
   for (const depth of [1, 2]) browser.pushState({ depth });
   const trail = new Trail(browser);

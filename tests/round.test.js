@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DECKS, stackedDeck, total } from '../js/game/deck.js';
-import { RULES, Round } from '../js/game/round.js';
+import { RULES, Round } from '../js/game/blackjack/round.js';
 
 /** Kolejność kart: gracz, krupier, gracz, krupier (zakryta), potem dobierane. */
 const start = (text, bet = 100) => { const round = new Round({ bet, deck: stackedDeck(text) }); round.events = round.start(); return round; };
