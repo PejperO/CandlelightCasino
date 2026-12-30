@@ -22,9 +22,11 @@ export class HoldemSeat extends BetSeat {
 
   get playing() { return Boolean(this.round) && this.round.phase !== 'done'; }
 
-  deal(cards = deck()) {
+  deal(cards) {
     if (this.playing || this.broke) throw new Error('Nie można teraz rozdać');
     this.fit();
+    this.pour();
+    cards ??= this.fate(() => deck(), (it) => { const round = new Round({ ante: 1, deck: [...it] }); round.start(); round.go(); return round.net; });
     this.balance -= this.bet;
     this.round = new Round({ ante: this.bet, deck: cards });
     this.notes = [];

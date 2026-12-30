@@ -47,7 +47,7 @@ stronę Bolcowi i tablicy (`wideLayout`).
 - **Krupierzy**: cienie, widać tylko oczy, a poznaje się ich po nakryciu głowy: cylinder przy blackjacku, hełm z pióropuszem przy
   ruletce, granatowy kaptur przy bakaracie, kapelusz z piórem przy hold'emie, stożkowy czepiec
   Fortuny przy kole. Nigdy nie mówią, czasem mrugają.
-- **Barman**: kaptur, wąsy i kufel, który wyciera od lat. Bar jest nieczynny i mówi o tym tabliczka.
+- **Barman**: kaptur, wąsy i kufel, który wyciera od lat. W barze stoi na tle lustra, bo inaczej jego ciemny kontur ginie między butelkami.
 - **Talia**: kotka, z natury ruda. W sali śpi przed kominkiem, przy stole na szuflerze. Tasuje, mruczy po dotknięciu.
 
 ## Bandyta i koło

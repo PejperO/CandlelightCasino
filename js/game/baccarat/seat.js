@@ -25,17 +25,15 @@ export class BaccaratSeat extends SpotSeat {
 
   /** Koniec obstawiania. cards: ułożona talia do testów. */
   play(cards) {
-    const total = this.total, bets = this.stake(), round = play(cards), { winner } = round;
-    let pay = 0, fee = 0;
-    if (winner === 'tie') pay = (bets.tie || 0) * (SPOTS.tie.pays + 1) + (bets.player || 0) + (bets.banker || 0);
-    else if (bets[winner]) {
-      pay = bets[winner] * 2;
-      if (winner === 'banker') {
-        const all = bets.banker / 20 + this.owed; // pięć procent, a stawki są co dziesięć, więc wychodzi co do pół monety
-        fee = Math.floor(all);
-        this.owed = all - fee;
-        pay -= fee;
-      }
+    const total = this.total, bets = this.stake(), full = (winner) => (winner === 'tie' ? (bets.tie || 0) * (SPOTS.tie.pays + 1) + (bets.player || 0) + (bets.banker || 0) : (bets[winner] || 0) * 2);
+    this.pour();
+    const round = cards ? play(cards) : this.fate(() => play(), ({ winner }) => full(winner)), { winner } = round;
+    let pay = full(winner), fee = 0;
+    if (winner === 'banker' && pay) {
+      const all = bets.banker / 20 + this.owed; // pięć procent, a stawki są co dziesięć, więc wychodzi co do pół monety
+      fee = Math.floor(all);
+      this.owed = all - fee;
+      pay -= fee;
     }
     const net = pay - total, due = -Object.entries(bets).reduce((sum, [spot, bet]) => sum + bet * SPOTS[spot].edge, 0);
     this.last = { ...round, bets, total, pay, net, fee };

@@ -97,13 +97,16 @@ test('pierwszy wieczór: wrota, imię, sala, wszystkie gry, podsumowania i powr�
   assert.ok(guest.ledger.badges.tour && guest.ledger.hands === GAMES.length);
 });
 
-test('sala: bar jest zamknięty, ale barman odpowiada, a kot i światła działają', async () => {
-  const stage = new Stage(HD, { ledger: { visit: gameDay() } }), { ledger } = stage.game.guest;
+test('sala: bar jest otwarty, a kot i światła działają', async () => {
+  const stage = new Stage(HD, { bar: {}, ledger: { visit: gameDay() } }), { ledger } = stage.game.guest;
   stage.start('hall');
   await stage.run(2, { draw: 6 });
   stage.press('bar');
-  assert.ok(stage.says('bar.closed'));
-  assert.equal(stage.name, 'hall');
+  assert.equal(stage.name, 'bar');
+  await stage.run(2, { draw: 6 });
+  assert.ok(stage.says('bar.first') && ledger.knocks === 1);
+  stage.press('exit');
+  await stage.run(1, { draw: 6 });
   const { at } = stage.scene, dim = () => { const { px } = stage.draw(); return px.slice(); }, bright = dim();
   stage.scene.tap(at.torches[0][0] + 5, at.torches[0][1]);
   assert.notDeepEqual(dim(), bright, 'pochodnia zgasła');

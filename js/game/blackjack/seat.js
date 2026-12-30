@@ -1,12 +1,27 @@
 /* Miejsce przy stole do blackjacka: rozdanie, rady, ocena ruchów. Przerwana ręka czeka w zapisie dokładnie taka, jaka była. */
-import { freshDeck, spell } from '../deck.js';
+import { freshDeck, secure, spell } from '../deck.js';
 import { BetSeat } from '../seat.js';
 import { insuranceOdds } from './odds.js';
 import { RULES, Round } from './round.js';
-import { BLUNDER, CLOSE, advise, judge, locate } from './strategy.js';
+import { BLUNDER, CLOSE, advise, chart, judge, locate } from './strategy.js';
 
 /** Średni wynik bezbłędnej gry według naszych zasad, w stawkach na rozdanie. Na minusie, bo przewagę ma stół. */
 export const EDGE = -0.004;
+
+/** Jak skończy się rozdanie z tą talią, gdy gra się prosto z tabeli. */
+function rehearse(deck) {
+  const round = new Round({ bet: 2, deck: [...deck] });
+  round.start();
+  if (round.phase === 'insurance') round.insure(false);
+  while (round.phase === 'play') round.act(chart(round.hand.cards, round.up, round.options(Infinity)));
+  return round.net;
+}
+
+/** Pierwsza karta gracza to figura, wzięta z tej samej talii. */
+function crown(deck) {
+  const faces = deck.flatMap(({ rank }, i) => ('JQK'.includes(rank) ? [i] : [])), at = faces[secure(faces.length)], top = deck.length - 1;
+  [deck[at], deck[top]] = [deck[top], deck[at]];
+}
 
 export class BlackjackSeat extends BetSeat {
   get game() { return 'blackjack'; }
@@ -24,9 +39,12 @@ export class BlackjackSeat extends BetSeat {
 
   get playing() { return Boolean(this.round) && this.round.phase !== 'done'; }
 
-  deal(deck = freshDeck()) {
+  deal(deck) {
     if (this.playing || this.broke) throw new Error('Nie można teraz rozdać');
     this.fit();
+    this.pour();
+    deck ??= this.fate(() => freshDeck(), rehearse);
+    if (this.brew === 'royal') crown(deck);
     this.balance -= this.bet;
     this.round = new Round({ bet: this.bet, deck });
     this.notes = [];

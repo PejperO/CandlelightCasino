@@ -2,6 +2,7 @@
  * Miejsce przy stole: stawki, trwające rozdanie, przełącznik podpowiedzi i historia posiedzenia. Portfel należy do gościa (game/guest.js),
  * więc wszystkie stoły wydają te same monety. Każda gra dziedziczy po Seat i dokłada swoje zasady.
  */
+import { MAGIC } from './bar/drinks.js';
 import { GOALS } from './ledger.js';
 import { Session } from './session.js';
 
@@ -39,6 +40,8 @@ export class Seat {
   load(now = Date.now()) {
     const { saved, deep } = this;
     this.restore(saved);
+    // brew: napój z baru, który działa w tym rozdaniu, extra: co po nim zostało: { id, sum }
+    Object.assign(this, { brew: this.playing && MAGIC.includes(saved.brew) ? saved.brew : null, extra: null });
     const old = !this.playing && now - (Number.isFinite(saved.last) ? saved.last : now) > BREAK;
     this.session = new Session(deep || old ? null : saved.session, (record) => this.fits(record));
     this.hints = saved.hints !== false;
@@ -48,7 +51,7 @@ export class Seat {
   save() {
     const { session, hints, deep, store, key } = this;
     this.guest.save();
-    store.set({ tables: { ...store.get('tables'), [key]: { ...this.state, hints, session: deep ? null : session, last: Date.now() } } });
+    store.set({ tables: { ...store.get('tables'), [key]: { ...this.state, brew: this.playing ? this.brew : null, hints, session: deep ? null : session, last: Date.now() } } });
   }
 
   /** Podpowiedzi przy tym stole: Bolec siedzi obok i liczy procenty. */
@@ -76,13 +79,32 @@ export class Seat {
   /** Czy zapisane rozdanie ma wszystko, czego potrzebuje podsumowanie. */
   fits() { return true; }
 
+  /* ---------- napoje z baru ---------- */
+
+  /** Rozdanie rusza z tym, co gracz akurat wypił. Kto zamówi coś w jego trakcie, poczeka do następnego. */
+  pour() { this.brew = this.deep ? null : this.guest.bar.pour(this.game); this.extra = null; }
+
+  /** Losuje. Po eliksirze z koniczyny los próbuje dwa razy i zostaje to, co lepsze dla gracza. */
+  fate(draw, worth) {
+    if (this.brew !== 'clover') return draw();
+    const [one, two] = [draw(), draw()];
+    return worth(two) > worth(one) ? two : one;
+  }
+
   /* ---------- koniec rozdania ---------- */
 
   /** Wypłata i wpis do historii. record: wspólne pola opisuje Session.add. */
   finish(pay, record) {
-    const { guest, session, ledger, watched } = this;
+    const { guest, session, ledger, watched, brew } = this;
     guest.balance = Math.min(guest.balance + pay, Number.MAX_SAFE_INTEGER);
-    if (!this.deep) guest.tick();
+    if (brew) {
+      const sum = guest.bar.taste(brew, record.net, guest.balance);
+      this.extra = sum ? { id: brew, sum } : null;
+      guest.balance += sum;
+      Object.assign(record, { brew, net: record.net + sum });
+      this.brew = null;
+    }
+    if (!this.deep) { guest.tick(); guest.bar.note(this.game, record); }
     session.add(record);
     ledger.add(this.game, record, { wealth: guest.balance, watched });
     if (watched && session.count >= GOALS.top && session.grade === 'S') ledger.earn('top');

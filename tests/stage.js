@@ -40,7 +40,8 @@ export class Stage {
     setLanguage(lang);
     this.date = date;
     this.store = new Store(memory());
-    this.store.set({ balance: 1000, met: [...GAMES], ...save });
+    // zlecenia zależą od daty, więc w testach są już zapłacone i nie wtrącają się do gry
+    this.store.set({ bar: { day: gameDay(), quests: [['rounds', 20], ['trial', 1], ['lines', 1]].map(([id, have]) => ({ id, have, paid: true })) }, balance: 1000, met: [...GAMES], ...save });
     this.decks = [];
     this.visited = [];
     this.spots = new Map();

@@ -17,10 +17,9 @@ export const plTables = {
     title: 'SALA',
     /** [nazwa, dopisek]. {min} i {max} to stawki przy stole. */
     blackjack: ['BLACKJACK', 'stawki {min}-{max}'], roulette: ['RULETKA', 'europejska, jedno zero'], baccarat: ['BAKARAT', 'gracz, bank albo remis'], holdem: ['CASINO HOLD\'EM', 'ante od {min}'],
-    bar: ['BAR', 'jeszcze nieczynny'], shop: ['SKLEPIK BOLCA', 'ozdoby za monety'], folder: ['KSIĘGA GOŚCI', 'twoje odznaki i liczby'], fire: ['KOMINEK', 'dorzuć albo zgaś'],
+    shop: ['SKLEPIK BOLCA', 'ozdoby za monety'], folder: ['KSIĘGA GOŚCI', 'twoje odznaki i liczby'], fire: ['KOMINEK', 'dorzuć albo zgaś'],
     held: 'rozdanie czeka', news: 'coś nowego!',
-    enterLabel: 'Usiądź do gry: {game}', barLabel: 'Bar. Jeszcze nieczynny', fireLabel: 'Kominek',
-    closed: 'NIECZYNNE',
+    enterLabel: 'Usiądź do gry: {game}', fireLabel: 'Kominek',
   },
   banner: {
     zero: ['ZERO!'], straight: ['NUMER', 'TRAFIONY!'], player: ['GRACZ!'], banker: ['BANK!'], tie: ['REMIS!'], nothing: ['PUDŁO'],
@@ -102,7 +101,6 @@ export const plTables = {
   },
   /** [nazwa, za co] */
   badges: {
-    bar: ['NA SUCHO', 'Barman zagadany {n} razy. Dalej nieczynne.'],
     number: ['W PUNKT', 'Trafiony pojedynczy numer. Płaci 35 do 1.'],
     zero: ['ZIELONO MI', 'Żeton na zerze i kulka też na zerze.'],
     color: ['MALARZ', 'Trafiony kolor {n} razy z rzędu.'],
@@ -128,7 +126,7 @@ export const plTables = {
         'Scrollowanie poczeka. *Siadaj.*', 'Pięć minut? *Jasne. Wszyscy tak mówią.*', 'Kominek grzeje, żetony brzęczą. *Gramy?*', 'Zamek ma sto komnat. *Karty są w tej.*',
         'Wybierz stół. *Ja wybiorę minę.*', 'Internet poczeka. *As nie będzie.*', 'Jedno rozdanie? *Nikt nigdy nie zagrał jednego.*', 'Czuję dziś *dobre karty*. Wczoraj też czułem.',
         'Tu nie ma reklam. *Są tylko moje żarty.*', 'Wstęp wolny. *Z wyjściem trudniej.*', 'Fosa jest pusta. *Rekin poszedł na urlop.*', 'Sześć gier, *zero wymówek*.',
-        'Ruletka, karty, bar. *Bar kłamie, że zaraz otworzy.*', 'Duchów tu nie ma. *Pytałem jednego.*',
+        'Ruletka, karty, bar. *Bar ma też plotki.*', 'Duchów tu nie ma. *Pytałem jednego.*',
         'Siema, {name}! *Co dziś gramy?*', 'O, {name}! *Krupierzy się wyprostowali.*', '{name}, stoły *pytały o ciebie*.', 'Krzesło wolne, {name}. *Twoje.*', '{name}! *Kotka podniosła ucho.*',
       ],
       badge: [
@@ -146,13 +144,6 @@ export const plTables = {
         'Nie śpisz? *My też nie.*', 'O tej porze zamek *skrzypi*. To normalne.', 'Po północy sala jest *najcichsza*.', 'Cały dom śpi, *a stoły nie*.', 'Nocna zmiana *melduje gotowość*.', 'Ciemno? *My mamy pochodnie.*',
         'Wyspać się można *jutro*.', '{name}, *poduszka poczeka*.', 'Noc, ogień i {name}. *Klimat jest.*',
       ],
-    },
-    bar: {
-      closed: [
-        'Bar? *Jeszcze nieczynny.* Barman ćwiczy polerowanie.', 'Kufel czysty, *beczka pusta*. Wróć później.', 'Barman mówi: *niedługo*. Mówi tak od wieków.', 'Tu będzie bar. *Na razie jest klimat.*',
-        'Poleruje ten sam kufel *od otwarcia zamku*.', 'Czekamy na dostawę. *Smok stoi w korku.*', '{name}, *bar śpi*. Stoły nie.', 'Kiwnął głową. *To już prawie rozmowa.*',
-      ],
-      again: ['Barman zna cię już *po kroku*. Dalej nieczynne.', 'Od pytania *szybciej nie otworzy*.', 'Barman westchnął. *To postęp.*', '{name}, on *naprawdę* nie ma kluczy.'],
     },
     fire: ['Cieplej. *Smok byłby dumny.*', 'Kto zgasił kominek, *ten marznie*.', 'Ogień to *najtańszy krupier*.', '{name}, *nie grzeb w ogniu*.'],
     blackjack: { first: ['Blackjack: bliżej *21* niż on. Klikaj *ROZDAJ*, podpowiem.', '{name}, tu liczy się *21*. Klikaj *ROZDAJ*, podpowiem.'] },

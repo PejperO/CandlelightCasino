@@ -1,4 +1,5 @@
 /* Wszystkie sceny gry po nazwie. Do każdej wchodzi się przez game.go(nazwa). */
+import { Bar } from './bar.js';
 import { Crypt } from './crypt.js';
 import { Folder } from './folder.js';
 import { Gate } from './gate.js';
@@ -34,4 +35,5 @@ export const SCENES = {
   summary: (game) => new Summary(game),
   folder: (game) => new Folder(game),
   shop: (game) => new Shop(game),
+  bar: (game) => new Bar(game),
 };

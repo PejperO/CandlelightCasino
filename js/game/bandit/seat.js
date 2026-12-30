@@ -21,7 +21,9 @@ export class BanditSeat extends BetSeat {
   get back() { return odds().rtp + this.pool.bonus; }
 
   /** Pociągnięcie za ramię. stops: ustawiony wynik do testów, a z jackpot: true pada też cała pula. Wspólna pula losuje się osobno. */
-  play(stops = pull()) {
+  play(stops) {
+    this.pour();
+    stops ??= this.fate(() => pull(), (it) => settle(it).times);
     const { bet, guest } = this, { wins, times } = settle(stops), pay = bet * times, tease = teased(stops), near = Boolean(tease) && !wins.some(({ line, symbol, count }) => count === 3 && line >= 0 && symbol !== 'shoe');
     const { pool } = this, due = bet * (this.back - 1), jackpot = stops.jackpot ?? pool.draws(bet);
     guest.balance -= bet;

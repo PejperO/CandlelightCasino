@@ -1,15 +1,17 @@
 /* Teksty po polsku i angielsku. Klucze to ścieżki, np. t('ui.deal'), a {nazwa} zamienia się na podaną wartość. */
 import { store } from '../core/store.js';
 import { en } from './en.js';
+import { enBar } from './en-bar.js';
 import { enLuck } from './en-luck.js';
 import { enTables } from './en-tables.js';
 import { pl } from './pl.js';
+import { plBar } from './pl-bar.js';
 import { plLuck } from './pl-luck.js';
 import { plTables } from './pl-tables.js';
 
 /** Składa książki w jedną. Lista kwestii z późniejszej zastępuje całą listę z wcześniejszej. */
 const merge = (base, more) => ({ ...base, ...Object.fromEntries(Object.entries(more).map(([key, value]) => [key, value && typeof value === 'object' && !Array.isArray(value) ? merge(base[key] || {}, value) : value])) });
-export const BOOKS = { pl: [plTables, plLuck].reduce(merge, pl), en: [enTables, enLuck].reduce(merge, en) };
+export const BOOKS = { pl: [plTables, plLuck, plBar].reduce(merge, pl), en: [enTables, enLuck, enBar].reduce(merge, en) };
 let lang = null;
 
 /** Wybrany język, a za pierwszym razem język przeglądarki. */

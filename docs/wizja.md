@@ -19,7 +19,8 @@ Bolec, blackjack działający tak samo, a do tego nowe gry w jednej sali.
 - **Podpowiedzi włącza się przy samym stole.** Włączone działają jak Szkółka w BlackJacku: Bolec siedzi obok, pokazuje procenty
   i doradza. Wyłączone jak „na żywioł": Bolec wpada tylko w rzadkich chwilach.
 - **Ściąga jest dostępna zawsze**, przy każdym stole i w obu trybach.
-- **Bar z barmanem** podświetla się tak samo, ale jest jeszcze nieczynny. To furtka na nowe rzeczy.
+- **Bar z barmanem**: codzienne zlecenia, plotki i napoje, które na chwilę zmieniają zasady przy stole. Napoje to pomysł autora, który
+  sam pytał, czy nie są za mocne. Granice, dzięki którym nie są, opisuje `decyzje.md`.
 - **Monety, zdrapki, karta gościa, odznaki, sklepik, teczka i podsumowanie** przychodzą z BlackJacka. Co by tu pasowało słabo, robimy
   od nowa, ale tak, żeby pasowało do reszty.
 - **Sekret.** Jest i tutaj. Tyle wolno o nim napisać.

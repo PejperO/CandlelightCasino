@@ -53,6 +53,12 @@ export class Wardrobe {
   /** Gracz zajrzał do sklepiku. */
   see() { if (!this.seen) { this.seen = true; this.save(); } }
 
+  /** Czy zwykła półka jest już cała wykupiona. */
+  get basics() { return !this.wanted.some((price) => price < FINE); }
+
+  /** Czy jest już coś z górnej półki. */
+  get fancy() { return [...this.owned].some((name) => this.price(...name.split('.')) >= FINE); }
+
   /** Ceny wszystkiego, czego jeszcze nie ma. */
   get wanted() { return Object.entries(SHELVES).flatMap(([slot, shelf]) => Object.keys(shelf).filter((id) => !this.has(slot, id)).map((id) => shelf[id])); }
 }

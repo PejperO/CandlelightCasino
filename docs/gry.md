@@ -86,3 +86,20 @@ więc tyle samo szans, a do zwrotu dochodzi pula podzielona przez 60 000: przy �
 - **Skarbiec.** Jedna z pięciu skrzyń, a potem otwierają się wszystkie, żeby było widać, co w nich leżało.
 - **Smok.** W worku jest 16. Można uciec albo sięgnąć: 25, 40, 65, 120, 250. Gdy smok się zbudzi, zostaje 5. Szansa na każdym schodku
   jest dobrana tak, że sięgnięcie i ucieczka są średnio warte tyle samo, więc to pytanie o nerwy, a nie o matematykę.
+
+## Napoje z baru
+
+Każdy raz dziennie i jeden naraz. Działają przy wszystkich stołach w sali, chyba że niżej stoi inaczej. „Warte" to średni zysk przy
+stawce 100, policzony z symulacji po kilka tysięcy rund.
+
+| Napój | Cena | Co robi | Warte |
+| --- | --- | --- | --- |
+| królewski grzaniec | 100 | w trzech rozdaniach blackjacka pierwsza karta to figura | około 13 na rozdanie |
+| kufel rycerza | 150 | najbliższa przegrana wraca, najwyżej 300 monet | tyle, ile przegrana |
+| smocza krew | 50 | przez pięć rund wygrana i przegrana są o połowę większe | nic, tylko większe wahania |
+| eliksir z koniczyny | 400 | jedna runda losowana dwa razy, zostaje lepszy wynik | od 46 (ruletka) do 146 (hold'em) |
+| woda ze studni | 0 | zmywa działanie innego napoju | nic |
+| kolejka dla sali | 5000 | sala świętuje, szanse bez zmian | nic, i o to chodzi |
+
+Przy najwyższych stawkach da się z nich wyjąć kilkaset monet dziennie, mniej więcej tyle co z pieczątki na karcie gościa. Przy małych
+kosztują więcej, niż dają.

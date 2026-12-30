@@ -41,14 +41,15 @@ It is play money only: coins cannot be bought and win nothing.
 - **One wallet for the whole castle.** What you win at one table you can lose at the next.
 - **Scratch cards** come every 21 rounds, wherever you play them. On average they give back more than the tables take from a
   sensible player, so the wallet grows while the odds stay honest.
-- **42 badges**, from the first blackjack to a number that hits twice in a row. Each one pays 500 coins and makes the scratch
+- **48 badges**, from the first blackjack to a number that hits twice in a row. Each one pays 500 coins and makes the scratch
   cards a little bigger.
 - **The guest card** gets a stamp and some coins when you first sit down each day. A break costs nothing.
 - **A receipt** after every sitting: how it went, how much of it was luck, and a grade where there was anything to decide.
-- **Bolec's shop** sells table cloths, card backs, cat coats and new outfits. They change the look and never the odds.
+- **Bolec's shop** sells table cloths, card backs, cat coats and new outfits, and keeps a very expensive shelf behind a curtain. They change the look and never the odds.
 - **Bolec** has over a thousand lines in each language and remembers which ones you have heard.
 - **Seasons and holidays** come to the castle: snow, rain, pumpkins, a tree by the fireplace.
-- **The bar** is closed for now. The barman is there, though.
+- **The bar** has three errands a day, a barman who knows every rumour in the castle, and drinks that bend luck for a few rounds.
+  Each drink works once a day and one at a time, and the game shows every coin it adds or takes.
 - **A secret.** There is one. That is all you get.
 
 When the coins run out, Bolec hands you a rescue card and you play on. There is no server either: everything the game
@@ -61,6 +62,7 @@ remembers, your name included, stays in your browser.
 | Key | What it does |
 | --- | --- |
 | `1` to `6` | sit down to a game in the hall, `1` to `4` pick a chip at the table |
+| `7` | the bar |
 | `Space` or `Enter` | deal, spin, pull the lever |
 | `W` | hints on or off |
 | `T` | the cheat sheet |

@@ -17,10 +17,9 @@ export const enTables = {
     title: 'THE HALL',
     /** [name, note]. {min} and {max} are the table limits. */
     blackjack: ['BLACKJACK', 'bets {min}-{max}'], roulette: ['ROULETTE', 'European, single zero'], baccarat: ['BACCARAT', 'player, banker or tie'], holdem: ['CASINO HOLD\'EM', 'ante from {min}'],
-    bar: ['THE BAR', 'not open yet'], shop: ['BOLEC\'S SHOP', 'pretty things for coins'], folder: ['GUEST BOOK', 'your badges and numbers'], fire: ['FIREPLACE', 'feed it or put it out'],
+    shop: ['BOLEC\'S SHOP', 'pretty things for coins'], folder: ['GUEST BOOK', 'your badges and numbers'], fire: ['FIREPLACE', 'feed it or put it out'],
     held: 'a hand is waiting', news: 'something new!',
-    enterLabel: 'Sit down to play: {game}', barLabel: 'The bar. Not open yet', fireLabel: 'Fireplace',
-    closed: 'CLOSED',
+    enterLabel: 'Sit down to play: {game}', fireLabel: 'Fireplace',
   },
   banner: {
     zero: ['ZERO!'], straight: ['STRAIGHT', 'UP!'], player: ['PLAYER!'], banker: ['BANKER!'], tie: ['TIE!'], nothing: ['MISSED'],
@@ -100,7 +99,6 @@ export const enTables = {
   },
   /** [name, what for] */
   badges: {
-    bar: ['DRY SPELL', 'Bothered the barman {n} times. Still closed.'],
     number: ['BULLSEYE', 'Hit a single number. It pays 35 to 1.'],
     zero: ['GOING GREEN', 'A chip on zero, and the ball on zero too.'],
     color: ['THE PAINTER', 'Hit the colour {n} times in a row.'],
@@ -126,7 +124,7 @@ export const enTables = {
         'Scrolling can wait. *Sit.*', 'Five minutes? *Sure. They all say that.*', 'Fire crackles, chips clink. *Shall we?*', 'The castle has a hundred rooms. *Cards are in this one.*',
         'Pick a table. *I\'ll pick a face.*', 'The internet can wait. *Aces won\'t.*', 'One hand? *Nobody ever played just one.*', 'I feel *good cards* today. Felt them yesterday too.',
         'No ads here. *Only my jokes.*', 'Free entry. *Leaving is harder.*', 'The moat is empty. *The shark is on leave.*', 'Six games, *zero excuses*.',
-        'Roulette, cards, a bar. *The bar lies about opening.*', 'No ghosts here. *I asked one.*',
+        'Roulette, cards, a bar. *The bar has gossip too.*', 'No ghosts here. *I asked one.*',
         'Hey, {name}! *What\'s it today?*', 'Oh, {name}! *The dealers sat up straight.*', '{name}, the tables *asked about you*.', 'Free chair, {name}. *It\'s yours.*', '{name}! *The cat raised an ear.*',
       ],
       badge: [
@@ -144,13 +142,6 @@ export const enTables = {
         'Can\'t sleep? *Neither can we.*', 'At this hour the castle *creaks*. That\'s normal.', 'The hall is *quietest* after midnight.', 'The whole house sleeps, *the tables don\'t*.', 'Night shift *reporting for duty*.', 'Dark? *We have torches.*',
         'You can sleep *tomorrow*.', '{name}, *the pillow can wait*.', 'Night, fire and {name}. *What a mood.*',
       ],
-    },
-    bar: {
-      closed: [
-        'The bar? *Not open yet.* He\'s practising polishing.', 'Clean mug, *empty barrel*. Come back later.', 'The barman says *soon*. He has for centuries.', 'A bar is coming. *For now it\'s all mood.*',
-        'Same mug *since the castle opened*.', 'Waiting for a delivery. *The dragon\'s in traffic.*', '{name}, *the bar sleeps*. The tables don\'t.', 'He nodded. *That\'s nearly a conversation.*',
-      ],
-      again: ['The barman knows *your footsteps*. Still closed.', 'Asking *won\'t open it any faster*.', 'The barman sighed. *That\'s progress.*', '{name}, he *really* has no keys.'],
     },
     fire: ['Warmer. *A dragon would be proud.*', 'Put out the fire and *you freeze*.', 'Fire is *the cheapest dealer*.', '{name}, *don\'t poke the fire*.'],
     blackjack: { first: ['Blackjack: get closer to *21* than him. Hit *DEAL*.', '{name}, it\'s all about *21*. Hit *DEAL*, I\'ll help.'] },

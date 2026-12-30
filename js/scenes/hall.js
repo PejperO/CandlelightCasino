@@ -89,7 +89,6 @@ export class Hall {
     this.smoke = [];
     this.turn = this.spun = 0;
     this.time = 0;
-    this.poked = 0;
     this.panes = [];
     this.skies = [new Weather(), new Weather()]; // pogoda za każdym z okien
     this.mouse = [0, 0];
@@ -108,7 +107,6 @@ export class Hall {
     audio.scene('hall');
     this.clock.clear();
     this.joker.vanish();
-    this.poked = 0;
     this.veil = quiet / 1000; // tyle sekund ktoś jeszcze wchodzi przez wrota
     Object.assign(this, { watch: 14 + Math.random() * 14, peep: 0, side: 0, eyes: null, sink: null, whisper: '' });
     this.clock.wait(quiet + (first ? 500 : 350)).then(() => { this.joker.enter(); return this.clock.wait(420); })
@@ -174,7 +172,7 @@ export class Hall {
       const { x, y, w } = at.tables[name], art = gameTable(name, w - 2, find(`hall.${name}`)[0]);
       things[name] = { x, y, art: dye ? art.recolored(dye) : art };
     }
-    const { back, front } = bar(at.bar.w, at.bar.h, at.bar.counter, t('hall.closed'));
+    const { back, front } = bar(at.bar.w, at.bar.h, at.bar.counter, t('hall.open'));
     things.bar = { x: at.bar.x, y: at.bar.y + at.bar.counter, art: front };
     things.bandit = { x: at.stands.bandit.x, y: at.stands.bandit.y, art: robber() };
     things.shelves = { x: at.bar.x, y: at.bar.y, art: back };
@@ -342,25 +340,16 @@ export class Hall {
 
   drawBar(s, ui) {
     const { x, y, w, h, counter } = this.at.bar;
-    this.spot(ui, 'bar', [x, y, w, h], t('hall.barLabel'), () => this.knock(), ['7']);
+    this.spot(ui, 'bar', [x, y, w, h], t('hall.barLabel'), () => this.game.go('bar'), ['7']);
     if (this.hot === 'bar') this.warm.shelves ??= 0;
     this.warm.shelves = this.warm.bar || 0;
     this.put(s, 'shelves');
     this.barman.paint = this.dark ? onlyEyes : (surface, bx, by, options) => drawBarman(surface, bx, by, { ...options, rub: (this.time * (this.hot === 'bar' ? 1.6 : 0.8)) % 1 });
     this.barman.draw(s, x + Math.round(w * 0.55), y + 2, y + counter + 2);
     this.put(s, 'bar');
-  }
-
-  /** Bar jeszcze śpi, ale barman wszystko słyszy. */
-  knock() {
-    const { ledger } = this.guest;
-    ledger.knock();
-    this.poked++;
-    this.barman.feel(this.poked % 4 === 0 ? 'smile' : 'wide', 1.4);
-    audio.play('stand');
-    if (this.dark) return;
-    this.joker.enter();
-    this.joker.quip({ topic: this.poked > 3 && this.poked % 2 ? 'bar.again' : 'bar.closed', mood: this.poked > 3 ? 'smug' : 'wink' });
+    const { bar } = this.guest;
+    // zapłata czeka albo nikt tu jeszcze nie zajrzał
+    if (bar.waiting || !this.guest.ledger.knocks) dot(s, x + w - 14, y + counter - 9 - Math.round(Math.abs(Math.sin(this.time * 3)) * 1.4));
   }
 
   drawHearth(s, ui) {

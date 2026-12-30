@@ -24,13 +24,16 @@ export class RouletteSeat extends SpotSeat {
   fits({ number, bets }) { return Number.isInteger(number) && Boolean(bets) && Object.keys(bets).every((spot) => this.isSpot(spot)); }
 
   /** Koniec obstawiania: kulka leci. number: ustawiony wynik do testów. */
-  play(number = spin()) {
-    const total = this.total, bets = this.stake(), { won, pay } = settle(bets, number), before = this.board.at(-1);
+  play(number) {
+    const total = this.total, bets = this.stake(), before = this.board.at(-1);
+    this.pour();
+    number ??= this.fate(() => spin(), (n) => settle(bets, n).pay);
+    const { won, pay } = settle(bets, number);
     // color: czy trafiony kolor, null, gdy nikt na niego nie stawiał, near: kulka wpadła tuż obok obstawionego numeru
     const again = before === number, color = bets.red || bets.black ? Boolean(bets[colorOf(number)]) : null, near = !bets[`n${number}`] && neighbours(number).some((n) => bets[`n${n}`]);
     this.last = { number, bets, won, pay, total, net: pay - total, again, near };
     this.board = [...this.board, number].slice(-BOARD);
-    this.finish(pay, { bet: total, net: pay - total, due: -total * EDGE, notes: [], number, bets, again, near, color });
+    this.finish(pay, { bet: total, net: pay - total, due: -total * EDGE, notes: [], number, bets, hits: won, again, near, color });
     return this.last;
   }
 }

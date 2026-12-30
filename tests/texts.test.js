@@ -5,6 +5,7 @@ import { layoutSpeech } from '../js/art/ui.js';
 import { GAMES } from '../js/game/ledger.js';
 import { BOOKS } from '../js/i18n/index.js';
 import { hallLayout } from '../js/scenes/hall.js';
+import { barLayout } from '../js/scenes/bar.js';
 import { tableLayout, wideLayout } from '../js/scenes/layout.js';
 import { DEVICES, screenOf } from './devices.js';
 
@@ -70,9 +71,11 @@ test('liczba w dymku nie łamie się w połowie', () => {
 test('dymki mieszczą się na każdym ekranie, przy stole i w sali', () => {
   for (const device of DEVICES) {
     const screen = screenOf(device), hall = hallLayout(screen).bubble, tables = [tableLayout(screen).bubble, wideLayout(screen).bubble];
-    for (const [lang, { say: { hall: greetings, bar, fire, cat, ...table } }] of Object.entries(BOOKS)) {
+    for (const [lang, { say: { hall: greetings, bar: { gossip, ...bar }, fire, cat, ...table } }] of Object.entries(BOOKS)) {
       const fits = (text, { bottom, width }, path) => { const top = bottom - layoutSpeech(filled(text), width).height - 14; assert.ok(top >= 0, `${device[0]}, ${lang} ${path}: dymek o ${-top} px za wysoki: ${text}`); };
-      for (const [path, text] of walk({ greetings, bar, fire, cat })) fits(text, hall, path);
+      for (const [path, text] of walk({ greetings, fire, cat })) fits(text, hall, path);
+      for (const [path, text] of walk({ bar })) fits(text, barLayout(screen).bubble, path);
+      for (const [path, text] of walk({ gossip })) fits(text, barLayout(screen).murmur, path);
       for (const [path, text] of walk(table)) for (const bubble of tables) fits(text, bubble, path);
     }
   }

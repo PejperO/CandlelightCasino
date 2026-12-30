@@ -2,6 +2,7 @@
  * Teczka gracza: imię, co się wydarzyło od pierwszego rozdania, odznaki i pola ściągi z blackjacka, na których trafiają się błędy.
  * Obok tego, co wypadło, liczy też, co powinno wypaść w uczciwym kasynie, więc każdy może je sprawdzić.
  */
+import { DRINKS } from './bar/drinks.js';
 import { cards, total } from './deck.js';
 import { odds } from './bandit/reels.js';
 import { DISGRACE as RUDE } from './blackjack/strategy.js';
@@ -11,7 +12,7 @@ import { rate } from './session.js';
 
 export const GAMES = ['blackjack', 'roulette', 'baccarat', 'holdem', 'bandit', 'fortune'];
 /** Odznaki w kolejności z teczki, po sześć w rzędzie: sala, blackjack, dalej blackjack i głowa, ruletka,
- * bakarat z hold'emem, bandyta z kołem fortuny, wytrwałość. */
+ * bakarat z hold'emem, bandyta z kołem fortuny, bar i to, co kosztuje, wytrwałość. */
 export const BADGES = [
   'tour', 'cat', 'bar', 'buyer', 'collector', 'scratch',
   'course', 'natural', 'pair', 'double', 'five', 'jack',
@@ -19,6 +20,7 @@ export const BADGES = [
   'number', 'zero', 'color', 'spread', 'again', 'near',
   'nine', 'tie', 'banco', 'flush', 'full', 'monster',
   'robbery', 'rows', 'dry', 'herald', 'trials', 'dragon',
+  'errand', 'drinks', 'rumours', 'round', 'fine', 'jackpot',
   'guest', 'regular', 'thousand', 'comeback', 'rich',
 ];
 /** Ostatnie miejsce w ostatnim rzędzie. Leży zakryte, dopóki ktoś tej odznaki nie zdobędzie. */
@@ -28,6 +30,7 @@ export const ALL = [...BADGES, EXTRA];
 export const GOALS = {
   cat: 21, bar: 7, scratch: 10, bare: 10, streak: 5, double: 10, five: 5, miracle: 0.2, book: 21, top: 21, color: 5, spread: 10, near: 5, banco: 10,
   robbery: 20, rows: 3, dry: 7, dragon: 65,
+  errand: 10, rumours: 12,
   comeback: 2000, guest: 7, regular: 100, thousand: 1001, rich: 25000,
 };
 /** Od tylu rozdań porównanie z teorią ma sens. */
@@ -69,6 +72,9 @@ const natural = (text) => { const list = cards(text); return list.length === 2 &
 const amount = (n) => (Number.isFinite(n) ? n : 0);
 
 export class Ledger {
+  /** Runda po napoju, który zmienia szanse. Nie mówi nic o uczciwości stołu. */
+  #tipsy = false;
+
   constructor(store) { this.store = store; this.load(); }
 
   /** Czyta teczkę z zapisu i bierze z niej tylko to, co ma sens. */
@@ -116,6 +122,7 @@ export class Ledger {
 
   /** Coś, co powinno się zdarzać z szansą p: czy się zdarzyło. */
   check(id, happened, p = FAIR[id]) {
+    if (this.#tipsy) return;
     const row = this.checks[id];
     row[0] += happened ? 1 : 0;
     row[1] += p;
@@ -124,7 +131,8 @@ export class Ledger {
 
   /** Dopisuje zakończone rozdanie. wealth: ile monet jest teraz w portfelu, watched: czy Bolec patrzył. */
   add(game, record, { wealth = 0, watched = true } = {}) {
-    const { net, notes } = record;
+    const { net, notes, brew } = record;
+    this.#tipsy = Boolean(DRINKS[brew]?.odds);
     this.since ||= today();
     this.hands++;
     this.net += net;
@@ -205,10 +213,10 @@ export class Ledger {
     return { flush: won && kind === 5, full: won && kind === 6, monster: won && kind >= 7 };
   }
 
-  bandit({ times, lines }) {
+  bandit({ times, lines, prize }) {
     this.check('pulls', times > 0, odds().hit);
     this.robbed = times ? 0 : this.robbed + 1;
-    return { robbery: times >= GOALS.robbery, rows: lines >= GOALS.rows, dry: this.robbed >= GOALS.dry };
+    return { robbery: times >= GOALS.robbery, rows: lines >= GOALS.rows, dry: this.robbed >= GOALS.dry, jackpot: prize > 0 };
   }
 
   fortune({ stop, trial, prize, boosted }) {
@@ -231,7 +239,7 @@ export class Ledger {
   /** Kotka pogłaskana. */
   pet() { this.pets++; this.save(); if (this.pets >= GOALS.cat) this.earn('cat'); }
 
-  /** Ktoś zagadał do barmana. */
+  /** Kolejna wizyta w barze. */
   knock() { this.knocks++; this.save(); if (this.knocks >= GOALS.bar) this.earn('bar'); }
 
   /** Zdrapka zdrapana. */
@@ -259,13 +267,14 @@ export class Ledger {
   /** Teczka przejrzana, żadna odznaka nie jest już nowa. */
   see() { if (this.unseen.length) { this.unseen = []; this.save(); } }
 
-  /** Jak daleko do odznaki: [ile jest, ile trzeba], a gdy nie ma czego liczyć, null. wealth: ile monet jest w portfelu. */
-  progress(id, wealth = 0) {
+  /** Jak daleko do odznaki: [ile jest, ile trzeba], a gdy nie ma czego liczyć, null. wealth: ile monet jest w portfelu, bar: co wiadomo w barze. */
+  progress(id, wealth = 0, bar = {}) {
     if (id === 'tour') return [GAMES.filter((game) => this.games[game].hands).length, GAMES.length];
     if (id === 'trials') return [[this.jousts, this.vaults, this.dragons].filter(Boolean).length, 3];
     const have = {
       cat: this.pets, bar: this.knocks, scratch: this.scratched, bare: this.refused, streak: this.run, double: this.doubled, book: this.clean,
       color: this.colored, near: this.nearby, banco: this.banked, dry: this.robbed, guest: this.visits, regular: this.hands, thousand: this.hands, rich: wealth,
+      errand: bar.done, rumours: bar.told,
       comeback: this.fell ? wealth : undefined,
     }[id];
     return have === undefined ? null : [Math.min(have, GOALS[id]), GOALS[id]];

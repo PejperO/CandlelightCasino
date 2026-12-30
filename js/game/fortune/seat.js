@@ -36,8 +36,11 @@ export class FortuneSeat extends SpotSeat {
   fits({ stop, bets, call }) { return isStop(stop) && Boolean(bets) && FIELDS.includes(call?.field) && Object.keys(bets).every((spot) => this.isSpot(spot)); }
 
   /** Koniec obstawiania. Zwraca wynik, a gdy wypadła obstawiona przygoda, tylko to, co już wiadomo. */
-  play({ stop, call } = spin()) {
-    const total = this.total, bets = this.stake(), field = WHEEL[stop];
+  play(rolled) {
+    const total = this.total, bets = this.stake();
+    this.pour();
+    const { stop, call } = rolled ?? this.fate(() => spin(), ({ stop: at, call: { field, times } }) => { const id = WHEEL[at]; return (bets[id] || 0) * (1 + PAYS[id] * (field === id ? times : 1)); });
+    const field = WHEEL[stop];
     this.round = { stop, call, bets, total };
     this.last = { ...this.round, field, boost: call.field === field ? call.times : 1, trial: null };
     if (!NUMBERS.includes(field) && bets[field]) {

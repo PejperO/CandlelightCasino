@@ -189,6 +189,14 @@ export const SOUNDS = {
   bust(a) { a.hiss(1400, { to: 90, type: 'lowpass', decay: 0.4, gain: 0.4 }); a.tone(260, { to: 48, type: 'sawtooth', decay: 0.42, gain: 0.13, cut: 900 }); },
   /** Głos Bolca: krótkie mruknięcie na literę. */
   voice(a, code = 0) { a.tone(250 + (code % 11) * 17, { to: 235 + (code % 7) * 24, type: 'square', decay: 0.045, gain: 0.09, cut: 1800 }); },
+  /** Barman: niskie mruknięcie spod wąsów. */
+  mumble(a, code = 0) { a.tone(150 + (code % 9) * 9, { to: 138 + (code % 5) * 14, type: 'sawtooth', decay: 0.07, gain: 0.1, cut: 900 }); a.tone(420 + (code % 7) * 30, { type: 'triangle', decay: 0.04, gain: 0.05 }); },
+  /** Napój leje się do szkła: bąble coraz wyżej. */
+  pour(a) { a.hiss(900, { to: 2200, attack: 0.05, decay: 0.55, gain: 0.12, q: 1.5 }); for (let i = 0; i < 11; i++) a.tone(300 + i * 42 + rand(0, 60), { to: 420 + i * 50, type: 'sine', at: i * 0.05, decay: 0.05, gain: 0.12 }); },
+  /** Trzy łyki i szkło wraca na blat. */
+  gulp(a) { for (const at of [0, 0.17, 0.34]) { a.tone(170, { to: 330, type: 'sine', at, attack: 0.02, decay: 0.09, gain: 0.19 }); a.tone(620, { to: 900, type: 'sine', at: at + 0.02, decay: 0.05, gain: 0.07 }); } a.hiss(1500, { at: 0.62, decay: 0.03, gain: 0.3 }); a.tone(1900, { type: 'sine', at: 0.62, decay: 0.22, gain: 0.07 }); },
+  /** Napój zadziałał: szklany dzwonek i iskry. */
+  charm(a) { [4, 8, 11, 14].forEach((step, i) => a.tone(note(step), { type: 'sine', at: i * 0.06, decay: 0.4, gain: 0.07 })); a.hiss(5200, { attack: 0.02, decay: 0.2, gain: 0.07 }); },
   /** Palec wyjeżdżający na korbkę: terkot, gwizdek w górę i pyk. */
   crank(a) {
     for (let i = 0; i < 6; i++) a.hiss(2600, { at: i * 0.055, decay: 0.012, gain: 0.12 });

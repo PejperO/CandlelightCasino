@@ -2,18 +2,21 @@
  * Wspólne dla każdego stołu: portfel, zdrapki, karta stałego gościa, odznaki, Bolec z podpowiedziami i ściąga.
  * Samą grę prowadzą pliki z tables/. Fazy: bet (stawka, także zaraz po wyniku), busy (coś się dzieje), a dalej fazy danej gry.
  */
-import { award } from '../art/badges.js';
+import { award, notice } from '../art/badges.js';
 import { COIN, change } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
 import { pip } from '../art/suits.js';
+import { GLASS_H, GLASS_W, glass } from '../art/tavern.js';
 import { LOW, TICKET_ICON, ticketSlot, ticketStack } from '../art/ticket.js';
 import { button } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { ease } from '../core/anim.js';
+import { DRINKS } from '../game/bar/drinks.js';
+import { LIST } from '../game/bar/quests.js';
 import { PRIZES, TICKET_EVERY } from '../game/guest.js';
 import { welcome } from '../game/talk.js';
 import { find, quip, t } from '../i18n/index.js';
-import { C, LIGHTER } from '../gfx/palette.js';
+import { C, DARKER, LIGHTER } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { corner } from './corner.js';
 import { Felt, dye } from './felt.js';
@@ -34,6 +37,7 @@ export class Table extends Felt {
   constructor(game, options) {
     super(game, options);
     this.flying = new Set();
+    this.plates = []; // tabliczki, które czekają na swoją kolej
     this.phase = 'bet';
     this.shown = 0;
     this.still = 0; // od ilu klatek na stole nic się nie dzieje
@@ -60,7 +64,7 @@ export class Table extends Felt {
     this.settleDown();
     this.clean();
     this.candles.light();
-    Object.assign(this, { paper: null, sheet: null, tip: null, aside: false, keep: false, asked: 0, lost: false, hinted: false, joked: false, dared: new Set() });
+    Object.assign(this, { paper: null, plates: [], sheet: null, tip: null, aside: false, keep: false, asked: 0, lost: false, hinted: false, joked: false, dared: new Set() });
     this.joker.vanish();
     this.open('bet');
     const hello = graduate ? { topic: 'welcome.graduate', mood: 'happy' } : welcome(seat, { first });
@@ -88,8 +92,12 @@ export class Table extends Felt {
     this.flying.clear();
     this.chips?.clear();
     this.pop.jump(0);
+    this.seat.extra = null;
     this.shown = this.guest.balance;
   }
+
+  /** Portfel bez tego, co dopiero dołoży albo zabierze napój. */
+  get settled() { return this.guest.balance - (this.seat.extra?.sum ?? 0); }
 
   open(phase) {
     // palec, który stukał w poprzedni guzik albo poganiał karty, nie trafi przypadkiem w nowy
@@ -186,6 +194,14 @@ export class Table extends Felt {
     this.asked = 0;
     this.ticked = this.game.time; // licznik do zdrapki właśnie się przesunął
     this.skits.count();
+    this.announce();
+  }
+
+  /** Napój zadziałał albo zlecenie z baru jest gotowe: na każde z nich czeka tabliczka. */
+  announce() {
+    const { seat: { extra }, guest: { bar }, plates } = this;
+    if (extra) plates.push({ art: notice(glass(extra.id), `glass-${extra.id}`, t('bar.title'), find(`bar.drinks.${extra.id}`)[0], extra.sum), extra });
+    for (const id of bar.news.splice(0)) plates.push({ art: notice(QUEST, 'quest', t('bar.ready'), t('bar.reward', { sum: LIST[id].prize })), quest: true });
   }
 
   /** Od takiej wygranej jest co świętować. */
@@ -209,7 +225,7 @@ export class Table extends Felt {
       this.pop.speed = 60;
       audio.play('coin', i);
     }));
-    this.shown = this.guest.balance;
+    this.shown = this.settled;
   }
 
   /** Po rozliczeniu: zdrapka na nowy start albo za wytrwałość. */
@@ -279,10 +295,12 @@ export class Table extends Felt {
     // jedna pusta klatka to za mało: między dwoma krokami tej samej animacji zegar też przez chwilę nic nie ma
     this.still = this.phase !== 'bet' || this.clock.busy || this.paper ? 0 : this.still + 1;
     if (this.prize || this.still < 2) return;
+    if (this.plates.length) { this.present(this.plates.shift()); return; }
     if (generous && this.shown < guest.balance) {
       this.payout(guest.balance - this.shown, 9, [this.at.cx - 11, this.at.hud[1] + 14]).then(() => this.ante());
     } else if (ledger.news.length) {
-      this.prize = { id: ledger.news.shift(), age: 0, sum: generous && ledger.unpaid ? guest.premium(1) : 0 };
+      const id = ledger.news.shift(), sum = generous && ledger.unpaid ? guest.premium(1) : 0;
+      this.prize = { art: award(id, t('folder.earned'), find(`badges.${id}`)[0], sum), medal: true, age: 0 };
       audio.play('award');
       this.game.buzz([15, 40, 15]);
     } else if (generous && ledger.unpaid && !joker.talking && !(joker.speech && joker.quiet < 2)) {
@@ -293,13 +311,26 @@ export class Table extends Felt {
     }
   }
 
+  /** Pokazuje tabliczkę. Gdy napój coś dołożył, monety lecą prosto z niej, a gdy zabrał, schodzą z portfela. */
+  present({ art, extra, quest }) {
+    const { guest, at: { cx, hud: [hx, hy] } } = this;
+    this.prize = { art, age: 0 };
+    audio.play(quest ? 'award' : 'charm');
+    if (!extra || !this.seat.extra) return;
+    this.seat.extra = null;
+    if (extra.sum > 0) { this.payout(extra.sum, 6, [cx - 11, hy + 14]).then(() => this.ante()); return; }
+    this.shown = guest.balance;
+    this.pop.speed = -60;
+    this.toss(change(-extra.sum, this.highest)[0] ?? 0, [hx + 12, hy + 10], [cx, hy + 14], 380);
+  }
+
   drawPrize(s) {
     if (!this.prize) return;
-    const { id, age, sum } = this.prize, art = award(id, t('folder.earned'), find(`badges.${id}`)[0], sum), out = 1 - ease.out(Math.min(1, age / 0.3)) + ease.inOut(Math.max(0, (age - AWARD + 0.35) / 0.35));
+    const { art, age, medal } = this.prize, out = 1 - ease.out(Math.min(1, age / 0.3)) + ease.inOut(Math.max(0, (age - AWARD + 0.35) / 0.35));
     const x = Math.round(this.at.cx - art.w / 2), y = Math.round(this.at.hud[1] - 2 - out * (this.at.hud[1] + art.h));
     s.shadow(art, x + 2, y + 3).blit(art, x, y);
     // błysk przechodzi po medalu
-    for (let i = 0; i < 25; i++) for (let j = 0; j < 4; j++) { const px = x + 4 + Math.round((age - 0.3) * 60) - i + j, py = y + 3 + i; if (px >= x + 5 && px < x + 28 && Math.hypot(px - x - 16, py - y - 15) < 11) s.set(px, py, LIGHTER[s.get(px, py)]); }
+    if (medal) for (let i = 0; i < 25; i++) for (let j = 0; j < 4; j++) { const px = x + 4 + Math.round((age - 0.3) * 60) - i + j, py = y + 3 + i; if (px >= x + 5 && px < x + 28 && Math.hypot(px - x - 16, py - y - 15) < 11) s.set(px, py, LIGHTER[s.get(px, py)]); }
   }
 
   /* ---------- życie sali ---------- */
@@ -417,6 +448,7 @@ export class Table extends Felt {
     this.drawSlot(s, over);
     this.drawCards(s);
     this.drawTicket(s, over);
+    this.drawGlass(s, over);
     this.drawSums(s);
     this.drawJoker(s);
     this.drawPanel(s, over);
@@ -450,6 +482,23 @@ export class Table extends Felt {
     const text = name.toUpperCase(), font = royal10.measure(text) <= room ? royal10 : small7, half = font.measure(text) / 2;
     font.center(s, text, cx, y + (font === royal10 ? 0 : 2), ink);
     if (half * 2 + 26 <= room) s.blit(pip('spade', ink), Math.round(cx - half - 13), y + 2).blit(pip('heart', ink), Math.round(cx + half + 6), y + 2);
+  }
+
+  /** Napój z baru stoi obok licznika zdrapek, póki działa. */
+  get glassAt() { const [x, y] = this.at.ticket; return [x + TICKET_ICON.w + 13, y]; }
+
+  /** Stuknięcie przypomina, co ten napój robi. */
+  drawGlass(s, ui) {
+    const { guest: { bar }, glassAt: [gx, y], game: { time }, seat } = this, id = seat.brew ?? bar.drink?.id;
+    if (!id || this.deep) return;
+    const { left = 1 } = bar.drink ?? {}, on = Boolean(seat.brew) || bar.works(this.name), many = !DRINKS[id].keeps && left > 1, text = t('bar.left', { left });
+    const state = ui.button('glass', [gx - 2, y - 3, GLASS_W + 4, GLASS_H + 6], t('bar.glassLabel', { name: find(`bar.drinks.${id}`)[0], left: text }), () => this.speak({ topic: `glass.${on ? id : 'idle'}`, mood: 'wink', params: { left: text } }), { keys: ['j'] });
+    const art = glass(id), top = y - (state.hot ? 2 : 0) + (state.down ? 1 : 0);
+    s.shadow(art, gx + 1, top + 2).blit(art, gx, top, { map: on ? null : DARKER });
+    if (seat.brew) for (let i = 0; i < 3; i++) { const a = (time * 0.8 + i / 3) % 1; s.set(gx + 4 + i * 4, top + 4 - Math.round(a * 9), a < 0.6 ? 'g5' : 'g3'); }
+    if (!many) return;
+    s.panel(gx + GLASS_W - 6, top + GLASS_H - 8, 9, 11, 'n0', 2).panel(gx + GLASS_W - 5, top + GLASS_H - 7, 7, 9, 'n1', 1);
+    small7.center(s, String(left), gx + GLASS_W - 1, top + GLASS_H - 6, 'g5');
   }
 
   /** Ile rozdań zostało do następnej zdrapki. */
@@ -545,6 +594,23 @@ export class Table extends Felt {
 
   drop() { this.paper?.lift(); }
 }
+
+/** Kartka ze zleceniem przybita gwoździem. */
+const QUEST = Surface.from(`
+.....kkkkk........
+.kkkkkRqRkkkkkkkk.
+.kLLLLkRkLLLLLLIk.
+.kLLLLLkLLLLLLLIk.
+.kLiiiiiiiiiiLLIk.
+.kLLLLLLLLLLLLLIk.
+.kLiiiiiiiLLLEEIk.
+.kLLLLLLLLLLEELIk.
+.kLiiiiiEELEELLIk.
+.kLLLLLLLEEELLLIk.
+.kLiiiiiLLELLLLIk.
+.kLLLLLLLLLLLIIIk.
+.kIIIIIIIIIIIkkk..
+.kkkkkkkkkkkkk....`, { k: 'n0', R: 'r3', q: 'r4', L: 'i4', I: 'i3', i: 'i1', E: 'e3' });
 
 const CROWN = Surface.from(`
 k...kk...k..

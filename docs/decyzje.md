@@ -2,6 +2,18 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: bar
+
+- **Napoje zmieniają szanse, choć sklepik nigdy tego nie robi.** Autor chciał ich od początku i sam zapytał, czy to nie za mocne. Bez
+  granic byłoby: tani napój z przewagą gracza zamienia kasyno w bankomat. Granice: każdy raz dziennie, jeden naraz, efekt na jedną
+  do pięciu rund, tarcza do 300 monet. Z symulacji wychodzi najwyżej kilkaset monet dziennie (`gry.md`).
+- **Gra dalej mówi prawdę.** Co napój dołożył albo zabrał, widać na osobnej tabliczce, a rundy na zmienionych szansach nie wchodzą do
+  statystyk, po których gracz sprawdza, czy zamek oszukuje.
+- **Smocza krew jest po to, żeby się bać.** Średnio nic nie daje, więc jest tania. To napój dla emocji, nie dla zysku.
+- **Zlecenia wynikają z daty i są takie same dla wszystkich**, bo bez serwera inaczej się nie da, a dwie osoby mogą je porównać.
+- **Zapłata za zlecenie czeka w barze, także do następnego dnia.** Nikt nie ma tracić monet dlatego, że poszedł spać.
+- **Barman mówi swoim dymkiem i niższym głosem**, ale nigdy razem z Bolcem. Dwa dymki naraz to dwa razy mniej przeczytanych.
+
 ## 2026-12-30: górna półka i wspólna pula
 
 - **Górna półka w sklepiku zamiast większego sklepiku.** Autor zakochał się w rewersie z nocnym niebem i chciał „takich, tylko droższych".

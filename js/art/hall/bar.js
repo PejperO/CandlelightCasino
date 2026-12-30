@@ -36,7 +36,7 @@ kxkWxxWkGkWxxWkwk
 ....kkkkkkkkk....`);
 
 /** Regał za barem: trzy półki butelek, kufle i beczki. */
-function shelves(s, x0, y0, w, h) {
+export function shelves(s, x0, y0, w, h) {
   const rnd = random(31);
   s.rect(x0, y0, w, h, 'n0').rect(x0 + 1, y0 + 1, w - 2, h - 1, 'w1').rect(x0 + 3, y0 + 3, w - 6, h - 3, 'n1');
   s.rect(x0 + 1, y0 + 1, 2, h - 1, 'w3').rect(x0 + 1, y0 + 1, w - 2, 1, 'w4').rect(x0 + w - 3, y0 + 1, 2, h - 1, 'w2').rect(x0 + 1, y0 + 2, w - 2, 1, 'w2');

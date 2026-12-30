@@ -2,7 +2,9 @@
  * Gość kasyna: wspólny portfel, zdrapki, karta stałego gościa, szafa i teczka. Przy stołach siada przez game/seat.js.
  * Bez grafiki. Każda zmiana od razu trafia do zapisu.
  */
-import { Ledger, gameDay } from './ledger.js';
+import { Bar } from './bar/bar.js';
+import { DRINKS, MAGIC } from './bar/drinks.js';
+import { GOALS, Ledger, gameDay } from './ledger.js';
 import { ticket } from './ticket.js';
 import { RESERVE, Wardrobe } from './wardrobe.js';
 
@@ -25,6 +27,7 @@ export class Guest {
     this.store = store;
     this.ledger = new Ledger(store);
     this.wardrobe = new Wardrobe(store);
+    this.bar = new Bar(store);
     this.load();
   }
 
@@ -36,6 +39,7 @@ export class Guest {
     this.tickets = whole(store.get('tickets'), 0);
     this.ledger.load();
     this.wardrobe.load();
+    this.bar.load();
     this.shopped();
   }
 
@@ -95,7 +99,45 @@ export class Guest {
   shopped() {
     const { ledger, wardrobe } = this;
     if (wardrobe.owned.size) ledger.earn('buyer');
-    if (!wardrobe.wanted.length) ledger.earn('collector');
+    if (wardrobe.basics) ledger.earn('collector');
+    if (wardrobe.fancy) ledger.earn('fine');
+  }
+
+  /* ---------- bar ---------- */
+
+  /** Zamawia i wypija. Zwraca, czy się udało. */
+  order(id) {
+    const { bar, ledger } = this, { price } = DRINKS[id];
+    if (bar.refuse(id) || (price && !this.affords(price))) return false;
+    bar.swallow(id);
+    this.gift(-price);
+    if (MAGIC.every((name) => bar.tried.includes(name))) ledger.earn('drinks');
+    if (id === 'round') ledger.earn('round');
+    return true;
+  }
+
+  /** Oddaje gotowe zlecenie. Za cały dzisiejszy komplet dochodzi zdrapka. Zwraca, ile to monet. */
+  deliver(quest) {
+    const { bar, ledger } = this, sum = bar.settle(quest);
+    if (!sum) return 0;
+    if (bar.cleared) this.tickets++;
+    if (bar.done >= GOALS.errand) ledger.earn('errand');
+    this.gift(sum);
+    return sum;
+  }
+
+  /** Zaległa zapłata za zlecenia z poprzednich dni. */
+  arrears() {
+    const { bar, ledger } = this, sum = bar.back();
+    if (bar.done >= GOALS.errand) ledger.earn('errand');
+    this.gift(sum);
+    return sum;
+  }
+
+  /** Barman coś opowiedział. */
+  hear() {
+    this.bar.hear();
+    if (this.bar.told >= GOALS.rumours) this.ledger.earn('rumours');
   }
 
   /** Zdrapka z zapasu ('bonus') albo ratunkowa ('rescue'). Zapisana od razu, więc po wyjściu i powrocie to dalej ta sama. */

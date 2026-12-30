@@ -79,7 +79,7 @@ test('odznaki za portfel, wytrwałość, sklepik i powrót z dna', () => {
   assert.ok(buyer.guest.buy('cloth', 'burgundy'));
   has(buyer, 'buyer');
   const owned = Object.entries(SHELVES).flatMap(([shelf, things]) => Object.keys(things).map((thing) => `${shelf}.${thing}`));
-  has(open({ wardrobe: { owned } }), 'buyer', 'collector');
+  has(open({ wardrobe: { owned } }), 'buyer', 'collector', 'fine');
   const broke = open({ balance: 0 });
   broke.guest.claim('rescue', 500);
   broke.guest.balance = GOALS.comeback;
@@ -110,8 +110,8 @@ test('błąd w blackjacku trafia na listę do poćwiczenia, a dwa dobre ruchy go
   assert.deepEqual(ledger.weak, []);
 });
 
-test('siedem pełnych rzędów odznak, każda z obrazkiem i opisem w obu językach, a ostatnia jest zakryta', () => {
-  assert.deepEqual([ALL.length, new Set(ALL).size, ALL.at(-1), BADGES.includes(EXTRA)], [42, 42, EXTRA, false]);
+test('osiem pełnych rzędów odznak, każda z obrazkiem i opisem w obu językach, a ostatnia jest zakryta', () => {
+  assert.deepEqual([ALL.length, new Set(ALL).size, ALL.at(-1), BADGES.includes(EXTRA)], [48, 48, EXTRA, false]);
   for (const id of ALL) { assert.equal(medal(id).w, 25, id); assert.equal(medal(id, false).w, 25, id); }
   for (const lang of Object.keys(BOOKS)) {
     for (const device of DEVICES) {

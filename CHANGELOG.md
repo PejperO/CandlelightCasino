@@ -3,6 +3,21 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.3.0 (30 December 2026)
+
+### Added
+
+- **The bar is open.** Click it in the hall or press `7`.
+- **Errands.** Three every day, one for any table and two for a particular game. The coins wait at the bar, also overnight, and doing
+  all three adds a scratch card.
+- **Drinks.** Six on the menu, each once a day and one at a time: a face card to start your blackjack hands, a shield for your next loss,
+  wins and losses half as big again, a second try for fate, a glass of water that washes it all off, and a round for the whole hall.
+  What a drink gave or took is always shown, and those rounds are left out of the numbers that check whether the castle cheats.
+- **Gossip.** Click the barman. Half of it is even true.
+- **A top shelf in the shop**: eleven things from 9,000 to 90,000 coins, behind a curtain. Some of them move.
+- **A shared pot on the bandit.** It grows by the hour, day and night, and any pull can take all of it.
+- Six more badges, 48 in all.
+
 ## 0.2.0 (30 December 2026)
 
 ### Added

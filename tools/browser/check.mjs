@@ -74,7 +74,16 @@ async function hover({ page, url, ok, shot }) {
   await sleep(320);
   ok('a obok niczego nie świeci', await page.eval('Object.values(dev.scene.warm).every((heat) => !heat)'));
   await page.press('bar');
-  ok('bar jeszcze zamknięty, ale barman słyszy', await page.eval("dev.now() === 'hall' && dev.game.guest.ledger.knocks === 1"));
+  await sleep(1900);
+  ok('bar otwarty', await page.eval("dev.now() === 'bar' && dev.game.guest.ledger.knocks === 1"));
+  await page.press('drink-shield');
+  await page.press('order');
+  await sleep(3200);
+  ok('napój wypity i zapłacony', await page.eval("dev.game.guest.bar.drink?.id === 'shield' && dev.game.guest.balance") === 850);
+  await page.press('gossip');
+  await sleep(900);
+  ok('barman plotkuje', await page.eval('dev.game.guest.bar.told === 1 && Boolean(dev.scene.murmur.text)'));
+  await shot('bar');
 }
 
 async function blackjack({ page, url, ok, shot }) {

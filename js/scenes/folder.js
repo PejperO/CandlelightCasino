@@ -58,7 +58,7 @@ export class Folder extends Papers {
   /** Monety w portfelu razem z tymi, które leżą na stołach w przerwanych rozdaniach. */
   get wealth() { return this.game.guest.balance; }
 
-  progress(id) { return this.ledger.progress(id, this.wealth); }
+  progress(id) { return this.ledger.progress(id, this.wealth, this.game.guest.bar); }
 
   async reveal() {
     this.stamped = this.age;

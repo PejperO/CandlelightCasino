@@ -1,7 +1,7 @@
 /* Przyciski na wszystkich ekranach: nie wystają, nie nachodzą na siebie, a każdy da się trafić i ma swój klawisz. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GAMES } from '../js/game/ledger.js';
+import { GAMES, gameDay } from '../js/game/ledger.js';
 import { DEVICES, mouse } from './devices.js';
 import { play, sit } from './stage.js';
 
@@ -33,7 +33,7 @@ const rest = async (stage) => { await stage.until(({ phase }) => phase === 'bet'
 export const buttons = (devices) => devices.forEach((device) => {
   const [name] = device;
   test(`przyciski: ${name}`, async () => {
-    const lang = DEVICES.indexOf(device) % 2 ? 'en' : 'pl', save = { device, lang, balance: 123450, tickets: 120, hints: true };
+    const lang = DEVICES.indexOf(device) % 2 ? 'en' : 'pl', bar = { day: gameDay(), quests: [{ id: 'wins', have: 8 }, { id: 'inner', have: 0 }, { id: 'dozen', have: 2 }], drink: { id: 'dragon', left: 5 } }, save = { bar, device, lang, balance: 123450, tickets: 120, hints: true };
     for (const game of GAMES) {
       const note = `${name}, ${game}`, table = await sit(game, HANDS[game], save);
       check(table, `${note}, stawka`);
@@ -72,7 +72,7 @@ export const buttons = (devices) => devices.forEach((device) => {
     stage.press('auto');
     await stage.until(({ paper }) => paper.complete);
     check(stage, `${name}, zdrapka i zapas`);
-    for (const [scene, options] of [['gate'], ['hello'], ['hello', { back: 'folder' }], ['hall'], ['folder'], ['shop'], ['crypt'], ['lesson']]) {
+    for (const [scene, options] of [['gate'], ['hello'], ['hello', { back: 'folder' }], ['hall'], ['folder'], ['shop'], ['bar'], ['crypt'], ['lesson']]) {
       stage.open(scene, options);
       await stage.run(scene === 'gate' ? 3 : 1.6);
       check(stage, `${name}, ${scene}`);

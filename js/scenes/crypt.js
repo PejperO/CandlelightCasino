@@ -184,7 +184,7 @@ export class Crypt {
     const { glare } = this;
     glare.left -= dt;
     this.next -= dt;
-    if (this.next < 0 && this.awake) { this.next = 3 + Math.random() * 6; Object.assign(glare, { i: Math.floor(Math.random() * this.skulls.length), left: 1.1 + Math.random(), jaw: false, all: false }); }
+    if (this.next < 0 && this.awake && glare.left <= 0) { this.next = 3 + Math.random() * 6; Object.assign(glare, { i: Math.floor(Math.random() * this.skulls.length), left: 1.1 + Math.random(), jaw: false, all: false }); }
   }
 
   draw(s, ui) {

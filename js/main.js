@@ -63,7 +63,7 @@ const SHUT = 0.36;
 const ALONE = 30000;
 const scenes = Object.fromEntries(Object.entries(SCENES).map(([key, make]) => [key, make(game)]));
 /** Sceny, w których widać portfel albo jego skutki, więc po powrocie z innej karty przeglądarki trzeba je postawić od nowa. */
-const LIVE = new Set([...TABLES, ...TABLES.map((table) => `deep-${table}`), 'crypt', 'summary', 'folder', 'shop']);
+const LIVE = new Set([...TABLES, ...TABLES.map((table) => `deep-${table}`), 'crypt', 'summary', 'folder', 'shop', 'bar']);
 
 /** Tło sceny maluje się dopiero, gdy jest potrzebne, zwykle za zasuniętą kurtyną, więc tego nie widać. */
 function prepare(scene) {

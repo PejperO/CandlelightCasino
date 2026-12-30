@@ -43,6 +43,9 @@ export class Bandit extends StakeTable {
 
   get name() { return 'bandit'; }
 
+  /** Obok licznika wisi pula, więc szkło stoi za nią. */
+  get glassAt() { const [x, y] = this.at.pool; return [x + POOL_W + 5, y + 2]; }
+
   /** Kto siedzi za tym stołem: sama maszyna, więc rysuje się tylko oczy. */
   get mask() { return banditEyes; }
 

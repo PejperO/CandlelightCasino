@@ -4,6 +4,7 @@ import { Surface } from '../gfx/surface.js';
 import { royal10, small7 } from './font.js';
 import { pip } from './suits.js';
 import { trialMark } from './tables/fortune.js';
+import { glass } from './tavern.js';
 import { symbol } from './tables/symbols.js';
 import { cached, plaque } from './ui.js';
 
@@ -30,6 +31,87 @@ const trimmed = (art, x, y, w, h) => art.crop(x, y, w, h);
 
 /** [emalia, obrazek, obrazek na pustym miejscu, jeśli ma być inny] */
 const MEDALS = {
+  // kartka ze zleceniem, odhaczona
+  errand: ['g', icon(`
+.....kkkkk.....
+.kkkkkRqRkkkkk.
+.kLLLLkRkLLLIk.
+.kLddddkddLLIk.
+.kLLLLLLLLLeek.
+.kLdddddLLeEEk.
+.kLLLLLLLeEEk..
+.keeLLLLeEEkk..
+.kEEeLLeEEkIk..
+.kkEEeeEEkLIk..
+..kkEEEEkLLIk..
+.kLkkEEkkLLIk..
+.kIIIkkkIIIIk..
+.kkkkkkkkkkkk..`)],
+  // butelka z karty barmana
+  drinks: ['b', glass('dragon').crop(1, 0, 15, 18)],
+  // ucho, do którego ktoś szepcze
+  rumours: ['r', icon(`
+.....kkkkk.....
+....kLLIIIkk...
+...kLLIiiiIIk..
+...kLIikkkiIIk.
+...kLIkkkkkiIk.
+k..kLIkkIkkiIk.
+Wk.kLIkkIIkiIk.
+kYkkLIIkkIikIk.
+Wk.kkkIIkkIkIk.
+k.....kLIkkIIk.
+.....kkkIkIIk..
+.....kLkkIIk...
+.....kLIIIk....
+......kkkk.....`)],
+  // dwa kufle, które się stukają
+  round: ['g', icon(`
+.......W.......
+...W...k...W...
+....W.kWk.W....
+.kkkk.k.k.kkkk.
+kLLLLkk.kkLLLLk
+kLLILLk.kLLILLk
+kXLkLLkkkLLkLXk
+kYXkXXk.kXXkXYk
+kYXXXxk.kXXXxYk
+kYkXXxk.kXXxkYk
+kkkXXxk.kXXxkkk
+.kGYYGk.kGYYGk.
+.kkkkkk.kkkkkk.`)],
+  // brylant w koronie
+  fine: ['n', icon(`
+.......k.......
+..k...kOk...k..
+.kOk.kWWWk.kOk.
+kWYkkWYYYWkkWYk
+kYWYYYkkkYYYWYk
+kYYYYkCLCkYYYGk
+.kYYkCLCBBkYGk.
+.kYkLLCCBBbkGk.
+.kGYkCCBBbkGGk.
+.kGYYkCBbkYGGk.
+.kkkkkkkkkkkkk.
+.kRqkCBkRqkCBk.
+.kGGGGGGGGGGGk.
+.kkkkkkkkkkkkk.`)],
+  // skrzynia, której nie da się już domknąć
+  jackpot: ['r', icon(`
+...W.......W...
+.....kkkkk.....
+..kkkOWYOWkkk..
+.kOWkWYWOYkOWk.
+.kWYOWkOWYOWYk.
+kkkkkkkkkkkkkkk
+kXxxYWWWWWYxxwk
+kXxwYWkkkWYxwwk
+kYYYYWkOkWYYYGk
+kXxwYWkkkWYxwwk
+kXxwYYWWWYYxwwk
+kXwwwwwwwwwwwwk
+kYYYYYYYYYYYYGk
+kkkkkkkkkkkkkkk`)],
   // cztery kolory, cztery stoły
   tour: ['n', drawn(17, 17, (s) => {
     for (const [suit, ink, x, y] of [['spade', 'i4', 5, 0], ['heart', 'r4', 0, 5], ['diamond', 'g4', 10, 5], ['club', 'e5', 5, 10]]) s.blit(pip(suit, ink).outlined('n0'), x - 1, y - 1);
@@ -558,17 +640,20 @@ export function medal(id, earned = true) {
 }
 
 /** Tabliczka z nową odznaką, która na chwilę wjeżdża nad stół. sum: premia w monetach. */
-export function award(id, title, name, sum = 0) {
-  return cached(`award|${id}|${title}|${name}|${sum}`, () => {
-    const from = SIZE + 8, wide = Math.max(small7.measure(title), small7.measure(name)), text = `+${sum}`, more = sum ? royal10.measure(text) + 8 : 0;
+export const award = (id, title, name, sum = 0) => notice(medal(id), id, title, name, sum);
+
+/** To samo z dowolnym obrazkiem do 25x25, np. napojem z baru. key: po czym poznać ten obrazek. */
+export function notice(art, key, title, name, sum = 0) {
+  return cached(`award|${key}|${title}|${name}|${sum}`, () => {
+    const from = SIZE + 8, wide = Math.max(small7.measure(title), small7.measure(name)), text = sum > 0 ? `+${sum}` : String(sum), more = sum ? royal10.measure(text) + 8 : 0;
     const w = from + wide + more + 7, s = new Surface(w, SIZE + 6);
-    s.blit(plaque(w, SIZE + 6), 0, 0).blit(medal(id), 4, 3);
+    s.blit(plaque(w, SIZE + 6), 0, 0).blit(art, 4 + Math.round((SIZE - art.w) / 2), 3 + Math.round((SIZE - art.h) / 2));
     small7.draw(s, title, from, 7, 'i2');
     small7.draw(s, name, from, 18, 'n0');
     small7.draw(s, name, from, 17, 'g4');
     if (sum) {
       royal10.draw(s, text, from + wide + 8, 12, 'n0');
-      royal10.draw(s, text, from + wide + 8, 11, 'g5');
+      royal10.draw(s, text, from + wide + 8, 11, sum > 0 ? 'g5' : 'r5');
     }
     return s;
   });

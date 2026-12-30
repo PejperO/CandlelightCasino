@@ -78,7 +78,14 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
 5. Stół w sali: rysunek w `art/hall/tables.js` (to, co stołem nie jest, w `art/hall/stands.js`), miejsce w `scenes/hall.js`, krupier w `art/dealer.js`.
 6. Teksty w obu językach, zasady w `docs/gry.md`, test zasad i losowy gracz (`tests/random-<gra>.test.js`), runda w `check.mjs`.
 
-**Bar**: `scenes/hall.js` ma już miejsce, podświetlenie i odpowiedzi barmana. Otwarcie go to nowa scena i zmiana tego, co robi kliknięcie.
+**Bar** to `scenes/bar.js`, a jego stan i reguły są w `game/bar/` i u gościa (`guest.bar`).
+
+- **Zlecenie**: wiersz w `QUESTS` (`game/bar/quests.js`) i tekst w `bar.quests`. Postęp liczy się z tego samego zapisu rozdania, który dostaje
+  historia (`Seat.finish`), więc stół o zleceniach nic nie wie.
+- **Napój**: wiersz w `DRINKS` (`game/bar/drinks.js`), rysunek w `art/tavern.js`, teksty w `bar.drinks`, `say.bar.drinks` i `say.glass`. Stół woła `pour()` na
+  początku rundy i losuje przez `fate()`, a dopłatę albo stratę dolicza `finish()`. Napój, który zmienia szanse, ma `odds: true` i nie
+  wchodzi do statystyk uczciwości.
+- **Tabliczki nad stołem** (odznaka, napój, gotowe zlecenie) idą po kolei przez `plates` w `scenes/table.js`.
 
 - **Kwestia Bolca**: dopisz ją do tematu w obu językach. Testy pilnują kluczy, znaków i długości. `{name}` to imię w mianowniku, a każdy
   temat ma mieć kwestie z imieniem i bez.
