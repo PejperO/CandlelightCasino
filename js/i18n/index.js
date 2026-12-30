@@ -61,7 +61,9 @@ function tell(topic, params, pick) {
 
 /** Losowa kwestia z tematu. */
 export const quip = (topic, params, random = Math.random) => tell(topic, params, (left, byName) => {
-  const plain = since < PAUSE ? left.filter((i) => !byName(i)) : [], list = plain.length ? plain : left;
+  const plain = left.filter((i) => !byName(i)), names = left.filter(byName);
+  // gdy zwykłych zostało tylko tyle, ile trzeba na przerwy, pora na imię: inaczej na koniec zostałyby same kwestie z imieniem
+  const list = since < PAUSE ? (plain.length ? plain : left) : names.length > 1 && plain.length <= PAUSE * (names.length - 1) ? names : left;
   return list[Math.floor(random() * list.length)];
 });
 

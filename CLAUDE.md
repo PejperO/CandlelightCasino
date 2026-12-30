@@ -1,4 +1,4 @@
-# Casino The Game
+# Candlelight Casino
 
 Całe kasyno w cosy pixel arcie, w starym zamku: blackjack, ruletka europejska, bakarat i casino hold'em, a po sali prowadzi
 Joker imieniem Bolec. Wyrosło z gry [BlackJack](https://github.com/PejperO/BlackJack) tego samego autora i trzyma ten sam styl.

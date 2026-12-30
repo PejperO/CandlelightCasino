@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<title>Casino The Game | PejperO</title>
+<title>Candlelight Casino | PejperO</title>
 <meta name="description" content="Całe kasyno w cosy pixel arcie, w starym zamku: blackjack, ruletka, bakarat i casino hold'em, a po sali prowadzi Joker Bolec. A whole cosy pixel art casino in an old castle: blackjack, roulette, baccarat and casino hold'em.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e0815">
@@ -10,28 +10,28 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Casino">
+<meta name="apple-mobile-web-app-title" content="Candlelight">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PejperO">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="og:url" content="https://pejpero.com/CasinoTheGame/">
-<meta property="og:title" content="Casino The Game">
+<meta property="og:url" content="https://pejpero.com/CandlelightCasino/">
+<meta property="og:title" content="Candlelight Casino">
 <meta property="og:description" content="Kasyno w starym zamku, cosy pixel art. Cztery stoły, a przy każdym Bolec, który liczy procenty i trashtalkuje.">
-<meta property="og:image" content="https://pejpero.com/CasinoTheGame/images/og.png">
+<meta property="og:image" content="https://pejpero.com/CandlelightCasino/images/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Pikselowa brama zamku nocą, dwie baszty z pochodniami i złoty napis Casino The Game">
+<meta property="og:image:alt" content="Pikselowa brama zamku nocą, dwie baszty z pochodniami i złoty napis Candlelight Casino">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://pejpero.com/CasinoTheGame/">
+<link rel="canonical" href="https://pejpero.com/CandlelightCasino/">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": ["VideoGame", "WebApplication"],
-  "name": "Casino The Game",
-  "url": "https://pejpero.com/CasinoTheGame/",
-  "image": "https://pejpero.com/CasinoTheGame/images/og.png",
+  "name": "Candlelight Casino",
+  "url": "https://pejpero.com/CandlelightCasino/",
+  "image": "https://pejpero.com/CandlelightCasino/images/og.png",
   "description": "Całe kasyno w cosy pixel arcie, w starym zamku: blackjack, ruletka, bakarat i casino hold'em, a po sali prowadzi Joker Bolec. Bez reklam, kont i prawdziwych pieniędzy.",
   "inLanguage": ["pl", "en"],
   "genre": ["Casino game", "Card game"],
@@ -120,6 +120,7 @@
 <link rel="modulepreload" href="js/art/castle.js">
 <link rel="modulepreload" href="js/art/hall/facade.js">
 <link rel="modulepreload" href="js/art/logo.js">
+<link rel="modulepreload" href="js/art/props.js">
 <link rel="modulepreload" href="js/actors/skull.js">
 <link rel="modulepreload" href="js/art/cards.js">
 <link rel="modulepreload" href="js/art/chips.js">
@@ -128,7 +129,6 @@
 <link rel="modulepreload" href="js/art/dealer.js">
 <link rel="modulepreload" href="js/art/fx.js">
 <link rel="modulepreload" href="js/art/hall/bar.js">
-<link rel="modulepreload" href="js/art/props.js">
 <link rel="modulepreload" href="js/art/styles.js">
 <link rel="modulepreload" href="js/art/shelf.js">
 <link rel="modulepreload" href="js/scenes/felt.js">
@@ -180,7 +180,7 @@ function help(event) {
 function retry() {
   var again = function () { location.reload(); }, files = [].slice.call(document.querySelectorAll('link[rel^=module], script[src]'));
   var anew = function () { return Promise.all(files.map(function (el) { return fetch(el.href || el.src, { cache: 'reload' }); })); };
-  if (window.caches) caches.delete('casino').then(anew).then(again, again); else again();
+  if (window.caches) caches.delete('candlelight').then(anew).then(again, again); else again();
 }
 addEventListener('error', help, true);
 </script>

@@ -29,7 +29,7 @@ stronę Bolcowi i tablicy (`wideLayout`).
 
 ## Zamek
 
-- **Brama**: noc, księżyc, dwie baszty z pochodniami i złoty napis. Po kliknięciu wrota się otwierają, a kamera wjeżdża do środka,
+- **Brama**: noc, księżyc, dwie baszty z pochodniami i złoty napis, na którym płoną dwie świece (`houseLogo`). Po kliknięciu wrota się otwierają, a kamera wjeżdża do środka,
   gdzie widać już prawdziwą salę.
 - **Sala**: kamień w rampie `n`, belki w `w`, chorągwie z karcianymi znakami. Światło dają pochodnie, żyrandol i kominek. Po lewej
   stoją bar i lada Bolca, po prawej cztery stoły na czerwonym dywanie.

@@ -3,7 +3,7 @@
  * pliki. Gdy są, mówi o tym stronie, a ta wczytuje je przy najbliższym powrocie do sali. Listą plików są odnośniki
  * z index.html, więc nie trzeba jej tu powtarzać.
  */
-const CACHE = 'casino'; // na tej samej domenie są inne gry ze swoją pamięcią, cudzych nie ruszamy
+const CACHE = 'candlelight'; // na tej samej domenie są inne gry ze swoją pamięcią, cudzych nie ruszamy
 const PAGE = './';
 
 /** Pobiera plik do końca. Bez czytania treści połączenia zostają zajęte i przy tylu plikach naraz wszystko staje. */

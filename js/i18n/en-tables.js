@@ -1,7 +1,7 @@
 /* Texts for the hall and the three new tables. Everything else, blackjack included, lives in en.js, and index.js merges the two. */
 export const enTables = {
   ui: {
-    title: 'Casino The Game | PejperO',
+    title: 'Candlelight Casino | PejperO',
     enter: 'click to enter', touch: 'tap to enter',
     presents: 'presents', ready: '{name}, the gate is open',
     back: 'TO THE HALL', hallLabel: 'Back to the hall',
@@ -53,7 +53,7 @@ export const enTables = {
   },
   cellar: { title: 'THE CRYPT', back: 'I\'M OUT', hello: ['Finally.', 'Sit.', 'Welcome.', 'Closer.'], pick: ['Choose.', 'Which?', 'Go on.'] },
   summary: {
-    guest: '{name} at PejperO CASINO', wagered: 'total bets', edge: 'house edge', spots: '{n} spots, {sum}', fold: 'fold', folded: 'FOLD too soon, this one calls', called: 'CALL with nothing, FOLD was better',
+    guest: '{name} at Candlelight', wagered: 'total bets', edge: 'house edge', spots: '{n} spots, {sum}', fold: 'fold', folded: 'FOLD too soon, this one calls', called: 'CALL with nothing, FOLD was better',
     fate: { lucky: 'LUCKY DEVIL', unlucky: 'OUT OF LUCK', even: 'BREAK EVEN' },
   },
   sheet: {

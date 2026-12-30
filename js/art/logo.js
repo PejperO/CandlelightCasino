@@ -2,6 +2,7 @@
 import { C } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { royal10 } from './font.js';
+import { CANDLE, WICK } from './props.js';
 
 /** Powiększenie 3x, które ścina schodki zamiast powielać kwadraty (Scale3x). */
 export function scale3x(src) {
@@ -93,4 +94,17 @@ export function logo(scale = 3) {
   s.blit(top, (w - top.w) / 2, crownH);
   s.blit(CROWN, (w - CROWN.w) / 2, 0);
   return s;
+}
+
+/** Logo gry: Candlelight nad wielkim CASINO, a na skrajnych literach stoją dwie świece. Płomienie rysuje się osobno w punktach wicks. */
+export function houseLogo() {
+  const top = gilded('CANDLELIGHT', { scale: 1, depth: 2 }), big = gilded('CASINO', { scale: 3, depth: 4, bow: 6 }), up = top.h - 2;
+  const s = new Surface(big.w, big.h + up).blit(big, 0, up).blit(top, Math.round((big.w - top.w) / 2), 0), wicks = [];
+  // druga świeca pali się już dłużej, więc jest krótsza
+  for (const [x, burnt] of [[9, 0], [big.w - 21, 3]]) {
+    const y = up + 7 - CANDLE.h + burnt, neck = 4;
+    s.blit(CANDLE.crop(0, neck + burnt, CANDLE.w, CANDLE.h - neck - burnt), x, y + neck).blit(CANDLE.crop(0, 0, CANDLE.w, neck), x, y);
+    wicks.push([x + WICK[0][0], y + WICK[0][1]]);
+  }
+  return { art: s, wicks };
 }

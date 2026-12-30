@@ -4,6 +4,8 @@ Spisane z opisu autora gry (2026-12-30). To jest punkt odniesienia, gdy trzeba o
 
 ## Co to jest
 
+Gra nazywa się **Candlelight Casino**, w skrócie Candlelight. Do 2026-12-30 nosiła roboczą nazwę Casino The Game.
+
 Całe kasyno zamiast jednego stołu. Poprzednia gra, BlackJack, udała się na tyle, że ta ma być ambitniejsza: ten sam styl, ten sam
 Bolec, blackjack działający tak samo, a do tego nowe gry w jednej sali.
 

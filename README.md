@@ -1,10 +1,10 @@
-# Casino The Game
+# Candlelight Casino
 
 A whole cosy pixel art casino in an old castle. Push the gate open, walk into the hall and take a seat: **blackjack,
 European roulette, baccarat** or **casino hold'em**. **Bolec**, a joker who knows every odd in the house, sits next to you,
 does the maths and trash-talks you either way. In Polish and English.
 
-### [▶ Play it at pejpero.com/CasinoTheGame](https://pejpero.com/CasinoTheGame)
+### [▶ Play it at pejpero.com/CandlelightCasino](https://pejpero.com/CandlelightCasino)
 
 Free, with no ads, no accounts and nothing to install. Made for a computer with a mouse. It runs on a phone too, held on its
 side, but that is a courtesy: the phone has [its own game](https://github.com/PejperO/BlackJack).

@@ -37,7 +37,7 @@ export function dev({ game, scenes, screen, ui, show, now }) {
     async offline(on) {
       if (on) { await navigator.serviceWorker.register('sw.js'); return (await navigator.serviceWorker.ready).active.state; }
       for (const worker of await navigator.serviceWorker.getRegistrations()) await worker.unregister();
-      return caches.delete('casino');
+      return caches.delete('candlelight');
     },
   };
   game.rig = (name) => { const hand = queue.shift(); return hand === undefined ? undefined : RIG[name.replace('deep-', '')](hand); };

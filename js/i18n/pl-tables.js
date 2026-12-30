@@ -1,7 +1,7 @@
 /* Teksty sali i trzech nowych stołów. Reszta, razem z blackjackiem, leży w pl.js, a index.js składa to w jedną książkę. */
 export const plTables = {
   ui: {
-    title: 'Casino The Game | PejperO',
+    title: 'Candlelight Casino | PejperO',
     enter: 'kliknij, żeby wejść', touch: 'dotknij, żeby wejść',
     presents: 'przedstawia', ready: '{name}, wrota otwarte',
     back: 'DO SALI', hallLabel: 'Wróć do sali',
@@ -55,7 +55,7 @@ export const plTables = {
   },
   cellar: { title: 'KRYPTA', back: 'UCIEKAM', hello: ['Nareszcie.', 'Siadaj.', 'Witaj.', 'Bliżej.'], pick: ['Wybieraj.', 'Który?', 'Śmiało.'] },
   summary: {
-    guest: '{name} w PejperO CASINO', wagered: 'postawione', edge: 'marża kasyna', spots: 'pola: {n}, za {sum}', fold: 'pas', folded: 'PAS za wcześnie, tu się sprawdza', called: 'CALL bez kart, lepszy był PAS',
+    guest: '{name} w Candlelight', wagered: 'postawione', edge: 'marża kasyna', spots: 'pola: {n}, za {sum}', fold: 'pas', folded: 'PAS za wcześnie, tu się sprawdza', called: 'CALL bez kart, lepszy był PAS',
     fate: { lucky: 'FARCIARZ', unlucky: 'PECHOWIEC', even: 'NA ZERO' },
   },
   sheet: {

@@ -7,7 +7,8 @@ import { drawFire } from '../art/castle.js';
 import { small7 } from '../art/font.js';
 import { GATE_H, GATE_W, bats, facade, leaf, under } from '../art/hall/facade.js';
 import { warmth } from '../art/hall/room.js';
-import { gilded } from '../art/logo.js';
+import { houseLogo } from '../art/logo.js';
+import { drawFlame } from '../art/props.js';
 import { audio } from '../core/audio.js';
 import { ease } from '../core/anim.js';
 import { t } from '../i18n/index.js';
@@ -26,8 +27,7 @@ export class Gate {
     this.game = game;
     this.brand = bigLogo();
     this.small = fullLogo({ frame: 'g3', ink: 'g5', word: 'i3' });
-    this.title = gilded('CASINO', { scale: 3, depth: 4, bow: 6 });
-    this.sub = gilded('THE GAME', { scale: 1, depth: 2 });
+    this.title = houseLogo();
     this.leaf = leaf();
     this.age = 0;
   }
@@ -145,7 +145,7 @@ export class Gate {
 
   /** gone: od 0 do 1, jak daleko napisy odjechały w górę. */
   drawTitle(s, time, gone) {
-    const { cx, age, brand, small, title, sub, view: { wall } } = this, away = Math.round(gone * gone * (wall + 20)), mid = Math.round(wall * 0.5) + Math.round(this.safe.top * 0.5);
+    const { cx, age, brand, small, title: { art: title, wicks }, view: { wall } } = this, away = Math.round(gone * gone * (wall + 20)), mid = Math.round(wall * 0.5) + Math.round(this.safe.top * 0.5);
     if (!this.lit || (age < LIGHT_UP + 0.18 && this.leaving === null)) {
       const wide = Math.round(brand.w * ease.out(between(0.15, 0.65, age))), x = Math.round(cx - brand.w / 2), y = mid - 20;
       const fade = between(LIGHT_UP, LIGHT_UP + 0.18, age);
@@ -153,10 +153,9 @@ export class Gate {
       if (age > 0.75 && !fade) small7.center(s, t('ui.presents'), cx, y + 32, 'n0');
       return;
     }
-    const drop = this.leaving === null ? between(LIGHT_UP + 0.1, LIGHT_UP + 0.6, age) : 1, fall = Math.round((1 - ease.back(drop)) * -70), room = title.h + 14, y0 = mid - Math.round((room + 25) / 2) + 1;
+    const drop = this.leaving === null ? between(LIGHT_UP + 0.1, LIGHT_UP + 0.6, age) : 1, fall = Math.round((1 - ease.back(drop)) * -70), room = title.h, y0 = mid - Math.round((room + 25) / 2) + 1;
     const y = y0 + 26 + fall - away, x = Math.round(cx - title.w / 2);
     s.shadow(title, x + 2, y + 4).blit(title, x, y);
-    s.shadow(sub, cx - sub.w / 2 + 1, y + title.h - 2).blit(sub, cx - sub.w / 2, y + title.h - 4);
     if (drop > 0.6) {
       const lx = Math.round(cx - small.w / 2), ly = y0 - away;
       plate(s, lx - 6, ly - 4, small.w + 12, 30);
@@ -166,6 +165,8 @@ export class Gate {
     // błysk przechodzi po złocie; konturów nie rusza
     const sweep = ((time % 4.2) - 0.4) * 190;
     for (let j = 0; j < title.h; j++) for (let i = Math.max(0, Math.floor(sweep - j)); i < Math.min(title.w, sweep - j + 9); i++) if (title.px[j * title.w + i] > C.n5) s.set(x + i, y + j, LIGHTER[LIGHTER[s.get(x + i, y + j)]]);
+    // świece zapalają się, gdy tytuł usiądzie na swoim miejscu
+    if (drop === 1) wicks.forEach(([wx, wy], i) => drawFlame(s, x + wx, y + wy, time, i * 3));
   }
 
   tap() {}

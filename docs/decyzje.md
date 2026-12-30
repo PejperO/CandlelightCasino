@@ -2,6 +2,15 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: nazwa
+
+- **Candlelight Casino** zamiast roboczego Casino The Game. Mówi, że to kasyno, i od razu daje klimat, bo cała grafika stoi na świetle
+  świec. Pixel Casino odpadło, bo gra o tej nazwie jest już na itch.io, a podobna na Steamie. Joker's Keep nie mówiło, że to kasyno.
+- **Na logo CASINO jest duże, a Candlelight małe**, bo z daleka ma być widać, co to jest. Na skrajnych literach stoją dwie świece
+  i zapalają się, gdy tytuł usiądzie na swoim miejscu.
+- **Zapis dalej leży pod kluczami `casino-*`.** Zmiana kluczy zabrałaby postęp, a gracz i tak ich nie widzi. Pamięć na pracę bez sieci
+  nazywa się za to `candlelight`, żeby nie mieszała się z tą spod starego adresu.
+
 ## 2026-12-30: start
 
 - **Osobne repo i kopia silnika, a nie wspólna biblioteka.** BlackJack jest wydany i ma zostać, jaki jest. Kopia pozwala tu zmieniać

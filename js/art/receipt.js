@@ -18,7 +18,7 @@ export function strip(w, h, { top = true, bottom = true } = {}) {
 }
 
 /** Papier z nagłówkiem, zwykle z nazwą kasyna. */
-export function letterhead(w, h, title = 'PejperO CASINO') {
+export function letterhead(w, h, title = 'CANDLELIGHT CASINO') {
   const s = strip(w, h, { bottom: false });
   small7.center(s, title, w / 2, 9, 'i0');
   return s.rect(8, 19, w - 16, 1, 'i1');
