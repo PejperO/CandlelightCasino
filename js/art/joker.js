@@ -6,6 +6,7 @@
 import { swap } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { look } from './look.js';
+import { spangle } from './luxury.js';
 import { SUITS } from './styles.js';
 
 const JOKER_W = 104;
@@ -474,5 +475,5 @@ export function drawJoker({ mood = 'idle', blink = false, mouth = null, sway = n
   s.blit(nose, CX - 1, CY + 5);
   const lips = mouths[mouth || rest];
   s.blit(lips, CX - 6, CY + 8);
-  return s;
+  return look.suit === 'cosmos' ? spangle(s) : s;
 }

@@ -89,11 +89,11 @@ function holdem({ mine, house, board, result, net, notes }, w, n) {
 }
 
 /** Środkowy rząd bębnów i ile linii trafiło. */
-function bandit({ stops, times, lines, net }, w, n) {
+function bandit({ stops, times, lines, net, prize }, w, n) {
   const s = new Surface(w, 26).rect(8, 0, w - 16, 1, 'i2');
   for (let i = 0; i < 3; i++) s.panel(9 + i * 16, 5, 15, 16, 'n0', 1).rect(10 + i * 16, 6, 13, 14, 'i4').blit(mini(at(stops, i, 1)), 11 + i * 16, 8);
-  const x = amount(s, net, 4, n), text = lines ? t('summary.lines', { n: lines, times }) : t('summary.dry');
-  small7.draw(s, small7.measure(text) < x - 68 ? text : `x${times}`, 62, 10, times > 1 ? 'n2' : 'i0');
+  const x = amount(s, net, 4, n), text = prize ? t('summary.pool') : lines ? t('summary.lines', { n: lines, times }) : t('summary.dry');
+  small7.draw(s, small7.measure(text) < x - 68 ? text : `x${times}`, 62, 10, prize ? 'r3' : times > 1 ? 'n2' : 'i0');
   return s;
 }
 

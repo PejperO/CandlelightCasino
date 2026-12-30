@@ -2,12 +2,13 @@
  * Jednoręki bandyta: dębowy zbój w kapturze, wysoki na całą salę. Bębny ma w piersi, a jedyna ręka to dźwignia.
  * Pod zamkiem stoi drugi, taki sam, tylko że z niego zostały już same kości.
  */
+import { brief, money } from '../../game/talk.js';
 import { C, remap } from '../../gfx/palette.js';
 import { Surface, dither } from '../../gfx/surface.js';
 import { GLOOMY } from '../crypt.js';
 import { drawEyes } from '../dealer.js';
 import { random } from '../room.js';
-import { small7 } from '../font.js';
+import { royal10, small7 } from '../font.js';
 import { cached } from '../ui.js';
 import { SYMBOL_H, SYMBOL_W, mini, symbol } from './symbols.js';
 
@@ -194,6 +195,26 @@ export function drawSign(s, x, y, w, title, rows, { lit = new Set(), time = 0, m
     const ry = y + 14 + i * LINE;
     for (let py = ry; py < ry + LINE; py++) for (let px = x + 5; px < x + w - 5; px++) if (s.get(px, py) === (map ? map[C.n1] : C.n1)) s.set(px, py, 'r2');
   }
+}
+
+/** Tablica ze wspólną pulą. */
+export const POOL_W = 70, POOL_H = 27;
+/** party: ktoś właśnie trafił całość, up: podskok liczby, gdy coś wpadło, hot: pod myszą. */
+export function drawPool(s, x, y, title, sum, { time = 0, up = 0, party = false, hot = false, deep = false, map = null } = {}) {
+  const w = POOL_W, h = POOL_H, art = cached(`pool|${title}|${deep}|${hot}`, () => {
+    const board = new Surface(w, h).panel(0, 0, w, h, 'n0', 3).panel(1, 1, w - 2, h - 2, hot ? 'g4' : 'g2', 2).rect(3, 1, w - 6, 1, hot ? 'g5' : 'g4').panel(5, 5, w - 10, h - 9, 'n0', 2).panel(6, 6, w - 12, h - 11, deep ? 'n1' : 'r0', 1);
+    const wide = small7.measure(title) + 10, from = Math.round((w - wide) / 2);
+    board.panel(from, 0, wide, 9, 'n0', 1).panel(from + 1, 1, wide - 2, 7, deep ? 'n2' : 'r2', 1);
+    small7.center(board, title, w / 2, 1, 'g5');
+    return board;
+  });
+  s.shadow(art, x + 1, y + 2).blit(art, x, y, { map });
+  // lampki w ramie biegną dookoła, a przy wygranej migają wszystkie naraz
+  const spots = [...Array.from({ length: 9 }, (_, i) => [4 + i * 7.6, h - 3]), ...[17, 10].map((dy) => [w - 4, dy]), ...[10, 17].map((dy) => [3, dy])];
+  spots.forEach(([dx, dy], i) => { const on = party ? time % 0.3 < 0.16 : (Math.floor(time * 5) + i) % 4 === 0; s.set(x + dx, y + dy, on ? 'i4' : 'g1'); if (on && !map) s.set(x + dx - 1, y + dy, 'g5').set(x + dx + 1, y + dy, 'g5'); });
+  const text = sum < 1e7 ? money(sum) : brief(sum), lift = Math.round(Math.max(-1, Math.min(3, up)));
+  royal10.center(s, text, x + w / 2, y + 11 - lift, 'n0');
+  royal10.center(s, text, x + w / 2, y + 10 - lift, up > 0.3 || party && time % 0.3 < 0.16 ? 'g5' : 'g4');
 }
 
 /** Ława z dębowej deski, na której drzemie kotka i leżą monety. */

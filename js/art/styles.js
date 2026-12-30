@@ -1,6 +1,7 @@
 /* Wzory ze sklepiku: sukna, rewersy kart, futra kotki i stroje Bolca. Nowa rzecz to wzór tutaj, cena w game/wardrobe.js oraz nazwa i kwestia w i18n. */
 import { C, remap } from '../gfx/palette.js';
 import { Surface, dither } from '../gfx/surface.js';
+import { FINE_BACKS, FINE_FUR, FINE_HATS } from './luxury.js';
 
 /** Kolejne stopnie jednej rampy dostają podane kolory: dye({ e: 'n0 n1 n2 n3 n4 n5' }). */
 const dye = (ramps) => remap(Object.fromEntries(Object.entries(ramps).flatMap(([ramp, colors]) => colors.split(' ').map((name, i) => [ramp + i, name]))));
@@ -12,6 +13,10 @@ export const CLOTHS = {
   leather: dye({ e: 'w0 w1 w2 w3 w4 w5' }),
   navy: dye({ e: 'n0 b0 b1 b2 b3 b4' }),
   plum: dye({ e: 'n0 n1 n2 n3 n4 n5' }),
+  // z górnej półki; wzór wetkany w sukno jest w luxury.js
+  damask: dye({ e: 'n0 r0 r0 r1 r2 r3' }),
+  brocade: dye({ e: 'n0 n0 n0 n1 n2 n3' }),
+  cosmos: dye({ e: 'n0 n0 b0 b0 b1 b2' }),
 };
 
 /* ---------- rewersy ---------- */
@@ -49,6 +54,7 @@ export const BACKS = {
       for (const [x, y] of [[11, 12], [33, 47], [9, 48], [21, 52]]) s.set(x, y, 'g5').set(x - 1, y, 'g3').set(x + 1, y, 'g3').set(x, y - 1, 'g3').set(x, y + 1, 'g3');
     },
   },
+  ...FINE_BACKS,
 };
 
 /* ---------- kotka ---------- */
@@ -79,9 +85,10 @@ export const COATS = {
     return part === 'C' ? 'i4' : part === 'a' ? 'i2' : y > 9 ? 'i2' : 'i3';
   }),
   queen: fur((part) => ({ a: 'i3', b: 'i4', c: 'r5', C: 'i4' })[part]),
+  ...Object.fromEntries(Object.entries(FINE_FUR).map(([id, paint]) => [id, fur(paint)])),
 };
 /** Co kotka nosi na głowie: [rysunek, x, y] względem niej. */
-export const HATS = { queen: [CROWN, 7, -4] };
+export const HATS = { queen: [CROWN, 7, -4], ...FINE_HATS };
 
 /* ---------- Bolec ---------- */
 
@@ -92,4 +99,6 @@ export const SUITS = {
   ember: dye({ b: 'g0 g0 g1 g2 g3' }),
   royal: dye({ r: 'n0 n1 n3 n4 n5 n5', b: 'g0 g0 g1 g2 g3' }),
   domino: dye({ r: 'n0 n0 n2 n3 n4 n5', b: 'i0 i1 i2 i3 i4' }),
+  sun: dye({ r: 'g0 g1 g2 g3 g4 g5', b: 'i0 i1 i2 i3 i4' }),
+  cosmos: dye({ r: 'n0 b0 b1 b2 b3 b3', b: 'n0 n1 n2 n3 n4' }), // i gwiazdy z luxury.js
 };

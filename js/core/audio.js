@@ -14,7 +14,7 @@ const note = (step, base = 523.25) => base * 2 ** ((SCALE[((step % 5) + 5) % 5] 
 
 const MUSIC = 0.85, EFFECTS = 1.5;
 /** Przy ważnych chwilach muzyka na moment schodzi na drugi plan: [do jakiej części, na ile sekund]. */
-const DUCK = { peek: [0.3, 0.9], tension: [0.3, 0.9], ask: [0.4, 1], win: [0.45, 0.8], blackjack: [0.25, 1.9], lose: [0.45, 0.8], bust: [0.45, 0.6], stamp: [0.4, 0.5], toll: [0.35, 1.2], slam: [0.05, 2.4], spin: [0.55, 4.6] };
+const DUCK = { peek: [0.3, 0.9], tension: [0.3, 0.9], ask: [0.4, 1], win: [0.45, 0.8], blackjack: [0.25, 1.9], jackpot: [0.12, 4.2], lose: [0.45, 0.8], bust: [0.45, 0.6], stamp: [0.4, 0.5], toll: [0.35, 1.2], slam: [0.05, 2.4], spin: [0.55, 4.6] };
 
 /** Podłącza efekty i muzykę do kontekstu; osobno, żeby dało się je nagrać do bufora i zmierzyć (tools/loudness.js). */
 export function rig(ctx) {
@@ -171,6 +171,18 @@ export const SOUNDS = {
       if (last) for (const k of [1.25, 1.5, 2]) a.tone(f * k, { at, decay: 1, gain: 0.05 });
     });
     for (let i = 0; i < 22; i++) a.tone(note(Math.floor(rand(5, 15))), { type: 'sine', at: 0.75 + i * 0.045, decay: 0.16, gain: 0.035 });
+  },
+  /** Cała pula: dzwon na trwogę, fanfara na dwa głosy i deszcz monet. */
+  jackpot(a) {
+    for (let i = 0; i < 8; i++) for (const [f, gain] of [[1568, 0.06], [2093, 0.045]]) a.tone(f, { type: 'sine', at: i * 0.085, decay: 0.12, gain });
+    const tune = [[523.25, 0.7], [659.25, 0.84], [783.99, 0.98], [1046.5, 1.12], [783.99, 1.34], [1046.5, 1.48], [1318.5, 1.66], [1568, 1.96]];
+    tune.forEach(([f, at], i) => {
+      const last = i === tune.length - 1, decay = last ? 1.4 : 0.2;
+      a.tone(f, { type: 'square', at, decay, gain: 0.08, cut: 3400 });
+      a.tone(f * 0.75, { type: 'square', at, decay, gain: 0.045, cut: 2600 });
+      a.tone(f / 4, { type: 'triangle', at, decay: decay * 1.1, gain: 0.17 });
+    });
+    for (let i = 0; i < 46; i++) a.tone(note(Math.floor(rand(5, 16))), { type: 'sine', at: 1.9 + i * 0.05, decay: 0.15, gain: 0.034 });
   },
   push(a) { for (const at of [0, 0.13]) a.tone(392, { type: 'square', at, decay: 0.1, gain: 0.08, cut: 1800 }); },
   lose(a) { [329.6, 311.1, 293.7, 261.6].forEach((f, i) => a.tone(f, { to: i === 3 ? 196 : f, type: 'square', at: i * 0.13, decay: i === 3 ? 0.4 : 0.13, gain: 0.09, cut: 1800 })); },

@@ -12,7 +12,7 @@ import { COIN } from '../../art/chips.js';
 import { small7 } from '../../art/font.js';
 import { flagstones } from '../../art/hall/room.js';
 import { illuminate, panel } from '../../art/room.js';
-import { banditEyes, bench, drawLever, drawReel, drawSign, machine, machineLayout, shelf, signHeight } from '../../art/tables/bandit.js';
+import { POOL_H, POOL_W, banditEyes, bench, drawLever, drawPool, drawReel, drawSign, machine, machineLayout, signHeight } from '../../art/tables/bandit.js';
 import { audio } from '../../core/audio.js';
 import { Spring, ease } from '../../core/anim.js';
 import { cameo, verdict } from '../../game/bandit/coach.js';
@@ -38,7 +38,7 @@ const BARE = new Set(['i3', 'i4', 'g5', 'n0', 'i1'].map((name) => C[name]));
 export class Bandit extends StakeTable {
   constructor(game, options) {
     super(game, { crest: 'shoe', face: banditEyes, ...options });
-    Object.assign(this, { cat: new Napper(), candles: new Candles(1), pos: [0, 0, 0], fast: [false, false, false], kick: STOPS.map(() => new Spring(0, { stiffness: 420, damping: 15 })), pull: 0, wins: null, spill: 0, since: 0 });
+    Object.assign(this, { cat: new Napper(), candles: new Candles(1), pos: [0, 0, 0], fast: [false, false, false], kick: STOPS.map(() => new Spring(0, { stiffness: 420, damping: 15 })), pull: 0, wins: null, spill: 0, since: 0, potted: 0, kept: null, raid: false, turn: 0, bump: new Spring(0, { stiffness: 300, damping: 11 }) });
   }
 
   get name() { return 'bandit'; }
@@ -53,9 +53,12 @@ export class Bandit extends StakeTable {
     this.pos = [...this.seat.stops];
     this.fast = [false, false, false];
     this.pull = this.tipped = 0;
+    this.kept = null;
+    this.raid = false;
+    this.potted = this.seat.pool.shown;
   }
 
-  enter(options) { this.wins = null; this.plate = ''; super.enter(options); }
+  enter(options) { this.wins = null; this.seat.pool.grow(); this.plate = ''; super.enter(options); }
 
   /* ---------- sala ---------- */
 
@@ -68,7 +71,7 @@ export class Bandit extends StakeTable {
       ...at, machine: [mx, my, high], reels, cell: made.cell, plate: move(made.plate), coins: move(made.tray), pivot: move(made.pivot), arm: [mx + made.pivot[0] - 9, my + 24, 34, 60],
       host: mx + made.eyes[0] + 9, dealerTop: my + made.eyes[1] - 20, arcY: my + 46, mid, dealerY: centre - CARD_H / 2, playerY: centre - CARD_H / 2,
       floorY: at.panelY - 27 - Math.round(tall * 0.12), sign: [sx, 28 + safe.top + Math.round(tall * 0.24), wide], bench: [sx, seat, wide], shuffler: [sx + 3, seat], stack: [sx + wide - 40, seat - 7],
-      candles: [[at.left - 40, 47 + safe.top + Math.round(tall * 0.35)]],
+      pool: [at.left - 2 - POOL_W, 27 + safe.top + Math.round(tall * 0.3)], candles: [[at.left - 34, 10 + safe.top + Math.round(tall * 0.3)]],
     };
   }
 
@@ -87,8 +90,9 @@ export class Bandit extends StakeTable {
       hoard(raw, sx - 26, w + 20, w - 10, 28, panelY - 4, { seed: 5 });
     }
     this.gold = deep ? Array.from({ length: w * panelY }, (_, i) => [i % w, Math.floor(i / w)]).filter(([x, y]) => [C.g4, C.g5].includes(raw.get(x, y))) : [];
-    const plank = shelf(38), board = bench(bw, panelY - by - 1), { art } = machine(high, deep);
-    raw.shadow(plank, cx - 4, cy + 20).blit(plank, cx - 5, cy + 17);
+    const [ox, oy] = at.pool, board = bench(bw, panelY - by - 1), { art } = machine(high, deep);
+    // tablica z pulą wisi na dwóch hakach, a na niej stoją świece
+    for (const x of [ox + 8, ox + POOL_W - 11]) raw.rect(x, oy + POOL_H - 2, 3, 6, 'n0').rect(x + 1, oy + POOL_H - 1, 1, 4, 'n4');
     raw.shadow(board, bx + 2, by + 3).blit(board, bx, by);
     raw.shadow(art, mx + 5, my + 4).blit(art, mx, my);
     const lights = [
@@ -109,7 +113,11 @@ export class Bandit extends StakeTable {
 
   get go() { return ['ui.pull', 'ui.pullLabel']; }
 
-  begin() { const last = this.seat.play(this.deck()); return [last, last.bet]; }
+  begin() {
+    const { pool } = this.seat, before = pool.shown, last = this.seat.play(this.deck());
+    if (last.prize) this.kept = Math.max(before, last.prize); // tablica nie zdradza, że pula jest już w portfelu
+    return [last, last.bet];
+  }
 
   async deal() {
     const last = this.start();
@@ -156,8 +164,9 @@ export class Bandit extends StakeTable {
   }
 
   async settle(last) {
-    const { wins, times, pay, net } = last, { clock, at: { coins: [x, y, w], mid, reels }, seat, deep } = this;
-    if (times) {
+    const { wins, times, pay, net, prize } = last, { clock, at: { coins: [x, y, w], mid, reels }, seat, deep } = this;
+    if (prize) await this.jackpot(last);
+    else if (times) {
       const big = times >= LOOT, jesters = wins.some(({ symbol }) => symbol === 'bolec');
       Object.assign(this, { wins, since: this.game.time, plate: net ? 'win' : 'back' });
       this.voice = t('bandit.won', { n: wins.length, sum: money(pay) });
@@ -185,6 +194,32 @@ export class Bandit extends StakeTable {
     this.conclude();
   }
 
+  /** Cała pula: chwila ciszy, a potem monety lecą z tablicy, aż zostanie w niej to, od czego zaczyna się od nowa. */
+  async jackpot({ wins, pay, prize }) {
+    const { clock, at: { pool: [x, y] }, seat, game } = this, from = this.potted, coins = 42;
+    if (wins.length) Object.assign(this, { wins, since: game.time });
+    this.plate = 'pool';
+    this.house.feel('wide', 6);
+    this.house.look(-1, -1);
+    this.gloom = 0.9;
+    audio.play('tension');
+    await clock.wait(760);
+    this.raid = true;
+    this.voice = t('bandit.pooled', { sum: money(prize) });
+    this.show('pool', { hold: 3.4, top: 3 });
+    this.party(true);
+    audio.play('jackpot');
+    game.buzz([60, 40, 60, 40, 160]);
+    await clock.wait(1500);
+    this.label(`+${money(prize + pay)}`, x + POOL_W / 2, y + POOL_H + 14);
+    clock.run(coins * 55, (u) => { this.kept = Math.round(from + (seat.pool.shown - from) * u); });
+    await this.payout(prize + pay, coins, [x + POOL_W / 2 - 11, y + 16]);
+    this.fx.confetti(this.at.mid, this.at.reels[0][1], 40);
+    this.kept = null;
+    this.raid = false;
+    await clock.wait(500);
+  }
+
   verdict() { return verdict(this.seat); }
 
   cameo() { return cameo(this.seat); }
@@ -193,10 +228,21 @@ export class Bandit extends StakeTable {
 
   update(dt) {
     super.update(dt);
+    this.gather(dt);
     if (this.sheet?.open) return;
     for (const spring of this.kick) spring.update(dt);
     // ręka drga, gdy ktoś trzyma na niej mysz
     this.tipped = Math.max(0, Math.min(1, (this.tipped || 0) + (this.lure ? dt : -dt) * 7));
+  }
+
+  /** Pula rośnie na oczach: dokłada się każda stawka i co chwilę ktoś z innych gości. */
+  gather(dt) {
+    const { seat: { pool }, bump } = this;
+    bump.update(dt);
+    if ((this.turn += dt) > 1) { this.turn = 0; pool.grow(); }
+    const goal = this.kept ?? pool.shown;
+    if (goal > this.potted) bump.speed = 34;
+    this.potted = goal;
   }
 
   /** Która trafiona linia świeci: najpierw wszystkie naraz, a potem po kolei. */
@@ -211,7 +257,7 @@ export class Bandit extends StakeTable {
   }
 
   drawPrint(s) {
-    const { at: { reels, cell, pivot, sign: [sx, sy, sw], coins: [tx, ty, tw], plate }, pos, fast, kick, deep, game: { time }, wins, shining, gloom } = this, map = gloom > 0 ? DARKER : null;
+    const { at, pos, fast, kick, deep, game: { time }, shining, gloom } = this, { reels, cell, pivot, sign: [sx, sy, sw], coins: [tx, ty, tw], plate } = at, map = gloom > 0 ? DARKER : null;
     reels.forEach((box, i) => {
       const lit = new Set(shining.filter(({ count }) => i < count).map(({ line }) => LINES[line][i]));
       drawReel(s, box, cell, STRIPS[i], pos[i] + kick[i].value, { blur: fast[i], lit, map, time, deep });
@@ -220,6 +266,7 @@ export class Bandit extends StakeTable {
     // monety w korycie
     for (let i = 0; i < this.spill; i++) s.blit(COIN[(i * 3) % 4], tx + 4 + ((i * 17) % (tw - 14)), ty + 3 - Math.floor(i / 6) * 2);
     this.drawPlate(s, plate);
+    drawPool(s, ...at.pool, t('bandit.pool'), this.potted, { time, up: this.bump.value, party: this.raid, hot: this.eyed, deep, map: map && !this.raid ? map : null });
     drawLever(s, ...pivot, this.pull + this.tipped * 0.07, deep);
     drawSign(s, sx, sy, sw, t('bandit.sign', { bet: brief(this.seat.bet) }), this.signs, { deep, time, map, lit: new Set(shining.map(({ symbol, count }) => (count === 2 ? ROWS.length : ROWS.findIndex(([id]) => id === symbol)))) });
   }
@@ -238,15 +285,17 @@ export class Bandit extends StakeTable {
   }
 
   drawPlate(s, [x, y, w, h]) {
-    const { plate, seat: { last }, game: { time } } = this, lively = plate === 'win' && time % 0.7 < 0.42;
+    const { plate, seat: { last }, game: { time } } = this, lively = ['win', 'pool'].includes(plate) && time % 0.7 < 0.42;
     const text = plate === 'win' ? `x${last.times} = ${brief(last.pay)}` : plate ? t(`bandit.${plate}`) : t('bandit.idle');
     if (plate === 'rolling') { for (let i = 0; i < 5; i++) s.rect(x + w / 2 - 16 + i * 7, y + h / 2 - 1, 3, 3, Math.floor(time * 9) % 5 === i ? 'g5' : 'g1'); return; }
-    small7.center(s, text, x + w / 2, y + Math.floor((h - 7) / 2), lively ? 'g5' : plate === 'win' ? 'g4' : plate === 'back' ? 'e5' : plate ? 'n5' : 'g3');
+    small7.center(s, text, x + w / 2, y + Math.floor((h - 7) / 2), lively ? 'g5' : plate === 'win' || plate === 'pool' ? 'g4' : plate === 'back' ? 'e5' : plate ? 'n5' : 'g3');
   }
 
   drawPanel(s, ui) {
     const off = this.phase !== 'bet', state = ui.button('arm', this.at.arm, t('ui.armLabel'), () => this.deal(), { off });
     this.lure = state.hot || state.down;
+    const [px, py] = this.at.pool, sign = ui.button('pool', [px, py, POOL_W, POOL_H], t('bandit.poolLabel', { sum: money(this.potted) }), () => this.study(), { off });
+    this.eyed = sign.hot || sign.down;
     this.drawBets(s, ui, off);
   }
 }

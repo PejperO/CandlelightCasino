@@ -12,10 +12,14 @@ Wzór to Cookie Clicker: najpierw strona, w którą każdy gra za darmo, a dopie
 
 Każda rzecz osobno, dopiero gdy poprzednia dobrze działa. Pomysły, nie obietnice:
 
-- **Bar.** Miejsce i barman już są. Kandydaci: drinki z krótkim, czysto wizualnym efektem, plotki barmana o gościach, zlecenia
-  („wygraj trzy razy na czerwonym") i gry w kości przy ladzie.
-- Kumulowana pula u bandyty, osobno od zwykłych wygranych i z własną ściągą.
-- Nowe stoły: poker trzykartowy, kości, wojna. Dodanie stołu opisuje `architektura.md`.
+- **Na co wydawać duże monety.** Rozbudowa zamku (nowe skrzydła, które widać w sali) i własna komnata z trofeami: medale na ścianie,
+  kupione rzeczy na półkach, portret Bolca nad kominkiem. Autor chce tego, ale później. Na razie górną półką rządzą bardzo drogie
+  rzeczy ze sklepiku.
+- **Wydarzenia wieczoru.** Autorowi się podobają, ale najpierw trzeba wymyślić, jak mają działać: czy z kalendarza (piątek z ruletką),
+  czy losowane codziennie, i czy zmieniają zasady, czy tylko wystrój i zlecenia barmana. Bez serwera wszystko musi wynikać z zegara.
+- **Siódma gra: kości (craps).** Jedyny wielki klasyk, którego tu nie ma. Dalej w kolejce video poker, bo ma prawdziwe decyzje i Bolec
+  miałby co podpowiadać. Sic bo i keno to czysty los, a tego mamy już dość. Sala jest prawie pełna, więc najpierw trzeba znaleźć
+  miejsce. Dodanie stołu opisuje `architektura.md`.
 - Piątka dnia, czyli te same karty dla wszystkich jednego dnia, z notatek BlackJacka.
 
 ## 3. Komputer, w pełni offline

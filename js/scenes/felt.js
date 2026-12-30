@@ -15,6 +15,7 @@ import { Particles, drawBanner, rays } from '../art/fx.js';
 import { drawPurse } from '../art/purse.js';
 import { look } from '../art/look.js';
 import { chamber } from '../art/castle.js';
+import { weave } from '../art/luxury.js';
 import { illuminate, panel, table } from '../art/room.js';
 import { CLOTHS } from '../art/styles.js';
 import { drawWhisper, plaque, tag } from '../art/ui.js';
@@ -114,7 +115,7 @@ export class Felt {
 
   /** Sala z suknem ze sklepiku. Światło jest już namalowane, więc wystarczy podmienić kolory. */
   roomsWith(cloth) {
-    const turn = (it) => (Array.isArray(it) ? it.map(turn) : it.recolored(CLOTHS[cloth]));
+    const turn = (it, beat = 0) => (Array.isArray(it) ? it.map(turn) : weave(it, cloth, CLOTHS[cloth], beat));
     return this.chamber[cloth] ||= Object.fromEntries(Object.entries(this.chamber.emerald).map(([name, room]) => [name, turn(room)]));
   }
 

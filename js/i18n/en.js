@@ -792,6 +792,9 @@ export const en = {
         leather: ['Saddle. *A western, minus the horses.*', 'Saddle, {name}. *Just don\'t kick.*'],
         navy: ['Navy. *As serious as a tie on a video call.*', 'Navy, {name}. *The night in a suit.*'],
         plum: ['Plum. *The colour of money after dark.*', 'Plum, {name}. *Not for eating.*'],
+        damask: ['Damask. *Woven by hand, billed separately.*', 'Damask, {name}. *Even the dust is noble.*'],
+        brocade: ['Gold brocade. *Every thread costs more than me.*', 'Gold brocade, {name}. *Elbows off.*'],
+        cosmos: ['The Milky Way. *Chips in space.*', 'The Milky Way, {name}. *Home is the third on the left.*'],
       },
       back: {
         velvet: ['Velvet. *Soft as my jokes.*', 'Velvet, {name}. *Go on, stroke a card.*'],
@@ -799,6 +802,10 @@ export const en = {
         paws: ['Paws. *The cat stamped every single one.*', 'Paws, {name}. *Every one signed.*'],
         harlequin: ['Harlequin. *My kind of tailoring.*', 'Harlequin, {name}. *A bit of me on every card.*'],
         stars: ['Night sky. *The stars say: hit until 17.*', 'Night sky, {name}. *Make a wish and draw.*'],
+        peacock: ['Peacock. *He lost them at poker.*', 'Peacock, {name}. *Vanity, in fifty-two pieces.*'],
+        stained: ['Stained glass. *Watch the light walk across it.*', 'Stained glass, {name}. *The bishop wants his window back.*'],
+        lake: ['Full moon. *Howl if you must, but quietly.*', 'Full moon, {name}. *The water really moves.*'],
+        aurora: ['Aurora. *The prettiest thing I own. After me.*', 'Aurora, {name}. *Look for a while, it dances.*'],
       },
       coat: {
         ginger: ['Ginger. *The original, accept no copies.*', 'Ginger, {name}. *Attitude included.*'],
@@ -806,6 +813,8 @@ export const en = {
         patches: ['Calico. *Three colours, zero mercy.*', 'Calico, {name}. *Every patch has a name.*'],
         siamese: ['Siamese. *Looks like she knows your cards.*', 'Siamese, {name}. *She judges you, but with style.*'],
         queen: ['Queen. *She runs the place now. As always.*', 'Queen, {name}. *Please bow.*'],
+        ghost: ['Ghost. *Nine lives, and this is the tenth.*', 'Ghost, {name}. *She purrs from beyond.*'],
+        galaxy: ['Galaxy. *Her whiskers are in there somewhere.*', 'Galaxy, {name}. *Hairballs are comets now.*'],
       },
       suit: {
         classic: ['Me, *the original edition*. A bestseller.', 'Classic, {name}. *You can\'t improve on this.*'],
@@ -813,7 +822,12 @@ export const en = {
         ember: ['Ember. *Is it hot in here, or is it me?*', 'Ember, {name}. *The extinguisher is backstage.*'],
         royal: ['Tycoon. *That\'s Mister Bolec to you.*', 'Tycoon, {name}. *My jokes cost more now.*'],
         domino: ['Domino. *Class I don\'t quite understand.*', 'Domino, {name}. *Just don\'t push me.*'],
+        sun: ['Sun King. *You may squint.*', 'Sun King, {name}. *I am the state.*'],
+        cosmos: ['Constellation. *Guess which one is the fool.*', 'Constellation, {name}. *I am finally a star.*'],
       },
+      fine: [
+        'The top shelf. *Nobody asks the price here.* They sit down.', 'I keep these behind a curtain. *Clean hands?*', '{name}, *this takes weeks to save for*. Worth it.',
+      ],
       nudge: [
         'Looks right. *Shall I wrap it?*', 'A perfect fit. *Gold button, down there.*', 'Look as long as you like. *Buy fast.*',
         '{name}, *grab it* before the cat sits on it.',
@@ -919,13 +933,13 @@ export const en = {
   shop: {
     title: 'Bolec\'s shop', openLabel: 'Bolec\'s shop: decorations for coins from the game', priceLabel: '{name}, {price} coins',
     kinds: { cloth: 'table felt', back: 'card back', coat: 'cat\'s coat', suit: 'Bolec\'s outfit' },
-    used: 'in use', tried: 'just trying', owned: 'yours',
+    used: 'in use', tried: 'just trying', owned: 'yours', fine: 'Top shelf: the very expensive things', plain: 'Ordinary shelf',
     buy: 'BUY FOR {price}', short: '{left} SHORT', keep: 'KEEP {n} TO PLAY',
     items: {
-      cloth: { emerald: 'EMERALD', burgundy: 'BURGUNDY', leather: 'SADDLE', navy: 'NAVY', plum: 'PLUM' },
-      back: { velvet: 'VELVET', navy: 'INK', paws: 'PAWS', harlequin: 'HARLEQUIN', stars: 'NIGHT SKY' },
-      coat: { ginger: 'GINGER', black: 'BLACK', patches: 'CALICO', siamese: 'SIAMESE', queen: 'QUEEN' },
-      suit: { classic: 'CLASSIC', forest: 'FORESTER', ember: 'EMBER', royal: 'TYCOON', domino: 'DOMINO' },
+      cloth: { emerald: 'EMERALD', burgundy: 'BURGUNDY', leather: 'SADDLE', navy: 'NAVY', plum: 'PLUM', damask: 'DAMASK', brocade: 'GOLD BROCADE', cosmos: 'MILKY WAY' },
+      back: { velvet: 'VELVET', navy: 'INK', paws: 'PAWS', harlequin: 'HARLEQUIN', stars: 'NIGHT SKY', peacock: 'PEACOCK', stained: 'STAINED GLASS', lake: 'FULL MOON', aurora: 'AURORA' },
+      coat: { ginger: 'GINGER', black: 'BLACK', patches: 'CALICO', siamese: 'SIAMESE', queen: 'QUEEN', ghost: 'GHOST', galaxy: 'GALAXY' },
+      suit: { classic: 'CLASSIC', forest: 'FORESTER', ember: 'EMBER', royal: 'TYCOON', domino: 'DOMINO', sun: 'SUN KING', cosmos: 'CONSTELLATION' },
     },
   },
   folder: {

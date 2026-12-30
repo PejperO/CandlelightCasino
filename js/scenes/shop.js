@@ -2,15 +2,16 @@
  * Sklepik Bolca: ozdoby za monety z gry. Zamiast wystawy jest prawdziwy stół, więc każdą rzecz widać od razu na swoim miejscu.
  * Przymierzanie nic nie kosztuje, a bez zakupu wszystko wraca na swoje miejsce.
  */
-import { CARD_H } from '../art/cards.js';
+import { CARD_H, backFrame } from '../art/cards.js';
 import { change } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
 import { dress, look } from '../art/look.js';
-import { TAB, sample, shelfTab } from '../art/shelf.js';
+import { TAB, VEIL, sample, shelfTab, veil } from '../art/shelf.js';
 import { button } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { ease } from '../core/anim.js';
-import { RESERVE, SHELVES } from '../game/wardrobe.js';
+import { FINE, RESERVE, SHELVES } from '../game/wardrobe.js';
+import { money } from '../game/talk.js';
 import { t } from '../i18n/index.js';
 import { corner } from './corner.js';
 import { Felt } from './felt.js';
@@ -24,7 +25,7 @@ const SPILL = 0.45;
 export class Shop extends Felt {
   constructor(game) {
     super(game);
-    Object.assign(this, { slot: SLOTS[0], tried: {}, shown: 0, spill: null, guard: 0 });
+    Object.assign(this, { slot: SLOTS[0], fine: false, tried: {}, shown: 0, spill: null, guard: 0 });
   }
 
   get wardrobe() { return this.game.guest.wardrobe; }
@@ -72,7 +73,15 @@ export class Shop extends Felt {
     audio.play('slide');
     if (!this.own) this.change(this.wardrobe.worn[this.slot]);
     this.slot = slot;
+    this.fine = this.price >= FINE;
     this.joker.quip({ topic: `shop.shelf.${slot}`, mood: 'smug' });
+  }
+
+  /** Odsłania i zasłania górną półkę. */
+  unveil() {
+    this.fine = !this.fine;
+    audio.play('curtain');
+    if (this.fine) this.joker.quip({ topic: 'shop.fine', mood: 'wink' });
   }
 
   /** Przymierza rzecz. Kupiona od razu zostaje w użyciu. */
@@ -195,15 +204,18 @@ export class Shop extends Felt {
   }
 
   drawShelf(s, ui) {
-    const { at, slot, item, wardrobe, game: { guest, time } } = this, { row } = at, ids = Object.keys(SHELVES[slot]);
-    const step = 38, tray = step * ids.length, buyW = 136, y = at.panelY + 11, h = row - 9;
-    const left = Math.round(at.cx - (tray + 10 + buyW) / 2);
+    const { at, slot, item, wardrobe, game: { guest, time } } = this, { row } = at, { fine } = this, ids = Object.keys(SHELVES[slot]).filter((id) => SHELVES[slot][id] >= FINE === fine);
+    // górna półka ma mniej rzeczy, więc ramki są szersze, a całość zajmuje tyle samo
+    const room = 190, step = fine ? Math.min(62, Math.floor(room / ids.length)) : 38, tray = room + VEIL + 2, buyW = 118, y = at.panelY + 11, h = row - 9;
+    const left = Math.round(at.cx - (tray + 8 + buyW) / 2), first = left + Math.round((room - step * ids.length) / 2);
     ids.forEach((id, i) => {
-      const price = wardrobe.price(slot, id), own = wardrobe.has(slot, id), on = id === item, box = [left + i * step, y, step, row];
+      const price = wardrobe.price(slot, id), own = wardrobe.has(slot, id), on = id === item, box = [first + i * step, y, step, row];
       const name = t(`shop.items.${slot}.${id}`), state = ui.button(`item-${id}`, box, own ? `${name}, ${t('shop.owned')}` : t('shop.priceLabel', { name, price }), () => this.fit(id), { keys: [String(i + 1)] });
-      s.blit(sample(slot, id, step - 4, h, { price, on, own, far: !guest.affords(price), hot: state.hot }), box[0] + 2, y + (state.down ? 1 : on ? -1 : 0));
+      s.blit(sample(slot, id, step - 4, h, { price, on, own, far: !guest.affords(price), hot: state.hot, fine, frame: slot === 'back' ? backFrame(id, time) : 0 }), box[0] + 2, y + (state.down ? 1 : on ? -1 : 0));
     });
-    const box = [left + tray + 10, at.panelY + 12, buyW, row];
+    const curtain = ui.button('veil', [left + room, y, VEIL + 2, row], t(fine ? 'shop.plain' : 'shop.fine'), () => this.unveil(), { keys: ['arrowup', 'arrowdown'] });
+    s.blit(veil(h, { open: fine, hot: curtain.hot }), left + room + 2, y + (curtain.down ? 1 : 0));
+    const box = [left + tray + 8, at.panelY + 12, buyW, row];
     const { label, off = false, act = () => this.buy(), ramp = 'g' } = this.offer(), state = ui.button('buy', box, label, act, { off, keys: [' ', 'enter'] });
     s.blit(button({ w: box[2], h: box[3], ramp, label, off, best: ramp === 'g' && !off && !state.down && time % 2.6 < 0.16, ...state }), box[0], box[1]);
   }
@@ -212,8 +224,8 @@ export class Shop extends Felt {
   offer() {
     const { price, own, game: { guest } } = this, { balance } = guest;
     if (own) return { label: t('ui.back'), ramp: 'n', act: () => { if (this.game.time > this.guard) this.exit(); } };
-    if (balance < price) return { label: t('shop.short', { left: price - balance }), off: true };
-    return guest.affords(price) ? { label: t('shop.buy', { price }) } : { label: t('shop.keep', { n: RESERVE }), off: true };
+    if (balance < price) return { label: t('shop.short', { left: money(price - balance) }), off: true };
+    return guest.affords(price) ? { label: t('shop.buy', { price: money(price) }) } : { label: t('shop.keep', { n: RESERVE }), off: true };
   }
 
   /** Dla czytnika ekranu. */

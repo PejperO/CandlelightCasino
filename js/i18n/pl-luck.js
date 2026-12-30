@@ -5,12 +5,12 @@ export const plLuck = {
     wheel: 'KRĘĆ', wheelLabel: 'Zakręć kołem fortuny za {bet}',
   },
   games: { bandit: 'Jednoręki bandyta', fortune: 'Koło fortuny' },
-  hall: { bandit: ['BANDYTA', 'stawki {min}-{max}'], fortune: ['KOŁO FORTUNY', 'liczby i trzy przygody'] },
+  hall: { bandit: ['BANDYTA', 'w puli {pool}'], fortune: ['KOŁO FORTUNY', 'liczby i trzy przygody'] },
   banner: {
-    loot: ['ŁUP!'], jesters: ['TRZECH', 'BOLCÓW!'], herald: ['HEROLD', 'MIAŁ RACJĘ!'], joust: ['TURNIEJ!'], vault: ['SKARBIEC!'], dragon: ['SMOK ŚPI...'], woke: ['OBUDZONY!'], champion: ['MISTRZ', 'TURNIEJU!'],
+    loot: ['ŁUP!'], jesters: ['TRZECH', 'BOLCÓW!'], pool: ['CAŁA', 'PULA!'], herald: ['HEROLD', 'MIAŁ RACJĘ!'], joust: ['TURNIEJ!'], vault: ['SKARBIEC!'], dragon: ['SMOK ŚPI...'], woke: ['OBUDZONY!'], champion: ['MISTRZ', 'TURNIEJU!'],
   },
   bandit: {
-    title: 'JEDNORĘKI BANDYTA', sign: 'ZA STAWKĘ {bet}', idle: '5 LINII', rolling: '...', nothing: 'PUSTO', back: 'STAWKA WRACA',
+    title: 'JEDNORĘKI BANDYTA', sign: 'ZA STAWKĘ {bet}', idle: '5 LINII', rolling: '...', nothing: 'PUSTO', back: 'STAWKA WRACA', pool: 'PULA', poolLabel: 'Wspólna pula: {sum}. Jak to działa', pooled: 'Cała pula! {sum} monet.',
     symbols: { bolec: 'Bolec', skull: 'czaszka', crown: 'korona', bell: 'dzwon', swords: 'miecze', shield: 'tarcza', goblet: 'puchar', shoe: 'podkowa', web: 'pajęczyna' },
     spinning: 'Bębny się kręcą.', stopped: 'W środkowym rzędzie: {row}.', won: 'Trafione linie: {n}, wypłata {sum}.',
   },
@@ -24,15 +24,15 @@ export const plLuck = {
     dragon: { ask: 'SMOK ŚPI. BIERZESZ WIĘCEJ?', more: ['SIĘGNIJ', 'po {n} do 1'], leave: ['UCIEKAJ', 'masz {n} do 1'], bag: 'w worku {n} do 1', woke: 'smok wstał, zostało {n} do 1' },
     prize: '{n} do 1', boosted: '{n} do 1 razy {times}',
   },
-  summary: { lines: 'linie: {n}, x{times}', dry: 'pusto', field: '{sum} na polach: {n}' },
+  summary: { pool: 'CAŁA PULA!', lines: 'linie: {n}, x{times}', dry: 'pusto', field: '{sum} na polach: {n}' },
   sheet: {
     bandit: {
       title: 'ŚCIĄGA: BANDYTA', head: ['na linii', 'płaci', 'szansa'], pair: 'dwie od lewej', none: 'nic', one: '1 na {n}', lines: 'PIĘĆ LINII',
       how: 'JAK GRAĆ', notes: [
         'Jedna stawka gra na pięciu liniach naraz. Trzy takie same płacą, a trafione linie się sumują.',
         '{wild} zastępuje każdy znak. Pajęczyna nie płaci nigdy, i to z niej żyje bandyta.',
-        'Średnio wraca {rtp}% stawki, a coś wypada w {hit} pociągnięciach na 100.',
-        'Bębny nic nie pamiętają. Nie są rozgrzane, zimne ani nic ci winne.',
+        'Pula rośnie o {share}% każdej stawki i o to, co dorzucą inni goście zamku, także gdy cię nie ma. Losuje się osobno: przy stawce {bet} pada raz na {one}, przy wyższej częściej.',
+        'Dziś średnio wraca {back}% stawki, razem z pulą. Coś wypada w {hit} pociągnięciach na 100, a bębny nic nie pamiętają.',
       ],
     },
     fortune: {
@@ -72,6 +72,9 @@ export const plLuck = {
       bolec: ['*TRZECH MNIE!* Najpiękniejsza linia świata!', 'Ja, ja i ja! *Razy {times}!* Wiedziałem, że się przydam.', '{name}! *Trzech Bolców!* Oprawiamy ten bęben.'],
       crown: ['*Razy {times}!* Bandyta sięga po własny mieszek.', '*+{net}!* Kto tu kogo okrada?', '{name}, *+{net}!* Napad stulecia.'],
       lines: ['*{lines} linie naraz!* +{net}, on tego nie planował.', 'Raz, dwa, *trzy linie*. +{net}.', '{name}, *{lines} linie!* Bębny się zagapiły.'],
+      jackpot: ['*CAŁA PULA!* {prize}! Mam gęsią skórkę!', '*{prize}!* Wszyscy dorzucali, *ktoś zgarnął*. Ty!', '{name}! *{prize}!* Zamek będzie o tym opowiadał!'],
+      pool: ['W puli już *{pool}*. Ktoś tu ciągnie po nocach.', 'Pula: *{pool}*. Rośnie, nawet gdy śpisz.', '{name}, w puli *{pool}*. Leży i czeka.'],
+      fat: ['W puli *{pool}*. Dziś bandyta *sam jest na minusie*.', 'Pula {pool}: teraz wraca średnio *{percent}%*. Rzadki widok!', '{name}, przy puli {pool} *rachunek jest po twojej stronie*.'],
       win: ['Brzęk! *+{net}* w korytku.', '*+{net}*. Bandyta udaje, że nie widzi.', 'Siadło. *+{net}*, bez jednej myśli.', 'Oddał *{net}* i jest obrażony.', '{name}, *+{net}*. Zgarniaj, zanim zmieni zdanie.'],
       even: ['Stawka *wraca do domu*. Podkowy działają.', 'Dwie podkowy: *szczęście w wersji mini*.', '{name}, *na zero*. Zbój z zasadami.'],
       near: ['Dwa były, *trzeciego brak*. Klasyka gatunku.', 'O jeden znak! *Znaczy tyle, co o dziesięć.*', 'Ostatni bęben *zawsze gra na nerwach*. Specjalnie.', '{name}, *prawie*. Prawie płaci zero.'],

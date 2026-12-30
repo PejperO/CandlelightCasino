@@ -4,11 +4,13 @@
 
 /** Półki: co na nich leży i za ile monet. Pierwsza rzecz na każdej jest od początku. */
 export const SHELVES = {
-  cloth: { emerald: 0, burgundy: 500, leather: 900, navy: 1400, plum: 2200 },
-  back: { velvet: 0, navy: 300, paws: 800, harlequin: 1500, stars: 2500 },
-  coat: { ginger: 0, black: 600, patches: 1200, siamese: 2000, queen: 5000 },
-  suit: { classic: 0, forest: 700, ember: 1300, royal: 2400, domino: 4000 },
+  cloth: { emerald: 0, burgundy: 500, leather: 900, navy: 1400, plum: 2200, damask: 9000, brocade: 25000, cosmos: 65000 },
+  back: { velvet: 0, navy: 300, paws: 800, harlequin: 1500, stars: 2500, peacock: 10000, stained: 22000, lake: 45000, aurora: 90000 },
+  coat: { ginger: 0, black: 600, patches: 1200, siamese: 2000, queen: 5000, ghost: 16000, galaxy: 50000 },
+  suit: { classic: 0, forest: 700, ember: 1300, royal: 2400, domino: 4000, sun: 20000, cosmos: 60000 },
 };
+/** Od tej ceny rzecz leży na górnej półce, za złotą kotarą. */
+export const FINE = 9000;
 /** Tyle monet zawsze zostaje w portfelu na grę. Bolec ma sklepik, a nie lombard. */
 export const RESERVE = 100;
 /** Na dzień dobry, bez żadnych zakupów. */

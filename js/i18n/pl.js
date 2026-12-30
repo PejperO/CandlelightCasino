@@ -785,6 +785,9 @@ export const pl = {
         leather: ['Siodło. *Western, tylko bez koni.*', 'Siodło, {name}. *Tylko nie wierzgaj.*'],
         navy: ['Granat. *Poważny jak krawat na meetingu.*', 'Granat, {name}. *Noc w garniturze.*'],
         plum: ['Śliwka. *Kolor pieniędzy po zmroku.*', 'Śliwka, {name}. *Nie do jedzenia.*'],
+        damask: ['Adamaszek. *Tkany ręcznie, liczony osobno.*', 'Adamaszek, {name}. *Nawet kurz tu szlachetny.*'],
+        brocade: ['Brokat. *Każda nitka droższa ode mnie.*', 'Złoty brokat, {name}. *Łokci nie opierać.*'],
+        cosmos: ['Droga Mleczna. *Żetony grają w kosmosie.*', 'Droga Mleczna, {name}. *Do domu trzecia w lewo.*'],
       },
       back: {
         velvet: ['Aksamit. *Miękki jak moje żarty.*', 'Aksamit, {name}. *Aż chce się pogłaskać kartę.*'],
@@ -792,6 +795,10 @@ export const pl = {
         paws: ['Łapki. *Kotka odcisnęła każdą osobiście.*', 'Łapki, {name}. *Każda z autografem.*'],
         harlequin: ['Arlekin. *Mój krój, moja krew.*', 'Arlekin, {name}. *Trochę mnie w każdej karcie.*'],
         stars: ['Niebo. *W gwiazdach stoi: dobierać do 17.*', 'Niebo, {name}. *Pomyśl życzenie i dobieraj.*'],
+        peacock: ['Pawie pióra. *Paw oddał je w pokerze.*', 'Pawie pióra, {name}. *Czysta próżność.*'],
+        stained: ['Witraż. *Patrz, jak idzie po nim światło.*', 'Witraż, {name}. *Biskup do dziś szuka okna.*'],
+        lake: ['Pełnia. *Wyć można, byle cicho.*', 'Pełnia, {name}. *Woda naprawdę się rusza.*'],
+        aurora: ['Zorza. *Najpiękniejsze, co mam. Poza mną.*', 'Zorza, {name}. *Popatrz chwilę, tańczy.*'],
       },
       coat: {
         ginger: ['Ruda. *Oryginał, nie do podrobienia.*', 'Ruda, {name}. *Charakter w komplecie.*'],
@@ -799,6 +806,8 @@ export const pl = {
         patches: ['Łaciata. *Trzy kolory, zero litości.*', 'Łaciata, {name}. *Każda łata ma imię.*'],
         siamese: ['Syjamka. *Patrzy, jakby znała twoje karty.*', 'Syjamka, {name}. *Ocenia cię, ale z klasą.*'],
         queen: ['Królowa. *Od dziś ona tu rządzi. Jak zawsze.*', 'Królowa, {name}. *Ukłon obowiązkowy.*'],
+        ghost: ['Duszek. *Dziewięć żyć i to dziesiąte.*', 'Duszek, {name}. *Mruczy, ale z zaświatów.*'],
+        galaxy: ['Galaktyka. *Gdzieś tam są jej wąsy.*', 'Galaktyka, {name}. *Kłaczki to teraz komety.*'],
       },
       suit: {
         classic: ['Ja, *wersja oryginalna*. Bestseller.', 'Klasyk, {name}. *Dobrego się nie poprawia.*'],
@@ -806,7 +815,12 @@ export const pl = {
         ember: ['Płomień. *Gorąco tu, czy to ja?*', 'Płomień, {name}. *Gaśnica stoi za filarem.*'],
         royal: ['Magnat. *Proszę mówić: panie prezesie.*', 'Magnat, {name}. *Od teraz droższe żarty.*'],
         domino: ['Domino. *Elegancja, której nie rozumiem.*', 'Domino, {name}. *Tylko mnie nie popychaj.*'],
+        sun: ['Król Słońce. *Proszę mrużyć oczy.*', 'Król Słońce, {name}. *Państwo to ja.*'],
+        cosmos: ['Gwiazdozbiór. *Zgadnij, który to błazen.*', 'Gwiazdozbiór, {name}. *Wreszcie jestem gwiazdą.*'],
       },
+      fine: [
+        'Górna półka. *Tu się nie pyta o cenę.* Tu się siada.', 'To trzymam za kotarą. *Ręce czyste?*', '{name}, *na to się zbiera tygodniami*. Warto.',
+      ],
       nudge: [
         'Pasuje. *To jak, pakować?*', 'Leży idealnie. *Złoty guzik na dole.*', 'Patrzeć można długo. *Kupić szybko.*',
         '{name}, *bierz*, póki kotka na tym nie usiadła.',
@@ -908,13 +922,13 @@ export const pl = {
   shop: {
     title: 'Sklepik Bolca', openLabel: 'Sklepik Bolca: ozdoby za monety z gry', priceLabel: '{name}, {price} monet',
     kinds: { cloth: 'sukno', back: 'rewers kart', coat: 'futro kotki', suit: 'strój Bolca' },
-    used: 'w użyciu', tried: 'na próbę', owned: 'kupione',
+    used: 'w użyciu', tried: 'na próbę', owned: 'kupione', fine: 'Górna półka: rzeczy bardzo drogie', plain: 'Zwykła półka',
     buy: 'KUP ZA {price}', short: 'BRAKUJE {left}', keep: 'ZOSTAW {n} NA GRĘ',
     items: {
-      cloth: { emerald: 'SZMARAGD', burgundy: 'BURGUND', leather: 'SIODŁO', navy: 'GRANAT', plum: 'ŚLIWKA' },
-      back: { velvet: 'AKSAMIT', navy: 'ATRAMENT', paws: 'ŁAPKI', harlequin: 'ARLEKIN', stars: 'NIEBO' },
-      coat: { ginger: 'RUDA', black: 'CZARNA', patches: 'ŁACIATA', siamese: 'SYJAMKA', queen: 'KRÓLOWA' },
-      suit: { classic: 'KLASYK', forest: 'LEŚNIK', ember: 'PŁOMIEŃ', royal: 'MAGNAT', domino: 'DOMINO' },
+      cloth: { emerald: 'SZMARAGD', burgundy: 'BURGUND', leather: 'SIODŁO', navy: 'GRANAT', plum: 'ŚLIWKA', damask: 'ADAMASZEK', brocade: 'ZŁOTY BROKAT', cosmos: 'DROGA MLECZNA' },
+      back: { velvet: 'AKSAMIT', navy: 'ATRAMENT', paws: 'ŁAPKI', harlequin: 'ARLEKIN', stars: 'NIEBO', peacock: 'PAWIE PIÓRA', stained: 'WITRAŻ', lake: 'PEŁNIA', aurora: 'ZORZA' },
+      coat: { ginger: 'RUDA', black: 'CZARNA', patches: 'ŁACIATA', siamese: 'SYJAMKA', queen: 'KRÓLOWA', ghost: 'DUSZEK', galaxy: 'GALAKTYKA' },
+      suit: { classic: 'KLASYK', forest: 'LEŚNIK', ember: 'PŁOMIEŃ', royal: 'MAGNAT', domino: 'DOMINO', sun: 'KRÓL SŁOŃCE', cosmos: 'GWIAZDOZBIÓR' },
     },
   },
   folder: {

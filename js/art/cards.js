@@ -52,17 +52,20 @@ export function drawFace(rank, suit, { blink = false } = {}) {
 }
 
 /** Sam wzór rewersu, bez znaku domu. */
-export function patternOf({ fill, plate: [, deep], extra }) {
+export function patternOf({ fill, plate: [, deep], extra }, frame = 0, cursor = true) {
   const s = blank('i3').panel(3, 3, CARD_W - 6, CARD_H - 6, deep, 1).panel(4, 4, CARD_W - 8, CARD_H - 8, 'g2', 1);
-  for (let y = 5; y < CARD_H - 5; y++) for (let x = 5; x < CARD_W - 5; x++) s.set(x, y, fill(x, y));
-  extra?.(s);
+  if (fill) for (let y = 5; y < CARD_H - 5; y++) for (let x = 5; x < CARD_W - 5; x++) s.set(x, y, fill(x, y));
+  extra?.(s, frame, cursor);
   return s;
 }
 
-/** Rewers: wzór ze sklepiku i znak PejperO, jak logo domu na kartach w prawdziwym kasynie. cursor: mruganie "_". */
-export function drawBack(cursor = true, style = 'velvet') {
-  const { plate: [plate, deep] } = BACKS[style];
-  return patternOf(BACKS[style]).panel(10, 19, 24, 24, plate, 5).blit(brandMark({ fill: deep, cursor }), 11, 20);
+/** Klatka ruchomego rewersu w danej chwili. */
+export const backFrame = (style, time) => { const { film } = BACKS[style]; return film ? Math.floor(time * film.rate) % film.frames : 0; };
+/** Rewers: wzór ze sklepiku i znak PejperO, jak logo domu na kartach w prawdziwym kasynie. cursor: mruganie "_", frame: klatka, gdy obraz się rusza. */
+export function drawBack(cursor = true, style = 'velvet', frame = 0) {
+  const { plate: [plate, deep], seal } = BACKS[style], s = patternOf(BACKS[style], frame, cursor);
+  if (seal) { seal(s, frame, cursor); return s; }
+  return s.panel(10, 19, 24, 24, plate, 5).blit(brandMark({ fill: deep, cursor }), 11, 20);
 }
 
 /** Klatka obrotu: karta ściśnięta w poziomie do szerokości w. */

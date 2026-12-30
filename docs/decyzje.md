@@ -2,14 +2,27 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: górna półka i wspólna pula
+
+- **Górna półka w sklepiku zamiast większego sklepiku.** Autor zakochał się w rewersie z nocnym niebem i chciał „takich, tylko droższych".
+  Jest jedenaście rzeczy od 9 000 do 90 000 monet, razem 412 000, czyli cel na miesiące. Leżą za kotarą na końcu półki, żeby nowy
+  gracz nie zobaczył najpierw ceny z kosmosu, a rząd próbek się zmieścił.
+- **Droga rzecz musi robić coś, czego tania nie robi.** Trzy rewersy to ruchome obrazy (12 klatek), sukna mają wetkany wzór, który
+  ciemnieje razem ze światłem, futro duszka jest przezroczyste, a na strojach świecą gwiazdy. Sama zmiana koloru nie jest warta 20 000.
+- **Znak domu zostaje na każdym rewersie**, ale może być częścią obrazu: księżycem, rozetą albo gwiazdozbiorem.
+- **Wspólna pula jednak jest**, choć wcześniej odpadła, bo ściąga przestałaby być prawdą. Rozwiązanie: ściąga liczy zwrot na żywo.
+  Pula losuje się osobno od bębnów, więc tabela wypłat i jej szanse się nie zmieniły.
+- **Szansa na pulę rośnie równo ze stawką.** Inaczej opłacałoby się czekać na nią najmniejszym żetonem.
+- **Nikt inny nigdy nie zgarnia puli.** Byłoby bardziej realistycznie, ale kasowałoby cierpliwość gracza czymś, na co nie ma wpływu.
+- **Pula może być po stronie gracza i to nie błąd.** Ile zamek dorzuca, tyle średnio można z niego wyjąć, około 2400 monet na dobę.
+
 ## 2026-12-30: bandyta i koło fortuny
 
 - **Każda trafiona linia u bandyty płaci co najmniej całą stawkę.** Prawdziwe automaty świętują fanfarami wygrane mniejsze od stawki.
   To przegrana przebrana za wygraną i nie pasuje do gry, która mówi prawdę o szansach.
 - **Na każdym bębnie jest ten sam zestaw znaków, tylko w innej kolejności**, a „prawie” zdarza się tak często, jak wypada z losu.
   Automaty potrafią przerzedzać trzeci bęben, żeby dwa takie same znaki częściej kusiły.
-- **Bez kręcenia samego i bez kumulowanej puli.** Automat, który gra sam, nie potrzebuje gracza. Pula rosnąca z każdym pociągnięciem
-  zmieniałaby szanse z dnia na dzień i ściąga przestałaby być prawdą. Można do niej wrócić razem z barem.
+- **Bez kręcenia samego.** Automat, który gra sam, nie potrzebuje gracza.
 - **Pola koła mają różne zwroty i ściąga to pokazuje.** Wypłata jest równa liczbie na polu, a pól jest całkowita liczba, więc nie da
   się wyrównać wszystkich. Dziesiątka jest najgorsza i Bolec o tym mówi.
 - **Wybór w przygodzie nigdy nie jest lepszy ani gorszy średnio.** Gdyby był, ktoś by to policzył i zabawa zamieniłaby się w tabelkę.

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Store, memory } from '../js/core/store.js';
 import { verdict as say } from '../js/game/bandit/coach.js';
+import { POOLS, Pool, SHARE } from '../js/game/bandit/pool.js';
 import { LINES, PAIR, PAYS, SIZE, STRIPS, at, judge, odds, settle, staged as reels } from '../js/game/bandit/reels.js';
 import { tip, verdict, whisper } from '../js/game/fortune/coach.js';
 import { BOOSTS, FIELDS, HOARD, JOUST, LIFT, PAYS as FACE, SPILL, VAULT, WHEEL, back, begin, calm, chance, count, decide, staged as spin } from '../js/game/fortune/wheel.js';
@@ -98,4 +99,18 @@ test('Bolec ma co powiedzieć o każdym wyniku', () => {
     seat.choose(choice);
     assert.ok(verdict(seat).topic);
   }
+});
+
+test('wspólna pula rośnie sama, nie cofa się z zegarem, a trafiona w całości trafia do portfela', () => {
+  const store = new Store(memory()), now = Date.UTC(2026, 5, 1, 12), pool = new Pool(store, 'bandit');
+  Object.assign(pool, { sum: 2000, at: Math.floor(now / 8000) });
+  const hour = pool.grow(now + 3600e3), day = pool.grow(now + 25 * 3600e3);
+  assert.ok(hour > 40 && hour < 260 && day > 1800 && day < 3200, `w godzinę ${hour}, w dobę ${day}`);
+  assert.equal(pool.grow(now), 0, 'cofnięty zegar');
+  pool.grow(now + 400 * 864e5);
+  assert.ok(pool.sum <= POOLS.bandit.full + 2, 'goście nie dorzucają bez końca');
+  store.set({ balance: 1000 });
+  const seat = new House(store).seat('bandit'), had = Math.floor(seat.pool.sum + 50 * SHARE), last = seat.play(reels('6 8 16*'));
+  assert.deepEqual([last.prize, seat.pool.sum], [had, POOLS.bandit.seed]);
+  assert.equal(seat.balance, 1000 - 50 + last.pay + had);
 });

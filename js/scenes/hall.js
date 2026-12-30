@@ -421,7 +421,7 @@ export class Hall {
   drawSign(s, name) {
     if (!this.game.hover || this.dark) return;
     const { at, things } = this, spot = at.tables[name] ?? at.stands[name], seat = spot && this.game.seat(name), held = seat?.playing;
-    const [title, note] = find(`hall.${name}`), sub = held ? t('hall.held') : note.replace('{min}', seat && money(seat.min)).replace('{max}', seat && money(seat.max));
+    const [title, note] = find(`hall.${name}`), sub = held ? t('hall.held') : note.replace('{min}', seat && money(seat.min)).replace('{max}', seat && money(seat.max)).replace('{pool}', money(seat?.pool?.shown ?? 0));
     const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, [cx, bottom] = spot ? [spot.cx, spot.top + 1] : name === 'bar' ? [at.bar.x + at.bar.w / 2, at.bar.y + at.bar.counter + 34] : name === 'fire' ? [at.cx, at.hearth[1] + 6] : [things[name].x + things[name].art.w / 2, things[name].y - 5];
     const x = Math.round(Math.max(at.left + 3, Math.min(at.right - w - 3, cx - w / 2))), y = Math.max(3, Math.round(bottom - 28 + (1 - (this.warm[name] ?? 1)) * 5)), art = plaque(w, 28, { edge: 'g3' });
     s.shadow(art, x + 2, y + 3).blit(art, x, y);

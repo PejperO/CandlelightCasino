@@ -9,7 +9,7 @@ Przewaga kasyna to ułamek stawki, który stół zabiera średnio przy najlepsze
 | Ruletka europejska | 500 na pole, 100 na sam numer | 2,7% na każdym zakładzie |
 | Bakarat | 500 na pole | bank 1,06%, gracz 1,24%, remis 14,4% |
 | Casino hold'em | 500 ante (razem z dołożeniem 1500) | około 2,2% ante |
-| Jednoręki bandyta | 500 | 4,3% |
+| Jednoręki bandyta | 500 | 4,3%, a ze wspólną pulą od 1% do ujemnej |
 | Koło fortuny | 500 na 1, 2 i 5, 200 na 8 i 10, 100 na przygodę | od 2,2% na ósemce do 9,7% na dziesiątce |
 
 ## Blackjack
@@ -55,6 +55,15 @@ a każda trafiona linia płaci wielokrotność **całej** stawki, nie jej piąte
 
 Bolec zastępuje każdy znak. Pajęczyna to puste miejsce. Zwraca 95,66%, a coś trafia w 40,6% pociągnięć; obie liczby wychodzą
 z przejścia wszystkich 32 768 ustawień (`odds()` w `game/bandit/reels.js`) i takie same stoją na ściądze.
+
+**Wspólna pula** (`game/bandit/pool.js`) losuje się osobno od bębnów. Zaczyna od 2000 monet i rośnie z dwóch stron: o 2% każdej stawki
+gracza i o to, co dorzucają inni goście zamku. Gości udaje zegar: na każde osiem sekund wypada z góry ustalone zero, jeden albo dwa,
+wieczorem częściej, razem około 100 na godzinę, najwyżej do 30 000. Gra bez serwera nie ma skąd wziąć prawdziwych ludzi, więc nigdzie
+nie udajemy, że to ktoś żywy.
+
+Szansa na całość to stawka podzielona przez 60 000, czyli 1 na 1200 przy stawce 50 i 1 na 120 przy 500. Każda moneta stawki kupuje
+więc tyle samo szans, a do zwrotu dochodzi pula podzielona przez 60 000: przy świeżej 3,3%, a od około 2600 monet w puli bandyta oddaje
+średnio więcej, niż bierze. To celowe, bo tyle właśnie dorzuca zamek, a ściąga pokazuje zwrot na dziś.
 
 ## Koło fortuny
 

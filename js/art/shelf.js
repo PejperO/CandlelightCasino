@@ -3,6 +3,7 @@ import { C } from '../gfx/palette.js';
 import { Surface, dither } from '../gfx/surface.js';
 import { patternOf } from './cards.js';
 import { small7 } from './font.js';
+import { spangle, weave } from './luxury.js';
 import { CAT } from './props.js';
 import { BACKS, CLOTHS, COATS, HATS, SUITS } from './styles.js';
 import { cached } from './ui.js';
@@ -95,16 +96,55 @@ const SAMPLES = {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const light = 1 - (x / w) * 0.7 - (y / h) * 0.7; if (dither(x, y, light)) s.set(x, y, 'e3'); else if (dither(x, y, -light * 1.6)) s.set(x, y, 'e1'); }
     // przeszycie wzdłuż brzegu, jak na prawdziwym stole
     for (let x = 1; x < w; x += 3) s.rect(x, h - 3, 2, 1, 'e4');
-    return CLOTHS[id] ? s.recolored(CLOTHS[id]) : s;
+    return CLOTHS[id] ? weave(s, id, CLOTHS[id], 0, id === 'cosmos' ? 112 : 0) : s;
   },
-  back: (id, w, h) => patternOf(BACKS[id]).crop(6, 6, w, h),
+  back(id, w, h, frame) {
+    const { seal } = BACKS[id], art = patternOf(BACKS[id], frame);
+    if (w < 35) return art.crop(6, 6, w, h);
+    seal?.(art, frame, true);
+    return new Surface(w, h, seal ? 'n0' : 'e1').blit(art.crop(5, VIEW[id], 34, h), Math.round((w - 34) / 2), 0);
+  },
   coat(id, w, h) {
     const s = new Surface(w, h, 'n4'), x = Math.round(w / 2) - 10, y = h - 13, [hat, hx, hy] = HATS[id] || [];
     s.rect(0, h - 4, w, 4, 'n3').blit(COATS[id](CAT[3]).crop(0, 0, 18, 13), x, y);
     return hat ? s.blit(hat, x + hx, y + hy) : s;
   },
-  suit: (id, w, h) => new Surface(w, h, 'n4').rect(0, h - 4, w, 4, 'n3').blit(CAP, (w - CAP.w) / 2, Math.round((h - CAP.h) / 2), { map: SUITS[id] }),
+  suit(id, w, h) {
+    const cap = SUITS[id] ? CAP.recolored(SUITS[id]) : CAP;
+    return new Surface(w, h, 'n4').rect(0, h - 4, w, 4, 'n3').blit(id === 'cosmos' ? spangle(cap.copy()) : cap, (w - CAP.w) / 2, Math.round((h - CAP.h) / 2));
+  },
 };
+/** Od którego rzędu widać rewers z górnej półki. */
+const VIEW = { peacock: 5, stained: 19, lake: 7, aurora: 16 };
+const spaced = (n) => String(n).replace(/(?=(\d{3})+$)(?!^)/g, ' ');
+
+/** Kotara na końcu półki: za nią leży to, co najdroższe. open: już odsłonięta, więc prowadzi z powrotem. */
+export const VEIL = 19;
+export const veil = (h, { open = false, hot = false } = {}) => cached(`veil|${h}|${open}|${hot}`, () => {
+  const s = new Surface(VEIL, h), mid = Math.round(h / 2);
+  s.panel(0, 0, VEIL, h, 'n0', 2).panel(1, 1, VEIL - 2, h - 2, hot ? 'g5' : 'g3', 1);
+  for (let x = 2; x < VEIL - 2; x++) for (let y = 2; y < h - 2; y++) s.set(x, y, open ? 'n1' : ['r1', 'r2', 'r3', 'r3', 'r2'][(x + (y > mid ? Math.round((y - mid) * (x < VEIL / 2 ? -0.12 : 0.12)) : 0) + 20) % 5]);
+  if (open) return s.blit(BACKWARD, 6, mid - 5);
+  return s.rect(2, 2, VEIL - 4, 1, 'g4').rect(2, 3, VEIL - 4, 1, 'g2').blit(GEM, 5, mid - 4);
+});
+const BACKWARD = sprite(`
+...WW.
+..WW..
+.WW...
+WW....
+WW....
+.WW...
+..WW..
+...WW.`);
+const GEM = sprite(`
+..kkkkk..
+.kOWcBBk.
+kOWcBBnnk
+kcccBBnnk
+.kcBBnnk.
+..kcBnk..
+...kBk...
+....k....`);
 
 const TICK = sprite(`
 ......O
@@ -115,14 +155,15 @@ WO.OW..
 ..W....`);
 
 /** Próbka w ramce, a pod nią cena albo znaczek, że już kupione. on: przymierzana, own: kupiona, far: jeszcze na nią nie stać. */
-export function sample(slot, id, w, h, { price = 0, on = false, own = false, far = false, hot = false } = {}) {
-  return cached(`sample|${slot}|${id}|${w}|${h}|${price}|${on}|${own}|${far}|${hot}`, () => {
+export function sample(slot, id, w, h, { price = 0, on = false, own = false, far = false, hot = false, fine = false, frame = 0 } = {}) {
+  return cached(`sample|${slot}|${id}|${w}|${h}|${price}|${on}|${own}|${far}|${hot}|${frame}`, () => {
     const s = new Surface(w, h + 9);
     s.panel(0, 0, w, h, 'n0', 2).panel(1, 1, w - 2, h - 2, on ? 'g5' : hot ? 'g4' : 'g2', 1);
-    s.blit(SAMPLES[slot](id, w - 4, h - 4), 2, 2);
+    s.blit(SAMPLES[slot](id, w - 4, h - 4, frame), 2, 2);
     if (on) s.frame(2, 2, w - 4, h - 4, 'g3');
+    if (fine) for (const [x, y] of [[0, 0], [w - 3, 0], [0, h - 3], [w - 3, h - 3]]) s.rect(x, y, 3, 3, 'n0').rect(x + 1, y + 1, 1, 1, on || hot ? 'g5' : 'g4');
     if (own) return s.blit(on ? TICK : TICK.recolored(DULL), Math.round((w - TICK.w) / 2), h + 2);
-    small7.center(s, String(price), w / 2, h + 2, far ? 'n5' : on ? 'g5' : 'g4');
+    small7.center(s, spaced(price), w / 2, h + 2, far ? 'n5' : on ? 'g5' : 'g4');
     return s;
   });
 }

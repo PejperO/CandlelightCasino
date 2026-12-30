@@ -5,12 +5,12 @@ export const enLuck = {
     wheel: 'SPIN', wheelLabel: 'Spin the wheel of fortune for {bet}',
   },
   games: { bandit: 'One-armed bandit', fortune: 'Wheel of fortune' },
-  hall: { bandit: ['THE BANDIT', 'bets {min}-{max}'], fortune: ['WHEEL OF FORTUNE', 'numbers and three adventures'] },
+  hall: { bandit: ['THE BANDIT', '{pool} in the pot'], fortune: ['WHEEL OF FORTUNE', 'numbers and three adventures'] },
   banner: {
-    loot: ['LOOT!'], jesters: ['THREE', 'BOLECS!'], herald: ['THE HERALD', 'WAS RIGHT!'], joust: ['TO THE LISTS!'], vault: ['THE VAULT!'], dragon: ['SLEEPING...'], woke: ['IT WOKE UP!'], champion: ['JOUSTING', 'CHAMPION!'],
+    loot: ['LOOT!'], jesters: ['THREE', 'BOLECS!'], pool: ['THE WHOLE', 'POT!'], herald: ['THE HERALD', 'WAS RIGHT!'], joust: ['TO THE LISTS!'], vault: ['THE VAULT!'], dragon: ['SLEEPING...'], woke: ['IT WOKE UP!'], champion: ['JOUSTING', 'CHAMPION!'],
   },
   bandit: {
-    title: 'ONE-ARMED BANDIT', sign: 'FOR A BET OF {bet}', idle: '5 LINES', rolling: '...', nothing: 'NOTHING', back: 'BET RETURNED',
+    title: 'ONE-ARMED BANDIT', sign: 'FOR A BET OF {bet}', idle: '5 LINES', rolling: '...', nothing: 'NOTHING', back: 'BET RETURNED', pool: 'THE POT', poolLabel: 'The shared pot: {sum}. How it works', pooled: 'The whole pot! {sum} coins.',
     symbols: { bolec: 'Bolec', skull: 'skull', crown: 'crown', bell: 'bell', swords: 'swords', shield: 'shield', goblet: 'goblet', shoe: 'horseshoe', web: 'cobweb' },
     spinning: 'The reels are turning.', stopped: 'Middle row: {row}.', won: 'Lines hit: {n}, payout {sum}.',
   },
@@ -24,15 +24,15 @@ export const enLuck = {
     dragon: { ask: 'IT SLEEPS. TAKE MORE?', more: ['REACH', 'for {n} to 1'], leave: ['SNEAK OUT', 'with {n} to 1'], bag: '{n} to 1 in the bag', woke: 'it woke up, {n} to 1 is left' },
     prize: '{n} to 1', boosted: '{n} to 1 times {times}',
   },
-  summary: { lines: 'lines: {n}, x{times}', dry: 'nothing', field: '{sum} on {n} spots' },
+  summary: { pool: 'THE WHOLE POT!', lines: 'lines: {n}, x{times}', dry: 'nothing', field: '{sum} on {n} spots' },
   sheet: {
     bandit: {
       title: 'CHEAT SHEET: BANDIT', head: ['on a line', 'pays', 'chance'], pair: 'two from the left', none: 'nothing', one: '1 in {n}', lines: 'FIVE LINES',
       how: 'HOW TO PLAY', notes: [
         'One bet plays five lines at once. Three of a kind pay, and all the lines you hit add up.',
         '{wild} stands in for any symbol. A cobweb never pays, and that is how the bandit makes a living.',
-        'On average {rtp}% of the bet comes back, and {hit} pulls in 100 hit something.',
-        'The reels remember nothing. They are never hot, never cold and never owe you a thing.',
+        'The pot grows by {share}% of every bet and by what other guests drop in, even while you are away. It is drawn separately: at a bet of {bet} once in {one}, more often at a higher one.',
+        'Today {back}% of the bet comes back on average, pot included. {hit} pulls in 100 hit something. The reels remember nothing.',
       ],
     },
     fortune: {
@@ -72,6 +72,9 @@ export const enLuck = {
       bolec: ['*THREE OF ME!* The most beautiful line in the world!', 'Me, me and me! *Times {times}!* I knew I was useful.', '{name}! *Three Bolecs!* We\'re framing that reel.'],
       crown: ['*Times {times}!* The bandit reaches for his own purse.', '*+{net}!* Who\'s robbing whom here?', '{name}, *+{net}!* The heist of the century.'],
       lines: ['*{lines} lines at once!* +{net}, that wasn\'t his plan.', 'One, two, *three lines*. +{net}.', '{name}, *{lines} lines!* The reels got careless.'],
+      jackpot: ['*THE WHOLE POT!* {prize}! I have goosebumps!', '*{prize}!* Everybody chipped in, *somebody took it*. You!', '{name}! *{prize}!* The castle will tell this story!'],
+      pool: ['*{pool}* in the pot already. Somebody pulls at night.', 'The pot: *{pool}*. It grows while you sleep.', '{name}, *{pool}* in the pot. Just lying there.'],
+      fat: ['*{pool}* in the pot. The bandit *is losing money* today.', 'Pot at {pool}: *{percent}%* comes back on average. A rare sight!', '{name}, with {pool} in the pot *the maths is on your side*.'],
       win: ['Clink! *+{net}* in the tray.', '*+{net}*. The bandit pretends not to see.', 'There it is. *+{net}*, not a single thought.', 'He gave up *{net}* and now he\'s sulking.', '{name}, *+{net}*. Grab it before he changes his mind.'],
       even: ['The bet *goes back home*. Horseshoes work.', 'Two horseshoes: *travel-size luck*.', '{name}, *break even*. A crook with principles.'],
       near: ['Two in place, *no third*. A classic.', 'One symbol short! *Same as ten short.*', 'The last reel *plays on your nerves*. On purpose.', '{name}, *almost*. Almost pays zero.'],

@@ -86,7 +86,7 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
 - **Plik w `js/`**: po dodaniu albo usunięciu `node tools/modules.mjs`, bo z tej listy korzysta też praca bez sieci.
 - **Odznaka**: nazwa w `BADGES` i warunek w `ledger.js`, rysunek w `art/badges.js`, tekst w `badges`. Rzędy po sześć mają być pełne.
   Potem `node tools/economy.mjs`, bo każda to monety.
-- **Rzecz do sklepiku**: wzór w `art/styles.js`, cena w `SHELVES` (`game/wardrobe.js`), nazwa w `shop.items` i kwestia w `say.shop`.
+- **Rzecz do sklepiku**: wzór w `art/styles.js` (z ceną od 9 000 trafia na górną półkę, a jej rysunki są w `art/luxury.js`), cena w `SHELVES` (`game/wardrobe.js`), nazwa w `shop.items` i kwestia w `say.shop`.
 
 ## Wymuszanie sytuacji
 

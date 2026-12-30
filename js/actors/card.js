@@ -1,5 +1,5 @@
 /* Karta na stole: leci na sprężynach, przechyla się w locie i obraca. */
-import { CARD_H, CARD_W, drawBack, drawFace, squeeze } from '../art/cards.js';
+import { CARD_H, CARD_W, backFrame, drawBack, drawFace, squeeze } from '../art/cards.js';
 import { look } from '../art/look.js';
 import { Spring } from '../core/anim.js';
 import { DARKER, FLASH } from '../gfx/palette.js';
@@ -12,7 +12,7 @@ function faceOf({ rank, suit }, blink = false) {
 }
 const backs = {};
 /** Rewers; na znaku domu mruga kursor. */
-const backOf = (cursor = true) => (backs[look.back + cursor] ||= drawBack(cursor, look.back));
+const backOf = (cursor = true, time = 0) => { const frame = backFrame(look.back, time); return (backs[look.back + cursor + frame] ||= drawBack(cursor, look.back, frame)); };
 
 export class CardActor {
   constructor(card, x, y) {
@@ -65,7 +65,7 @@ export class CardActor {
     const x = this.x.value, y = this.y.value - lift + float;
     const skew = Math.max(-8, Math.min(8, this.x.speed * 0.016));
     const open = Math.abs(Math.cos(this.turn * Math.PI));
-    let art = this.turn < 0.5 ? backOf(!still || (time * 1.7) % 2 < 1.2) : faceOf(this.card, this.blinkAt < 0);
+    let art = this.turn < 0.5 ? backOf(!still || (time * 1.7) % 2 < 1.2, time) : faceOf(this.card, this.blinkAt < 0);
     if (open < 0.97) art = squeeze(art, Math.max(1, Math.round(CARD_W * open)));
     s.shadow(art, x + 1 + lift * 0.25, this.y.value + 2 + lift * 0.35, { skew });
     s.blit(art, x, y, { skew, map: this.flash > 0 ? FLASH : this.dim ? DARKER : null });

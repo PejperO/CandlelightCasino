@@ -2,8 +2,9 @@
 import { chat, money, oneOf, percent } from '../talk.js';
 import { odds } from './reels.js';
 
-const params = ({ session, last }) => ({ net: money(Math.abs(last.net)), times: last.times, lines: last.wins.length, n: session.count, streak: Math.abs(session.streak), percent: percent(odds().rtp), hit: percent(odds().hit) });
-const event = ({ last: { wins, times } }) => {
+const params = ({ session, last, back, pool }) => ({ pool: money(pool.shown), prize: money(last?.prize ?? 0), net: money(Math.abs(last.net)), times: last.times, lines: last.wins.length, n: session.count, streak: Math.abs(session.streak), percent: percent(back), hit: percent(odds().hit) });
+const event = ({ last: { wins, times, prize } }) => {
+  if (prize) return ['jackpot', 'shock'];
   if (wins.some(({ symbol }) => symbol === 'bolec')) return ['bolec', 'shock'];
   if (times >= 50) return ['crown', 'shock'];
   return wins.length > 2 ? ['lines', 'happy'] : null;
@@ -18,6 +19,7 @@ export function verdict(seat, random = Math.random) {
   if (last.net === 0) return say('bandit.even', 'idle');
   if (last.near && random() < 0.7) return say('bandit.near', 'sad');
   if (session.streak <= -4 && random() < 0.5) return say('bandit.dry', 'sad');
+  if (random() < 0.12) return say(seat.back > 1 ? 'bandit.fat' : 'bandit.pool', 'smug');
   return random() < 0.3 ? say('bandit.truth', 'smug') : say('bandit.lose', oneOf(['sad', 'idle'], random));
 }
 

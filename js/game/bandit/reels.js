@@ -18,8 +18,11 @@ export const LINES = [[1, 1, 1], [0, 0, 0], [2, 2, 2], [0, 1, 2], [2, 1, 0]];
 /** Gdzie staną bębny: numer pola w górnym rzędzie na każdym z nich. */
 export const pull = (random = secure) => STRIPS.map(() => random(SIZE));
 
-/** Wynik do testów: '6 8 16' to pola w środkowym rzędzie, a słowo ustawia tam trzy takie same znaki, np. 'crown'. */
-export const staged = (text) => (/\d/.test(text) ? String(text).split(' ').map(Number) : STRIPS.map((strip) => strip.indexOf(text))).map((n) => (n - 1 + SIZE) % SIZE);
+/** Wynik do testów: '6 8 16' to pola w środkowym rzędzie, słowo ustawia tam trzy takie same znaki, np. 'crown', a gwiazdka na końcu daje całą pulę. */
+export function staged(text) {
+  const plain = String(text).replace('*', '').trim(), stops = (/\d/.test(plain) ? plain.split(' ').map(Number) : STRIPS.map((strip) => strip.indexOf(plain))).map((n) => (n - 1 + SIZE) % SIZE);
+  return Object.assign(stops, { jackpot: String(text).includes('*') });
+}
 
 /** Znak na bębnie w danym rzędzie. */
 export const at = (stops, reel, row) => STRIPS[reel][(stops[reel] + row) % SIZE];

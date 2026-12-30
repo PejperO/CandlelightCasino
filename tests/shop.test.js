@@ -10,7 +10,7 @@ import { Store, memory } from '../js/core/store.js';
 import { stackedDeck } from '../js/game/deck.js';
 import { gameDay } from '../js/game/ledger.js';
 import { House } from '../js/game/house.js';
-import { PLAIN, RESERVE, SHELVES } from '../js/game/wardrobe.js';
+import { FINE, PLAIN, RESERVE, SHELVES } from '../js/game/wardrobe.js';
 import { C, RAMPS } from '../js/gfx/palette.js';
 import { BOOKS, fill } from '../js/i18n/index.js';
 import { DEVICES } from './devices.js';
@@ -82,6 +82,7 @@ test('przymierzanie: od razu na stole, a bez zakupu wszystko wraca na miejsce', 
   for (const { slot, id, price } of all) {
     if (!price) continue;
     if (stage.scene.slot !== slot) stage.press(`tab-${slot}`);
+    if (stage.scene.fine !== price >= FINE) stage.press('veil');
     stage.press(`item-${id}`);
     await stage.run(0.5, { draw: 5 });
     assert.equal(look[slot], id);
