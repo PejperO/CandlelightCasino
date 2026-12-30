@@ -6,7 +6,7 @@ export class Page {
   async open(url) {
     // sprzątanie na stronie bez gry, bo gra zapisuje się w każdej chwili
     await this.load(new URL('style.css', url).href);
-    await this.eval("['blackjack-save', 'blackjack-said'].forEach((key) => localStorage.removeItem(key))");
+    await this.eval("['casino-save', 'casino-said', 'casino-sound'].forEach((key) => localStorage.removeItem(key))");
     await this.load(url);
     await this.ready();
   }
@@ -21,7 +21,7 @@ export class Page {
     throw new Error(`nie doczekano się: ${js}`);
   }
 
-  /** Czeka, aż kurtyna odsłoni tę scenę. */
+  /** Czeka, aż na ekranie będzie ta scena, a kurtyna się rozsunie. */
   scene(name) { return this.until(`dev.now() === '${name}' && !dev.game.change`); }
 
   /** Środek przycisku na ekranie. */
@@ -29,11 +29,19 @@ export class Page {
 
   /** Klika przycisk o nazwie ze sceny, gdy tylko zacznie działać. */
   async press(id) {
-    await this.until(`!dev.game.change && dev.ui.spots.get('${id}')?.off === false && dev.game.time > (dev.scenes[dev.now()].guard || 0)`);
+    await this.until(`!dev.game.change && dev.ui.spots.get('${id}')?.off === false && dev.game.time > (dev.scene.guard || 0)`);
     await this.tap(...await this.spot(id));
     await sleep(60);
   }
 
-  /** Wszystkie karty leżą, wynik jest rozliczony. */
-  settled() { return this.until("dev.scenes.table.phase === 'bet' && !dev.scenes.table.clock.busy", 20000); }
+  /** Wszystkie karty leżą, wynik jest rozliczony, a premie i monety doleciały do licznika. */
+  settled() { return this.until("dev.scene.phase === 'bet' && !dev.scene.clock.busy && !dev.scene.prize && !dev.game.guest.ledger.unpaid && dev.scene.shown === dev.game.guest.balance", 30000); }
+
+  /** Punkt na siatce gry -> miejsce na ekranie, także gdy telefon stoi pionowo, a gra leży na boku. js: para współrzędnych. */
+  pixel(js) {
+    return this.eval(`(() => {
+      const { unit, turn, canvas } = dev.screen, [x, y] = (${js}).map((v) => v * unit), { left, right, top } = canvas.getBoundingClientRect();
+      return turn ? [right - y, top + x] : [left + x, top + y];
+    })()`);
+  }
 }

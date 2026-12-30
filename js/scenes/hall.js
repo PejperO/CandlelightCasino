@@ -54,8 +54,8 @@ export function hallLayout({ w, h, safe }) {
     tables: Object.fromEntries(Object.entries(tables).map(([name, [x, y, wide]]) => [name, { x: Math.round(x - wide / 2), y, w: wide, cx: x, top: y - 37 }])),
     bar: { x: left + 2, y: floor - 59, w: 104, h: 80, counter: 54 }, hearth: [cx - 33, floor - 55],
     torches: [[desk - 1, floor - 56], [right - 16, floor - 56]], ring: [cx - 37, safe.top - 9 + Math.round(tall * 0.2)],
-    joker: [left + 57, h - 39 - Math.round(safe.bottom * 0.4)], counter: h - 21 - Math.round(safe.bottom * 0.4), cat: [cx - 17, floor + 16 + Math.round(tall * 0.12)],
-    bubble: { x: left + 5, bottom: h - 88 - Math.round(safe.bottom * 0.4), width: 106, tail: 'down', tailAt: 52 },
+    joker: [left + 57, h - 45 - Math.round(safe.bottom * 0.4)], counter: h - 21 - Math.round(safe.bottom * 0.4), cat: [cx - 17, floor + 16 + Math.round(tall * 0.12)],
+    bubble: { x: left + 5, bottom: h - 94 - Math.round(safe.bottom * 0.4), width: 106, tail: 'down', tailAt: 52 },
     purse: [left + 4, safe.top + 4], icons: [right - 4, safe.top + 4],
   };
 }

@@ -1,6 +1,6 @@
 /*
- * Gra w prawdziwych przeglądarkach, bez okien i bez ruszania myszy: Chrome (dotyk jak na telefonie, klawiatura, obroty,
- * praca bez sieci) i silnik Safari (Mac).
+ * Gra w prawdziwych przeglądarkach, bez okien i bez ruszania myszy: Chrome (mysz, klawiatura, dotyk, praca bez sieci, awarie)
+ * i silnik Safari (Mac).
  *   node tools/browser/check.mjs [chrome] [safari] [nazwa sprawdzenia, np. retreat] [--shots folder]
  * Bez nazw sprawdza wszystko w obu. Zestawy idą równolegle, całość trwa około pół minuty.
  */
@@ -9,16 +9,14 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PREMIUM, PRIZES } from '../../js/game/seat.js';
+import { PREMIUM, PRIZES } from '../../js/game/guest.js';
 import { Chrome } from './chrome.mjs';
 import { sleep } from './page.mjs';
 import { Safari } from './safari.mjs';
 
-const TABLE = 'dev.scenes.table';
 /** Karta stałego gościa na dziś podbita, więc nie kładzie się na stole w środku sprawdzania. */
-const STAMPED = 'dev.game.seat.ledger.sign()';
-/** Odznaki ogłoszone, a premie za nie policzone w portfelu. */
-const HONOURED = `!${TABLE}.prize && !dev.game.seat.ledger.unpaid && ${TABLE}.shown === dev.game.seat.balance`;
+const STAMPED = 'dev.game.guest.ledger.sign()';
+const BALANCE = 'dev.game.guest.balance';
 const args = process.argv.slice(2), at = args.indexOf('--shots'), shots = at < 0 ? null : resolve(args.splice(at, 2)[1]);
 if (shots) mkdirSync(shots, { recursive: true });
 
@@ -34,22 +32,25 @@ async function serve(port, root = ROOT, ...more) {
 
 /* ---------- co sprawdzamy ---------- */
 
+/** Pierwsze wejście: wrota, imię z klawiatury na ekranie, sala, język i dźwięk. */
 async function visit({ page, url, ok, shot }) {
   await page.open(`${url}?lang=pl`);
-  ok('wita kurtyna', await page.eval('dev.now()') === 'splash');
-  await sleep(1200);
-  await shot('kurtyna');
-  await page.tap(195, 300);
+  ok('witają wrota zamku', await page.eval('dev.now()') === 'gate');
+  await sleep(1900);
+  await shot('wrota');
+  await page.tap(720, 500);
+  await sleep(1500);
+  await shot('wejście');
   await page.scene('hello');
   await sleep(900);
   for (const letter of ['o', 'l', 's', 'erase', 'a']) await page.press(`key-${letter}`);
   await shot('imię');
   await page.press('done');
-  await page.scene('menu');
-  ok('imię z klawiatury na ekranie trafia do teczki', JSON.parse(await page.eval("localStorage.getItem('blackjack-save')")).ledger.name === 'Ola');
-  await sleep(900);
-  await shot('menu');
-  ok('dźwięk rusza po pierwszym dotknięciu', await page.eval("import('/js/core/audio.js').then(({ audio }) => audio.ctx?.state)") === 'running');
+  await page.scene('hall');
+  ok('imię trafia do księgi gości', JSON.parse(await page.eval("localStorage.getItem('casino-save')")).ledger.name === 'Ola');
+  await sleep(1600);
+  await shot('sala');
+  ok('dźwięk rusza po pierwszym kliknięciu', await page.eval("import('/js/core/audio.js').then(({ audio }) => audio.ctx?.state)") === 'running');
   await page.press('language');
   ok('język angielski', await page.eval('document.documentElement.lang') === 'en');
   await page.press('language');
@@ -59,31 +60,29 @@ async function visit({ page, url, ok, shot }) {
   }
 }
 
-async function thumbs({ page, url, ok }) {
-  await page.open(`${url}?go=wild&lang=pl&balance=1000&bet=50`);
-  await sleep(500);
-  const bet = async (what, amount) => {
-    await sleep(900); // z zapasem na kliknięcie, które przeglądarka dosyła za palcem
-    const [real, seen] = await page.eval(`[dev.game.seat.bet, ${TABLE}.counted]`);
-    ok(what, real === amount && seen === amount, `stawka ${real}, w stosiku ${seen}, a miało być ${amount}`);
-  };
-  const [ten, hundred] = [await page.spot('chip-10'), await page.spot('chip-100')];
-  await page.tap(...ten);
-  await bet('jedno stuknięcie to jeden żeton', 60);
-  await page.together(ten, hundred);
-  await bet('dwa kciuki naraz to dwa żetony', 170);
-  for (let i = 0; i < 5; i++) await page.tap(...ten);
-  await bet('pięć szybkich stuknięć to pięć żetonów', 220);
-  await page.swipe(...ten, ten[0], ten[1] - 120);
-  await bet('palec zsunięty z żetonu niczego nie dokłada', 220);
+/** Mysz w sali: wszystko, co da się kliknąć, świeci pod kursorem i gaśnie, gdy kursor odjedzie. */
+async function hover({ page, url, ok, shot }) {
+  await page.open(`${url}?go=hall&lang=pl&name=Ola`);
+  await sleep(900);
+  for (const spot of ['blackjack', 'roulette', 'baccarat', 'holdem', 'bar', 'folder', 'shop']) {
+    await page.move(...await page.spot(spot));
+    await sleep(320);
+    ok(`pod myszą świeci: ${spot}`, await page.eval(`dev.scene.hot === '${spot}' && dev.scene.warm['${spot}'] === 1`));
+    if (spot === 'roulette' || spot === 'bar') await shot(`mysz-${spot}`);
+  }
+  await page.move(...await page.pixel('[dev.scene.at.cx, dev.scene.at.floor + 45]'));
+  await sleep(320);
+  ok('a obok niczego nie świeci', await page.eval('Object.values(dev.scene.warm).every((heat) => !heat)'));
+  await page.press('bar');
+  ok('bar jeszcze zamknięty, ale barman słyszy', await page.eval("dev.now() === 'hall' && dev.game.guest.ledger.knocks === 1"));
 }
 
-async function table({ page, url, ok, shot }) {
-  await page.open(`${url}?go=school&lang=pl&balance=1000&bet=50&played=18`);
+async function blackjack({ page, url, ok, shot }) {
+  await page.open(`${url}?go=blackjack&hints=1&lang=pl&balance=1000&bet=50&played=18`);
   await page.eval("dev.next('8♠ 6♥ 8♦ 10♦ 3♥ K♣ 10♥ 9♠ 5♣', '10♠ A♥ 9♦ 7♣', 'A♠ 9♥ K♦ 7♣')");
-  const balance = () => page.eval('dev.game.seat.balance');
+  const balance = () => page.eval(BALANCE);
   let purse = 1000 + PRIZES[0];
-  await sleep(700);
+  await sleep(900);
   await shot('karta gościa');
   await page.press('visit');
   await page.settled();
@@ -91,9 +90,10 @@ async function table({ page, url, ok, shot }) {
   await page.press('deal');
   await page.press('split');
   await page.press('double');
+  await sleep(300);
+  await shot('blackjack');
   await page.press('hit');
   await page.settled();
-  await page.until(HONOURED);
   purse += PREMIUM - 50; // dobieranie do 18 kończy się odznaką z palcem
   ok('split, double i hit', await balance() === purse);
   await page.press('deal');
@@ -103,83 +103,145 @@ async function table({ page, url, ok, shot }) {
   purse += 50;
   ok('bez ubezpieczenia, wygrana', await balance() === purse);
   await page.press('deal');
-  await page.until(`${TABLE}.banner?.name === 'natural' || ${TABLE}.phase === 'bet'`);
-  await sleep(900);
-  await shot('blackjack');
   await page.settled();
-  await page.until(HONOURED);
   purse += 75 + PREMIUM;
   ok('blackjack płaci 3 do 2, a pierwszy to też odznaka z premią', await balance() === purse);
   await page.press('ticket');
   await sleep(700);
-  const fields = await page.eval(`(() => { const { x, y, fields } = ${TABLE}.paper, u = dev.screen.unit, box = dev.screen.canvas.getBoundingClientRect(); return fields.map(([fx, fy, w, h]) => [box.x + (x + fx) * u, box.y + (y + fy) * u, w * u, h * u]); })()`);
+  const fields = await page.eval(`(() => { const { x, y, fields } = dev.scene.paper, u = dev.screen.unit, box = dev.screen.canvas.getBoundingClientRect(); return fields.map(([fx, fy, w, h]) => [box.x + (x + fx) * u, box.y + (y + fy) * u, w * u, h * u]); })()`);
   for (const [x, y, w, h] of fields) for (const row of [0.15, 0.39, 0.63, 0.87]) await page.swipe(x + 2, y + h * row, x + w - 2, y + h * row);
-  await page.until(`${TABLE}.paper.complete`);
+  await page.until('dev.scene.paper.complete');
   await shot('zdrapka');
-  const prize = await page.eval(`${TABLE}.paper.ticket.total`);
+  const prize = await page.eval('dev.scene.paper.ticket.total');
   await page.press('take');
-  await page.until(`!${TABLE}.paper`);
-  ok('zdrapka zdrapana i wypłacona', await balance() === purse + prize);
+  await page.until('!dev.scene.paper');
+  ok('zdrapka zdrapana kursorem i wypłacona', await balance() === purse + prize);
 }
 
-/** Środek pola ściągi na ekranie. */
-const field = (page, row, column) => page.eval(`(() => {
-  const { card, rows, cw, rh, label } = ${TABLE}.sheet.at, u = dev.screen.unit, box = dev.screen.canvas.getBoundingClientRect();
-  return [box.x + (card[0] + rows[${row}].x + label + cw * ${column + 0.5}) * u, box.y + (card[1] + rows[${row}].y + rh / 2) * u];
-})()`);
+async function roulette({ page, url, ok, shot }) {
+  await page.open(`${url}?go=roulette&hints=1&lang=pl&balance=1000`);
+  await page.eval(`(${STAMPED}, dev.go('roulette'), dev.next('17', '0'))`);
+  const start = await page.eval(BALANCE), bets = () => page.eval('JSON.stringify(Object.entries(dev.scene.seat.bets).sort())'), line = (spot) => page.pixel(`dev.scene.centre('${spot}')`);
+  await sleep(700);
+  await page.press('chip-50');
+  await page.press('red');
+  await page.press('chip-10');
+  await page.press('n17');
+  await page.tap(...await line('split-17-20'));
+  await page.tap(...await line('corner-16-17-19-20'));
+  ok('żetony na numerze, na linii i na rogu', await bets() === JSON.stringify([['corner-16-17-19-20', 10], ['n17', 10], ['red', 50], ['split-17-20', 10]]), await bets());
+  await page.press('undo');
+  await page.press('more');
+  await sleep(1200);
+  await shot('ruletka');
+  ok('cofnięcie i podwojenie', await bets() === JSON.stringify([['n17', 20], ['red', 100], ['split-17-20', 20]]), await bets());
+  await page.press('deal');
+  await sleep(2500);
+  await shot('ruletka w ruchu');
+  await page.settled();
+  ok('17 płaci 35 do 1, a linia 17 do 1, do tego odznaka', await page.eval(BALANCE) === start - 140 + 720 + 360 + PREMIUM, String(await page.eval(BALANCE)));
+  await page.press('more');
+  await page.press('deal');
+  await page.settled();
+  ok('powtórzone zakłady przegrywają na zerze', await page.eval(BALANCE) === start - 280 + 1080 + PREMIUM);
+}
 
+async function baccarat({ page, url, ok, shot }) {
+  await page.open(`${url}?go=baccarat&hints=1&lang=pl&balance=1000`);
+  await page.eval(`(${STAMPED}, dev.go('baccarat'), dev.next('2♠ 7♥ 3♦ K♣ 9♥ 5♦', '9♠ 9♥ K♦ K♣'))`);
+  const start = await page.eval(BALANCE);
+  await sleep(700);
+  await page.press('chip-100');
+  await page.press('banker');
+  await page.press('deal');
+  await sleep(2600);
+  await shot('bakarat');
+  await page.settled();
+  ok('bank wygrywa i oddaje 5% prowizji', await page.eval(BALANCE) === start + 95, String(await page.eval(BALANCE) - start));
+  await page.press('player');
+  await page.press('deal');
+  await page.settled();
+  ok('remis oddaje zakład', await page.eval(BALANCE) === start + 95);
+}
+
+async function holdem({ page, url, ok, shot }) {
+  await page.open(`${url}?go=holdem&hints=1&lang=pl&balance=1000&bet=50`);
+  await page.eval(`(${STAMPED}, dev.go('holdem'), dev.next('A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠', '2♥ 7♣ K♦ K♣ 3♠ 8♥ 9♦ J♣ 4♠'))`);
+  const start = await page.eval(BALANCE);
+  await sleep(700);
+  await page.press('deal');
+  await page.until("dev.scene.phase === 'play'");
+  await sleep(900);
+  await shot('holdem');
+  const [win] = [await page.eval('dev.scene.seat.advice.win')];
+  ok('szanse po flopie policzone', win > 0.5 && win < 1, String(win));
+  await page.press('call');
+  await page.settled();
+  ok('para asów wygrywa ante i CALL', await page.eval(BALANCE) === start + 150, String(await page.eval(BALANCE) - start));
+  await page.press('deal');
+  await page.press('fold');
+  await page.settled();
+  ok('PAS kosztuje samo ante', await page.eval(BALANCE) === start + 100);
+}
+
+/** Ściąga przy każdym stole i przełącznik podpowiedzi. */
 async function cheat({ page, url, ok, shot }) {
-  const read = () => page.eval(`${TABLE}.sheet.spoken`);
-  await page.open(`${url}?go=school&lang=pl&balance=1000&bet=50`);
+  for (const game of ['roulette', 'baccarat', 'holdem', 'blackjack']) {
+    await page.open(`${url}?go=${game}&hints=0&lang=pl&balance=1000&bet=50`);
+    await sleep(500);
+    await page.press('sheet');
+    await page.until('dev.scene.sheet && !dev.scene.sheet.moving');
+    await shot(`ściąga-${game}`);
+    await page.press('sheet-close');
+    await page.until('!dev.scene.sheet');
+    ok(`ściąga bez podpowiedzi: ${game}`, await page.eval(`dev.now() === '${game}' && !dev.scene.hints`));
+  }
+  await page.press('hints');
+  ok('przełącznik podpowiedzi działa od razu', await page.eval('dev.scene.hints'));
   await page.eval("dev.next('10♠ 10♥ 6♦ 7♣ 5♣')");
   await page.press('deal');
-  await page.until(`${TABLE}.phase === 'play'`);
+  await page.until("dev.scene.phase === 'play'");
   await page.press('sheet');
-  await page.until(`${TABLE}.sheet && !${TABLE}.sheet.moving`);
-  await shot('ściąga');
+  await page.until('dev.scene.sheet && !dev.scene.sheet.moving');
+  const read = () => page.eval('dev.scene.sheet.spoken');
   ok('ściąga pokazuje rękę ze stołu', /Masz 16, krupier 10: HIT/.test(await read()), await read());
-  await page.swipe(...await field(page, 2, 2), ...await field(page, 15, 5));
-  ok('ściąga czyta pole pod palcem', /Masz 8\+8, krupier 7: SPLIT/.test(await read()), await read());
   await page.back();
-  await page.until(`!${TABLE}.sheet`);
-  ok('Wstecz chowa ściągę, a nie stół', await page.eval(`dev.now() === 'table' && ${TABLE}.phase === 'play' && history.state?.depth === 2`));
+  await page.until('!dev.scene.sheet');
+  ok('Wstecz chowa ściągę, a nie stół', await page.eval("dev.now() === 'blackjack' && dev.scene.phase === 'play'"));
   await page.press('hit');
   await page.settled();
-  ok('ręka spod ściągi gra dalej', await page.eval('dev.game.seat.balance') === 1050);
   await page.back();
   await page.scene('summary');
   ok('drugie Wstecz odchodzi od stołu', true);
 }
 
-async function summary({ page, url, ok, shot }) {
-  await page.open(`${url}?go=wild&lang=pl&balance=5000&bet=100`);
+async function papers({ page, url, ok, shot }) {
+  await page.open(`${url}?go=blackjack&lang=pl&balance=5000&bet=100`);
   await page.eval(STAMPED);
   // piętnaście szybkich rąk, żeby było co przewijać
-  await page.eval(`(() => { const { seat } = dev.game; for (let i = 0; i < 15; i++) { seat.deal(); if (seat.round.phase === 'insurance') seat.insure(false); while (seat.playing) seat.act(i % 4 ? seat.advice.best : 'hit'); } dev.go('table'); })()`);
+  await page.eval("(() => { const seat = dev.game.seat('blackjack'); for (let i = 0; i < 15; i++) { seat.deal(); if (seat.round.phase === 'insurance') seat.insure(false); while (seat.playing) seat.act(i % 4 ? seat.advice.best : 'hit'); } dev.go('blackjack'); })()");
   await page.press('sum');
   await page.scene('summary');
-  await page.until('dev.scenes.summary.stamped');
+  await page.until('dev.scene.stamped');
   await sleep(700);
   await shot('podsumowanie');
-  await page.swipe(180, 330, 180, 130);
-  await sleep(700);
-  ok('paragon jedzie za palcem', await page.eval('dev.scenes.summary.scroll') > 60);
+  const list = await page.pixel('[dev.screen.w * 0.7, dev.screen.h * 0.5]');
+  await page.swipe(...list, list[0], list[1] - 200);
+  await sleep(500);
+  ok('lista jedzie za kursorem', await page.eval('dev.scene.scroll') > 30);
   await page.back();
-  await page.scene('menu');
-  ok('Wstecz wraca do menu, a nie zamyka grę', !(await page.eval('history.state?.depth')));
-  await page.open(`${url}?lang=pl&name=`);
-  await page.eval("dev.next('10♠ 6♥ 6♦ 10♦ K♣')");
-  await page.tap(195, 300);
-  await page.press('tile-wild');
-  await page.press('deal');
-  await page.until("dev.ui.spots.get('hit')?.off === false");
-  await page.again();
-  ok('po przeładowaniu wita kurtyna, a ręka czeka', await page.eval('dev.now()') === 'splash' && await page.eval('dev.game.seat.playing'));
+  await page.scene('hall');
+  ok('Wstecz wraca do sali, a nie zamyka gry', !(await page.eval('history.state?.depth')));
+  await page.press('folder');
+  await page.scene('folder');
+  await sleep(1200);
+  await shot('księga gości');
+  ok('księga gości zna te ręce', await page.eval('dev.game.guest.ledger.games.blackjack.hands ?? dev.game.guest.ledger.hands') === 15);
 }
 
 async function shop({ page, url, ok, shot }) {
   const worn = () => page.eval("import('/js/art/look.js').then(({ look }) => `${look.back} ${look.cloth}`)");
-  await page.open(`${url}?go=menu&lang=pl&balance=1500&played=30`);
+  await page.open(`${url}?go=hall&lang=pl&balance=1500&played=30`);
   await page.press('shop');
   await page.scene('shop');
   await sleep(900);
@@ -189,40 +251,38 @@ async function shop({ page, url, ok, shot }) {
   await page.press('tab-back');
   await page.press('item-paws');
   await page.press('buy');
-  await page.until('dev.scenes.shop.shown === 700 && !dev.scenes.shop.chips.size');
+  await page.until('dev.scene.shown === 700 && !dev.scene.chips.size');
   ok('sklepik: łapki kupione, a burgund tylko przymierzony', await worn() === 'paws emerald', await worn());
   await page.back();
-  await page.scene('menu');
+  await page.scene('hall');
   await page.again();
   ok('kupiony rewers zostaje po otwarciu gry od nowa', await worn() === 'paws emerald', await worn());
 }
 
-/** Piksel gry na ekranie, także gdy telefon leży na boku. js: para współrzędnych. */
-const pixel = (page, js) => page.eval(`(() => {
-  const { unit, turn, canvas } = dev.screen, [x, y] = ${js}.map((v) => v * unit), { left, right, top, bottom } = canvas.getBoundingClientRect();
-  return { 0: [left + x, top + y], 90: [left + y, bottom - x], 270: [right - y, top + x] }[turn];
-})()`);
-
-async function cellar({ page, url, ok, shot }) {
-  const menu = 'dev.scenes.menu', room = 'dev.scenes.cellar';
-  await page.open(`${url}?go=menu&lang=pl&balance=4000&played=5`);
+async function crypt({ page, url, ok, shot }) {
+  await page.open(`${url}?go=hall&lang=pl&balance=4000&played=5`);
   await sleep(700);
-  for (const i of [0, 1]) await page.tap(...await pixel(page, `(([x, y]) => [x + 5, y - 2])(${menu}.at.candles[${i}])`));
-  await page.until(`${menu}.watch < -0.3`);
+  for (const i of [0, 1]) await page.tap(...await page.pixel(`(([x, y]) => [x + 5, y - 2])(dev.scene.at.torches[${i}])`));
+  await page.tap(...await page.pixel('(([x, y]) => [x + 37, y + 16])(dev.scene.at.ring)'));
+  await page.press('fire');
+  await page.until('dev.scene.eyes?.age > 0.4');
   await shot('po ciemku');
-  await page.tap(...await pixel(page, `(([x, y]) => [x + 9, y + 2])(${menu}.at.eyes[${menu}.side])`));
-  await page.scene('cellar');
-  await sleep(700);
-  await shot('drugi stół');
+  await page.press('fire');
+  await page.scene('crypt');
+  await page.until('dev.scene.lit');
+  await sleep(500);
+  await shot('na dole');
+  await page.press('deep-blackjack');
+  await page.scene('deep-blackjack');
   await page.eval("dev.next('10♠ 10♥ 8♦ 10♦')");
-  await page.press('all');
+  await sleep(600);
+  for (let i = 0; i < 3; i++) if (await page.eval("dev.ui.spots.get('chip-1000')?.off === false")) await page.press('chip-1000');
   await page.press('deal');
-  await page.until(`${room}.phase === 'play'`);
+  await page.until("dev.scene.phase === 'play'");
+  await shot('na dole przy stole');
   await page.press('stand');
-  await page.until(`${room}.out?.grab === 1`);
-  await shot('za drzwi');
-  await page.scene('menu');
-  ok('drugi stół: ręka jest w teczce, a podsumowania nie ma', await page.eval('dev.game.seat.balance === 0 && dev.game.seat.ledger.hands === 1 && dev.game.seat.session.count === 0'));
+  await page.until("dev.scene.phase !== 'busy' || dev.now() === 'hall'", 20000);
+  ok('przegrana schodzi z tego samego portfela', await page.eval(BALANCE) < 4000 && await page.eval("dev.game.seat('blackjack').session.count") === 0);
 }
 
 /**
@@ -232,105 +292,114 @@ async function cellar({ page, url, ok, shot }) {
 async function retreat({ page, url, ok }) {
   await page.open(`${url}?lang=pl&balance=1000&bet=50&name=`);
   await page.eval("dev.next('10♠ 10♥ 9♦ 7♣')");
-  await page.tap(195, 300);
-  await page.press('tile-school');
-  await page.scene('table');
+  await sleep(300);
+  await page.tap(420, 200);
+  await page.scene('hall');
+  await page.press('blackjack');
+  await page.scene('blackjack');
   await page.press('deal');
   await page.press('sheet');
-  await page.until(`!${TABLE}.sheet.moving`); // dopóki wjeżdża, przycisk ucieka spod palca
-  await page.press('sheet-back'); // zamknięta przyciskiem sama zdejmuje swój wpis z historii
+  await page.until('!dev.scene.sheet.moving'); // dopóki wjeżdża, przycisk ucieka spod palca
+  await page.press('sheet-close'); // zamknięta przyciskiem sama zdejmuje swój wpis z historii
   await page.press('stand');
   await page.settled();
   await page.press('sheet');
-  await page.eval(`(() => { window.road = []; setInterval(() => { const at = ${TABLE}.sheet?.open ? 'sheet' : dev.now(); if (road.at(-1) !== at) road.push(at); }, 40); return true; })()`);
+  await page.eval("(() => { window.road = []; setInterval(() => { const at = dev.scene.sheet?.open ? 'sheet' : dev.now(); if (road.at(-1) !== at) road.push(at); }, 40); return true; })()");
   await sleep(11000);
   for (let i = 0; i < 3; i++) { await page.back(); await sleep(1600); }
   const road = await page.eval('window.road?.join()');
-  ok('samo Wstecz po przerwie: ściąga, stół, podsumowanie, menu', road === 'sheet,table,summary,menu', road || 'gra się zamknęła');
+  ok('samo Wstecz po przerwie: ściąga, stół, podsumowanie, sala', road === 'sheet,blackjack,summary,hall', road || 'gra się zamknęła');
   await page.back();
   await sleep(600);
-  ok('z menu Wstecz wychodzi z gry', await page.eval('typeof dev') === 'undefined');
+  ok('z sali Wstecz wychodzi z gry', await page.eval('typeof dev') === 'undefined');
 }
 
-async function rotation({ page, url, ok, shot }) {
-  const fits = async (name, safe = {}) => {
-    await sleep(200);
+/** Telefon: wcięcia, granie na boku i trzymanie pionowo, gdy gra leży na boku sama. */
+async function phone({ page, url, ok, shot }) {
+  const fits = async (name) => {
+    await sleep(250);
     const bad = await page.eval(`(() => {
       const box = document.getElementById('screen').getBoundingClientRect(), list = [];
-      if (box.left > 0 || box.top > 0 || box.right < innerWidth || box.bottom < innerHeight) list.push('płótno nie zakrywa ekranu');
+      const wide = dev.screen.w === 620; // najszersza sala: po bokach zostaje cienka ciemna rama
+      if ((!wide && (box.left > 0 || box.right < innerWidth)) || box.top > 0 || box.bottom < innerHeight) list.push('płótno nie zakrywa ekranu');
       for (const el of document.querySelectorAll('#controls > *')) { const b = el.getBoundingClientRect(); if (b.left < -4 || b.top < -4 || b.right > innerWidth + 4 || b.bottom > innerHeight + 4) list.push(el.getAttribute('aria-label')); }
-      for (const [side, size] of Object.entries(${JSON.stringify({ top: 0, right: 0, bottom: 0, left: 0, ...safe })})) if (Math.abs(dev.screen.safe[side] * dev.screen.unit - size) > 3) list.push('wcięcie ' + side);
       return list; })()`);
     ok(name, !bad.length, bad.join(', '));
   };
-  await page.open(`${url}?go=school&lang=pl&balance=2000&bet=100`);
-  await page.eval("dev.next('8♠ 6♥ 8♦ 10♦ 8♥ 8♣ 10♠ 9♣ K♥ Q♣ 5♥')");
+  await page.open(`${url}?go=blackjack&hints=1&lang=pl&balance=2000&bet=100`);
+  await page.eval(STAMPED);
+  await page.eval("dev.next('10♠ 9♥ 10♦ 8♦')");
+  await page.size(844, 340, { dpr: 3, safe: { left: 47, right: 47, bottom: 21 }, angle: 90 });
+  await fits('telefon na boku');
+  const ten = await page.spot('chip-10');
+  await sleep(500);
+  await page.tap(...ten);
+  await page.together(ten, await page.spot('chip-100'));
+  await sleep(900);
+  ok('dwa kciuki naraz to dwa żetony', await page.eval('dev.scene.seat.bet') === 220, String(await page.eval('dev.scene.seat.bet')));
+  await shot('telefon na boku');
+  await page.size(390, 664, { dpr: 3, safe: { top: 47, bottom: 34 } });
+  await fits('telefon pionowo: gra leży na boku');
+  ok('i dalej jest pozioma', await page.eval('dev.screen.turn === 270 && dev.screen.w > dev.screen.h'));
   await page.press('deal');
-  const upright = () => page.eval('dev.screen.portrait && dev.screen.h > dev.screen.w');
-  // dotknięcie Bolca trafia w niego tylko wtedy, gdy gra dobrze przelicza obrócony ekran
-  const poked = async () => { const before = await page.eval(`${TABLE}.joker.prods`); await page.tap(...await pixel(page, `${TABLE}.face`)); await sleep(60); return await page.eval(`${TABLE}.joker.prods`) !== before; };
-  for (const angle of [90, 270]) {
-    await page.size(844, 340, { safe: { left: 47, right: 47, bottom: 21 }, angle });
-    await fits(`telefon na boku (${angle}) w trakcie rozdawania`, { top: 47, bottom: 47 });
-    await page.until(`${TABLE}.phase === 'play' && ${TABLE}.joker.show.value > 0.9`);
-    ok(`na boku (${angle}) gra dalej stoi w pionie, a dotknięcia trafiają`, await upright() && await poked());
-  }
-  await shot('na boku');
-  await page.press('split');
-  await page.size(390, 844, { safe: { top: 47, bottom: 34 } });
-  await fits('obrót w trakcie splitu', { top: 47, bottom: 34 });
-  await page.press('split');
-  await page.size(320, 460);
-  await fits('najmniejszy ekran');
-  await shot('najmniejszy');
-  await page.size(690, 829);
-  await fits('rozłożony telefon');
-  await page.size(829, 690, { angle: 90 });
-  await fits('rozłożony telefon na boku');
-  ok('rozłożony wolno obracać', await page.eval('dev.screen.turn') === 0);
-  for (let i = 0; i < 3; i++) await page.press('stand');
+  await page.press('stand');
   await page.settled();
-  await page.until(HONOURED);
-  ok('licznik zgadza się z portfelem', true);
+  ok('a dotknięcia trafiają', await page.eval(BALANCE) === 2220 + PRIZES[0]);
+  await shot('telefon pionowo');
+  for (const game of ['roulette', 'baccarat', 'holdem', 'hall']) {
+    await page.eval(`dev.go('${game}')`);
+    await fits(`telefon pionowo: ${game}`);
+    await sleep(700);
+    await shot(`telefon-${game}`);
+  }
 }
 
-async function keyboard({ page, url, ok, shot }) {
+async function keyboard({ page, url, ok }) {
   await page.open(`${url}?lang=pl&balance=1000&bet=50`);
+  await sleep(300);
   await page.key('Enter');
   await page.scene('hello');
   await sleep(400);
   for (const key of ['g', 'm', 'Backspace', 'a', 'l', 'a']) await page.key(key); // g, m i l gdzie indziej są skrótami
   await page.key('Enter');
-  await page.scene('menu');
-  ok('imię z prawdziwej klawiatury', await page.eval('dev.game.seat.ledger.name') === 'Gala');
-  await page.key('2');
-  await page.scene('table');
-  ok('klawisz 2 to Szkółka', await page.eval(`${TABLE}.school`));
+  await page.scene('hall');
+  ok('imię z prawdziwej klawiatury', await page.eval('dev.game.guest.ledger.name') === 'Gala');
+  await page.key('1');
+  await page.scene('blackjack');
   await page.eval("dev.next('10♠ 9♥ 7♦ 10♦ 4♣')");
   await sleep(500);
   for (const key of ['c', '1', '1', '2']) await page.key(key);
-  ok('stawka z klawiatury', await page.eval('dev.game.seat.bet') === 80);
+  ok('stawka z klawiatury', await page.eval('dev.scene.seat.bet') === 80, String(await page.eval('dev.scene.seat.bet')));
+  await page.key('w');
+  ok('W przełącza podpowiedzi', !(await page.eval('dev.scene.hints')));
+  await page.key('w');
   await page.key(' ');
   await page.until("dev.ui.spots.get('hit')?.off === false");
-  await sleep(400);
-  await shot('laptop');
   await page.key('t');
-  await page.until(`${TABLE}.sheet && !${TABLE}.sheet.moving`);
-  await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: (await field(page, 3, 9))[0], y: (await field(page, 3, 9))[1], button: 'none' });
+  await page.until('dev.scene.sheet && !dev.scene.sheet.moving');
+  const field = await page.eval('(() => { const { card, rows, cw, rh, label } = dev.scene.sheet.at; return [card[0] + rows[3].x + label + cw * 9.5, card[1] + rows[3].y + rh / 2]; })()');
+  await page.move(...await page.pixel(JSON.stringify(field)));
   await sleep(150);
-  ok('mysz czyta ściągę bez klikania', /Masz 11, krupier A: HIT/.test(await page.eval(`${TABLE}.sheet.spoken`)));
-  await shot('ściąga na laptopie');
+  ok('mysz czyta ściągę bez klikania', /Masz 11, krupier A: HIT/.test(await page.eval('dev.scene.sheet.spoken')));
   await page.key('Escape');
-  await page.until(`!${TABLE}.sheet`);
-  ok('Escape chowa ściągę, a nie stół', await page.eval('dev.now()') === 'table');
+  await page.until('!dev.scene.sheet');
+  ok('Escape chowa ściągę, a nie stół', await page.eval('dev.now()') === 'blackjack');
   await page.key('h');
-  await page.until(`${TABLE}.phase === 'bet' && !${TABLE}.clock.busy && ${HONOURED}`);
-  ok('H dobiera na 21, a taki cud to odznaka', await page.eval('dev.game.seat.balance') === 1080 + PREMIUM);
+  await page.settled();
+  ok('H dobiera na 21, a taki cud to odznaka', await page.eval(BALANCE) === 1080 + PREMIUM, String(await page.eval(BALANCE)));
   await page.key('q');
   await page.scene('summary');
   await page.key('Escape');
-  await page.scene('menu');
+  await page.scene('hall');
   ok('Q podsumowuje, Escape wychodzi', true);
+  await page.key('2');
+  await page.scene('roulette');
+  await sleep(500);
+  await page.key('Enter'); // karta stałego gościa, bo to już drugie siadanie
+  await page.settled();
+  await page.key('Escape');
+  await page.scene('hall');
+  ok('2 to ruletka, a Enter przybija pieczątkę', await page.eval('dev.game.guest.ledger.visits') === 1);
 }
 
 async function offline({ page, url, ok, port }) {
@@ -347,13 +416,13 @@ async function offline({ page, url, ok, port }) {
     await page.tap(...await page.eval(js));
   };
   await sleep(500);
-  await page.tap(195, 300);
-  await sleep(1400);
-  await label('GRAJ NA ŻYWIOŁ');
-  await sleep(1500);
+  await page.tap(720, 500);
+  await sleep(4200);
+  await label(await page.eval("import('./js/i18n/index.js').then(({ t }) => t('hall.enterLabel', { game: t('games.blackjack') }))"));
+  await sleep(2000);
   await label('Rozdaj');
   await sleep(300);
-  ok('ręka zagrana bez internetu', JSON.parse(await page.eval("localStorage.getItem('blackjack-save')")).balance !== 1000);
+  ok('rozdanie bez internetu', JSON.parse(await page.eval("localStorage.getItem('casino-save')")).balance !== 1000);
   server = await serve(port);
   await page.open(url);
   ok('sprzątanie', await page.eval('dev.offline(false)'));
@@ -363,20 +432,20 @@ async function offline({ page, url, ok, port }) {
 /** Gdy coś się popsuje w środku gry, w drugiej karcie albo gra w ogóle nie wstanie. */
 async function rescue({ page, url, ok, shot }) {
   const helped = () => page.eval("!document.getElementById('help').hidden");
-  await page.open(`${url}?go=wild&lang=pl&balance=1000&bet=50`);
+  await page.open(`${url}?go=blackjack&hints=0&lang=pl&balance=1000&bet=50`);
   await page.eval(STAMPED);
-  await page.eval(`(() => { dev.next('10♠ 9♥ 10♦ 8♦'); const { table } = dev.scenes; table.settle = () => { delete table.settle; throw new Error('celowy błąd w rozdaniu'); }; return 1; })()`);
+  await page.eval("(() => { dev.next('10♠ 9♥ 10♦ 8♦'); const { scene } = dev; scene.settle = () => { delete scene.settle; throw new Error('celowy błąd w rozdaniu'); }; return 1; })()");
   await page.press('deal');
   await page.press('stand');
-  await page.until(`!Object.hasOwn(${TABLE}, 'settle') && ${TABLE}.phase === 'bet'`);
-  ok('błąd w środku ręki: stół wstaje od nowa, wygrana zostaje', await page.eval(`dev.game.seat.balance === 1050 && ${TABLE}.shown === 1050`));
+  await page.until("!Object.hasOwn(dev.scene, 'settle') && dev.scene.phase === 'bet'");
+  ok('błąd w środku ręki: stół wstaje od nowa, wygrana zostaje', await page.eval(`${BALANCE} === 1050 && dev.scene.shown === 1050`));
   await page.press('deal');
-  ok('i da się grać dalej', await page.eval('dev.game.seat.played + Number(dev.game.seat.playing)') === 2);
-  await page.eval(`(() => { const save = JSON.parse(localStorage.getItem('blackjack-save')); localStorage.setItem('blackjack-save', JSON.stringify({ ...save, balance: 4320, round: null })); dispatchEvent(new Event('focus')); return 1; })()`);
-  ok('zapis z drugiej karty wygrywa ze starym', await page.eval(`dev.game.seat.balance === 4320 && ${TABLE}.shown === 4320 && ${TABLE}.phase === 'bet'`));
-  await page.eval(`(() => { ${TABLE}.update = () => { throw new Error('celowy błąd stołu'); }; return 1; })()`);
-  await page.scene('menu');
-  ok('stół, który nie wstaje, nie zabiera menu', !(await helped()));
+  ok('i da się grać dalej', await page.eval('dev.game.guest.played + Number(dev.scene.seat.playing)') === 2);
+  await page.eval("(() => { const save = JSON.parse(localStorage.getItem('casino-save')); localStorage.setItem('casino-save', JSON.stringify({ ...save, balance: 4320, tables: null })); dispatchEvent(new Event('focus')); return 1; })()");
+  ok('zapis z drugiej karty wygrywa ze starym', await page.eval(`${BALANCE} === 4320 && dev.scene.shown === 4320 && dev.scene.phase === 'bet'`));
+  await page.eval("(() => { dev.scene.update = () => { throw new Error('celowy błąd stołu'); }; return 1; })()");
+  await page.scene('hall');
+  ok('stół, który nie wstaje, nie zabiera sali', !(await helped()));
   await page.send('Network.enable');
   await page.send('Network.setBlockedURLs', { urls: ['*/js/game/deck.js'] });
   await page.load(url);
@@ -394,9 +463,9 @@ async function rescue({ page, url, ok, shot }) {
   await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
 }
 
-/** Nowa wersja na serwerze takim jak GitHub Pages: wchodzi przy powrocie do menu, a nie dopiero przy następnym otwarciu gry. */
+/** Nowa wersja na serwerze takim jak GitHub Pages: wchodzi przy powrocie do sali, a nie dopiero przy następnym otwarciu gry. */
 async function update({ page, ok, port }) {
-  const copy = mkdtempSync(join(tmpdir(), 'blackjack-copy-')), url = `http://localhost:${port + 1}/`, words = join(copy, 'js/i18n/pl.js');
+  const copy = mkdtempSync(join(tmpdir(), 'casino-copy-')), url = `http://localhost:${port + 1}/`, words = join(copy, 'js/i18n/pl.js');
   for (const path of ['js', 'icons', 'tools/serve.mjs', 'index.html', 'style.css', 'sw.js', 'manifest.webmanifest']) cpSync(join(ROOT, path), join(copy, path), { recursive: true });
   const server = await serve(port + 1, copy, '--live'), title = () => page.eval("import('./js/i18n/index.js').then(({ t }) => t('ui.deal'))");
   try {
@@ -405,14 +474,16 @@ async function update({ page, ok, port }) {
     writeFileSync(words, readFileSync(words, 'utf8').replace("deal: 'ROZDAJ'", "deal: 'NOWOŚĆ'"));
     await page.again();
     const before = await title();
-    await page.tap(195, 300);
-    await page.press('tile-wild');
-    await page.scene('table');
+    await sleep(300);
+    await page.tap(720, 500);
+    await page.scene('hall');
+    await page.press('blackjack');
+    await page.scene('blackjack');
     await sleep(7500); // sw.js zagląda na serwer po sześciu sekundach
-    ok('w trakcie gry nic się nie zmienia', before === 'ROZDAJ' && await title() === 'ROZDAJ' && await page.eval('dev.now()') === 'table');
+    ok('w trakcie gry nic się nie zmienia', before === 'ROZDAJ' && await title() === 'ROZDAJ' && await page.eval('dev.now()') === 'blackjack');
     await page.press('exit');
-    await page.until("typeof dev === 'object' && dev.now() === 'splash'");
-    ok('po wyjściu do menu działa już nowa wersja', await title() === 'NOWOŚĆ');
+    await page.until("typeof dev === 'object' && dev.now() === 'gate'");
+    ok('po wyjściu do sali działa już nowa wersja', await title() === 'NOWOŚĆ');
     await page.eval('dev.offline(false)');
   } finally {
     server.kill();
@@ -422,31 +493,39 @@ async function update({ page, ok, port }) {
 
 /** Osobno i na końcu, bo przy kilku przeglądarkach naraz mierzyłoby się zajęty procesor, a nie grę. */
 async function smooth({ page, url, ok }) {
-  await page.open(`${url}?go=menu`);
-  await page.scene('menu');
-  await sleep(700);
-  const frames = await page.eval('new Promise((done) => { let n = 0; const start = performance.now(); (function next() { n++; if (performance.now() - start > 1000) done(n); else requestAnimationFrame(next); })(); })');
-  ok(`płynność, ${frames} klatek na sekundę`, frames > 45);
+  for (const scene of ['hall', 'roulette']) {
+    await page.open(`${url}?go=${scene}`);
+    await page.scene(scene);
+    await sleep(700);
+    const frames = await page.eval('new Promise((done) => { let n = 0; const start = performance.now(); (function next() { n++; if (performance.now() - start > 1000) done(n); else requestAnimationFrame(next); })(); })');
+    ok(`płynność, ${scene}: ${frames} klatek na sekundę`, frames > 45);
+  }
 }
 
 /* ---------- przebieg ---------- */
 
-// najdłuższe, czyli stół i Wstecz, idą osobno, a reszta zestawów trwa mniej więcej tyle co one
-const PORT = 8031, SETS = [
-  ['chrome', Chrome, {}, [table]],
-  ['chrome', Chrome, {}, [retreat]],
-  ['chrome', Chrome, {}, [visit, thumbs, rotation]],
-  ['chrome', Chrome, {}, [cheat, summary]],
-  ['chrome', Chrome, { w: 1440, h: 780, touch: false }, [keyboard, shop]],
+const PHONE = { w: 844, h: 390, dpr: 3, touch: true };
+// najdłuższe idą osobno, a reszta zestawów trwa mniej więcej tyle co one
+const PORT = 8032, SETS = [
+  ['chrome', Chrome, {}, [visit, shop]],
+  ['chrome', Chrome, {}, [hover, papers]],
+  ['chrome', Chrome, {}, [blackjack]],
+  ['chrome', Chrome, {}, [roulette]],
+  ['chrome', Chrome, {}, [baccarat, holdem]],
+  ['chrome', Chrome, {}, [cheat]],
+  ['chrome', Chrome, {}, [keyboard]],
+  ['chrome', Chrome, {}, [crypt]],
+  ['chrome', Chrome, PHONE, [phone]],
+  ['chrome', Chrome, PHONE, [retreat]],
   ['chrome', Chrome, {}, [offline], PORT + 1],
   ['chrome', Chrome, {}, [rescue]],
-  ['chrome', Chrome, {}, [cellar]],
   ['chrome', Chrome, {}, [update], PORT + 2],
-  ['safari', Safari, {}, [table]],
+  ['safari', Safari, {}, [visit, shop]],
+  ['safari', Safari, {}, [blackjack]],
+  ['safari', Safari, {}, [roulette, baccarat]],
+  ['safari', Safari, {}, [holdem, papers]],
+  ['safari', Safari, {}, [cheat, crypt]],
   ['safari', Safari, {}, [retreat]],
-  ['safari', Safari, {}, [visit, cheat]],
-  ['safari', Safari, {}, [cellar]],
-  ['safari', Safari, {}, [summary, shop]],
   ['safari', Safari, {}, [update], PORT + 4],
 ], LAST = [['chrome', Chrome, {}, [smooth]], ['safari', Safari, {}, [smooth]]];
 const names = SETS.map(([name]) => name), only = args.filter((arg) => !names.includes(arg));

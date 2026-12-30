@@ -16,8 +16,8 @@ const PATHS = {
 const KEYS = { Enter: 13, Escape: 27, Tab: 9, ' ': 32 };
 
 export class Chrome extends Page {
-  static async launch({ w = 390, h = 664, dpr = 2, touch = true } = {}) {
-    const page = new Chrome(), dir = mkdtempSync(join(tmpdir(), 'blackjack-chrome-'));
+  static async launch({ w = 1440, h = 810, dpr = 1, touch = false } = {}) {
+    const page = new Chrome(), dir = mkdtempSync(join(tmpdir(), 'casino-chrome-'));
     page.touch = touch;
     // poniżej 20% baterii Chrome sam zwalnia do 30 klatek, a mierzymy grę, nie ładowarkę
     writeFileSync(join(dir, 'Local State'), JSON.stringify({ performance_tuning: { battery_saver_mode: { state: 0 } } }));
@@ -106,6 +106,11 @@ export class Chrome extends Page {
   }
 
   tap(x, y) { return this.gesture([[x, y]]); }
+
+  /** Mysz najeżdża, ale niczego nie klika. */
+  move(x, y) { return this.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none' }); }
+
+  wheel(x, y, by) { return this.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY: by }); }
 
   /** Kilka palców w tej samej chwili, jak przy grze na dwa kciuki. */
   async together(...points) {

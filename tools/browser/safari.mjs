@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { Page, sleep } from './page.mjs';
 
 export class Safari extends Page {
-  static async launch({ w = 390, h = 664 } = {}) {
-    const page = new Safari(), dir = mkdtempSync(join(tmpdir(), 'blackjack-safari-')), program = join(dir, 'safari');
+  static async launch({ w = 1440, h = 810 } = {}) {
+    const page = new Safari(), dir = mkdtempSync(join(tmpdir(), 'casino-safari-')), program = join(dir, 'safari');
     process.once('exit', () => { page.process?.kill(); rmSync(dir, { recursive: true, force: true }); });
     execFileSync('swiftc', ['-O', fileURLToPath(new URL('safari.swift', import.meta.url)), '-o', program], { stdio: ['ignore', 'ignore', 'inherit'] });
     Object.assign(page, { waiting: new Map(), id: 0, process: spawn(program, [], { stdio: ['pipe', 'pipe', 'inherit'] }) });

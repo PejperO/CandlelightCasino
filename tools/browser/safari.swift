@@ -14,7 +14,7 @@ final class Driver: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScr
   var window: NSWindow!, web: WKWebView!, lines: [String] = [], loaded: (() -> Void)?
 
   func applicationDidFinishLaunching(_ note: Notification) {
-    let config = WKWebViewConfiguration(), frame = NSRect(x: 0, y: 0, width: 390, height: 664)
+    let config = WKWebViewConfiguration(), frame = NSRect(x: 0, y: 0, width: 1440, height: 810)
     config.websiteDataStore = .nonPersistent()
     config.userContentController.addUserScript(WKUserScript(source: spy, injectionTime: .atDocumentStart, forMainFrameOnly: true))
     config.userContentController.add(self, name: "log")
