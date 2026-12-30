@@ -9,7 +9,7 @@ import { ROYAL, arcade, clouds, drape, heavens } from '../art/tower.js';
 import { Surface } from '../gfx/surface.js';
 
 /** Kto prowadzi który stół. Dwór ma własnych ludzi. */
-export const HEADS = { blackjack: 'circlet', roulette: 'turban', baccarat: 'tricorne', oracle: 'veil' };
+export const HEADS = { blackjack: 'circlet', roulette: 'turban', baccarat: 'tricorne', holdem: 'chaperon', oracle: 'veil' };
 /** Numery żetonów na tacce: 500, 1000 i 5000. */
 const TRAY = [3, 4, 5];
 
@@ -57,13 +57,15 @@ export const Royal = (Base) => class extends Base {
   /** Uwagi o stawkach są tu inne, a o najniższej nie ma co żartować. */
   dare(topic, mood) { return topic === 'bets.min' ? false : super.dare(topic === 'bets.max' ? 'tower.max' : topic, mood); }
 
-  /** Na wieży nikt nie drapie ratunkowych zdrapek. Komu brakuje na stawkę, tego Bolec odprowadza do sali. */
+  /** Na wieży nikt nie drapie ratunkowych zdrapek. Komu brakuje na stawkę, tego Bolec odprowadza do sali, a od hold'ema, który
+   * chce trzech stawek naraz, najpierw do tańszych stołów obok. */
   rescue() {
     if (this.leaving) return;
     this.leaving = true;
     this.open('busy');
-    this.speak({ topic: 'tower.broke', mood: 'sad' });
-    this.clock.wait(3600).then(() => this.game.go('hall'));
+    const near = this.guest.balance >= this.seat.min;
+    this.speak({ topic: near ? 'tower.thin' : 'tower.broke', mood: 'sad' });
+    this.clock.wait(3600).then(() => this.game.go(near ? 'tower' : 'hall'));
   }
 
   enter(options) { this.leaving = false; super.enter(options); }

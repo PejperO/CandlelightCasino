@@ -1,6 +1,6 @@
 /*
  * Ostatnie piętro najwyższej wieży: wejście na klucz, stawki od 500 i dwór zamiast mieszczan. Pod arkadami płyną chmury,
- * w niszy siedzi wyrocznia, a przy jednym stole goście grają między sobą i nikogo nie dopuszczają.
+ * a w niszy siedzi wyrocznia.
  */
 import { Candles } from '../actors/candles.js';
 import { DealerActor } from '../actors/dealer.js';
@@ -30,15 +30,14 @@ import { any } from './grim.js';
 import { waiting } from './hall.js';
 import { HEADS } from './royal.js';
 
-/** Stół, przy którym goście grają między sobą. */
-const TEXAS = 'texas', BACK = ['baccarat', TEXAS], FRONT = ['blackjack', 'roulette'], ORDER = [...BACK, ...FRONT];
+const BACK = ['baccarat', 'holdem'], FRONT = ['blackjack', 'roulette'], ORDER = [...BACK, ...FRONT];
 
 /** Stoły stoją tak samo jak na najniższym piętrze, bo to ten sam obrys murów. */
 export function towerLayout(screen) {
-  const { stands, tables: { holdem, ...tables }, seats, ...at } = cryptLayout(screen), { x, y, w } = holdem, lane = seats[1].way[0][1];
+  const { stands, seats, ...at } = cryptLayout(screen), { x, y, w } = at.tables.holdem, lane = seats[1].way[0][1];
   return {
-    ...at, tables: { ...tables, [TEXAS]: holdem }, shrine: [at.cx - Math.round(SHRINE.w / 2), at.floor - 13], orb: [at.cx, at.floor - 20],
-    seats: [...seats.map((seat) => (seat.table === 'holdem' ? { ...seat, table: TEXAS } : seat)), { table: TEXAS, x: x + w - 17, foot: y + TABLE_H + 4, flip: true, way: [[x + w - 17, lane]] }],
+    ...at, shrine: [at.cx - Math.round(SHRINE.w / 2), at.floor - 13], orb: [at.cx, at.floor - 20],
+    seats: [...seats, { table: 'holdem', x: x + w - 17, foot: y + TABLE_H + 4, flip: true, way: [[x + w - 17, lane]] }],
   };
 }
 
@@ -46,7 +45,7 @@ export class Tower {
   constructor(game) {
     this.game = game;
     this.clock = new Clock();
-    this.dealers = { ...Object.fromEntries(LOFTY.map((name) => [name, new DealerActor(dealerOf(HEADS[name]))])), [TEXAS]: new DealerActor(dealerOf('feather')) };
+    this.dealers = Object.fromEntries(LOFTY.map((name) => [name, new DealerActor(dealerOf(HEADS[name]))]));
     this.company = new Company({ place: 'tower' });
     this.company.treated = true; // tu każdy trzyma puchar, i to swój
     this.candles = new Candles(ORDER.length, { single: true });
@@ -77,9 +76,9 @@ export class Tower {
   /** Dwór przychodzi po zmroku, tak jak wszyscy, ale nigdy nie jest tu pusto. */
   gather(now = false) { this.census = 20; this.company.invite(crowd(NOBLES, Math.min(this.at.w >= 460 ? 5 : 4, capacity(new Date().getHours(), 1)), { salt: 80 }), now); }
 
-  /** Wyrocznia mówi szeptem i jednym zdaniem. */
-  murmur(topic) {
-    this.whisper = any(find(topic));
+  /** Wyrocznia mówi szeptem i jednym zdaniem. sum: ile trzeba mieć, żeby usiąść. */
+  murmur(topic, sum = 0) {
+    this.whisper = any(find(topic)).replace('{sum}', money(sum));
     this.dealers.oracle.feel('wide', 0.8);
     this.clock.wait(2500).then(() => { this.whisper = ''; });
   }
@@ -108,7 +107,7 @@ export class Tower {
     this.words = language();
     const { at, lamps } = this, lit = (art, x, y) => illuminate(art.copy(), lamps.map((lamp) => ({ ...lamp, x: lamp.x - x, y: lamp.y - y })), { ambient: 0.4 });
     this.things = { oracle: { x: at.shrine[0], y: at.shrine[1], art: SHRINE } };
-    for (const name of ORDER) { const { x, y, w } = at.tables[name]; this.things[name] = { x, y, art: gameTable(name === TEXAS ? 'holdem' : name, w - 2, find(name === TEXAS ? 'tower.texas' : `hall.${name}`)[0]).recolored(REGAL) }; }
+    for (const name of ORDER) { const { x, y, w } = at.tables[name]; this.things[name] = { x, y, art: gameTable(name, w - 2, find(`hall.${name}`)[0]).recolored(REGAL) }; }
     for (const thing of Object.values(this.things)) { thing.bright = gleam(thing.art).outlined('g4'); thing.art = lit(thing.art, thing.x, thing.y); }
   }
 
@@ -187,25 +186,21 @@ export class Tower {
 
   drawTable(s, ui, name) {
     const { at, time } = this, { x, y, w, cx, top } = at.tables[name], i = ORDER.indexOf(name), box = [x + 2, y - 8, w - 4, TABLE_H + 6], [px, py] = at.candles[i];
-    if (name === TEXAS) this.spot(ui, name, 'tower-texas', box, t('tower.texasLabel'), () => this.intrude());
-    else this.spot(ui, name, `tower-${name}`, box, t('tower.sit', { game: t(`games.${name}`), min: money(this.game.seat(name, 'tower').min) }), () => this.sit(name), [String(GAMES.indexOf(name) + 1)]);
+    this.spot(ui, name, `tower-${name}`, box, t('tower.sit', { game: t(`games.${name}`), min: money(this.game.seat(name, 'tower').min) }), () => this.sit(name), [String(GAMES.indexOf(name) + 1)]);
     this.dealers[name].draw(s, cx, top, y + 2);
     this.put(s, name);
     if (name === 'roulette') { const wheel = this.wheel ||= new Surface(50, 30); drawWheel(wheel.clear(), 25, 14, this.turn, 1.2 - this.turn * 1.7); s.blit(wheel, x + 3, y + Math.round(DEPTH / 2) - 13); }
     warmth(s, px + 4, py + 2, 17, 13, 0.3);
     this.candles.draw(s, at.candles.map((spot, k) => (k === i ? spot : [-99, -99])));
-    if (name !== TEXAS && this.game.seat(name, 'tower').playing) s.blit(waiting(Math.floor(time * 2) % 2), Math.round(cx + 24), top - 2 - Math.round(Math.abs(Math.sin(time * 3)) * 2));
+    if (this.game.seat(name, 'tower').playing) s.blit(waiting(Math.floor(time * 2) % 2), Math.round(cx + 24), top - 2 - Math.round(Math.abs(Math.sin(time * 3)) * 2));
   }
 
   sit(name) {
     const seat = this.game.seat(name, 'tower');
-    if (!seat.playing && seat.broke) { audio.play('push'); this.clock.clear(); this.murmur('tower.short'); return; }
+    if (!seat.playing && seat.broke) { audio.play('push'); this.clock.clear(); this.murmur('tower.short', seat.entry); return; }
     audio.play('chip');
     this.game.go(`tower-${name}`);
   }
-
-  /** Do stołu, przy którym goście grają między sobą, nikt nie zaprasza. */
-  intrude() { audio.play('push'); this.dealers[TEXAS].feel('sharp', 1.4); this.clock.clear(); this.murmur('tower.taken'); }
 
   drawLeave(s, ui) {
     const [x, y, w, h] = this.at.leave;
@@ -214,12 +209,12 @@ export class Tower {
 
   drawSign(s, name) {
     if (!this.game.hover) return;
-    const spot = this.at.tables[name] ?? { cx: this.at.cx, top: this.at.floor + 26 }, seat = LOFTY.includes(name) && this.game.seat(name, 'tower');
-    const [title, note] = find(seat && name !== 'oracle' ? `hall.${name}` : `tower.${name}`), sub = seat ? (seat.playing ? t('hall.held') : name === 'oracle' ? note : t('tower.from', { min: money(seat.min), max: money(seat.max) })) : note;
+    const spot = this.at.tables[name] ?? { cx: this.at.cx, top: this.at.floor + 26 }, seat = this.game.seat(name, 'tower');
+    const [title, note] = find(name === 'oracle' ? 'tower.oracle' : `hall.${name}`), sub = seat.playing ? t('hall.held') : name === 'oracle' ? note : t('tower.from', { min: money(seat.min), max: money(seat.max) });
     const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, x = Math.round(Math.max(3, Math.min(this.at.w - w - 3, spot.cx - w / 2))), y = Math.max(26, Math.round(spot.top - 27 + (1 - (this.warm[name] ?? 1)) * 5)), art = plaque(w, 28, { edge: 'g4' });
     s.shadow(art, x + 2, y + 3).blit(art, x, y);
     royal10.center(s, title, x + w / 2, y + 6, 'n0');
     royal10.center(s, title, x + w / 2, y + 5, 'g4');
-    small7.center(s, sub, x + w / 2, y + 17, seat && seat.broke && !seat.playing ? 'n5' : 'i2');
+    small7.center(s, sub, x + w / 2, y + 17, seat.broke ? 'n5' : 'i2');
   }
 }

@@ -2,7 +2,7 @@
 
 Ostatnia aktualizacja: 2026-12-30
 
-**Wersja 0.12.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+**Wersja 0.13.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 do grających: najpierw testy, potem push.
 
 ## Następny krok
@@ -15,10 +15,10 @@ do grających: najpierw testy, potem push.
 Zawartość jest zamknięta: osiem gier, sala, bar, wieża, wydarzenia, odznaki, ustawienia i zapis do pliku. Nowych rzeczy przed 1.0.0 już nie dokładamy.
 Brakuje tylko tego, czego nie sprawdzi żaden test:
 
-- [ ] autor przesłuchał grę i dźwięki brzmią dobrze
-- [ ] gra nie przycina na laptopie autora od 0.10.3 (zgłoszone przy 0.10.1, na pomiarach nie do odtworzenia)
-- [ ] jeden wieczór na prawdziwym telefonie oraz szybki rzut oka w Firefoksie i na Windowsie
-- [ ] klucz za 30 000 wypada w dobrym momencie, a nie za wcześnie ani za późno
+- [x] dźwięki brzmią dobrze (autor, 2026-12-30)
+- [x] prawdziwy telefon, Firefox i Windows: działa znośnie (autor, 2026-12-30)
+- [ ] gra nie przycina na laptopie autora; po 0.12.0 nadal przycina, szukamy dalej
+- [ ] klucz za 30 000 wypada w dobrym momencie; autor musi jeszcze trochę pograć
 
 ## Zrobione
 
@@ -33,7 +33,7 @@ Brakuje tylko tego, czego nie sprawdzi żaden test:
 - [x] kości: linia, przeciw, dokładka, pole i numery, runda na kilka rzutów, beczka przy kominku
 - [x] wspólny portfel, zdrapki, karta gościa, 60 odznak, sklepik, podsumowanie i teczka dla wszystkich gier
 - [x] jednoręki bandyta i koło fortuny z trzema przygodami, z policzonymi szansami i ściągą
-- [x] wieża na klucz: schody w sali, trzy stoły po 500-5000, dwór z własnymi kwestiami, proporce pod sufitem
+- [x] wieża na klucz: schody w sali, cztery stoły po 500-5000, dwór z własnymi kwestiami, proporce pod sufitem
 - [x] wyrocznia na wieży: poker z jedną wymianą, dokładna rada z 32 możliwych wyborów, ściąga, sześć odznak
 - [x] górna półka w sklepiku i wspólna pula u bandyty
 - [x] bar: trzy zlecenia dziennie, plotki barmana i dziesięć napojów
@@ -52,6 +52,5 @@ Brakuje tylko tego, czego nie sprawdzi żaden test:
 
 ## Czego nie dało się sprawdzić
 
-- Dźwięku na ucho. Głośność jest równa, ale o tym, czy ruletka, brama, bębny i smok brzmią przyjemnie, zdecyduje autor.
-- Prawdziwego telefonu. Jest za to Chrome udający telefon, na boku i pionowo.
-- Windowsa i Firefoksa. Gra nie używa niczego, czego by tam nie było, ale nikt jej tam jeszcze nie uruchomił.
+- Dźwięku, prawdziwego telefonu, Firefoksa i Windowsa żaden test tu nie sprawdza. Autor sprawdził je sam przy 0.12.0, więc po większej zmianie
+  w dźwięku albo w układzie trzeba go o to poprosić jeszcze raz.

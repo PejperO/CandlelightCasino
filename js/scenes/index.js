@@ -37,7 +37,7 @@ export const SCENES = {
   ...Object.fromEntries(Object.entries({ blackjack: Blackjack, roulette: Roulette, baccarat: Baccarat, holdem: Holdem, bandit: Bandit, fortune: Fortune, craps: Craps }).map(([name, Base]) => [`deep-${name}`, (game) => new (Grim(Base))(game)])),
   crypt: (game) => new Crypt(game),
   tower: (game) => new Tower(game),
-  ...Object.fromEntries(Object.entries({ blackjack: Blackjack, roulette: Roulette, baccarat: Baccarat, oracle: Oracle }).map(([name, Base]) => [`tower-${name}`, (game) => new (Royal(Base))(game)])),
+  ...Object.fromEntries(Object.entries({ blackjack: Blackjack, roulette: Roulette, baccarat: Baccarat, holdem: Holdem, oracle: Oracle }).map(([name, Base]) => [`tower-${name}`, (game) => new (Royal(Base))(game)])),
   lesson: (game) => new Lesson(game),
   summary: (game) => new Summary(game),
   folder: (game) => new Folder(game),

@@ -34,7 +34,7 @@ export const enGuests = {
       tower: {
         any: [
           'Downstairs they play for coins. *We play for quiet.*', 'Lovely view. *You can see everyone who owes me.*', 'Such a small key, *so heavy on the wallet*.', 'Three hundred steps. *The servants counted.*', 'Don\'t lean out of the window. *Someone did.*',
-          'The clouds are *beneath us* today.', 'The wine is older than the castle. *The castle took offence.*', 'I lost a village. *A small one.*', 'This carpet has *its own duke*.', 'That table has been taken *for generations*.', 'The stars are close up here. *I asked the price.*',
+          'The clouds are *beneath us* today.', 'The wine is older than the castle. *The castle took offence.*', 'I lost a village. *A small one.*', 'This carpet has *its own duke*.', 'I never sigh at hold\'em. *A servant does it for me.*', 'The stars are close up here. *I asked the price.*',
           '{name}, is it? *We were told to expect you.*', 'Small change stays *downstairs*. House custom.', 'Under a thousand *I don\'t even blink*.', 'This was the bell tower. *Someone lost the bell.*', 'The oracle knows your cards. *She\'s too polite to say.*', 'A new face at last, {name}. *We don\'t wear ours.*',
         ],
         king: ['The crown is on loan from the treasury. *So, from me.*', 'Taxes? *I prefer the word buy-in.*', 'My kingdom for an ace! *A small kingdom.*', '{name}, you may sit. *As long as you bet.*'],

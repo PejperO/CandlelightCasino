@@ -3,6 +3,17 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.13.0 (30 December 2026)
+
+### Added
+
+- **Casino hold'em in the tower.** The table where the guests used to play among themselves is now open to you: the same rules and the same hints as
+  in the hall, an ante from 500 to 5000 and a dealer of its own.
+
+### Changed
+
+- When there is not enough left for an ante and a call up there, Bolec walks you to the cheaper tables next to it instead of all the way down.
+
 ## 0.12.0 (30 December 2026)
 
 ### Added

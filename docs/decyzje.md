@@ -2,10 +2,16 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: na wieży gra się też w hold'ema
+
+Stół, przy którym goście grali między sobą, był pomyłką: dwie osoby to za mało na partię i autor od razu to zauważył. Zamiast dosadzać gości stoi tam
+zwykły casino hold'em, taki sam jak w sali. Wymaga trzech stawek naraz, więc komu zostało między 500 a 1500, tego Bolec odprowadza do stołów obok,
+a nie na dół.
+
 ## 2026-12-30: 0.12.0, a nie 1.0.0
 
-Autor zostawił decyzję nam. Zawartość na 1.0.0 już jest, ale zgłoszonego przycinania nikt jeszcze nie potwierdził jako naprawionego, a dźwięku, telefonu,
-Firefoksa i Windowsa nie sprawdził żaden człowiek. Jedynka ma znaczyć „można polecić każdemu", więc czeka na jeden wieczór grania. Lista jest w `stan.md`.
+Autor zostawił decyzję nam. Zawartość na 1.0.0 już jest, ale gra wciąż przycina na jego laptopie, a cena klucza czeka na kilka wieczorów grania.
+Jedynka ma znaczyć „można polecić każdemu". Lista jest w `stan.md`.
 
 ## 2026-12-30: wyrocznia
 
@@ -27,8 +33,7 @@ Drugie pomieszczenie, bo sala jest już pełna w sam raz: ostatnie piętro najwy
 - **Klucza nie da się kupić za ostatnie monety.** Musi zostać 5000, czyli dziesięć najniższych stawek. Z taką sumą i stawką 500 szansa na pustą
   sakiewkę w jeden wieczór to około 28%, a z 10 000 już tylko 2%.
 - **Stawki 500-5000** zaczynają się tam, gdzie kończą się w sali. Dzięki temu góra nie zastępuje dołu, tylko jest następnym krokiem.
-- **Bez bandyty.** Autor uznał go za mało prestiżowego i miał rację: dźwignia i owoce psują nastrój. Bez kasynowego hold'ema, bo stół do
-  Texasa gra tam rolę ozdoby: goście grają między sobą i nikogo nie dopuszczają.
+- **Bez bandyty.** Autor uznał go za mało prestiżowego i miał rację: dźwignia i owoce psują nastrój.
 - **Bez ratunkowych zdrapek i bez napojów na górze.** Komu brakuje na stawkę, tego Bolec odprowadza do sali. Napoje liczone są pod stawki
   z sali i przy 5000 rozjechałyby portfel.
 - **Rozdanie na górze liczy się jak każde inne**: do zdrapek, zleceń, odznak i księgi gości.

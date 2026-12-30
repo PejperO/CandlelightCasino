@@ -13,7 +13,7 @@ import { RouletteSeat } from './roulette/seat.js';
 const SEATS = { blackjack: BlackjackSeat, roulette: RouletteSeat, baccarat: BaccaratSeat, holdem: HoldemSeat, bandit: BanditSeat, fortune: FortuneSeat, craps: CrapsSeat, oracle: OracleSeat };
 
 /** Stoły na wieży. */
-export const LOFTY = ['blackjack', 'roulette', 'baccarat', 'oracle'];
+export const LOFTY = ['blackjack', 'roulette', 'baccarat', 'holdem', 'oracle'];
 
 export class House {
   constructor(store) {

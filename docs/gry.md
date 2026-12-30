@@ -14,8 +14,8 @@ Przewaga kasyna to ułamek stawki, który stół zabiera średnio przy najlepsze
 | Wyrocznia (tylko na wieży) | 5000 | 0,46% |
 | Koło fortuny | 500 na 1, 2 i 5, 200 na 8 i 10, 100 na przygodę | od 2,2% na ósemce do 9,7% na dziesiątce |
 
-Na wieży stoją blackjack, ruletka i bakarat z tymi samymi zasadami i tą samą przewagą, ale stawki idą tam od 500 do 5000 (w ruletce na sam numer
-do 1000). Klucz kosztuje 30 000 raz na zawsze.
+Na wieży stoją blackjack, ruletka, bakarat i casino hold'em z tymi samymi zasadami i tą samą przewagą, ale stawki idą tam od 500 do 5000 (w ruletce
+na sam numer do 1000). Do hold'ema trzeba mieć trzy stawki, czyli co najmniej 1500. Klucz kosztuje 30 000 raz na zawsze.
 
 ## Blackjack
 

@@ -124,6 +124,18 @@ const HEADS = {
     s.line(12, 12, 23, 17, 'g3').line(23, 17, 37, 19, 'g4').line(37, 19, 50, 17, 'g3').line(50, 17, 61, 12, 'g2').rect(27, 18, 20, 2, 'n0');
     s.poly([[45, 13], [52, 2], [62, -3], [61, 5], [51, 15]], 'i2').line(48, 12, 60, -1, 'i4').ellipse(46, 13, 2, 2, 'g4').set(45, 12, 'g5');
   },
+  /** Wieża, hold'em: aksamitny szaperon z ogonem przez ramię i łańcuch kanclerza. */
+  chaperon(s) {
+    s.poly([[2, 50], [5, 41], [14, 36], [26, 32], [47, 32], [59, 36], [68, 41], [71, 50]], 'n2').ellipse(MID - 0.5, 23, 11.5, 12, 'n0').poly([[29, 34], [44, 34], [37, 44]], 'n0');
+    // ogon szaperonu spływa zza ucha na ramię
+    s.poly([[47, 8], [57, 12], [62, 25], [60, 43], [53, 45], [54, 28], [48, 18]], 'n3').poly([[50, 11], [56, 14], [59, 26], [57, 40], [55, 40], [56, 27], [51, 17]], 'n4').rect(53, 43, 8, 2, 'g3');
+    s.ellipse(MID - 3, 5, 13, 7, 'n3').ellipse(MID - 5, 3.6, 9, 4.4, 'n4').line(27, 7, 38, 0, 'n3').line(32, 8, 43, 3, 'n2');
+    s.ellipse(MID - 0.5, 12, 17, 5.4, 'n2').ellipse(MID - 1, 11, 16, 4, 'n4').ellipse(MID - 5, 9.8, 9, 1.8, 'n5');
+    for (const x of [22, 29, 43, 50]) s.line(x, 8, x + 3, 16, 'g3').line(x + 1, 8, x + 4, 16, 'g1');
+    s.ellipse(MID - 0.5, 12, 3.4, 3.8, 'g3').ellipse(MID - 0.5, 12, 1.8, 2.2, 'e4').set(35, 11, 'e5').rect(26, 17, 21, 1, 'n0');
+    for (let i = 0; i < 15; i++) for (const side of [-1, 1]) s.rect(MID - 0.5 + side * (15 - i * 0.95), 35 + i * 0.75, 2, 1, i % 2 ? 'g4' : 'g2');
+    s.ellipse(MID - 0.5, 47, 3, 3, 'g3').ellipse(MID - 0.5, 47, 1.4, 1.4, 'r4');
+  },
   /** Wyrocznia: welon w gwiazdy i trzeci klejnot na czole. */
   veil(s) {
     s.poly([[1, 50], [6, 38], [16, 28], [20, 12], [28, 2], [37, -1], [45, 2], [53, 12], [57, 28], [67, 38], [72, 50]], 'b1').poly([[8, 48], [18, 30], [23, 12], [31, 4], [27, 14], [25, 32], [20, 50]], 'b2');
@@ -136,7 +148,7 @@ const HEADS = {
   },
 };
 /** Światło na krawędziach: jaki kolor łapie rondo, a jaki szata. */
-const RIMS = { circlet: ['g3', 'g2', 'g3'], turban: ['g2', 'g1', 'g2'], tricorne: ['g2', 'g1', 'g2'], veil: ['b3', 'b2', 'b3'], hat: ['g1', 'g0', 'g1'], helm: ['g2', 'g1', 'g2'], hood: ['g1', 'g0', 'g1'], feather: ['g1', 'g0', 'g1'], hennin: ['g2', 'g1', 'g2'], kettle: ['g2', 'g1', 'g2'] };
+const RIMS = { circlet: ['g3', 'g2', 'g3'], turban: ['g2', 'g1', 'g2'], tricorne: ['g2', 'g1', 'g2'], chaperon: ['g2', 'g1', 'g2'], veil: ['b3', 'b2', 'b3'], hat: ['g1', 'g0', 'g1'], helm: ['g2', 'g1', 'g2'], hood: ['g1', 'g0', 'g1'], feather: ['g1', 'g0', 'g1'], hennin: ['g2', 'g1', 'g2'], kettle: ['g2', 'g1', 'g2'] };
 
 function silhouette(kind, rim) {
   const s = new Surface(DEALER_W, DEALER_H);

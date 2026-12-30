@@ -34,7 +34,7 @@ export const plGuests = {
       tower: {
         any: [
           'Na dole grają o monety. *My gramy o ciszę.*', 'Piękny widok. *Widać stąd wszystkich dłużników.*', 'Mały ten klucz, *a ile waży w portfelu*.', 'Schodów jest trzysta. *Służba liczyła.*', 'Z okna lepiej się nie wychylać. *Ktoś już próbował.*',
-          'Chmury dziś *poniżej naszego poziomu*.', 'Wino starsze niż zamek. *Zamek się obraził.*', 'Przegrałem wioskę. *Nieduża była.*', 'Ten dywan ma *własnego księcia*.', 'Tamten stół jest zajęty *od pokoleń*.', 'Do gwiazd stąd blisko. *Pytałem o cenę.*',
+          'Chmury dziś *poniżej naszego poziomu*.', 'Wino starsze niż zamek. *Zamek się obraził.*', 'Przegrałem wioskę. *Nieduża była.*', 'Ten dywan ma *własnego księcia*.', 'Przy hold\'emie nie wzdycham. *Służba wzdycha za mnie.*', 'Do gwiazd stąd blisko. *Pytałem o cenę.*',
           '{name}, prawda? *Zapowiadano nam tę wizytę.*', 'Drobne zostają *na dole*. Taki zwyczaj.', 'Poniżej tysiąca *nawet nie mrugam*.', 'Była tu dzwonnica. *Dzwon ktoś przegrał.*', 'Wyrocznia zna twoje karty. *Milczy z grzeczności.*', 'Nareszcie nowa twarz, {name}. *My swoich nie nosimy.*',
         ],
         king: ['Korona pożyczona ze skarbca. *Czyli ode mnie.*', 'Podatki? *Wolę słowo wpisowe.*', 'Królestwo za asa! *Małe królestwo.*', '{name}, można siedzieć. *Byle stawiać.*'],

@@ -56,6 +56,22 @@ test('na wieży gra się jak w sali, a z pustą sakiewką Bolec odprowadza na d�
   assert.ok(stage.says('tower.broke'));
 });
 
+test('hold\'em na wieży chce trzech stawek, a komu ich brakuje, ten zostaje przy stołach obok', async () => {
+  const stage = new Stage(DEVICES[0], visit({ balance: 1900, key: true }));
+  stage.start('tower-holdem');
+  await stage.run(1);
+  assert.equal(stage.seat.bet, 500);
+  stage.decks.push('7♠ 2♥ K♦ K♣ 3♠ 8♥ 9♦ J♣ 4♠');
+  stage.press('deal');
+  await stage.until(({ phase }) => phase === 'play');
+  stage.press('fold');
+  await stage.until(({ leaving }) => leaving, 12);
+  assert.ok(stage.game.guest.balance === 1400 && stage.says('tower.thin'));
+  await stage.until(() => stage.name === 'tower', 6);
+  stage.press('tower-holdem');
+  assert.ok(stage.name === 'tower' && /1\D?500/.test(stage.scene.whisper), stage.scene.whisper);
+});
+
 test('na wieży wszystko mieści się na ekranie', () => {
   for (const device of DEVICES) {
     const { w, h, tables, seats, leave } = towerLayout(screenOf(device));
