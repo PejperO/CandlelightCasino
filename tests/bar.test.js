@@ -166,3 +166,18 @@ test('wydarzenie: rusza po wejściu do sali, liczy się przy swoim stole i daje 
   stage.press('turn');
   assert.ok(!stage.scene.gala, 'a zlecenia są zaraz obok');
 });
+
+test('zagadnięty gość odwraca się i mówi swoje, a w podziemiach szepcze', async () => {
+  for (const [place, balance] of [['hall', 1000], ['crypt', 5000]]) {
+    const stage = new Stage(HD, { balance, played: 50, bar: bar() });
+    stage.open(place);
+    await stage.run(4, { draw: 6 });
+    const { company } = stage.scene, [patron] = company.here.values();
+    stage.press(`patron-${patron.kind}`);
+    await stage.run(0.5, { draw: 6 });
+    const pool = Object.values(BOOKS.pl.say.guest[place]).flat();
+    assert.ok(company.murmur.speech && pool.includes(company.murmur.text) && patron.turned > 0, `${place}: ${company.murmur.text}`);
+    await stage.run(9, { draw: 30 });
+    assert.ok(!company.murmur.speech, 'dymek sam znika');
+  }
+});

@@ -131,7 +131,7 @@ export class Hall {
       .then(() => this.joker.quip({ ...hallQuip(guest, { first, held: house.held(), recent: house.recent, company: this.company.size, toast, gala }), first }));
   }
 
-  leave() { this.clock.clear(); this.joker.hush(); }
+  leave() { this.clock.clear(); this.joker.hush(); this.company.hush(); }
 
   /** Kto jest teraz w sali. now: od razu na miejscach, bo gracz dopiero wchodzi. */
   gather(now = false) {
@@ -306,7 +306,7 @@ export class Hall {
     this.write();
     const ui = this.sink === null ? screen : MUTE;
     const { at, time, lit, game } = this;
-    ui.announce(this.joker.text?.replaceAll('*', '') || '');
+    ui.announce((this.company.murmur.text ?? this.joker.text)?.replaceAll('*', '') || '');
     this.hot = null;
     s.px.set(this.back.px);
     this.drawFire(s);
@@ -326,6 +326,7 @@ export class Hall {
     for (const name of TABLES) if (!BACK_ROW.includes(name)) this.drawTable(s, ui, name);
     this.drawPatrons(s, front, Infinity);
     this.drawFortune(s, ui);
+    if (!this.dark) this.company.spots(ui, at, () => this.joker.hush());
     this.drawDesk(s, ui);
     this.drawLamp(s);
     this.fx.draw(s);
@@ -333,6 +334,8 @@ export class Hall {
     drawPurse(s, at.purse[0], at.purse[1] - up, this.guest.balance, { part: (this.guest.played % TICKET_EVERY) / TICKET_EVERY });
     corner(s, ui, game, [at.icons[0], at.icons[1] - up], { onLanguage: () => this.joker.quip({ topic: 'hall.english', mood: 'wink' }) });
     this.joker.drawSpeech(s, at.bubble, at.joker[1] - 40);
+    if (this.joker.speech && this.joker.talking) this.company.hush(); // dwa dymki naraz to już tłok
+    this.company.drawSpeech(s, at.left + 3, at.right - 3);
     if (this.hot) this.drawSign(s, this.hot);
     if (lit.fire) warmth(s, at.fire[0], at.fire[1] + 10, 46 + Math.floor(time * 7) % 3, 14, 0.35);
     if (this.whisper) drawWhisper(s, this.whisper, at.cx, at.floor + 6);

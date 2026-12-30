@@ -2,6 +2,14 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: goście mówią
+
+- **Jedno zdanie po kliknięciu i koniec**, jak u postaci w dawnych grach. Imiona, historie i zadania odpadły: autor nie chce, żeby goście
+  stali się kolejną rzeczą do pilnowania.
+- **Wspólna pula i po cztery własne kwestie na postać.** Własne wypadają mniej więcej w co drugim zdaniu, więc czarodziej brzmi jak czarodziej.
+- Pole gościa leży nad stołem, przy którym stoi. To jedyne przyciski, które wolno kłaść na innych.
+- Kufel widać od tyłu tylko tam, gdzie wystaje zza ciała. Dawniej ręka leżała na plecach i autor słusznie uznał to za błąd.
+
 ## 2026-12-30: wydarzenia
 
 - **Start przy pierwszym wejściu w tygodniu, a nie w piątek.** Kto gra tylko w środy, też ma je zobaczyć. Bez serwera i tak nikt nie porówna,

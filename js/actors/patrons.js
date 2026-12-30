@@ -1,19 +1,25 @@
 /*
  * Goście przy stołach, po stronie graczy, więc zwykle tyłem do nas. Każdy popija, stawia żeton, cieszy się albo zwiesza głowę, a gdy
- * ktoś podejdzie, ogląda się przez ramię. Czasem ktoś przejdzie do innego stołu. Nie da się
- * ich kliknąć i nic nie mówią: mają być tłem, a nie kolejną rzeczą do pilnowania.
+ * ktoś podejdzie, ogląda się przez ramię. Czasem ktoś przejdzie do innego stołu. Kliknięty odwraca się i coś powie, jak postacie
+ * z dawnych gier: jedno zdanie i nic więcej, żadnych zadań ani liczników.
  */
+import { Murmur } from './murmur.js';
 import { Spring } from '../core/anim.js';
 import { CHIPS } from '../art/chips.js';
 import { MID, PATRON_H, PATRON_W, drawGaze, drawShoes, patronArt } from '../art/patrons.js';
 import { illuminate } from '../art/room.js';
+import { small7 } from '../art/font.js';
+import { plaque } from '../art/ui.js';
 import { dither } from '../gfx/surface.js';
+import { quip, t } from '../i18n/index.js';
 
 const between = (a, b) => a + Math.random() * (b - a);
 /** Tyle trwa łyk i lot żetonu. */
 const SIP = 1.5, FLIGHT = 0.42;
 /** Tyle pikseli na sekundę, tyle kroków na sekundę i co ile sekund komuś zachce się przejść. */
 const PACE = 27, STEPS = 4.4, STROLL = [11, 24];
+/** Tyle sekund po ostatniej literce znika dymek, a co drugie zdanie jest własne, a nie ze wspólnej puli. */
+const LINGER = 3.4, OWN = 0.45;
 
 class Patron {
   /** dead: grał za długo. */
@@ -139,7 +145,8 @@ class Patron {
 
 /** Całe towarzystwo jednej sali. */
 export class Company {
-  constructor({ dead = false } = {}) { Object.assign(this, { dead, here: new Map(), shades: new Map(), seats: [], stroll: between(4, 10), treated: false }); }
+  /** place: z której puli kwestii mówią. dead: szepczą, zamiast mówić. */
+  constructor({ dead = false, place = dead ? 'crypt' : 'hall' } = {}) { Object.assign(this, { dead, place, murmur: new Murmur(112), speaker: null, here: new Map(), shades: new Map(), seats: [], stroll: between(4, 10), treated: false }); }
 
   /** seats: [{ table, x, foot, flip, facing, way }] z układu sali. way: punkty od miejsca do przejścia między rzędami stołów. */
   resize(seats) {
@@ -163,11 +170,51 @@ export class Company {
     }
   }
 
-  get busy() { return [...this.here.values()].some((patron) => patron.busy); }
+  get busy() { return this.murmur.talking || [...this.here.values()].some((patron) => patron.busy); }
+
+  /** Kliknięty gość odwraca się i mówi jedno zdanie. */
+  talk(patron) {
+    const { place, treated } = this, mine = Math.random();
+    this.speaker = patron;
+    patron.sip = 0;
+    patron.glance();
+    patron.turn(4.2);
+    patron.feel(mine < 0.4 ? 'happy' : 'calm', 2.6);
+    this.murmur.say(quip(`guest.${place}.${treated && place === 'hall' && mine > 0.75 ? 'cheers' : mine < OWN ? patron.kind : 'any'}`));
+  }
+
+  hush() { this.speaker = null; this.murmur.hush(); }
+
+  /** Pola do kliknięcia. Trzeba je stawiać na końcu, bo goście stoją przed stołami. onTalk: co jeszcze ma się stać, gdy ktoś się odezwie. */
+  spots(ui, { h }, onTalk) {
+    for (const patron of this.here.values()) {
+      if (patron.gone || patron.here < 1) continue;
+      const top = Math.round(patron.foot) - PATRON_H + 8, { hot } = ui.button(`patron-${patron.kind}`, [Math.round(patron.x) - 11, top, 23, Math.min(h, Math.round(patron.foot)) - top], t('guests.talk', { who: t(`guests.${patron.kind}`) }), () => { onTalk?.(); this.talk(patron); });
+      if (hot && !patron.hot && !patron.walking && patron !== this.speaker) patron.glance();
+      patron.hot = hot;
+    }
+  }
+
+  /** Dymek nad głową tego, kto mówi. from i to: między czym ma się zmieścić w poziomie. */
+  drawSpeech(s, from, to) {
+    const { murmur, speaker, dead } = this;
+    if (!speaker || !murmur.speech) return;
+    const x = Math.round(speaker.x), top = Math.round(speaker.foot) - PATRON_H;
+    if (dead) {
+      const text = murmur.text.replaceAll('*', ''), w = small7.measure(text) + 16, left = Math.max(from, Math.min(to - w, x - Math.round(w / 2))), y = Math.max(24, top - 14);
+      s.blit(plaque(w, 16, { fill: 'n0', edge: 'r2' }), left, y).poly([[x - 3, y + 15], [x + 3, y + 15], [x, y + 19]], 'r2').poly([[x - 2, y + 14], [x + 2, y + 14], [x, y + 17]], 'n0');
+      small7.draw(s, text, left + 8, y + 4, 'r5');
+      return;
+    }
+    const w = murmur.speech.width + 14, left = Math.max(from, Math.min(to - w, x - Math.round(w / 2)));
+    murmur.draw(s, left, Math.max(top - 5, murmur.speech.height + 18), 'down', Math.max(12, Math.min(w - 12, x - left)));
+  }
 
   get size() { return [...this.here.values()].filter(({ gone }) => !gone).length; }
 
   update(dt, still = false) {
+    this.murmur.update(dt);
+    if (this.speaker && (this.murmur.quiet > LINGER || this.speaker.gone)) this.hush();
     for (const [seat, patron] of this.here) { patron.treated = this.treated; patron.update(dt, still); if (patron.away) this.here.delete(seat); }
     if (still || (this.stroll -= dt) > 0) return;
     this.stroll = between(...STROLL);

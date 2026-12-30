@@ -112,7 +112,7 @@ export class Crypt {
     })();
   }
 
-  leave() { this.clock.clear(); }
+  leave() { this.clock.clear(); this.company.hush(); }
 
   /** Ci sami, którzy bywają na górze, tylko dużo później. */
   gather(now = false) { this.census = 20; this.company.invite(crowd(PATRONS, this.at.w >= 460 ? 4 : 3, { salt: 40 }), now); }
@@ -225,6 +225,8 @@ export class Crypt {
     for (const name of ORDER) if (!BACK.includes(name)) this.drawTable(s, ui, name);
     crowd(front, Infinity);
     mist(s, at.floor + 26, time);
+    if (lit) this.company.spots(ui, at);
+    this.company.drawSpeech(s, at.left + 3, at.right - 3);
     this.drawLeave(s, ui);
     drawPurse(s, ...at.purse, this.guest.balance, {});
     corner(s, ui, this.game, at.icons, {});

@@ -3,6 +3,13 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.10.0 (30 December 2026)
+
+### Added
+
+- **The guests talk.** Click anybody standing at a table: they turn around and say something, like the townsfolk of old role-playing games.
+  They share a pool of remarks, and every character has a few of their own.
+
 ## 0.9.1 (30 December 2026)
 
 ### Fixed
