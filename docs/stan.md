@@ -2,14 +2,13 @@
 
 Ostatnia aktualizacja: 2026-12-30
 
-**Wersja 0.1.0 jest skończona i sprawdzona na komputerze autora.** Do pokazania na żywo brakuje włączenia GitHub Pages.
+**Wersja 0.1.0 działa pod `pejpero.com/CasinoTheGame`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+do grających: najpierw testy, potem push.
 
 ## Następny krok
 
-1. Autor włącza Pages: Settings, Pages, gałąź `main`, folder główny. Gra będzie pod `pejpero.com/CasinoTheGame`.
-2. Obejrzeć ją na żywo: brama, sala, po jednym rozdaniu przy każdym stole, odświeżenie bez internetu.
-3. Uwagi autora. Zmiany dopisuj do `CHANGELOG.md`, a numer podnoś w `js/core/version.js`.
-4. Potem bar, pierwsza rzecz z drugiego etapu `roadmapa.md`.
+1. Uwagi autora po graniu na żywo. Zmiany dopisuj do `CHANGELOG.md`, a numer podnoś w `js/core/version.js`.
+2. Potem bar, pierwsza rzecz z drugiego etapu `roadmapa.md`.
 
 ## Zrobione
 
@@ -25,6 +24,7 @@ Ostatnia aktualizacja: 2026-12-30
 - [x] dźwięki kasyna, zmierzona głośność
 - [x] praca bez sieci, ikony, obrazki, README, lista zmian
 - [x] testy w Node oraz w prawdziwym Chrome i silniku Safari (co i jak: koniec `architektura.md`)
+- [x] strona na żywo: brama, sala, rozdanie przy każdym stole i odświeżenie bez internetu
 - [x] sekret, o którym repo milczy (`wizja.md`)
 
 ## Czego nie dało się sprawdzić
