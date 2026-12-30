@@ -44,18 +44,21 @@ function moments(date = new Date()) {
 }
 
 /**
- * Pierwsze słowa w sali. held: gra, w której czeka przerwane rozdanie, recent: ostatnie posiedzenie { count, net }.
+ * Pierwsze słowa w sali. held: gra, w której czeka przerwane rozdanie, recent: ostatnie posiedzenie { count, net }, company: ilu gości
+ * stoi w sali, toast: właśnie piją za gracza.
  */
-export function hallQuip(guest, { first = false, held = null, recent = null, date, random = Math.random } = {}) {
+export function hallQuip(guest, { first = false, held = null, recent = null, company = 0, toast = false, date, random = Math.random } = {}) {
   const { balance } = guest, today = occasion(date), now = moments(date);
   if (first) return { topic: 'hall.first', mood: 'wink' };
   if (held) return { topic: 'hall.resume', mood: 'smug' };
+  if (toast && random() < 0.6) return { topic: 'hall.cheers', mood: 'happy' };
   if (guest.ledger.unseen.some((id) => id !== EXTRA) && random() < 0.5) return { topic: 'hall.badge', mood: 'happy' };
   if (today && random() < 0.5) return { topic: `hall.days.${today}`, mood: 'happy' };
   if (guest.tempted && random() < (guest.wardrobe.seen ? 0.12 : 0.6)) return { topic: 'hall.shop', mood: 'wink' };
   if (balance >= 5000 && random() < 0.3) return { topic: 'hall.rich', mood: 'shock', params: { balance: money(balance) } };
   if (balance <= 200 && random() < 0.5) return { topic: 'hall.poor', mood: 'sad' };
   if (recent?.count >= 5 && Math.abs(recent.net) >= 300 && random() < 0.4) return { topic: recent.net > 0 ? 'hall.won' : 'hall.lost', mood: recent.net > 0 ? 'happy' : 'wink', params: { net: money(Math.abs(recent.net)) } };
+  if (company > 1 && random() < 0.15) return { topic: 'hall.guests', mood: 'wink' };
   const topic = now.length && random() < 0.5 ? oneOf(now, random) : random() < 0.2 ? `seasons.${almanac(date).season}` : 'any';
   return { topic: `hall.${topic}`, mood: oneOf(['wink', 'happy', 'smug'], random) };
 }

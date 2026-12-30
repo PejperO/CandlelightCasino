@@ -4,6 +4,7 @@
  */
 import { Candles } from '../actors/candles.js';
 import { DealerActor } from '../actors/dealer.js';
+import { Company } from '../actors/patrons.js';
 import { Sigil } from '../actors/sigil.js';
 import { COLD, EBONY, GLOOMY, altar, chain, drawHost, drawSkull, masonry, mist, niche, portal, watch } from '../art/crypt.js';
 import { royal10, small7 } from '../art/font.js';
@@ -11,11 +12,13 @@ import { flagstones, warmth } from '../art/hall/room.js';
 import { BONES, ROBBER_H, ROBBER_W, drawStandWheel, robber, robberArm, robberEyes } from '../art/hall/stands.js';
 import { drawPair } from '../art/tables/craps.js';
 import { DEPTH, TABLE_H, drawWheel, gameTable } from '../art/hall/tables.js';
+import { PATRONS } from '../art/patrons.js';
 import { drawPurse } from '../art/purse.js';
 import { illuminate } from '../art/room.js';
 import { button, drawWhisper, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Clock } from '../core/anim.js';
+import { crowd } from '../game/crowd.js';
 import { EXTRA, GAMES } from '../game/ledger.js';
 import { FEE } from '../game/seat.js';
 import { money } from '../game/talk.js';
@@ -37,8 +40,15 @@ export function cryptLayout({ w, h, safe }) {
   const spread = Math.round(Math.min(room / 2 - far / 2, 58 + far / 2 + (room - 376) * 0.12)), beside = Math.round(Math.min(room / 2 - near / 2, 40 + near / 2));
   const tables = { baccarat: [cx - spread, rows[0], far], holdem: [cx + spread, rows[0], far], blackjack: [cx - beside, rows[1], near], roulette: [cx + beside, rows[1], near] };
   const r = 33 + Math.round(tall * 0.18), wheel = [right + 5, rows[0] - Math.round(r * 0.62), r];
+  // goście przy rogach stołów, od strony graczy, a między rzędami chodzi się brzegiem i środkiem krypty
+  const lane = rows[0] + TABLE_H + 8;
+  const corner = (name, side, inset, by = null) => {
+    const [mid, y, wide] = tables[name], x = Math.round(mid + side * (wide / 2 - inset)), foot = y + TABLE_H + 4;
+    return { table: name, x, foot, flip: side > 0, way: by === null ? [[x, lane]] : [[by, foot], [by, lane]] };
+  };
+  const seats = [corner('blackjack', -1, 14, left - 4), corner('holdem', -1, 4), corner('roulette', 1, 14, right + 4), corner('baccarat', 1, 4)];
   return {
-    w, h, left, right, floor, cx, hole: floor - 41,
+    w, h, left, right, floor, cx, hole: floor - 41, seats,
     stands: { bandit: { x: left + 5, y: rows[0] + 9 - ROBBER_H, w: ROBBER_W, h: ROBBER_H, cx: left + 21, top: rows[0] - 22 }, fortune: { x: right + 5 - r, y: wheel[1] - r, w: r, h: r * 2, cx: right - 20, top: rows[0] - 22, wheel }, craps: { x: cx - 48, y: floor - 12, w: 96, h: 24, cx, top: floor - 34 } },
     tables: Object.fromEntries(Object.entries(tables).map(([name, [x, y, wide]]) => [name, { x: Math.round(x - wide / 2), y, w: wide, cx: x, top: y - 37 }])),
     candles: ORDER.map((name) => { const [x, y, wide] = tables[name]; return [Math.round(x + (x < cx ? 0.36 : -0.36) * wide) - 4, y - 8]; }),
@@ -53,6 +63,7 @@ export class Crypt {
     this.clock = new Clock();
     this.host = new DealerActor(drawHost);
     this.sigil = new Sigil();
+    this.company = new Company({ dead: true });
     this.candles = new Candles(ORDER.length, { single: true, map: COLD });
     this.warm = {};
     this.turn = this.spun = 0;
@@ -71,6 +82,7 @@ export class Crypt {
     clock.clear();
     Object.assign(this, { whisper: '', where: null, lit: !fall, awake: !fall, glare: { i: -1, left: 0 }, next: 4, glow: fall ? 0 : 1 });
     candles.lit.fill(fall ? 0 : 1);
+    this.gather(true);
     this.host.feel('calm', 0);
     audio.scene('crypt');
     if (balance < FEE && !house.held(true)) {
@@ -102,6 +114,9 @@ export class Crypt {
 
   leave() { this.clock.clear(); }
 
+  /** Ci sami, którzy bywają na górze, tylko dużo później. */
+  gather(now = false) { this.census = 20; this.company.invite(crowd(PATRONS, this.at.w >= 460 ? 4 : 3, { salt: 40 }), now); }
+
   exit() { this.game.go('hall'); }
 
   /* ---------- malowanie ---------- */
@@ -122,6 +137,7 @@ export class Crypt {
     }
     for (const [x, y] of this.skulls) { niche(s, x - 4, y - 7); drawSkull(s, x, y); }
     for (const name of ORDER) { const { x, y, w: wide } = at.tables[name]; s.shadow(new Surface(wide, 7, 'n0').panel(0, 0, wide, 7, 'n0', 3), x + 3, y + TABLE_H - 5); }
+    this.company.resize(at.seats);
     this.raw = s;
     this.backs = new Map();
     this.words = null;
@@ -170,6 +186,9 @@ export class Crypt {
     this.clock.update(dt);
     this.host.update(dt);
     this.candles.update(dt);
+    this.company.update(dt, this.game.calm);
+    if ((this.census -= dt) < 0) this.gather();
+    if (this.hot !== this.noticed) { this.noticed = this.hot; if (this.hot) this.company.notice(this.hot); }
     const faced = at.tables[this.hot] ?? at.stands[this.hot];
     this.sigil.face(faced ? [faced.cx, faced.y + 20] : null);
     this.sigil.update(dt);
@@ -200,7 +219,11 @@ export class Crypt {
     if (!where && awake) this.drawKeeper(s, at.cx, at.hole - 20, at.altar[1] + 3);
     this.put(s, 'craps');
     this.drawStands(s, ui);
-    for (const name of ORDER) this.drawTable(s, ui, name);
+    const front = at.tables.blackjack.y + TABLE_H, crowd = (from, to) => this.company.draw(s, [from, to], { lamps: () => this.lamps, mix: this.mix, ambient: 0.44, dark: !lit });
+    for (const name of BACK) this.drawTable(s, ui, name);
+    crowd(0, front);
+    for (const name of ORDER) if (!BACK.includes(name)) this.drawTable(s, ui, name);
+    crowd(front, Infinity);
     mist(s, at.floor + 26, time);
     this.drawLeave(s, ui);
     drawPurse(s, ...at.purse, this.guest.balance, {});
@@ -229,6 +252,7 @@ export class Crypt {
     audio.play('toll');
     this.game.shake(2, 0.35);
     this.host.feel('wide', 1.4);
+    this.company.cheer();
     Object.assign(this.glare, { all: true, left: 1.8, jaw: true });
     clock.clear();
     (async () => { await clock.wait(250); audio.play('clack'); this.whisper = any(find('cellar.five')); await clock.wait(2300); this.whisper = ''; })();
@@ -283,6 +307,7 @@ export class Crypt {
     const seat = this.game.seat(name, true);
     if (!seat.playing && seat.broke) {
       this.host.feel('smile', 1.6);
+      this.company.cheer();
       this.whisper = any(find('cellar.short'));
       audio.play('push');
       this.clock.clear();

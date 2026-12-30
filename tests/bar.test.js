@@ -1,17 +1,52 @@
 /* Bar: napoje działają tylko tyle, ile obiecuje karta, zlecenia się liczą i płacą, a barman mówi. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { PATRONS } from '../js/art/patrons.js';
 import { DRINKS } from '../js/game/bar/drinks.js';
 import { LIST, daily } from '../js/game/bar/quests.js';
+import { capacity, crowd } from '../js/game/crowd.js';
 import { gameDay } from '../js/game/ledger.js';
+import { small7 } from '../js/art/font.js';
 import { BOOKS } from '../js/i18n/index.js';
 import { barLayout } from '../js/scenes/bar.js';
+import { hallLayout } from '../js/scenes/hall.js';
 import { DEVICES, screenOf } from './devices.js';
 import { Stage, sit } from './stage.js';
 
 const HD = ['pełne HD', 1920, 1080, 1];
 const bar = (more) => ({ day: gameDay(), quests: [{ id: 'wins' }, { id: 'red' }, { id: 'beat' }], ...more });
 const spin = async (stage, ...spots) => { for (const spot of spots) stage.press(spot); await stage.run(0.4); stage.press('deal'); await stage.until(({ phase }) => phase === 'bet', 30); await stage.run(7); };
+
+test('goście: ci sami przez kilkanaście minut, wieczorem więcej, nikogo nie zasłaniają, chodzą i cieszą się z dużej wygranej', async () => {
+  const at = Date.UTC(2026, 10, 18, 20), who = (now) => crowd(PATRONS, 3, { now }).map(({ kind }) => kind).join();
+  assert.equal(who(at), who(at + 20e3));
+  assert.ok(new Set(Array.from({ length: 24 }, (_, i) => who(at + i * 600e3))).size > 8, 'towarzystwo się zmienia');
+  assert.ok(capacity(21) > capacity(8));
+  for (const device of DEVICES) {
+    const { seats, tables, cat, stands: { fortune } } = hallLayout(screenOf(device)), hits = (x, foot, [bx, by, bw, bh]) => x + 12 > bx && x - 12 < bx + bw && foot > by && foot - 60 < by + bh;
+    for (const [i, { table, x, foot }] of seats.entries()) {
+      assert.ok(!hits(x, foot, [cat[0], cat[1], 30, 14]) && (foot < fortune.y || x + 12 < fortune.x), `${device[0]}: gość ${i} zasłania kotkę albo koło`);
+      for (const { hall } of tables[table] ? Object.values(BOOKS) : []) assert.ok(Math.abs(x - tables[table].cx) > small7.measure(hall[table][0]) / 2 + 18, `${device[0]}: gość ${i} zasłania nazwę stołu`);
+      for (const other of seats.slice(i + 1)) assert.ok(Math.abs(other.x - x) > 22 || Math.abs(other.foot - foot) > 24, `${device[0]}: goście na sobie`);
+    }
+  }
+  for (const treated of [false, true]) {
+    const stage = new Stage(HD, { bar: bar(treated ? { cheers: gameDay() } : {}), ledger: { visit: gameDay() } }), { house } = stage.game;
+    house.recent = { game: 'roulette', count: 9, net: 900 };
+    stage.open('hall');
+    const { company } = stage.scene, list = [...company.here.values()];
+    company.stroll = 99;
+    await stage.run(1.7, { draw: 2 });
+    assert.ok(list.some(({ cheering, mood }) => cheering > 0 && mood === 'happy'), 'ręce w górę');
+    assert.equal(list.some(({ sip }) => sip > 0), treated, 'kufle dopiero po kolejce dla sali');
+    await stage.until(() => company.wander(), 30);
+    const walker = list.find(({ walking }) => walking), { goal } = walker;
+    await stage.until(() => !walker.walking, 40, { draw: 6 });
+    assert.deepEqual([walker.x, walker.foot], [goal.x, goal.foot], 'doszedł do innego stołu');
+    assert.equal(new Set([...company.here.values()].map(({ x, foot }) => `${x},${foot}`)).size, company.here.size, 'każdy ma swoje miejsce');
+    await stage.run(30, { draw: 12 }); // a potem żyją swoim życiem
+  }
+});
 
 test('napój zamawia się raz dziennie i jeden naraz, a woda go zmywa', async () => {
   const stage = new Stage(HD, { balance: 1000, bar: bar() }), { guest } = stage.game;

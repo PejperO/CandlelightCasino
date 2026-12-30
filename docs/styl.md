@@ -33,7 +33,8 @@ stronę Bolcowi i tablicy (`wideLayout`).
   gdzie widać już prawdziwą salę.
 - **Sala**: kamień w rampie `n`, belki w `w`, chorągwie z karcianymi znakami. Światło dają pochodnie, żyrandol i kominek. Po lewej
   stoją bar i lada Bolca, po prawej cztery stoły na czerwonym dywanie. Między barem a stołami stoi bandyta, a z prawej na dole wystaje pół koła fortuny.
-  Kości leżą na beczce pośrodku, przed kominkiem.
+  Kości leżą na beczce pośrodku, przed kominkiem. Goście stoją po stronie graczy, przy rogach stołów (`art/patrons.js`), tyłem do nas i przodem
+  do krupiera, więc od razu widać, kto tu pracuje, a kto gra. Twarz, też w cieniu, widać tylko wtedy, gdy ktoś się obejrzy.
 - **Podświetlenie pod myszą jest lekkie**: stół jaśnieje o jeden stopień rampy, dostaje złoty kontur i szyld z nazwą. Żadnych
   poświat na pół ekranu.
 - Każdy stół w sali ma ten sam krój co stół z bliska: półkole blackjacka, prostokąt z kołem, owal bakarata i hold'ema. Sukno ze

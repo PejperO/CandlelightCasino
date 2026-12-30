@@ -13,7 +13,7 @@ export const plBar = {
       dragon: ['SMOCZA KREW', 'Przez pięć rund wygrane są o połowę większe. Przegrane też.'],
       clover: ['ELIKSIR Z KONICZYNY', 'W następnej rundzie los próbuje dwa razy i zostaje to, co lepsze dla ciebie.'],
       water: ['WODA ZE STUDNI', 'Nic nie robi i nic nie kosztuje. Zmywa za to działanie każdego napoju.'],
-      round: ['KOLEJKA DLA SALI', 'Dziś cały zamek pije za twoje zdrowie. Szans nie zmienia, humor tak.'],
+      round: ['KOLEJKA DLA SALI', 'Cały zamek pije za twoje zdrowie, a goście chodzą z kuflami do rana. Szans nie zmienia.'],
     },
     /** Zlecenia. Klucze jak w game/bar/quests.js, {n} to ile razy, {sum} to próg. */
     quests: {
@@ -37,6 +37,13 @@ export const plBar = {
     collector: ['CAŁA SZAFA', 'Wykupiona cała zwykła półka. Bolec poleciał na urlop.'],
   },
   say: {
+    hall: {
+      guests: [
+        'Dziś mamy *towarzystwo*. Nie karmić.', 'Goście jak goście. *Połowa liczy na cud*, reszta na mnie.', 'Ten w hełmie *przegrał łódź*. Wraca jutro po wiosła.', 'Ten z dziobem to *lekarz*. Nikt nie pytał, od czego.',
+        'Czarodziej mówi, że zna wynik. *Zawsze po fakcie.*', '{name}, goście *już się oglądają*. Uśmiech!',
+      ],
+      cheers: ['Słychać? *To za ciebie piją!*', 'Cała sala *widziała tę wygraną*. Kufle w górę!', '{name}, *piją twoje zdrowie!* Nie za twoje, spokojnie.'],
+    },
     bar: {
       first: ['Bar *otwarty!* Zlecenia na tablicy, plotki u barmana.', '{name}, bar *otwarty!* Klikaj barmana, on wie wszystko.'],
       hello: [

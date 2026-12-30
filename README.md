@@ -48,6 +48,7 @@ It is play money only: coins cannot be bought and win nothing.
 - **A receipt** after every sitting: how it went, how much of it was luck, and a grade where there was anything to decide.
 - **Bolec's shop** sells table cloths, card backs, cat coats and new outfits, and keeps a very expensive shelf behind a curtain. They change the look and never the odds.
 - **Bolec** has over a thousand lines in each language and remembers which ones you have heard.
+- **Guests** come and go by the clock, bet, wander from table to table and cheer when you come back with a big win.
 - **Seasons and holidays** come to the castle: snow, rain, pumpkins, a tree by the fireplace.
 - **The bar** has three errands a day, a barman who knows every rumour in the castle, and drinks that bend luck for a few rounds.
   Each drink works once a day and one at a time, and the game shows every coin it adds or takes.

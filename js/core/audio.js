@@ -195,6 +195,8 @@ export const SOUNDS = {
   pour(a) { a.hiss(900, { to: 2200, attack: 0.05, decay: 0.55, gain: 0.12, q: 1.5 }); for (let i = 0; i < 11; i++) a.tone(300 + i * 42 + rand(0, 60), { to: 420 + i * 50, type: 'sine', at: i * 0.05, decay: 0.05, gain: 0.12 }); },
   /** Trzy łyki i szkło wraca na blat. */
   gulp(a) { for (const at of [0, 0.17, 0.34]) { a.tone(170, { to: 330, type: 'sine', at, attack: 0.02, decay: 0.09, gain: 0.19 }); a.tone(620, { to: 900, type: 'sine', at: at + 0.02, decay: 0.05, gain: 0.07 }); } a.hiss(1500, { at: 0.62, decay: 0.03, gain: 0.3 }); a.tone(1900, { type: 'sine', at: 0.62, decay: 0.22, gain: 0.07 }); },
+  /** Goście stukają się kuflami i mruczą z uznaniem. */
+  cheers(a, heads = 3) { for (let i = 0; i < Math.min(4, heads); i++) { const at = 0.2 + i * 0.17; for (const [f, gain] of [[2093, 0.05], [3322, 0.03]]) a.tone(f * rand(0.94, 1.06), { type: 'sine', at, decay: 0.2, gain }); a.hiss(2600, { at, q: 2, decay: 0.02, gain: 0.12 }); a.tone(rand(170, 230), { to: rand(230, 300), type: 'sawtooth', at: at + 0.06, attack: 0.05, decay: 0.24, gain: 0.07, cut: 900 }); } },
   /** Napój zadziałał: szklany dzwonek i iskry. */
   charm(a) { [4, 8, 11, 14].forEach((step, i) => a.tone(note(step), { type: 'sine', at: i * 0.06, decay: 0.4, gain: 0.07 })); a.hiss(5200, { attack: 0.02, decay: 0.2, gain: 0.07 }); },
   /** Palec wyjeżdżający na korbkę: terkot, gwizdek w górę i pyk. */

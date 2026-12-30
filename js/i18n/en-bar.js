@@ -12,7 +12,7 @@ export const enBar = {
       dragon: ['DRAGON\'S BLOOD', 'For five rounds your wins are half as big again. So are your losses.'],
       clover: ['CLOVER ELIXIR', 'In your next round fate tries twice and the better result for you stays.'],
       water: ['WELL WATER', 'Does nothing and costs nothing. It does wash off any other drink.'],
-      round: ['A ROUND FOR ALL', 'Tonight the whole castle drinks to your health. Same odds, better mood.'],
+      round: ['A ROUND FOR ALL', 'The castle drinks to your health and the guests carry their mugs till morning. Same odds.'],
     },
     quests: {
       rounds: 'Play {n} rounds anywhere', wins: 'Win {n} rounds anywhere', run: 'Win {n} times in a row', big: 'Win at least {sum} at once', tour: 'Play {n} different games',
@@ -35,6 +35,13 @@ export const enBar = {
     collector: ['FULL WARDROBE', 'The whole ordinary shelf, bought. Bolec is on holiday.'],
   },
   say: {
+    hall: {
+      guests: [
+        'We have *company* tonight. Do not feed them.', 'Guests are guests. *Half hope for a miracle*, half for me.', 'The one in the helmet *lost a boat*. Back tomorrow for the oars.', 'The one with the beak is a *doctor*. Nobody asked what kind.',
+        'The wizard says he knows the result. *Always afterwards.*', '{name}, they are *already looking*. Smile!',
+      ],
+      cheers: ['Hear that? *They drink to you!*', 'The whole hall *saw that win*. Mugs up!', '{name}, *they drink to you!* Not on you, relax.'],
+    },
     bar: {
       first: ['The bar is *open!* Errands on the board, gossip from him.', '{name}, the bar is *open!* Click him, he knows it all.'],
       hello: [

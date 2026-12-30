@@ -124,7 +124,7 @@ stawce 100, policzony z symulacji po kilka tysięcy rund.
 | smocza krew | 50 | przez pięć rund wygrana i przegrana są o połowę większe | nic, tylko większe wahania |
 | eliksir z koniczyny | 400 | jedna runda losowana dwa razy, zostaje lepszy wynik | od 46 (ruletka) do 146 (hold'em) |
 | woda ze studni | 0 | zmywa działanie innego napoju | nic |
-| kolejka dla sali | 5000 | sala świętuje, szanse bez zmian | nic, i o to chodzi |
+| kolejka dla sali | 5000 | goście do rana chodzą z kuflami, szanse bez zmian | nic, i o to chodzi |
 
 Przy najwyższych stawkach da się z nich wyjąć kilkaset monet dziennie, mniej więcej tyle co z pieczątki na karcie gościa. Przy małych
 kosztują więcej, niż dają.

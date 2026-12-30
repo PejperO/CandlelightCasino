@@ -92,6 +92,8 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
   temat ma mieć kwestie z imieniem i bez.
 - **Dźwięk**: funkcja w `SOUNDS` (`core/audio.js`), potem `audio.play('nazwa', wartość)` i pomiar w `tools/loudness.js`.
 - **Plik w `js/`**: po dodaniu albo usunięciu `node tools/modules.mjs`, bo z tej listy korzysta też praca bez sieci.
+- **Gość w sali**: rysunek z przodu i z tyłu w `art/patrons.js`. Zachowanie jest wspólne (`actors/patrons.js`), a kto kiedy przychodzi, liczy zegar
+  (`game/crowd.js`). Miejsca i dojścia do nich (`seats`, `way`) są w układzie sali. Kolejność rysowania wynika z tego, gdzie kto ma stopy.
 - **Odznaka**: nazwa w `BADGES` i warunek w `ledger.js`, rysunek w `art/badges.js`, tekst w `badges`. Rzędy po sześć mają być pełne.
   Potem `node tools/economy.mjs`, bo każda to monety.
 - **Rzecz do sklepiku**: wzór w `art/styles.js` (z ceną od 9 000 trafia na górną półkę, a jej rysunki są w `art/luxury.js`), cena w `SHELVES` (`game/wardrobe.js`), nazwa w `shop.items` i kwestia w `say.shop`.

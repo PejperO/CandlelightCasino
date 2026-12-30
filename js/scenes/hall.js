@@ -5,6 +5,7 @@
 import { DealerActor } from '../actors/dealer.js';
 import { Shuffler, catOf, hatOf } from '../actors/cat.js';
 import { JokerActor } from '../actors/joker.js';
+import { Company } from '../actors/patrons.js';
 import { Weather } from '../actors/weather.js';
 import { fullLogo } from '../art/brand.js';
 import { TORCH, banner, drawFire, stones } from '../art/castle.js';
@@ -16,6 +17,7 @@ import { blaze, chandelier, flagstones, gothic, hearth, rug, shield, warmth } fr
 import { BARREL_H, BARREL_W, barrel, drawPair } from '../art/tables/craps.js';
 import { ROBBER_H, ROBBER_W, drawStandWheel, nameBoard, robber, robberArm, robberEyes } from '../art/hall/stands.js';
 import { DEPTH, SLIM, TABLE_H, drawWheel, gameTable } from '../art/hall/tables.js';
+import { PATRONS } from '../art/patrons.js';
 import { feast, look } from '../art/look.js';
 import { drawFlame } from '../art/props.js';
 import { recede, watch } from '../art/crypt.js';
@@ -26,6 +28,7 @@ import { CLOTHS } from '../art/styles.js';
 import { drawWhisper, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Clock } from '../core/anim.js';
+import { capacity, crowd } from '../game/crowd.js';
 import { TICKET_EVERY } from '../game/guest.js';
 import { GAMES } from '../game/ledger.js';
 import { FEE } from '../game/seat.js';
@@ -59,8 +62,15 @@ export function hallLayout({ w, h, safe }) {
   const tables = {
     baccarat: [cx - spread, rows[0], far], holdem: [cx + spread, rows[0], far], blackjack: [front - beside, rows[1], near], roulette: [front + beside, rows[1], near],
   };
+  // goście stoją po stronie graczy, przy rogach stołów, tak żeby nie zasłaniać kart, nazw ani kotki, a chodzą przejściem między rzędami
+  const lane = rows[0] + TABLE_H + 8, barrelY = floor + 27 + Math.round(tall * 0.2), half = near / 2, gap = Math.round((front + beside - half + front - beside + half) / 2);
+  const corner = (name, side, inset, by = null) => {
+    const [mid, y, wide] = tables[name], x = Math.round(mid + side * Math.max(44, wide / 2 - inset)), foot = y + TABLE_H + 4;
+    return { table: name, x, foot, flip: side > 0, way: by === null ? [[x, lane]] : [[by, foot], [by, lane]] };
+  };
+  const seats = [corner('holdem', -1, -4), corner('blackjack', -1, 11, Math.round(front - beside - half) - 2), corner('baccarat', -1, 5), corner('blackjack', 1, 6, gap), { table: 'craps', x: cx - 36, foot: barrelY + BARREL_H + 2, flip: false, facing: true, way: [[cx - 36, lane]] }];
   return {
-    w, h, left, right, floor, cx, desk, safe: safe.bottom,
+    w, h, left, right, floor, cx, desk, safe: safe.bottom, seats,
     tables: Object.fromEntries(Object.entries(tables).map(([name, [x, y, wide]]) => [name, { x: Math.round(x - wide / 2), y, w: wide, cx: x, top: y - 37 }])),
     stands: { bandit: { x: robber, y: floor + 15 - ROBBER_H, w: ROBBER_W, h: ROBBER_H, cx: robber + 16, top: floor + 15 - ROBBER_H }, fortune: { x: right + 3 - r, y: wheel[1] - r, w: r, h: h - wheel[1] + r, cx: right - 40, top: wheel[1] - r + 4, wheel }, craps: { x: cx - 21, y: floor + 27 + Math.round(tall * 0.2), w: BARREL_W, h: BARREL_H, cx, top: floor + 20 + Math.round(tall * 0.2) } },
     bar: { x: left + 2, y: floor - 59, w: shelf, h: 80, counter: 54 }, hearth: [cx - 33, floor - 55],
@@ -73,6 +83,8 @@ export function hallLayout({ w, h, safe }) {
 
 /** Skąd ktoś czasem zagląda, gdy jest jasno, i jak długo patrzy. */
 const PEEP = 2.6;
+/** Od takiej wygranej przy jednym stole goście podnoszą kufle. */
+const CHEER = 500;
 /** Tyle trwa skok w palenisko. */
 const SINK = 1.15;
 
@@ -85,6 +97,7 @@ export class Hall {
     this.dealers = Object.fromEntries(TABLES.map((name) => [name, new DealerActor(HOUSE[name])]));
     this.barman = new DealerActor(drawBarman);
     this.cat = new Shuffler();
+    this.company = new Company();
     this.lit = Object.fromEntries(LIGHTS.map((name) => [name, true]));
     this.warm = {}; // jak mocno coś się teraz świeci pod myszą, od 0 do 1
     this.smoke = [];
@@ -97,7 +110,7 @@ export class Hall {
 
   get guest() { return this.game.guest; }
 
-  get busy() { return this.clock.busy || this.joker.busy || this.fx.busy || Boolean(this.eyes || this.sink !== null) || this.skies.some((sky) => sky.busy); }
+  get busy() { return this.clock.busy || this.joker.busy || this.fx.busy || this.company.busy || Boolean(this.eyes || this.sink !== null) || this.skies.some((sky) => sky.busy); }
 
   get dark() { return !LIGHTS.some((name) => this.lit[name]); }
 
@@ -108,13 +121,33 @@ export class Hall {
     audio.scene('hall');
     this.clock.clear();
     this.joker.vanish();
+    this.gather(true);
+    const toast = this.greet(quiet + 900);
     this.veil = quiet / 1000; // tyle sekund ktoś jeszcze wchodzi przez wrota
     Object.assign(this, { watch: 14 + Math.random() * 14, peep: 0, side: 0, eyes: null, sink: null, whisper: '' });
     this.clock.wait(quiet + (first ? 500 : 350)).then(() => { this.joker.enter(); return this.clock.wait(420); })
-      .then(() => this.joker.quip({ ...hallQuip(guest, { first, held: house.held(), recent: house.recent }), first }));
+      .then(() => this.joker.quip({ ...hallQuip(guest, { first, held: house.held(), recent: house.recent, company: this.company.size, toast }), first }));
   }
 
   leave() { this.clock.clear(); this.joker.hush(); }
+
+  /** Kto jest teraz w sali. now: od razu na miejscach, bo gracz dopiero wchodzi. */
+  gather(now = false) {
+    const { guest: { bar }, at: { w } } = this;
+    this.census = 20;
+    this.company.treated = bar.treated;
+    this.company.invite(crowd(PATRONS, capacity(new Date().getHours(), (w >= 460) + bar.treated)), now);
+  }
+
+  /** Goście widzą, z czym się wraca: po dużej wygranej i po kolejce dla sali idą w górę kufle. */
+  greet(wait) {
+    const { game: { house }, guest: { bar }, company, clock } = this, { recent } = house, won = recent && !recent.hailed && recent.net >= CHEER;
+    if (recent) recent.hailed = true;
+    if (!won && !(bar.treated && !this.toasted)) return false;
+    this.toasted = true;
+    clock.wait(wait).then(() => { company.cheer(); audio.play('cheers', company.size); });
+    return company.size > 0;
+  }
 
   /* ---------- malowanie ---------- */
 
@@ -152,6 +185,7 @@ export class Hall {
     s.shadow(new Surface(BARREL_W, 7, 'n0').panel(0, 0, BARREL_W, 7, 'n0', 3), craps.x + 2, craps.y + BARREL_H - 7);
     this.raw = s;
     this.backs = new Map();
+    this.company.resize(at.seats);
     this.words = null;
     this.write();
     this.wicks = chandelier();
@@ -250,6 +284,8 @@ export class Hall {
     this.smoke = this.smoke.filter((puff) => puff.age < 1.6);
     // dymek nie zasłania sali w nieskończoność
     if (this.joker.speech && !this.joker.talking && this.joker.quiet > 7) this.joker.hush();
+    this.company.update(dt, this.game.calm || this.dark);
+    if ((this.census -= dt) < 0) this.gather();
     this.look();
     this.haunt(dt);
   }
@@ -261,6 +297,7 @@ export class Hall {
     this.gaze = this.hot;
     this.dealers[this.hot].feel('wide', 0.5);
     this.dealers[this.hot].look(0, 1);
+    this.company.notice(this.hot);
   }
 
   draw(s, screen) {
@@ -280,8 +317,12 @@ export class Hall {
     this.drawHearth(s, ui);
     for (const name of BACK_ROW) this.drawTable(s, ui, name);
     this.drawCat(s);
+    const near = at.stands.craps.y + BARREL_H, front = at.tables.blackjack.y + TABLE_H;
+    this.drawPatrons(s, 0, near);
     this.drawBarrel(s, ui);
+    this.drawPatrons(s, near, front);
     for (const name of TABLES) if (!BACK_ROW.includes(name)) this.drawTable(s, ui, name);
+    this.drawPatrons(s, front, Infinity);
     this.drawFortune(s, ui);
     this.drawDesk(s, ui);
     this.drawLamp(s);
@@ -314,6 +355,9 @@ export class Hall {
     // rozdanie, które ktoś zostawił w połowie, czeka na stole
     if (held) s.blit(waiting(Math.floor(time * 2) % 2), Math.round(cx + 24), top - 2 - Math.round(Math.abs(Math.sin(time * 3)) * 2));
   }
+
+  /** Goście, których stopy są między tymi wysokościami. */
+  drawPatrons(s, from, to) { this.company.draw(s, [from, to], { lamps: () => this.lamps, mix: this.mix, ambient: this.ambient + 0.12, dark: this.dark }); }
 
   /** Zbój przy barze: pod myszą szerzej otwiera oczy i sam pociąga się za rękę. */
   drawBandit(s, ui) {

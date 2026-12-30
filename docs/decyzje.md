@@ -2,6 +2,21 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: goście
+
+- **Goście są tłem i niczym więcej.** Autor ostrzegł, że łatwo tu zapchać ekran. Dlatego stoją tylko przy rogach stołów, nie zasłaniają kart,
+  nazw ani kotki (pilnuje tego test), nie da się ich kliknąć i nic nie mówią. Kliknięcie w gościa to kliknięcie w stół.
+- **Stoją po stronie graczy, tyłem do nas.** Pierwsza wersja miała ich za blatem, obok krupiera. Wyglądali tam jak jego dublerzy, co autor
+  od razu zauważył. Twarz widać dopiero, gdy ktoś się obejrzy: na gracza, który najechał na stół, albo przy toaście.
+- **Rano jest jeden, wieczorem trzech**, na szerokim ekranie o jednego więcej. Kto siedzi, wynika z zegara, a nie z losu: po powrocie od
+  stołu zastaje się te same osoby. Każdy wymienia się o swojej porze.
+- **Co kilkanaście sekund ktoś przechodzi do innego stołu**, zawsze najwyżej jeden naraz, przejściem między rzędami. Autor chciał, żeby
+  sala żyła, a nie stała.
+- **Kufle noszą tylko po kolejce dla sali, do rana.** Wtedy widać, na co poszło 5000 monet.
+- **Reagują na dwie rzeczy**: wygraną od 500 monet przy jednym posiedzeniu i kolejkę dla sali. Częstsze brawa szybko by spowszedniały.
+- **Przy ruletce nikt nie stoi**: z lewej leży koło, a z prawej siatka numerów i koło fortuny. Przy beczce stoi się przodem, bo tam nie ma
+  krupiera, z którym można by gościa pomylić.
+
 ## 2026-12-30: kości
 
 - **Beczka zamiast piątego stołu.** Cztery stoły z krupierami już wypełniają salę, a piąty cień zrobiłby z niej tłok. Beczka stoi

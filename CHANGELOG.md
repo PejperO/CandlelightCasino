@@ -3,6 +3,15 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.5.0 (30 December 2026)
+
+### Added
+
+- **Guests.** A wizard, a viking, a lady, a monk, a plague doctor and a merchant play at the tables, bet a chip, celebrate or sigh,
+  look over their shoulder when you come closer and now and then walk over to another table. One in the morning, three or more in the
+  evening, and the same faces for a quarter of an hour, so you come back to people you know. They cheer when you return with a big win,
+  and after a round for the hall they carry their mugs till morning. They are scenery: nothing to click and nothing to manage.
+
 ## 0.4.0 (30 December 2026)
 
 ### Added
