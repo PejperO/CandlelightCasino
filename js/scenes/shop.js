@@ -1,0 +1,236 @@
+/*
+ * Sklepik Bolca: ozdoby za monety z gry. Zamiast wystawy jest prawdziwy stół, więc każdą rzecz widać od razu na swoim miejscu.
+ * Przymierzanie nic nie kosztuje, a bez zakupu wszystko wraca na swoje miejsce.
+ */
+import { CARD_H } from '../art/cards.js';
+import { change } from '../art/chips.js';
+import { royal10, small7 } from '../art/font.js';
+import { dress, look } from '../art/look.js';
+import { TAB, sample, shelfTab } from '../art/shelf.js';
+import { button } from '../art/ui.js';
+import { audio } from '../core/audio.js';
+import { ease } from '../core/anim.js';
+import { RESERVE, SHELVES } from '../game/wardrobe.js';
+import { t } from '../i18n/index.js';
+import { corner } from './corner.js';
+import { Felt } from './felt.js';
+
+const SLOTS = Object.keys(SHELVES);
+/** Karty na wystawie: as odkryty i król rewersem do góry. */
+const SHOWN = [{ rank: 'A', suit: 'spade' }, { rank: 'K', suit: 'heart' }];
+/** Tyle sekund nowe sukno rozlewa się po stole. */
+const SPILL = 0.45;
+
+export class Shop extends Felt {
+  constructor(game) {
+    super(game);
+    Object.assign(this, { slot: SLOTS[0], tried: {}, shown: 0, spill: null, guard: 0 });
+  }
+
+  get wardrobe() { return this.game.seat.wardrobe; }
+
+  /** Wybrana rzecz: założona albo przymierzana. Wygląd dogania ją dopiero w trakcie animacji. */
+  get item() { return this.tried[this.slot]; }
+
+  get price() { return this.wardrobe.price(this.slot, this.item); }
+
+  get own() { return this.wardrobe.has(this.slot, this.item); }
+
+  get busy() { return super.busy || this.pop.moving || Boolean(this.spill); }
+
+  resize(screen) {
+    super.resize(screen);
+    if (this.at.portrait) this.at.bubble.bottom -= TAB.h - 4; // pod dymkiem są zakładki
+  }
+
+  enter() {
+    const { wardrobe } = this, first = !wardrobe.seen;
+    this.clock.clear();
+    this.clean();
+    this.candles.light();
+    this.joker.vanish();
+    Object.assign(this, { slot: SLOTS[0], tried: { ...wardrobe.worn }, shown: this.game.seat.balance, spill: null, guard: 0, turning: false });
+    this.pop.jump(0);
+    this.put(this.dealer, SHOWN, 1);
+    this.dealer.shown = '';
+    this.arrange(true);
+    wardrobe.see();
+    audio.scene('lesson');
+    this.clock.wait(450).then(() => {
+      this.joker.enter();
+      return this.clock.wait(260);
+    }).then(() => this.joker.quip({ topic: first ? 'shop.first' : 'shop.hello', mood: first ? 'happy' : 'wink' }));
+  }
+
+  exit() { this.game.go('menu'); }
+
+  leave() { super.leave(); this.dropOff(); }
+
+  /* ---------- przymierzalnia ---------- */
+
+  /** Odkłada na półkę to, za co nikt nie zapłacił. */
+  dropOff() { dress(this.wardrobe.worn); }
+
+  /** Zakładka z innym rodzajem ozdób. */
+  open(slot) {
+    if (slot === this.slot) return;
+    audio.play('slide');
+    if (!this.own) this.change(this.wardrobe.worn[this.slot]);
+    this.slot = slot;
+    this.joker.quip({ topic: `shop.shelf.${slot}`, mood: 'smug' });
+  }
+
+  /** Przymierza rzecz. Kupiona od razu zostaje w użyciu. */
+  fit(id) {
+    const { slot, wardrobe, game: { seat } } = this, price = wardrobe.price(slot, id);
+    if (id === this.item) {
+      if (this.own) return;
+      this.joker.quip(seat.affords(price) ? { topic: 'shop.nudge', mood: 'wink' } : { topic: 'shop.short', mood: 'idle' });
+      return;
+    }
+    this.change(id);
+    wardrobe.wear(slot, id);
+    this.joker.quip({ topic: `shop.${slot}.${id}`, mood: { cloth: 'smug', back: 'wink', coat: 'happy', suit: 'happy' }[slot] });
+  }
+
+  /** Podmienia rzecz na oczach gracza: sukno się rozlewa, karta się obraca, kotka podskakuje, a Bolec dzwoni dzwonkami. */
+  change(id) {
+    const { slot, at } = this, from = look[slot];
+    this.tried[slot] = id;
+    if (slot === 'back') { this.turn(); return; }
+    dress({ ...look, [slot]: id });
+    if (slot === 'cloth') {
+      this.spill = { from, age: 0 };
+      audio.play('curtain');
+    } else if (slot === 'coat') {
+      const [x, y] = at.shuffler;
+      this.cat.pet();
+      this.fx.sparks(x + 4, y - 14, 34, 14, 14, 0.3);
+    } else {
+      const [x, y] = this.face;
+      this.joker.poke(150);
+      this.joker.render();
+      this.fx.sparks(x - 30, y - 46, 60, 70, 20, 0.3);
+    }
+  }
+
+  /** Karta obraca się awersem, a wraca już w nowym rewersie. Kto w tym czasie wybrał następny, zobaczy jeszcze jeden obrót. */
+  async turn() {
+    if (this.turning) return;
+    this.turning = true;
+    const [, card] = this.dealer.cards;
+    while (look.back !== this.tried.back) {
+      audio.play('flip');
+      card.bump(120);
+      await this.clock.run(150, (u) => { card.turn = u; });
+      dress({ ...look, back: this.tried.back });
+      audio.play('flip');
+      await this.clock.run(190, (u) => { card.turn = 1 - u; });
+    }
+    this.turning = false;
+  }
+
+  async buy() {
+    const { slot, item, price, at, game: { seat, time } } = this, before = this.shown;
+    if (time < this.guard || !seat.buy(slot, item)) return;
+    this.guard = time + 1;
+    const [x, y] = at.hud, [jx, jy] = this.face, chips = change(price).slice(0, 7), done = !this.wardrobe.wanted.length;
+    this.joker.quip({ topic: done ? 'shop.all' : 'shop.bought', mood: done ? 'shock' : 'happy' });
+    this.party();
+    this.game.buzz(25);
+    await Promise.all(chips.map(async (chip, i) => {
+      await this.clock.wait(i * 70);
+      this.shown = Math.round(before - (price * (i + 1)) / chips.length);
+      this.pop.speed = 50;
+      await this.toss(chip, [x + 12, y + 10], [jx + 6, jy + 20], 330);
+    }));
+    audio.play('award');
+    this.fx.sparks(jx - 20, jy - 10, 50, 40, 12, 0.3);
+  }
+
+  /* ---------- klatka ---------- */
+
+  update(dt) {
+    super.update(dt);
+    if (this.spill && (this.spill.age += dt) >= SPILL) this.spill = null;
+  }
+
+  draw(s, ui) {
+    this.drawRoom(s);
+    this.drawSign(s);
+    this.drawCards(s);
+    this.drawSums(s);
+    this.drawTabs(s, ui);
+    this.drawJoker(s);
+    this.drawShelf(s, ui);
+    this.drawWallet(s, this.shown);
+    corner(s, ui, this.game, this.at.icons, { exit: () => this.exit() });
+    this.drawAir(s);
+    ui.announce(this.spoken);
+  }
+
+  /** Nowe sukno rozlewa się kołem od środka stołu, a na zewnątrz leży jeszcze stare. */
+  drawFloor(s, flicker) {
+    super.drawFloor(s, flicker);
+    if (!this.spill) return;
+    const { from, age } = this.spill, { at } = this, { px, w, h } = this.roomsWith(from).glow[flicker], cy = at.dealerY + CARD_H, r = ease.out(age / SPILL) * Math.hypot(at.cx, Math.max(cy, h - cy));
+    for (let y = 0; y < h; y++) {
+      const reach = Math.sqrt(Math.max(0, r * r - (y - cy) ** 2)), left = Math.max(0, Math.round(at.cx - reach)), right = Math.min(w, Math.round(at.cx + reach)), row = y * w;
+      s.px.set(px.subarray(row, row + left), row);
+      s.px.set(px.subarray(row + right, row + w), row + right);
+    }
+  }
+
+  /** Haft na suknie pod kartami: nazwa rzeczy i czy jest już kupiona. */
+  drawSign(s) {
+    const { at, slot, item } = this, y = at.dealerY + CARD_H + 9, name = t(`shop.items.${slot}.${item}`), note = `${t(`shop.kinds.${slot}`)}, ${t(this.own ? 'shop.used' : 'shop.tried')}`;
+    royal10.center(s, name, at.cx, y + 1, 'n0');
+    royal10.center(s, name, at.cx, y, 'g4');
+    small7.center(s, note, at.cx, y + 15, 'n0');
+    small7.center(s, note, at.cx, y + 14, 'i2');
+  }
+
+  drawTabs(s, ui) {
+    const { at } = this, gap = 1, all = SLOTS.length * (TAB.w + gap) - gap, from = at.portrait ? 74 : 0, x0 = Math.round(from + (s.w - from - all) / 2), now = SLOTS.indexOf(this.slot);
+    SLOTS.forEach((slot, i) => {
+      const x = x0 + i * (TAB.w + gap), open = i === now, keys = i === (now + 1) % SLOTS.length ? ['arrowright'] : i === (now + SLOTS.length - 1) % SLOTS.length ? ['arrowleft'] : [];
+      const state = ui.button(`tab-${slot}`, [x, at.panelY - TAB.h + 2, TAB.w, TAB.h], t(`shop.kinds.${slot}`), () => this.open(slot), { keys });
+      s.blit(shelfTab(slot, { open, hot: state.hot }), x, at.panelY - TAB.h + 2 + (state.down ? 1 : 0), { clip: [0, 0, s.w, at.panelY + 1] });
+    });
+  }
+
+  drawShelf(s, ui) {
+    const { at, slot, item, wardrobe, game: { seat, time } } = this, { portrait, rows: [r1, r2] } = at, ids = Object.keys(SHELVES[slot]), inner = at.content - 12;
+    const step = portrait ? Math.min(42, Math.floor(inner / ids.length)) : 38, tray = step * ids.length, buyW = portrait ? inner : 136, y = at.panelY + 11, h = r1 - 9;
+    const left = Math.round(at.cx - (portrait ? tray : tray + 10 + buyW) / 2);
+    ids.forEach((id, i) => {
+      const price = wardrobe.price(slot, id), own = wardrobe.has(slot, id), on = id === item, box = [left + i * step, y, step, r1];
+      const name = t(`shop.items.${slot}.${id}`), state = ui.button(`item-${id}`, box, own ? `${name}, ${t('shop.owned')}` : t('shop.priceLabel', { name, price }), () => this.fit(id), { keys: [String(i + 1)] });
+      s.blit(sample(slot, id, step - 4, h, { price, on, own, far: !seat.affords(price), hot: state.hot }), box[0] + 2, y + (state.down ? 1 : on ? -1 : 0));
+    });
+    const box = portrait ? [Math.round(at.cx - inner / 2), at.panelY + 12 + r1 + 2, inner, r2] : [left + tray + 10, at.panelY + 12, buyW, r1];
+    const { label, off = false, act = () => this.buy(), ramp = 'g' } = this.offer(), state = ui.button('buy', box, label, act, { off, keys: [' ', 'enter'] });
+    s.blit(button({ w: box[2], h: box[3], ramp, label, off, best: ramp === 'g' && !off && !state.down && time % 2.6 < 0.16, ...state }), box[0], box[1]);
+  }
+
+  /** Co robi duży przycisk. */
+  offer() {
+    const { price, own, game: { seat } } = this, { balance } = seat;
+    if (own) return { label: t('ui.menu'), ramp: 'n', act: () => { if (this.game.time > this.guard) this.exit(); } };
+    if (balance < price) return { label: t('shop.short', { left: price - balance }), off: true };
+    return seat.affords(price) ? { label: t('shop.buy', { price }) } : { label: t('shop.keep', { n: RESERVE }), off: true };
+  }
+
+  /** Dla czytnika ekranu. */
+  get spoken() {
+    const { slot, item, joker } = this;
+    return [`${t('shop.title')}. ${t(`shop.items.${slot}.${item}`)}, ${t(this.own ? 'shop.used' : 'shop.tried')}.`, joker.text?.replaceAll('*', '')].filter(Boolean).join(' ');
+  }
+
+  /** Stuknięcie w kotkę, kartę, Bolca albo sukno otwiera ich półkę. */
+  tap(x, y) {
+    const what = this.touch(x, y), slot = { cat: 'coat', card: 'back', joker: 'suit' }[what];
+    if (slot) this.open(slot);
+    else if (!what && y > this.at.arcY && y < this.at.panelY) this.open('cloth');
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "blackjack",
+  "private": true,
+  "description": "Cosy pixel art blackjack with a joker who teaches basic strategy",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22.2" }
+}

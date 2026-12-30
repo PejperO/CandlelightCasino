@@ -1,0 +1,126 @@
+/*
+ * Gość kasyna: wspólny portfel, zdrapki, karta stałego gościa, szafa i teczka. Przy stołach siada przez game/seat.js.
+ * Bez grafiki. Każda zmiana od razu trafia do zapisu.
+ */
+import { Ledger, today } from './ledger.js';
+import { ticket } from './ticket.js';
+import { RESERVE, Wardrobe } from './wardrobe.js';
+
+/** Tyle monet dostaje się na wejściu. */
+export const START = 1000;
+/** Najniższa stawka w sali. Kto nie ma nawet na nią, dostaje zdrapkę ratunkową. */
+export const LEAST = 10;
+/** Co tyle rozdań dostaje się zdrapkę, wszystko jedno przy którym stole. */
+export const TICKET_EVERY = 21;
+/** Premia za odznakę, wypłacana raz. */
+export const PREMIUM = 500;
+/** Karta stałego gościa: ile monet jest wart każdy kolejny dzień. Z ostatnim polem przychodzi też zdrapka. */
+export const PRIZES = [300, 400, 500, 600, 800, 1000, 1777];
+
+/** Liczba monet z zapisu albo fallback, gdy leży tam coś, czego nie da się wydać. */
+export const whole = (value, fallback) => { const n = Math.floor(value); return n >= 0 && n <= Number.MAX_SAFE_INTEGER ? n : fallback; };
+
+export class Guest {
+  constructor(store) {
+    this.store = store;
+    this.ledger = new Ledger(store);
+    this.wardrobe = new Wardrobe(store);
+    this.load();
+  }
+
+  /** Bierze z zapisu to, co w nim jest. */
+  load() {
+    const { store } = this;
+    this.balance = whole(store.get('balance'), START);
+    this.played = whole(store.get('played'), 0);
+    this.tickets = whole(store.get('tickets'), 0);
+    this.ledger.load();
+    this.wardrobe.load();
+    this.shopped();
+  }
+
+  /** Czyta zapis jeszcze raz, bo mogła go zmienić druga karta z grą. */
+  reload() { this.store.read(); this.load(); }
+
+  save() {
+    const { balance, played, tickets } = this;
+    this.store.set({ balance, played, tickets });
+  }
+
+  /** Skończone rozdanie przy dowolnym stole przybliża do zdrapki. */
+  tick() {
+    this.played++;
+    if (this.played % TICKET_EVERY === 0) this.tickets++;
+  }
+
+  /** Czy należy się dzisiejsza pieczątka. Ktoś, kto jest tu pierwszy raz w życiu, najpierw niech zagra. */
+  get due() { return this.played > 0 && this.ledger.visit !== today(); }
+
+  /** Podbija kartę stałego gościa i daje monety. Zwraca numer pola, od zera. */
+  sign() {
+    const field = this.ledger.sign();
+    if (field === PRIZES.length - 1) this.tickets++;
+    this.gift(PRIZES[field]);
+    return field;
+  }
+
+  /** Monety spoza gry, np. ze zdrapki. Nie liczą się do wyniku przy stole. */
+  gift(amount) { this.balance = Math.min(this.balance + amount, Number.MAX_SAFE_INTEGER); this.save(); }
+
+  /** Wypłaca premię za tyle odznak, za które kasyno jeszcze nie zapłaciło. Zwraca, ile to monet. */
+  premium(count = this.ledger.unpaid) {
+    this.ledger.paid += count;
+    this.ledger.save();
+    this.gift(count * PREMIUM);
+    return count * PREMIUM;
+  }
+
+  /** Czy stać gracza na rzecz za tyle i zostanie jeszcze na grę. */
+  affords(price) { return this.balance - price >= RESERVE; }
+
+  /** Czy w sklepiku jest coś na kieszeń gracza, czego jeszcze nie ma. */
+  get tempted() { return this.played > 0 && this.wardrobe.wanted.some((price) => this.affords(price)); }
+
+  /** Kupuje i od razu zakłada rzecz ze sklepiku. To nie przegrana, więc nie liczy się do wyniku. */
+  buy(slot, id) {
+    const { wardrobe } = this, price = wardrobe.price(slot, id);
+    if (wardrobe.has(slot, id) || !this.affords(price)) return false;
+    wardrobe.add(slot, id);
+    this.gift(-price);
+    this.shopped();
+    return true;
+  }
+
+  /** Odznaki za zakupy. */
+  shopped() {
+    const { ledger, wardrobe } = this;
+    if (wardrobe.owned.size) ledger.earn('buyer');
+    if (!wardrobe.wanted.length) ledger.earn('collector');
+  }
+
+  /** Zdrapka z zapasu ('bonus') albo ratunkowa ('rescue'). Zapisana od razu, więc po wyjściu i powrocie to dalej ta sama. */
+  scratch(kind) {
+    const saved = this.store.get('scratch');
+    if (saved?.kind === kind && saved.fields?.length === 3 && saved.total > 0) return saved;
+    const { fallen, earned } = this.ledger, fresh = ticket(kind, { fallen, badges: earned });
+    this.store.set({ scratch: fresh });
+    return fresh;
+  }
+
+  /** Odbiera zdrapkę. */
+  claim(kind, amount) {
+    if (kind === 'bonus') this.tickets = Math.max(0, this.tickets - 1);
+    else this.ledger.fall();
+    this.ledger.scratch();
+    this.store.set({ scratch: null });
+    this.gift(amount);
+  }
+
+  /** Zapomina wszystko oprócz języka, jakby nikt tu jeszcze nie grał. */
+  forget() {
+    const { store } = this, lang = store.get('lang');
+    store.data = {};
+    store.set({ lang });
+    this.load();
+  }
+}

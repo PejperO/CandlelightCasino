@@ -1,0 +1,110 @@
+/* Paragon z kasyna: papier, pieczątka z oceną, miniaturowe karty i wykres monet. */
+import { Surface, dither } from '../gfx/surface.js';
+import { royal10, small7 } from './font.js';
+import { scale3x } from './logo.js';
+import { random } from './room.js';
+import { cached } from './ui.js';
+
+/** Pasek papieru; ends: postrzępiony brzeg u góry i na dole. */
+export function strip(w, h, { top = true, bottom = true } = {}) {
+  const s = new Surface(w, h);
+  s.rect(0, 0, w, h, 'i3').rect(0, 0, 1, h, 'i4').rect(w - 2, 0, 2, h, 'i2');
+  for (let x = 0; x < w; x++) {
+    const tooth = Math.abs((x % 8) - 4);
+    if (top) s.rect(x, 0, 1, tooth, 0).set(x, tooth, 'i4');
+    if (bottom) s.rect(x, h - tooth, 1, tooth, 0).set(x, h - tooth - 1, 'i1');
+  }
+  return s;
+}
+
+/** Papier z nagłówkiem, zwykle z nazwą kasyna. */
+export function letterhead(w, h, title = 'PejperO CASINO') {
+  const s = strip(w, h, { bottom: false });
+  small7.center(s, title, w / 2, 9, 'i0');
+  return s.rect(8, 19, w - 16, 1, 'i1');
+}
+
+/** Wiersz rachunku: nazwa, kropki i wartość dosunięta do prawej. */
+export function entry(s, y, label, value, ink = 'n2', right = 118) {
+  const text = String(value), end = right - small7.measure(text);
+  small7.draw(s, label, 9, y, 'n3');
+  small7.draw(s, text, end, y, ink);
+  for (let dot = 12 + small7.measure(label); dot < end - 3; dot += 3) s.set(dot, y + 6, 'i1');
+}
+
+/** Wygrane, remisy i przegrane jako pasek. */
+export function score(s, x, y, { wins, pushes, losses }) {
+  const full = 109, all = Math.max(1, wins + pushes + losses), at = (n) => x + Math.round((n / all) * full);
+  s.rect(x, y, full, 11, 'n2');
+  let sum = 0;
+  for (const [n, color, lit] of [[wins, 'e3', 'e4'], [pushes, 'i0', 'i1'], [losses, 'r3', 'r4']]) {
+    const from = at(sum), wide = at(sum += n) - from, text = String(n);
+    if (n) s.rect(from, y + 1, wide, 9, color).rect(from, y + 1, wide, 1, lit);
+    if (n && wide > small7.measure(text) + 3) small7.center(s, text, from + wide / 2, y + 2, 'i4');
+  }
+}
+
+const SUIT = {
+  spade: ['..#..', '.###.', '#####', '#####', '..#..'],
+  heart: ['.#.#.', '#####', '#####', '.###.', '..#..'],
+  diamond: ['..#..', '.###.', '#####', '.###.', '..#..'],
+  club: ['.###.', '.###.', '#####', '#####', '..#..'],
+};
+
+/** Karta 12x17 do listy rąk. */
+function miniCard({ rank, suit }) {
+  return cached(`mini|${rank}|${suit}`, () => {
+    const ink = suit === 'heart' || suit === 'diamond' ? 'r3' : 'n1', s = new Surface(12, 17);
+    s.panel(0, 0, 12, 17, 'n1', 1).panel(1, 1, 10, 15, 'i4', 1).rect(1, 15, 10, 1, 'i2');
+    if (rank === '10') { s.rect(2, 2, 1, 7, ink); s.blit(Surface.from(['.##.', '#..#', '#..#', '#..#', '#..#', '#..#', '.##.'], { '#': ink }), 4, 2); s.set(8, 2, 0).rect(8, 3, 1, 5, ink).set(8, 2, 'i4'); } else small7.center(s, rank, 6, 2, ink);
+    return s.blit(Surface.from(SUIT[suit], { '#': ink }), 4, 10);
+  });
+}
+
+/** Rząd kart, który w razie potrzeby się ściska. Zwraca szerokość. */
+export function miniHand(s, cards, x, y, room) {
+  const step = cards.length < 2 ? 0 : Math.min(11, Math.floor((room - 12) / (cards.length - 1)));
+  cards.forEach((card, i) => s.blit(miniCard(card), x + i * step, y));
+  return 12 + step * (cards.length - 1);
+}
+
+/** Tarcza przy ręce z ubezpieczeniem. */
+export const SHIELD = Surface.from(['bbbbbbb', 'bBBbLLb', 'bBBbLLb', 'bLLbBBb', '.bLbBb.', '..bbb..', '...b...'], { b: 'b2', B: 'b4', L: 'i4' });
+
+/** Pieczątka z literą. ink i soft: kolor tuszu i miejsc, gdzie nie doszedł. */
+export function stamp(letter, ink = 'r3', soft = 'r4') {
+  return cached(`stamp|${letter}|${ink}`, () => {
+    const s = new Surface(52, 52), mid = 25.5, rnd = random(letter.charCodeAt(0));
+    for (let y = 0; y < 52; y++) {
+      for (let x = 0; x < 52; x++) {
+        const r = Math.hypot(x - mid, y - mid), turn = Math.atan2(y - mid, x - mid);
+        const edge = 23.5 + Math.cos(turn * 16) * 1.3;
+        if ((r <= edge && r > edge - 2.6) || (r < 19.2 && r > 18)) s.set(x, y, ink);
+      }
+    }
+    const flat = new Surface(royal10.measure(letter), 10);
+    royal10.draw(flat, letter, 0, 0, 1);
+    const big = scale3x(flat);
+    for (let y = 0; y < big.h; y++) for (let x = 0; x < big.w; x++) if (big.get(x, y)) s.set(Math.round(mid - big.w / 2 + 0.5) + x, 11 + y, ink);
+    for (let i = 0; i < 70; i++) s.set(rnd() * 52, rnd() * 52, 0);
+    for (let y = 0; y < 52; y++) for (let x = 0; x < 52; x++) if (s.get(x, y) && dither(x + 1, y, (x + y - 52) / 90)) s.set(x, y, soft);
+    return s.rotated(-11);
+  });
+}
+
+/** Wykres salda sesji: values od 0, zero to przerywana linia. shown: jaka część już narysowana. */
+export function curve(s, values, x, y, w, h, shown = 1) {
+  const low = Math.min(0, ...values), high = Math.max(0, ...values), span = Math.max(1, high - low), at = (v) => y + h - 1 - Math.round(((v - low) / span) * (h - 1));
+  const zero = at(0), last = Math.max(1, values.length - 1);
+  for (let i = 0; i < w; i += 4) s.rect(x + i, zero, 2, 1, 'i1');
+  let before = zero;
+  for (let i = 0; i <= (w - 1) * shown; i++) {
+    const t = (i / (w - 1)) * last, k = Math.min(last - 1, Math.floor(t)), v = values.length > 1 ? values[k] + (values[k + 1] - values[k]) * (t - k) : 0, now = at(v);
+    const [line, fill] = v >= 0 ? ['e4', 'e5'] : ['r3', 'r5'];
+    for (let j = Math.min(now, zero); j <= Math.max(now, zero); j++) if (dither(x + i, j, 0.42)) s.set(x + i, j, fill);
+    s.rect(x + i, Math.min(before, now), 1, Math.abs(before - now) + 1, line).set(x + i, now + 1, line);
+    before = now;
+  }
+  const end = x + Math.round((w - 1) * shown);
+  s.rect(end - 1, before - 1, 4, 4, 'n1').rect(end, before, 2, 2, values.at(-1) >= 0 ? 'e5' : 'r5');
+}

@@ -1,0 +1,56 @@
+/*
+ * Szafa: co gracz kupił w sklepiku Bolca i czego teraz używa. Dodatki zmieniają tylko wygląd, nigdy karty ani szanse.
+ */
+
+/** Półki: co na nich leży i za ile monet. Pierwsza rzecz na każdej jest od początku. */
+export const SHELVES = {
+  cloth: { emerald: 0, burgundy: 500, leather: 900, navy: 1400, plum: 2200 },
+  back: { velvet: 0, navy: 300, paws: 800, harlequin: 1500, stars: 2500 },
+  coat: { ginger: 0, black: 600, patches: 1200, siamese: 2000, queen: 5000 },
+  suit: { classic: 0, forest: 700, ember: 1300, royal: 2400, domino: 4000 },
+};
+/** Tyle monet zawsze zostaje w portfelu na grę. Bolec ma sklepik, a nie lombard. */
+export const RESERVE = 100;
+/** Na dzień dobry, bez żadnych zakupów. */
+export const PLAIN = Object.fromEntries(Object.entries(SHELVES).map(([slot, shelf]) => [slot, Object.keys(shelf)[0]]));
+const listed = (slot, id) => Object.hasOwn(SHELVES, slot) && Object.hasOwn(SHELVES[slot], id);
+
+export class Wardrobe {
+  constructor(store) {
+    this.store = store;
+    this.load();
+  }
+
+  load() {
+    const { owned, worn, seen } = this.store.get('wardrobe') || {};
+    this.owned = new Set([owned].flat().filter((name) => typeof name === 'string' && listed(...name.split('.'))));
+    this.worn = { ...PLAIN };
+    for (const slot of Object.keys(SHELVES)) if (listed(slot, worn?.[slot]) && this.has(slot, worn[slot])) this.worn[slot] = worn[slot];
+    this.seen = Boolean(seen);
+  }
+
+  save() { this.store.set({ wardrobe: { owned: [...this.owned], worn: this.worn, seen: this.seen } }); }
+
+  price(slot, id) { return SHELVES[slot][id]; }
+
+  has(slot, id) { return !this.price(slot, id) || this.owned.has(`${slot}.${id}`); }
+
+  /** Zakłada rzecz, którą gracz ma. */
+  wear(slot, id) {
+    if (!this.has(slot, id) || this.worn[slot] === id) return;
+    this.worn[slot] = id;
+    this.save();
+  }
+
+  /** Nowa rzecz z półki, od razu w użyciu. */
+  add(slot, id) {
+    this.owned.add(`${slot}.${id}`);
+    this.wear(slot, id);
+  }
+
+  /** Gracz zajrzał do sklepiku. */
+  see() { if (!this.seen) { this.seen = true; this.save(); } }
+
+  /** Ceny wszystkiego, czego jeszcze nie ma. */
+  get wanted() { return Object.entries(SHELVES).flatMap(([slot, shelf]) => Object.keys(shelf).filter((id) => !this.has(slot, id)).map((id) => shelf[id])); }
+}

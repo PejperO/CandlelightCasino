@@ -1,0 +1,219 @@
+/* Start gry: pętla, przejścia za kurtyną i wejście. */
+import { dress } from './art/look.js';
+import { curtain, illuminate } from './art/room.js';
+import { audio } from './core/audio.js';
+import { ease } from './core/anim.js';
+import { Hotspots } from './core/hotspots.js';
+import { Screen } from './core/screen.js';
+import { store } from './core/store.js';
+import { STEPS, Trail } from './core/trail.js';
+import { Seat, TICKET_EVERY } from './game/seat.js';
+import { address, language, setLanguage } from './i18n/index.js';
+import { Cellar } from './scenes/cellar.js';
+import { Folder } from './scenes/folder.js';
+import { Hello } from './scenes/hello.js';
+import { Lesson } from './scenes/lesson.js';
+import { Menu } from './scenes/menu.js';
+import { Shop } from './scenes/shop.js';
+import { Splash } from './scenes/splash.js';
+import { Summary } from './scenes/summary.js';
+import { Table } from './scenes/table.js';
+
+const canvas = document.getElementById('screen'), controls = document.getElementById('controls');
+const screen = new Screen(canvas, controls);
+const ui = new Hotspots(controls, screen, document.getElementById('voice'), {
+  hover: () => audio.play('hover'),
+  down: () => audio.play('press'),
+  press: () => audio.play('click'),
+  slide: (event) => touch(event),
+});
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), mouse = matchMedia('(hover: hover) and (pointer: fine)');
+let current, name, last = 0, touched = 0, half, halfKey, stopped = false;
+
+const game = {
+  time: 0,
+  quake: null,
+  seat: new Seat(store()),
+  get hover() { return mouse.matches; },
+  /** Wstrząs ekranu; wyłączony, gdy ktoś prosi system o mniej ruchu. */
+  shake(force, seconds) { if (!calm.matches) this.quake = { force, left: seconds, all: seconds }; },
+  /** Wibracja telefonu. Milczy razem z dźwiękiem, a przed pierwszym dotknięciem przeglądarka jej nie pozwala. */
+  buzz(pattern) { if (audio.on && !calm.matches && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(pattern); },
+  /** Przejście za kurtyną: zasłania, podmienia scenę, odsłania. closed: kurtyna już zasłania. */
+  go(next, options, { closed = false } = {}) {
+    if (this.change) return;
+    audio.play('curtain');
+    this.change = { next, options, closed, age: 0, done: false };
+  },
+  /** Kurtyna zasunięta w części closed, od 0 do 1. */
+  drape(s, closed) {
+    if (halfKey !== screen.key) {
+      halfKey = screen.key;
+      half = curtain(Math.round(s.w * 0.54), s.h, 2.4);
+      illuminate(half, [{ x: half.w - 18, y: s.h * 0.62, rx: s.w * 0.72, ry: s.h * 0.44, power: 0.74 }, { x: half.w, y: s.h * 0.34, rx: s.w * 0.62, ry: s.h * 0.24, power: 0.36 }], { ambient: 0.2 });
+    }
+    const away = Math.round((half.w + 2) * (1 - closed));
+    s.blit(half, -away, 0).blit(half, s.w - half.w + away, 0, { flipX: true });
+  },
+};
+const SHUT = 0.36;
+const scenes = { splash: new Splash(game), hello: new Hello(game), menu: new Menu(game), table: new Table(game), lesson: new Lesson(game), summary: new Summary(game), folder: new Folder(game), shop: new Shop(game), cellar: new Cellar(game) };
+
+/** Tło sceny maluje się dopiero, gdy jest potrzebne, zwykle za zasuniętą kurtyną, więc tego nie widać. */
+function prepare(scene) {
+  if (scene.sized === screen.key) return;
+  scene.sized = screen.key;
+  scene.resize(screen);
+}
+
+function show(next, options) {
+  current?.leave();
+  name = next;
+  current = scenes[next];
+  dress(game.seat.wardrobe.worn);
+  address(game.seat.ledger.name);
+  prepare(current);
+  current.enter(options);
+}
+
+/** Stawia scenę od nowa z zapisu. Każdy ruch zapisuje się od razu, więc nic nie ginie. */
+function restage(next = name) {
+  store().read();
+  game.seat = new Seat(store());
+  game.change = null;
+  show(next === 'summary' && !game.seat.session.count ? 'menu' : next, { school: current.school });
+}
+
+/** Wraca do gry po przerwie. Druga karta z grą mogła tymczasem coś zapisać i wtedy bierzemy to, zamiast nadpisać starym portfelem. */
+function comeBack() {
+  if (document.hidden || stopped) return;
+  const { stale } = store();
+  if (stale ? ['table', 'cellar', 'summary', 'folder', 'shop'].includes(name) : name === 'table' && game.seat.rested) restage();
+  else if (stale) { store().read(); game.seat = new Seat(store()); }
+}
+
+let falls = 0, fell = -Infinity;
+/**
+ * Błąd nie zatrzymuje gry: scena wstaje od nowa z zapisu. Drugi z rzędu prowadzi do menu, trzeci porzuca przerwaną rękę
+ * i sesję, bo pewnie to one szkodzą (monety zostają), a po czwartym strona prosi o odświeżenie.
+ */
+function recover(error) {
+  console.error(error);
+  if (stopped) return;
+  const now = performance.now();
+  falls = now - fell < 8000 ? falls + 1 : 1;
+  fell = now;
+  if (falls > 3) { stopped = true; window.help(); return; }
+  if (falls === 3) store().set({ round: null, session: null, scratch: null, cellar: null });
+  restage(falls === 1 ? name : 'menu');
+}
+
+// Wstecz na telefonie cofa o jeden krok, zamiast zamykać grę
+const trail = new Trail(history);
+let back = false;
+addEventListener('popstate', () => { if (trail.moved()) back = true; });
+
+function transition(dt) {
+  const { change } = game;
+  if (!change) return 0;
+  change.age += dt;
+  if (!change.done && change.age > SHUT) {
+    change.done = true;
+    change.age = SHUT;
+    // za zasuniętą kurtyną wchodzi też nowa wersja gry, więc nikomu nie przerywa ręki
+    if (fresh && change.next === 'menu' && !['splash', 'hello'].includes(name)) { stopped = true; location.reload(); return 1; }
+    show(change.next, change.options);
+  }
+  if (change.age > SHUT + 0.62) game.change = null;
+  if (change.closed && change.age < SHUT) return 0; // kurtyna jest już narysowana przez scenę powitalną
+  return change.age < SHUT ? ease.out(change.age / SHUT) : 1 - ease.inOut(Math.min(1, Math.max(0, (change.age - SHUT - 0.1) / 0.52)));
+}
+
+function frame(now) {
+  if (stopped) return;
+  requestAnimationFrame(frame);
+  try { tick(now); } catch (error) { recover(error); }
+}
+
+function tick(now) {
+  if (back && !game.change) {
+    back = false;
+    if (!current.fold?.()) current.exit?.();
+  }
+  // na baterii oszczędza podwójnie: ekran 120 Hz dostaje co drugą klatkę, a gdy nic się nie dzieje,
+  // wystarczy 20 na świece i oddech kota
+  const rest = now - last, idle = !current.busy && !game.change && !game.quake && now - touched > 900;
+  if (rest < (idle ? 48 : 10)) return;
+  const dt = Math.min(0.05, rest / 1000), s = screen.surface;
+  last = now;
+  game.time += dt;
+  const closed = transition(dt);
+  // scena docelowa jest znana, zanim zasunie się kurtyna, a im bliżej dotknięcia, tym pewniej przeglądarka uzna wpis za ruch gracza
+  if (!back) trail.keep((STEPS[game.change?.next ?? name] || 0) + (current.covered ? 1 : 0), now);
+  prepare(current);
+  ui.enabled = !game.change;
+  current.update(dt);
+  ui.begin();
+  current.draw(s, ui);
+  ui.end();
+  if (closed) game.drape(s, closed);
+  let dx = 0, dy = 0;
+  if (game.quake) {
+    const { force, all } = game.quake, rest = (game.quake.left -= dt) / all;
+    if (rest <= 0) game.quake = null;
+    else [dx, dy] = [0, 0].map(() => Math.round((Math.random() * 2 - 1) * force * rest));
+  }
+  screen.present(dx, dy);
+}
+
+setLanguage(language());
+show('splash');
+requestAnimationFrame(frame);
+
+// od teraz błędami zajmuje się gra, a nie strona
+removeEventListener('error', window.help, true);
+addEventListener('error', ({ error }) => { if (error) recover(error); });
+addEventListener('unhandledrejection', ({ reason }) => recover(reason));
+
+/* ---------- wejście ---------- */
+
+const wake = () => { touched = performance.now(); audio.unlock(); };
+// iPhone uznaje za zgodę na dźwięk dopiero puszczenie palca, stąd kilka zdarzeń
+for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(type, wake, { passive: true });
+for (const type of ['pointerup', 'click', 'keydown']) addEventListener(type, () => trail.touch(performance.now()), { capture: true, passive: true });
+// najpierw poganianie, potem przycisk: inaczej klawisz ruchu poganiałby animację, którą sam zaczyna
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { if (!game.change) current.rush?.(); }, { capture: true, passive: true });
+let pressed = false;
+/** Dotknięcie sceny, wprost na płótnie albo przez przycisk na przesuwanym papierze. Fałsz: niech ten przycisk nie działa. */
+function touch(event) {
+  if (game.change || !event.isPrimary) return false;
+  pressed = true;
+  return current.tap(...screen.point(event));
+}
+canvas.addEventListener('pointerdown', touch);
+addEventListener('pointermove', (event) => {
+  touched = performance.now();
+  if (pressed && event.isPrimary) for (const step of event.getCoalescedEvents?.() || [event]) current.drag?.(...screen.point(step));
+  else if (event.pointerType === 'mouse') current.hover?.(...screen.point(event));
+});
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { pressed = false; current.drop?.(); });
+canvas.addEventListener('wheel', (event) => { touched = performance.now(); current.wheel?.(event.deltaY); }, { passive: true });
+/** Klawisze do przewijania papierów. */
+const SCROLL = { ArrowDown: 100, ArrowUp: -100, PageDown: 400, PageUp: -400, Home: -1e5, End: 1e5 };
+addEventListener('keydown', ({ key }) => { if (SCROLL[key] && !game.change) { touched = performance.now(); current.wheel?.(SCROLL[key]); } });
+canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+document.addEventListener('visibilitychange', () => { comeBack(); if (document.hidden) audio.sleep(); else if (audio.ctx) audio.unlock(); });
+for (const type of ['focus', 'pageshow', 'storage']) addEventListener(type, comeBack);
+
+// sw.js daje znać, że w pamięci leży już nowa wersja
+let fresh = false;
+navigator.serviceWorker?.addEventListener('message', ({ data }) => { if (data === 'fresh') fresh = true; });
+
+if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+  // skróty dla testów, a bez pracy offline, żeby przy zmianach nie wracały stare pliki
+  import('./dev.js').then(({ dev }) => dev({ game, scenes, screen, ui, show, now: () => name })).catch(() => {});
+} else if (navigator.serviceWorker) {
+  addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 3000));
+  // kto zagrał już trochę rąk, tego zapisu szkoda; Firefox pyta o zgodę okienkiem, więc tam nie prosimy
+  if (game.seat.played >= TICKET_EVERY && !/firefox/i.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {});
+}

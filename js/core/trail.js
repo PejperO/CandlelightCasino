@@ -1,0 +1,37 @@
+/*
+ * Wstecz na telefonie cofa o jeden krok w grze: ściąga, stół, podsumowanie, menu. Dopiero z menu wychodzi z gry.
+ * Na każdy krok leży w historii przeglądarki jeden wpis. Safari i Chrome pomijają wpisy, które strona dodała bez udziału
+ * gracza, więc dokładamy je tylko zaraz po dotknięciu, z góry na całą drogę do menu, a nigdy w odpowiedzi na Wstecz.
+ */
+
+/** Ile razy Wstecz cofa z każdej sceny, zanim dojdzie do menu. To, co leży na wierzchu, to jeden krok więcej. */
+export const STEPS = { cellar: 1, folder: 1, hello: 1, lesson: 1, shop: 1, summary: 1, table: 2 };
+/** Tyle ms po dotknięciu wolno dołożyć wpis. Safari uznaje to za udział gracza przez 10 sekund. */
+const FRESH = 5000;
+
+export class Trail {
+  constructor(history) { Object.assign(this, { history, depth: history.state?.depth || 0, heading: null, touched: -FRESH }); }
+
+  /** Gracz dotknął ekranu albo klawisza. */
+  touch(now) { this.touched = now; }
+
+  /** Przeglądarka zmieniła wpis. Zwraca, czy to gracz nacisnął Wstecz, bo sami też zdejmujemy zbędne wpisy. */
+  moved() {
+    const { depth, heading } = this;
+    this.depth = this.history.state?.depth || 0;
+    this.heading = null;
+    this.touched = -FRESH; // po cofnięciu Chrome czeka na nowe dotknięcie
+    return this.depth < depth && this.depth !== heading;
+  }
+
+  /** Pilnuje, żeby do menu było tyle kroków, ile trzeba. */
+  keep(steps, now) {
+    if (this.heading !== null) return; // zdejmowanie wpisów jeszcze trwa
+    if (this.depth > steps) {
+      this.heading = steps;
+      this.history.go(steps - this.depth);
+    } else if (now - this.touched < FRESH) {
+      while (this.depth < steps) this.history.pushState({ depth: ++this.depth }, '');
+    }
+  }
+}
