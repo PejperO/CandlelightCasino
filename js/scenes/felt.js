@@ -337,7 +337,7 @@ export class Felt {
   drawRoom(s) {
     const { at } = this;
     this.drawFloor(s, [1, 0, 1, 2, 1, 1, 2, 0][Math.floor(this.game.time * 7) % 8]);
-    this.house.draw(s, at.cx, at.dealerTop, at.arcY - 1);
+    this.house.draw(s, at.host ?? at.cx, at.dealerTop, at.arcY - 1);
     this.skits.draw(s, 0);
     this.candles.draw(s, at.candles);
     this.skits.draw(s, 1);
@@ -425,7 +425,7 @@ export class Felt {
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) royal10.center(s, text, x + dx, y - up + dy, 'n0');
       royal10.center(s, text, x, y - up, 'g4');
     }
-    if (this.whisper) drawWhisper(s, this.whisper, at.cx, Math.max(at.arcY - 15, at.dealerTop + 25));
+    if (this.whisper) drawWhisper(s, this.whisper, at.host ?? at.cx, Math.max(at.arcY - 15, at.dealerTop + 25));
     this.drawSpeech(s);
     if (this.banner) {
       const { lines, age, look, hold, top } = this.banner;
@@ -450,7 +450,7 @@ export class Felt {
       audio.play(this.candles.toggle(candle) ? 'match' : 'puff');
       return 'candle';
     }
-    if (this.house.hit(at.cx, at.dealerTop, at.arcY, x, y)) { this.house.feel('wide', 1.2); return 'dealer'; }
+    if (this.house.hit(at.host ?? at.cx, at.dealerTop, at.arcY, x, y)) { this.house.feel('wide', 1.2); return 'dealer'; }
     return null;
   }
 }

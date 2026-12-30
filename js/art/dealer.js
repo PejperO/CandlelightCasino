@@ -1,6 +1,6 @@
 /*
  * Krupierzy: postacie, których twarzy nikt nie widział. Widać kontur w świetle świec i oczy, a każdy stół ma swojego:
- * w cylindrze, w hełmie, w kapturze i w kapeluszu z piórem.
+ * w cylindrze, w hełmie, w kapturze, w kapeluszu z piórem i w stożku z welonem.
  */
 import { Surface } from '../gfx/surface.js';
 import { SNOUT } from './props.js';
@@ -65,9 +65,22 @@ const HEADS = {
     // pióro
     for (let i = 0; i < 34; i++) { const a = i / 33, x = 44 + a * 24 - a * a * 4, y = 10 - Math.sin(a * 1.9) * 13 + a * 5, thick = 0.8 + Math.sin(a * Math.PI) * 2.9; s.line(x, y - thick, x + 2, y + thick, i % 6 < 4 ? 'i2' : 'i1').set(x, y, 'i3'); }
   },
+  /** Koło fortuny: dama w wysokim stożku, z którego spływa welon. */
+  hennin(s) {
+    s.poly([[2, 50], [6, 41], [15, 36], [27, 32], [46, 32], [58, 36], [67, 41], [71, 50]], 'e1');
+    // welon: od czubka, za plecami, aż na ramiona
+    s.poly([[41, 0], [50, 2], [59, 12], [64, 28], [63, 44], [54, 40], [50, 24], [44, 10]], 'i0').poly([[43, 1], [50, 4], [57, 14], [60, 28], [58, 38], [54, 26], [48, 12]], 'i1');
+    s.poly([[29, 0], [40, -2], [49, 16], [24, 16]], 'e2').poly([[30, 0], [35, 0], [33, 16], [25, 16]], 'e3');
+    for (const y of [2, 7, 12]) s.line(29 - y * 0.3, y, 40 + y * 0.5, y - 1, 'g2');
+    s.ellipse(MID - 0.5, 23, 12, 12, 'n0');
+    s.rect(23, 14, 27, 4, 'e3').rect(23, 14, 27, 1, 'g3').rect(23, 17, 27, 1, 'g2');
+    for (const x of [27, 32, 37, 42, 46]) s.set(x, 15, 'i3').set(x, 16, 'i2');
+    s.poly([[28, 33], [45, 33], [40, 45], [33, 45]], 'n0').poly([[23, 34], [29, 33], [36, 46], [34, 50], [26, 50]], 'e2').poly([[50, 34], [44, 33], [37, 46], [39, 50], [47, 50]], 'e2');
+    s.rect(35, 44, 4, 4, 'g3').rect(35, 44, 2, 2, 'g5');
+  },
 };
 /** Światło na krawędziach: jaki kolor łapie rondo, a jaki szata. */
-const RIMS = { hat: ['g1', 'g0', 'g1'], helm: ['g2', 'g1', 'g2'], hood: ['g1', 'g0', 'g1'], feather: ['g1', 'g0', 'g1'] };
+const RIMS = { hat: ['g1', 'g0', 'g1'], helm: ['g2', 'g1', 'g2'], hood: ['g1', 'g0', 'g1'], feather: ['g1', 'g0', 'g1'], hennin: ['g2', 'g1', 'g2'] };
 
 function silhouette(kind, rim) {
   const s = new Surface(DEALER_W, DEALER_H);

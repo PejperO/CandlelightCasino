@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Store, memory } from '../js/core/store.js';
 import { stacked as shoe } from '../js/game/baccarat/round.js';
+import { staged as reels } from '../js/game/bandit/reels.js';
 import { RULES } from '../js/game/blackjack/round.js';
 import { stackedDeck } from '../js/game/deck.js';
 import { START, TICKET_EVERY } from '../js/game/guest.js';
+import { staged as spin } from '../js/game/fortune/wheel.js';
 import { stacked as pack } from '../js/game/holdem/round.js';
 import { House } from '../js/game/house.js';
 import { GAMES } from '../js/game/ledger.js';
@@ -18,7 +20,7 @@ const open = (data = {}) => { const store = new Store(memory()); store.set(data)
 const again = ({ guest: { store } }) => new House(new Store(store.storage));
 const table = (game, state) => ({ tables: { [game]: state } });
 
-test('wszystkie stoły wydają te same monety', () => {
+test('wszystkie gry wydają te same monety', () => {
   const house = open(), { guest } = house;
   const bj = house.seat('blackjack');
   bj.deal(stackedDeck('10♠ 9♥ 10♦ 8♦'));
@@ -37,10 +39,16 @@ test('wszystkie stoły wydają te same monety', () => {
   assert.equal(guest.balance, 1450);
   poker.act('call');
   assert.equal(guest.balance, 1650);
-  assert.deepEqual([guest.played, guest.ledger.hands, guest.ledger.net], [4, 4, 650]);
-  assert.deepEqual(GAMES.map((game) => guest.ledger.games[game].net), [50, 350, 100, 150]);
-  assert.ok(guest.ledger.badges.tour, 'odznaka za wszystkie stoły');
-  assert.equal(again(house).guest.balance, 1650);
+  const thief = house.seat('bandit');
+  thief.play(reels('goblet'));
+  assert.equal(thief.last.pay, thief.last.times * 50);
+  const luck = house.seat('fortune');
+  luck.place('n5', 10);
+  luck.play(spin('n5'));
+  assert.deepEqual([guest.played, guest.ledger.hands, guest.ledger.net], [6, 6, 650 + thief.last.net + 50]);
+  assert.deepEqual(GAMES.map((game) => guest.ledger.games[game].net), [50, 350, 100, 150, thief.last.net, 50]);
+  assert.ok(guest.ledger.badges.tour, 'odznaka za wszystkie gry');
+  assert.equal(again(house).guest.balance, guest.balance);
 });
 
 test('blackjack: double, split i ubezpieczenie tylko wtedy, gdy na nie stać', () => {

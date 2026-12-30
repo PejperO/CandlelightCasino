@@ -100,7 +100,6 @@ export const enTables = {
   },
   /** [name, what for] */
   badges: {
-    tour: ['THE GRAND TOUR', 'Played at each of the four tables.'],
     bar: ['DRY SPELL', 'Bothered the barman {n} times. Still closed.'],
     number: ['BULLSEYE', 'Hit a single number. It pays 35 to 1.'],
     zero: ['GOING GREEN', 'A chip on zero, and the ball on zero too.'],
@@ -122,18 +121,13 @@ export const enTables = {
       off: ['Sure, *you\'re on your own*. I\'ll drop by.', 'Lips sealed. *This will be hard.*', 'Wild? *Respect.* Getting popcorn.', '{name}, *no training wheels*. I like it.', 'Vanishing. *Back for something silly.*'],
     },
     hall: {
-      first: ['Welcome to the castle! Four tables, *take your pick*.', '{name}, welcome to the castle! Four tables, *pick one*.'],
       any: [
         'Hey! Which table *today?*', 'A familiar face! *What\'s it today?*', 'Come in, come in. *The chairs are warm.*', 'The dealers asked about you. *Well, looked.*',
         'Scrolling can wait. *Sit.*', 'Five minutes? *Sure. They all say that.*', 'Fire crackles, chips clink. *Shall we?*', 'The castle has a hundred rooms. *Cards are in this one.*',
         'Pick a table. *I\'ll pick a face.*', 'The internet can wait. *Aces won\'t.*', 'One hand? *Nobody ever played just one.*', 'I feel *good cards* today. Felt them yesterday too.',
-        'No ads here. *Only my jokes.*', 'Free entry. *Leaving is harder.*', 'The moat is empty. *The shark is on leave.*', 'Four tables, *zero excuses*.',
+        'No ads here. *Only my jokes.*', 'Free entry. *Leaving is harder.*', 'The moat is empty. *The shark is on leave.*', 'Six games, *zero excuses*.',
         'Roulette, cards, a bar. *The bar lies about opening.*', 'No ghosts here. *I asked one.*',
         'Hey, {name}! *What\'s it today?*', 'Oh, {name}! *The dealers sat up straight.*', '{name}, the tables *asked about you*.', 'Free chair, {name}. *It\'s yours.*', '{name}! *The cat raised an ear.*',
-      ],
-      poke: [
-        'Not me, *the tables!*', '*That tickles!*', 'Pick something *before I doze off*.', 'Four tables. *You can do it.*', 'I do *the talking*. You click the tables.', 'Once more and *I\'ll switch your language*.',
-        'Ow! *That was my card hand.*', 'Stop poking, *start playing*.', '{name}, *the tables are over there*.', '{name}, *hands off!* I\'m ticklish.',
       ],
       badge: [
         'There\'s a *new badge* in your book. Take a look.', 'Someone wrote *in your book*. It\'s on the stand.', 'Your book got *thicker*. A new badge!', 'Something shines in the book. *Go look, I\'m not lying.*', '{name}, something *shines* in your book.',

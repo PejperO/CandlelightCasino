@@ -10,6 +10,7 @@ export class Candles {
   /** count: ile grup po trzy świece, a z single: ile pojedynczych. map: inny kolor ognia. */
   constructor(count = 1, { single = false, map = null } = {}) {
     this.map = map;
+    this.groups = count;
     this.art = single ? CANDLE : CANDLES;
     this.wicks = single ? WICK : WICKS;
     this.time = 0;

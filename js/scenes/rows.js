@@ -2,7 +2,11 @@
 import { small7 } from '../art/font.js';
 import { SHIELD, miniHand } from '../art/receipt.js';
 import { LABEL } from '../game/blackjack/coach.js';
+import { mini } from '../art/tables/symbols.js';
+import { TONES, digits, isNumber, trialMark } from '../art/tables/fortune.js';
+import { at } from '../game/bandit/reels.js';
 import { points } from '../game/baccarat/round.js';
+import { WHEEL } from '../game/fortune/wheel.js';
 import { cards, total } from '../game/deck.js';
 import { QUALIFY, hand } from '../game/holdem/hands.js';
 import { colorOf } from '../game/roulette/wheel.js';
@@ -84,4 +88,29 @@ function holdem({ mine, house, board, result, net, notes }, w, n) {
   return s;
 }
 
-export const ROWS = { blackjack, roulette, baccarat, holdem };
+/** Środkowy rząd bębnów i ile linii trafiło. */
+function bandit({ stops, times, lines, net }, w, n) {
+  const s = new Surface(w, 26).rect(8, 0, w - 16, 1, 'i2');
+  for (let i = 0; i < 3; i++) s.panel(9 + i * 16, 5, 15, 16, 'n0', 1).rect(10 + i * 16, 6, 13, 14, 'i4').blit(mini(at(stops, i, 1)), 11 + i * 16, 8);
+  const x = amount(s, net, 4, n), text = lines ? t('summary.lines', { n: lines, times }) : t('summary.dry');
+  small7.draw(s, small7.measure(text) < x - 68 ? text : `x${times}`, 62, 10, times > 1 ? 'n2' : 'i0');
+  return s;
+}
+
+/** Pole, na którym stanęło koło. */
+export function sector(field) {
+  const s = new Surface(17, 15), [dark, base, , ink] = TONES[field];
+  s.panel(0, 0, 17, 15, 'n0', 2).panel(1, 1, 15, 13, dark, 1).panel(1, 2, 15, 12, base, 1);
+  if (isNumber(field)) small7.center(s, digits(field), 8.5, 4, ink); else s.blit(trialMark(field), 4, 3);
+  return s;
+}
+
+function fortune({ stop, bets, bet, net }, w, n) {
+  const s = new Surface(w, 26).rect(8, 0, w - 16, 1, 'i2'), hit = Boolean(bets[WHEEL[stop]]);
+  s.blit(sector(WHEEL[stop]), 9, 6);
+  const x = amount(s, net, 4, n), text = t('summary.field', { n: Object.keys(bets).length, sum: money(bet) });
+  small7.draw(s, small7.measure(text) < x - 36 ? text : money(bet), 32, 10, hit ? 'n2' : 'i0');
+  return s;
+}
+
+export const ROWS = { blackjack, roulette, baccarat, holdem, bandit, fortune };

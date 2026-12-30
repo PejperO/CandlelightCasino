@@ -110,8 +110,8 @@ test('błąd w blackjacku trafia na listę do poćwiczenia, a dwa dobre ruchy go
   assert.deepEqual(ledger.weak, []);
 });
 
-test('sześć pełnych rzędów odznak, każda z obrazkiem i opisem w obu językach, a ostatnia jest zakryta', () => {
-  assert.deepEqual([ALL.length, new Set(ALL).size, ALL.at(-1), BADGES.includes(EXTRA)], [36, 36, EXTRA, false]);
+test('siedem pełnych rzędów odznak, każda z obrazkiem i opisem w obu językach, a ostatnia jest zakryta', () => {
+  assert.deepEqual([ALL.length, new Set(ALL).size, ALL.at(-1), BADGES.includes(EXTRA)], [42, 42, EXTRA, false]);
   for (const id of ALL) { assert.equal(medal(id).w, 25, id); assert.equal(medal(id, false).w, 25, id); }
   for (const lang of Object.keys(BOOKS)) {
     for (const device of DEVICES) {

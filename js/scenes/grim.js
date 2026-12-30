@@ -29,7 +29,7 @@ export const any = (list) => list[Math.floor(Math.random() * list.length)];
 export const Grim = (Base) => class extends Base {
   constructor(game) {
     super(game);
-    Object.assign(this, { joker: NOBODY, cat: new Skull({ box: this.name !== 'roulette' }), house: new DealerActor(drawHost), candles: new Candles(2, { map: COLD }), out: null });
+    Object.assign(this, { joker: NOBODY, cat: new Skull({ box: !this.cat.bare }), house: new DealerActor(this.mask ?? drawHost), candles: new Candles(this.candles.groups, { map: COLD }), out: null });
   }
 
   get deep() { return true; }
@@ -65,7 +65,9 @@ export const Grim = (Base) => class extends Base {
   /** Nadruk na ciemnym suknie musi być jaśniejszy niż na zielonym. */
   get ink() { return 'r3'; }
 
-  paint({ w, h }, at) {
+  paint(screen, at) {
+    if (this.name === 'bandit') return super.paint(screen, at); // on ma własną salę, na każdym piętrze
+    const { w, h } = screen;
     const { cx, arcY, sag, seam, panelY, dealerTop } = at, raw = new Surface(w, h), top = new Surface(w, h), desk = new Surface(w, h), base = arcY + sag + 3, high = Math.min(38, arcY - 4);
     masonry(raw, 0, 0, w, base + 12);
     portal(raw, cx, dealerTop + 20, 29);

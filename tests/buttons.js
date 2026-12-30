@@ -16,7 +16,7 @@ function check(stage, note) {
     assert.ok(x >= safe.left && y >= safe.top && x + bw <= w - safe.right && y + bh <= h, `${note}: ${id} [${[x, y, bw, bh]}] poza ekranem ${w}x${h}`);
     assert.ok(label && !/undefined|NaN|\{/.test(label), `${note}: ${id} nazywa się "${label}"`);
     if (id === 'site') continue; // podpis autora, a nie przycisk gry
-    if (stage.scene.at?.zones?.[id] || /^(n\d|split|street|corner|line|dozen|column|low|even|red|black|odd|high)/.test(id)) continue;
+    if (stage.scene.at?.zones?.[id] || stage.scene.at?.fields?.[id] || /^(n\d|split|street|corner|line|dozen|column|low|even|red|black|odd|high)/.test(id)) continue;
     assert.ok(Math.min(bw, bh) * unit >= least, `${note}: ${id} ma ${Math.round(Math.min(bw, bh) * unit)} px`);
   }
   const keys = list.flatMap((spot) => spot.keys);
@@ -24,9 +24,9 @@ function check(stage, note) {
   for (const [i, { id, box: a }] of list.entries()) for (const { id: other, box: b } of list.slice(i + 1)) assert.ok(a[0] >= b[0] + b[2] || b[0] >= a[0] + a[2] || a[1] >= b[1] + b[3] || b[1] >= a[1] + a[3], `${note}: ${id} [${a}] nachodzi na ${other} [${b}]`);
 }
 
-const HANDS = { blackjack: ['10♠ A♥ 9♦ 7♣', '8♠ 6♥ 8♦ 10♦'], roulette: [17], baccarat: ['2♠ 7♥ 3♦ K♣ 4♥'], holdem: ['A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠'] };
+const HANDS = { blackjack: ['10♠ A♥ 9♦ 7♣', '8♠ 6♥ 8♦ 10♦'], roulette: [17], baccarat: ['2♠ 7♥ 3♦ K♣ 4♥'], holdem: ['A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠'], bandit: ['crown'], fortune: ['joust'] };
 /** Zakład, z którym da się nacisnąć główny przycisk. */
-const BETS = { roulette: ['red', 'n17'], baccarat: ['player'] };
+const BETS = { roulette: ['red', 'n17'], baccarat: ['player'], fortune: ['n5', 'joust'] };
 const rest = async (stage) => { await stage.until(({ phase }) => phase === 'bet', 40); await stage.run(3); };
 
 /** Wszystkie sceny na podanych ekranach. Ekrany leżą w kilku plikach *.test.js, bo Node puszcza pliki równolegle. */
@@ -46,7 +46,7 @@ export const buttons = (devices) => devices.forEach((device) => {
       table.press('sheet-close');
       await table.run(1);
       table.press('deal');
-      if (game === 'blackjack' || game === 'holdem') await table.until(({ phase }) => phase !== 'busy');
+      if (['blackjack', 'holdem', 'fortune'].includes(game)) await table.until(({ phase }) => phase !== 'busy');
       check(table, `${note}, gra`);
       if (game === 'blackjack') {
         await play(table, 'decline');
@@ -57,6 +57,7 @@ export const buttons = (devices) => devices.forEach((device) => {
         await play(table, 'stand', 'stand');
       }
       if (game === 'holdem') table.press('call');
+      if (game === 'fortune') await play(table, 'side-1');
       await rest(table);
       check(table, `${note}, po rozdaniu`);
       table.open('summary', { name: game });

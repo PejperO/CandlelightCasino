@@ -102,7 +102,6 @@ export const plTables = {
   },
   /** [nazwa, za co] */
   badges: {
-    tour: ['OBCHÓD', 'Zagrane przy każdym z czterech stołów.'],
     bar: ['NA SUCHO', 'Barman zagadany {n} razy. Dalej nieczynne.'],
     number: ['W PUNKT', 'Trafiony pojedynczy numer. Płaci 35 do 1.'],
     zero: ['ZIELONO MI', 'Żeton na zerze i kulka też na zerze.'],
@@ -124,18 +123,13 @@ export const plTables = {
       off: ['Jasne, *radź sobie*. Zajrzę od święta.', 'Milczę. *To będzie trudne.*', 'Na żywioł? *Szanuję.* Idę po popcorn.', '{name}, *bez kółek bocznych*. Lubię to.', 'Znikam. *Wrócę na coś głupiego.*'],
     },
     hall: {
-      first: ['Witaj w zamku! Cztery stoły, *wybieraj*. Ja się dosiądę.', '{name}, witaj w zamku! Cztery stoły, *wybieraj*.'],
       any: [
         'Siema! Do którego stołu *dziś?*', 'O, znajoma twarz! *Co dziś gramy?*', 'Wchodź, wchodź. *Krzesła już nagrzane.*', 'Krupierzy pytali o ciebie. *Znaczy, spojrzeli.*',
         'Scrollowanie poczeka. *Siadaj.*', 'Pięć minut? *Jasne. Wszyscy tak mówią.*', 'Kominek grzeje, żetony brzęczą. *Gramy?*', 'Zamek ma sto komnat. *Karty są w tej.*',
         'Wybierz stół. *Ja wybiorę minę.*', 'Internet poczeka. *As nie będzie.*', 'Jedno rozdanie? *Nikt nigdy nie zagrał jednego.*', 'Czuję dziś *dobre karty*. Wczoraj też czułem.',
-        'Tu nie ma reklam. *Są tylko moje żarty.*', 'Wstęp wolny. *Z wyjściem trudniej.*', 'Fosa jest pusta. *Rekin poszedł na urlop.*', 'Cztery stoły, *zero wymówek*.',
+        'Tu nie ma reklam. *Są tylko moje żarty.*', 'Wstęp wolny. *Z wyjściem trudniej.*', 'Fosa jest pusta. *Rekin poszedł na urlop.*', 'Sześć gier, *zero wymówek*.',
         'Ruletka, karty, bar. *Bar kłamie, że zaraz otworzy.*', 'Duchów tu nie ma. *Pytałem jednego.*',
         'Siema, {name}! *Co dziś gramy?*', 'O, {name}! *Krupierzy się wyprostowali.*', '{name}, stoły *pytały o ciebie*.', 'Krzesło wolne, {name}. *Twoje.*', '{name}! *Kotka podniosła ucho.*',
-      ],
-      poke: [
-        'Nie ja, *stoły!*', '*Łaskocze!*', 'Wybierz coś, *zanim zasnę*.', 'Cztery stoły. *Dasz radę.*', 'Ja jestem *od gadania*. Klika się stoły.', 'Jeszcze raz, *a zmienię ci język*.',
-        'Au! *To była ręka do kart.*', 'Nie macaj, *graj*.', '{name}, *stoły są obok*.', '{name}, *łapy!* Mam łaskotki.',
       ],
       badge: [
         'W księdze masz *nową odznakę*. Zajrzyj.', 'Coś ci wpisali *do księgi*. Leży na pulpicie.', 'Księga ci *spuchła*. Nowa odznaka!', 'Coś błyszczy w księdze. *Sprawdź, nie kłamię.*', '{name}, coś *błyszczy* w księdze.',

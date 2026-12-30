@@ -1,12 +1,14 @@
 /* Całe kasyno z jednego zapisu: gość z portfelem i miejsca przy stołach. Miejsce powstaje dopiero, gdy ktoś podejdzie do stołu. */
 import { BaccaratSeat } from './baccarat/seat.js';
+import { BanditSeat } from './bandit/seat.js';
 import { BlackjackSeat } from './blackjack/seat.js';
+import { FortuneSeat } from './fortune/seat.js';
 import { Guest } from './guest.js';
 import { HoldemSeat } from './holdem/seat.js';
 import { GAMES } from './ledger.js';
 import { RouletteSeat } from './roulette/seat.js';
 
-const SEATS = { blackjack: BlackjackSeat, roulette: RouletteSeat, baccarat: BaccaratSeat, holdem: HoldemSeat };
+const SEATS = { blackjack: BlackjackSeat, roulette: RouletteSeat, baccarat: BaccaratSeat, holdem: HoldemSeat, bandit: BanditSeat, fortune: FortuneSeat };
 
 export class House {
   constructor(store) {

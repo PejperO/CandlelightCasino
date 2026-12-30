@@ -3,6 +3,8 @@ import { C, RGB } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { royal10, small7 } from './font.js';
 import { pip } from './suits.js';
+import { trialMark } from './tables/fortune.js';
+import { symbol } from './tables/symbols.js';
 import { cached, plaque } from './ui.js';
 
 const L = {
@@ -23,12 +25,64 @@ kIIIiik
 .kIiik.
 ..kkk..`), x - 3, y - 3);
 
+/** Obrazek pomniejszony o ramkę, która nie mieści się na medalu. */
+const trimmed = (art, x, y, w, h) => art.crop(x, y, w, h);
+
 /** [emalia, obrazek, obrazek na pustym miejscu, jeśli ma być inny] */
 const MEDALS = {
   // cztery kolory, cztery stoły
   tour: ['n', drawn(17, 17, (s) => {
     for (const [suit, ink, x, y] of [['spade', 'i4', 5, 0], ['heart', 'r4', 0, 5], ['diamond', 'g4', 10, 5], ['club', 'e5', 5, 10]]) s.blit(pip(suit, ink).outlined('n0'), x - 1, y - 1);
   })],
+  // worek, z którego wysypują się monety
+  robbery: ['r', icon(`
+......kkk.k....
+.....kxXkxXk...
+......kxwXk....
+......krRrk....
+.....kxXXwwk...
+....kxXXXXwwk..
+...kxXXWWXXwwk.
+..kxXXWOYGXXwwk
+..kxXXWYYGXXwwk
+.kkkxXXGGXXXwwk
+kOWkkxXXXXXwwk.
+kWGkWkkXXwwwk..
+.kkWOkkkkkkk...
+..kWGk.........
+...kk..........`)],
+  // trzy złote linie w oknie z bębnami
+  rows: ['g', drawn(17, 15, (s) => {
+    s.panel(0, 0, 17, 15, 'n0', 1);
+    for (let i = 0; i < 3; i++) s.rect(1 + i * 5 + (i ? i - 0 : 0) - (i ? i - 1 : 0), 1, 5, 13, 'i3');
+    for (const [y, ink, light] of [[2, 'r3', 'r4'], [7, 'e4', 'e5'], [12, 'b3', 'b4']]) { s.rect(1, y - 1, 15, 3, 'n0').rect(1, y, 15, 1, ink); for (const x of [2, 8, 13]) s.rect(x, y - 1, 2, 3, light); }
+  })],
+  // pajęczyna z lokatorem
+  dry: ['n', drawn(18, 17, (s) => {
+    const mid = 8;
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.2; s.line(mid, mid, mid + Math.cos(a) * 8, mid + Math.sin(a) * 8, 'i2'); }
+    for (const r of [3.6, 7.6]) for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.2, b = ((i + 1) / 8) * Math.PI * 2 + 0.2; s.line(mid + Math.cos(a) * r, mid + Math.sin(a) * r, mid + Math.cos(b) * r, mid + Math.sin(b) * r, r > 6 ? 'i1' : 'i2'); }
+    s.ellipse(12, 12, 2.6, 2.6, 'n0').ellipse(12, 11.6, 1.5, 1.5, 'r3').set(11, 11, 'r5').rect(8, 10, 2, 1, 'n0').rect(15, 10, 2, 1, 'n0').rect(8, 14, 2, 1, 'n0').rect(15, 14, 2, 1, 'n0');
+  })],
+  // trąbka z proporcem
+  herald: ['b', icon(`
+..............kkk
+.............kkOk
+kkkkkkkkkkkkkWWYk
+kOWWWWWWWWWWWYYYk
+kGkkkkkkkkkkkYYGk
+kkkqRRRRRRk..kkGk
+..kqRkWkRRk...kkk
+..kqRWOWRRk......
+..kqRYYYRRk......
+..kqRRRRRRk......
+..kqRkkRRRk......
+..kRk..kkRk......
+...k.....k.......`)],
+  // hełm i kopia
+  trials: ['e', trimmed(trialMark('joust', true), 2, 1, 19, 20)],
+  // smok
+  dragon: ['r', trimmed(trialMark('dragon', true), 0, 0, 21, 17)],
   // kufel, z którego jeszcze nikt nic nie dostał
   bar: ['b', icon(`
 ..kkkkkkk.....

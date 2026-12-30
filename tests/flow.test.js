@@ -31,6 +31,7 @@ async function round(stage, game, deck) {
   stage.decks.push(deck);
   if (game === 'roulette') stage.press('red');
   if (game === 'baccarat') stage.press('player');
+  if (game === 'fortune') stage.press('n5');
   await stage.run(0.6);
   stage.press('deal');
   if (game === 'blackjack' || game === 'holdem') {
@@ -47,9 +48,9 @@ async function signed(stage) {
   await stage.until(calm);
 }
 
-const DECKS = { blackjack: '10♠ 9♥ 10♦ 8♦', roulette: 1, baccarat: '9♠ 7♥ K♦ K♣', holdem: 'A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠' };
+const DECKS = { blackjack: '10♠ 9♥ 10♦ 8♦', roulette: 1, baccarat: '9♠ 7♥ K♦ K♣', holdem: 'A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠', bandit: 'goblet', fortune: 'n5' };
 
-test('pierwszy wieczór: wrota, imię, sala, wszystkie stoły, podsumowania i powrót', async () => {
+test('pierwszy wieczór: wrota, imię, sala, wszystkie gry, podsumowania i powrót', async () => {
   const stage = new Stage(HD, { met: [] }), { guest } = stage.game;
   stage.start('gate');
   await stage.run(1.5, { draw: 6 });
@@ -93,7 +94,7 @@ test('pierwszy wieczór: wrota, imię, sala, wszystkie stoły, podsumowania i po
     assert.equal(stage.name, 'hall', 'bez zagranego rozdania nie ma czego podsumowywać');
     await stage.run(1);
   }
-  assert.ok(guest.ledger.badges.tour && guest.ledger.hands === 4);
+  assert.ok(guest.ledger.badges.tour && guest.ledger.hands === GAMES.length);
 });
 
 test('sala: bar jest zamknięty, ale barman odpowiada, a kot i światła działają', async () => {
@@ -255,12 +256,31 @@ test('podsumowanie: przewijanie, same błędy i wyjaśnienia liczb', async () =>
   }
 });
 
+test('przygoda na kole: gra się ją na gobelinie, a po zamknięciu strony czeka tam, gdzie została', async () => {
+  for (const [kind, moves] of [['joust', ['side-0']], ['vault', ['chest-3']], ['dragon', ['leave']]]) {
+    const stage = await sit('fortune', [kind], { hints: true, balance: 5000 }), { guest } = stage.game;
+    stage.press(kind);
+    await stage.run(0.6);
+    stage.press('deal');
+    await stage.until(({ phase }) => phase === kind, 40);
+    assert.equal(guest.balance, 4990);
+    stage.reload('fortune');
+    await stage.until(({ phase }) => phase === kind, 40);
+    for (const id of moves) { stage.press(id); await stage.until(({ phase }) => phase !== 'busy', 40); }
+    await stage.until(calm);
+    assert.ok(stage.game.guest.balance > 5000, kind);
+    assert.equal(stage.scene.shown, stage.game.guest.balance, kind);
+  }
+});
+
 test('podsumowanie długiego posiedzenia przy każdym stole', async () => {
   for (const game of GAMES) {
     const stage = await sit(game, [], { balance: 90000 }), { seat } = stage;
     for (let i = 0; i < 30; i++) {
       if (game === 'roulette') { seat.place(i % 2 ? 'red' : 'n17', 50); seat.play(i); }
       if (game === 'baccarat') { seat.place(['player', 'banker', 'tie'][i % 3], 50); seat.play(); }
+      if (game === 'bandit') seat.play();
+      if (game === 'fortune') { seat.place(['n1', 'n10', 'dragon'][i % 3], 50); seat.play(); if (seat.playing) seat.choose('leave'); }
       if (game === 'holdem') { seat.deal(); seat.act(i % 3 ? 'call' : 'fold'); }
       if (game === 'blackjack') { seat.deal(); if (seat.round.phase === 'insurance') seat.insure(false); while (seat.playing) seat.act('stand'); }
     }

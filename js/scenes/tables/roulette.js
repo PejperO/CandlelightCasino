@@ -2,7 +2,7 @@
  * Ruletka europejska: po lewej koło, po prawej sukno z numerami. Wynik jest znany w chwili kliknięcia i zapisany w portfelu,
  * a kulka toczy się dokładnie do tej kieszeni.
  */
-import { Shuffler } from '../../actors/cat.js';
+import { Napper } from '../../actors/cat.js';
 import { dealerOf } from '../../art/dealer.js';
 import { small7, royal10 } from '../../art/font.js';
 import { OUTER, chipAt, drawBoard, drawGrid, gridLayout, spotAt } from '../../art/tables/layout.js';
@@ -24,9 +24,6 @@ const TURN = Math.PI * 2;
 const CALM = 0.16, FAST = 1.5;
 /** Ile sekund toczy się kulka i od której chwili spada z toru. */
 const ROLL = 4.3, DROP = 0.66;
-
-/** Kotka bez szuflera: przy ruletce nie ma kart, więc śpi na samym rancie stołu. */
-class Napper extends Shuffler { drawBox() {} }
 
 export class Roulette extends SpotTable {
   constructor(game, options) {

@@ -10,7 +10,7 @@ const ROUNDS = Number(process.env.ROUNDS) || 30;
 /** Każde uruchomienie gra inaczej, a SEED=liczba powtarza to, które się wywróciło. */
 const SEED = Number(process.env.SEED) || Math.ceil(Math.random() * 1e9);
 const pick = (list) => list[Math.floor(Math.random() * list.length)], chance = (p) => Math.random() < p;
-const MOVES = ['hit', 'stand', 'stand', 'double', 'split', 'split', 'fold', 'call', 'call'];
+const MOVES = ['hit', 'stand', 'stand', 'double', 'split', 'split', 'fold', 'call', 'call', 'side-0', 'side-1', 'chest-0', 'chest-4', 'more', 'more', 'leave'];
 const CHIPS = ['chip-10', 'chip-50', 'chip-100', 'chip-500', 'bet-clear', 'undo', 'wipe', 'more', 'more'];
 
 /** Każda gra ma swój plik *.test.js, bo Node puszcza pliki równolegle. */
@@ -55,7 +55,7 @@ export const wander = (game) => [false, true].forEach((hints) => {
           tidy(stage, note);
           assert.equal(guest.balance, start + gifts + seat.session.net, `${note}: rachunek posiedzenia`);
         }
-        const spots = [...(stage.draw(), stage.spots.keys())].filter((id) => scene.at.zones ? id in scene.at.zones : /^(n\d|split|street|corner|line|dozen|column|low|even|red|black|odd|high)/.test(id));
+        const spots = [...(stage.draw(), stage.spots.keys())].filter((id) => scene.at.fields ? id in scene.at.fields : scene.at.zones ? id in scene.at.zones : /^(n\d|split|street|corner|line|dozen|column|low|even|red|black|odd|high)/.test(id));
         if (spots.length && !can('deal').length) for (let i = chance(0.3) ? 6 : 1; i > 0; i--) stage.press(pick(spots));
         if (chance(0.5) && can(...CHIPS).length) stage.press(pick(can(...CHIPS)));
         const next = can('deal', 'deal', 'deal', 'ticket');

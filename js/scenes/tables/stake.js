@@ -45,6 +45,9 @@ export class StakeTable extends Table {
     audio.play('chip');
   }
 
+  /** Samo rozdanie. Zwraca [co pokazać, ile leży na stole]. */
+  begin() { const { seat } = this, events = seat.deal(this.deck()); return [events, seat.round.stake]; }
+
   /** Zbiera stare karty i zaczyna nowe rozdanie. Zwraca zdarzenia do pokazania albo null, gdy teraz nie można. */
   start() {
     const { seat, hints } = this;
@@ -53,7 +56,8 @@ export class StakeTable extends Table {
     // pieczątka czekała, aż skończy się przerwane rozdanie. Kto nie ma jeszcze żadnej, pozna kartę przy następnym siadaniu
     if (!this.deep && this.guest.due && this.guest.ledger.visits) { this.visit(); return null; }
     this.settleDown();
-    const all = seat.bet === seat.balance && seat.bet >= 200, events = seat.deal(this.deck()), stake = this.pot = this.staked = seat.round.stake;
+    const all = seat.bet === seat.balance && seat.bet >= 200, [events, stake] = this.begin();
+    this.pot = this.staked = stake;
     this.sweep();
     this.open('busy');
     this.shown -= stake;
@@ -95,27 +99,31 @@ export class StakeTable extends Table {
   /** Żetony na tacce, numerami. */
   get tray() { return [0, 1, 2, 3]; }
 
+  /** Napisy na głównym przycisku. */
+  get go() { return ['ui.deal', 'ui.dealLabel']; }
+
   /** Przycisk obok ROZDAJ, gdy jest potrzebny. */
   get second() {
     return this.worthy && { id: 'sum', key: 'q', ramp: 'n', label: t('ui.sum'), spoken: t('ui.sumLabel'), act: () => { if (this.game.time > this.guard) this.exit(); } };
   }
 
-  drawBets(s, ui) {
+  /** locked: gra właśnie trwa, więc wszystko leży na swoim miejscu, ale niczego nie da się nacisnąć. */
+  drawBets(s, ui, locked = false) {
     const { at, seat, second } = this, { row } = at, y = at.panelY + 12, span = 34, tray = span * 4 + 20, dealW = 104, sumW = second ? 88 : 0;
     const all = tray + 8 + dealW + (second ? sumW + 8 : 0), left = Math.round(at.cx - all / 2), x0 = left + (second ? sumW + 8 : 0);
     this.tray.forEach((i, place) => {
-      const { value } = CHIPS[i], off = seat.bet >= seat.limit, box = [x0 + place * span, y + 1, 26, 28];
+      const { value } = CHIPS[i], off = locked || seat.bet >= seat.limit, box = [x0 + place * span, y + 1, 26, 28];
       const state = ui.button(`chip-${value}`, box, t('ui.chip', { value }), () => this.chip(i, box), { off, keys: [String(place + 1)] });
       const up = state.down ? -1 : state.hot ? 2 : 0;
       s.shadow(tops[i], box[0] + 2, box[1] + 3).blit(tops[i], box[0] + 1, box[1] + 1 - up, { map: off ? DARKER : null });
     });
-    const cx = x0 + 4 * span, cy = y + 6, clear = ui.button('bet-clear', [cx - 3, cy - 3, 26, 26], t('ui.clear', { min: seat.min }), () => this.clearBet(), { keys: ['c', 'backspace'] });
-    s.blit(iconButton('clear', clear), cx, cy);
+    const cx = x0 + 4 * span, cy = y + 6, clear = ui.button('bet-clear', [cx - 3, cy - 3, 26, 26], t('ui.clear', { min: seat.min }), () => this.clearBet(), { off: locked, keys: ['c', 'backspace'] });
+    s.blit(iconButton('clear', clear), cx, cy, { map: locked ? DARKER : null });
     if (second) {
-      const { id, key, ramp, label, spoken, act, off = false } = second, box = [left, y, sumW, row], state = ui.button(id, box, spoken, act, { off, keys: [key] });
-      s.blit(button({ w: box[2], h: box[3], ramp, label, small: true, off, ...state }), box[0], box[1]);
+      const { id, key, ramp, label, spoken, act, off = false } = second, box = [left, y, sumW, row], state = ui.button(id, box, spoken, act, { off: off || locked, keys: [key] });
+      s.blit(button({ w: box[2], h: box[3], ramp, label, small: true, off: off || locked, ...state }), box[0], box[1]);
     }
-    const box = [left + all - dealW, y, dealW, row], state = ui.button('deal', box, t('ui.dealLabel', { bet: seat.bet }), () => this.deal(), { keys: [' ', 'enter'] });
-    s.blit(button({ w: box[2], h: box[3], ramp: 'g', label: t('ui.deal'), best: !state.down && this.game.time % 2.6 < 0.16, ...state }), box[0], box[1]);
+    const box = [left + all - dealW, y, dealW, row], state = ui.button('deal', box, t(this.go[1], { bet: seat.bet }), () => this.deal(), { off: locked, keys: [' ', 'enter'] });
+    s.blit(button({ w: box[2], h: box[3], ramp: 'g', label: t(this.go[0]), off: locked, best: !locked && !state.down && this.game.time % 2.6 < 0.16, ...state }), box[0], box[1]);
   }
 }

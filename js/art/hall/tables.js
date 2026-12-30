@@ -42,6 +42,8 @@ export function card(s, x, y, suit = null) {
 }
 
 
+/** Od tej szerokości na stole mieści się wszystko. */
+export const SLIM = 124;
 const PRINT = {
   blackjack(s, w, mid) {
     // łuk z zasadami i pięć pól na stawki
@@ -57,10 +59,10 @@ const PRINT = {
   },
   roulette(s, w, mid) {
     // siatka numerów po prawej, koło domalowuje się osobno, bo się kręci
-    const cell = 5, x0 = Math.round(mid + mid * 0.86) - 12 * cell - 7, y0 = 5;
+    const cell = w < SLIM ? 4 : 5, x0 = Math.round(mid + mid * 0.86) - 12 * cell - (w < SLIM ? 2 : 7), y0 = 5;
     s.rect(x0 - 5, y0 - 1, 12 * cell + 6, 3 * 5 + 1, 'e5').panel(x0 - 5, y0, 5, 14, 'e4', 1);
     for (let col = 0; col < 12; col++) for (let row = 0; row < 3; row++) s.rect(x0 + col * cell, y0 + row * 5, cell - 1, 4, colorOf(col * 3 + 3 - row) === 'red' ? 'r3' : 'n1');
-    for (let i = 0; i < 3; i++) s.rect(x0 + i * 20, y0 + 15, 19, 3, 'e2').rect(x0 + i * 20, y0 + 18, 19, 1, 'e5');
+    for (let i = 0; i < 3; i++) s.rect(x0 + i * cell * 4, y0 + 15, cell * 4 - 1, 3, 'e2').rect(x0 + i * cell * 4, y0 + 18, cell * 4 - 1, 1, 'e5');
     heap(s, x0 + 12, y0 + 7, [1, 1]);
     heap(s, x0 + 38, y0 + 3, [2]);
     heap(s, x0 + 27, y0 + 13, [0, 0, 3]);
@@ -73,18 +75,19 @@ const PRINT = {
     card(s, mid + 10, 7, 'club');
     card(s, mid + 20, 7);
     for (let i = -4; i <= 4; i++) { const u = i / 5.2; s.panel(Math.round(mid + u * mid) - 3, Math.round(12 + 9.5 * lens(3)(u)), 6, 3, i % 2 ? 'e5' : 'e4', 1); }
-    heap(s, mid - 45, 16, [3, 3, 3]);
-    heap(s, mid + 39, 17, [2, 1]);
+    if (w >= SLIM) heap(s, mid - 45, 16, [3, 3, 3]);
+    heap(s, mid + (w < SLIM ? 34 : 39), w < SLIM ? 14 : 17, [2, 1]);
     // skrzynka na osiem talii
-    s.rect(mid + 34, 3, 13, 7, 'n0').rect(mid + 35, 3, 11, 5, 'w3').rect(mid + 35, 3, 11, 1, 'w5').rect(mid + 35, 5, 4, 3, 'i3');
+    if (w >= SLIM) s.rect(mid + 34, 3, 13, 7, 'n0').rect(mid + 35, 3, 11, 5, 'w3').rect(mid + 35, 3, 11, 1, 'w5').rect(mid + 35, 5, 4, 3, 'i3');
   },
   holdem(s, w, mid) {
     for (let x = 0; x < w; x++) { const u = (x - mid) / mid, r = lens(2.5)(u * 1.16); if (Math.abs(u) < 0.85) s.set(x, Math.round(DEPTH / 2 - r * 9.5), 'e5').set(x, Math.round(DEPTH / 2 + r * 9.5), 'e5'); }
     ['heart', 'spade', 'diamond', null, null].forEach((suit, i) => card(s, mid - 26 + i * 11, 6, suit));
     heap(s, mid - 7, 20, [1, 2, 3]);
     heap(s, mid + 2, 21, [0, 1]);
-    heap(s, mid - 42, 14, [2, 2]);
-    heap(s, mid + 38, 15, [1]);
+    const side = w < SLIM ? 36 : 42;
+    heap(s, mid - side, 14, [2, 2]);
+    heap(s, mid + side - 4, 15, [1]);
   },
 };
 

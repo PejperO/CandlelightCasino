@@ -1,6 +1,6 @@
 /*
  * Podsumowanie: paragon z kasyna. Liczby wskakują po kolei, na koniec spada pieczątka, a obok jest lista rozdań. Tam, gdzie
- * grę da się ocenić, pieczątka ma literę, a błędy są zaznaczone. Ruletka i bakarat to czysty los, więc dostają tytuł za szczęście.
+ * grę da się ocenić, pieczątka ma literę, a błędy są zaznaczone. Ruletka, bakarat, bandyta i koło to czysty los, więc dostają tytuł za szczęście.
  */
 import { royal10, small7 } from '../art/font.js';
 import { crestMark } from '../art/castle.js';
@@ -17,7 +17,7 @@ const HEAD = 143; // tu kończą się liczby, a zaczyna wykres
 const SEAM = 70;
 /** Tusz pieczątki za szczęście. */
 const FATES = { lucky: ['g1', 'g2'], unlucky: ['r3', 'r4'], even: ['b3', 'b4'] };
-const CRESTS = { blackjack: 'spade', roulette: 'wheel', baccarat: 'diamond', holdem: 'club' };
+const CRESTS = { blackjack: 'spade', roulette: 'wheel', baccarat: 'diamond', holdem: 'club', bandit: 'shoe', fortune: 'clover' };
 
 export class Summary extends Papers {
   get title() { return t('summary.title'); }

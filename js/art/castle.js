@@ -43,12 +43,30 @@ const wheelMark = (size, { ink, light, dark }) => {
   }
   return s;
 };
+/** Podkowa ramionami do góry. */
+const shoeMark = (size, { ink, light, dark }) => {
+  const s = new Surface(size, size), mid = (size - 1) / 2;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = x - mid, low = y - size * 0.52, d = Math.hypot(dx, low > 0 ? low : low * 0.35) / mid;
+      if (d < 1.04 && d > 0.5 && !(y < 2 && Math.abs(dx) < mid * 0.62)) s.set(x, y, x + y < mid * 1.5 ? light : x + y > mid * 2.7 ? dark : ink);
+    }
+  }
+  return s;
+};
+/** Czterolistna koniczyna. */
+const cloverMark = (size, { ink, light, dark }) => {
+  const s = new Surface(size, size), mid = (size - 1) / 2, r = size * 0.235, leaf = size * 0.225;
+  for (const [i, [sx, sy]] of [[-1, -1], [1, -1], [-1, 1], [1, 1]].entries()) s.ellipse(mid + sx * leaf, mid - size * 0.06 + sy * leaf, r, r, [light, ink, ink, dark][i]);
+  return s.line(mid, mid, mid + size * 0.1, size - 1, dark);
+};
+const MARKS = { wheel: (...args) => wheelMark(...args), shoe: shoeMark, clover: cloverMark };
 const GOLD = { ink: 'g3', light: 'g5', dark: 'g2' };
-/** Złoty znak stołu: kolor karciany albo koło. */
-export const crestMark = (crest, size = 13, ink = GOLD) => (crest === 'wheel' ? wheelMark(size, ink) : emblem(crest, size, ink));
+/** Złoty znak gry: kolor karciany, koło, podkowa albo koniczyna. */
+export const crestMark = (crest, size = 13, ink = GOLD) => (MARKS[crest]?.(size, ink) ?? emblem(crest, size, ink));
 
 /** Kolor chorągwi każdego stołu. Po nich poznaje się stoły także z daleka, w sali. */
-export const COLORS = { spade: 'r', wheel: 'g', diamond: 'b', club: 'n' };
+export const COLORS = { spade: 'r', wheel: 'g', diamond: 'b', club: 'n', shoe: 'w', clover: 'e' };
 
 /** Chorągiew z drążkiem i ząbkami u dołu. */
 export function banner(crest, w = 25, h = 44, { mark = Math.min(w - 10, 15) } = {}) {

@@ -1,6 +1,6 @@
 /*
- * To, co jest pod paleniskiem: cztery stoły, zimne świece i jeden gospodarz na wszystkie. Pod myszą zapala się świeca,
- * a gospodarz staje za stołem, na który się patrzy.
+ * To, co jest pod paleniskiem: te same gry, zimne świece i jeden gospodarz na wszystkie stoły. Pod myszą zapala się świeca,
+ * a gospodarz staje za stołem, na który się patrzy. Z tego, który stał przy barze, zostały tu kości.
  */
 import { Candles } from '../actors/candles.js';
 import { DealerActor } from '../actors/dealer.js';
@@ -8,6 +8,7 @@ import { Sigil } from '../actors/sigil.js';
 import { COLD, EBONY, GLOOMY, altar, chain, drawHost, drawSkull, masonry, mist, niche, portal, watch } from '../art/crypt.js';
 import { royal10, small7 } from '../art/font.js';
 import { flagstones, warmth } from '../art/hall/room.js';
+import { BONES, ROBBER_H, ROBBER_W, drawStandWheel, robber, robberArm, robberEyes } from '../art/hall/stands.js';
 import { DEPTH, TABLE_H, drawWheel, gameTable } from '../art/hall/tables.js';
 import { drawPurse } from '../art/purse.js';
 import { illuminate } from '../art/room.js';
@@ -34,8 +35,10 @@ export function cryptLayout({ w, h, safe }) {
   const far = Math.min(140, Math.floor((room - 108) / 2)), near = Math.min(162, Math.floor((room - 72) / 2));
   const spread = Math.round(Math.min(room / 2 - far / 2, 58 + far / 2 + (room - 376) * 0.12)), beside = Math.round(Math.min(room / 2 - near / 2, 40 + near / 2));
   const tables = { baccarat: [cx - spread, rows[0], far], holdem: [cx + spread, rows[0], far], blackjack: [cx - beside, rows[1], near], roulette: [cx + beside, rows[1], near] };
+  const r = 33 + Math.round(tall * 0.18), wheel = [right + 5, rows[0] - Math.round(r * 0.62), r];
   return {
     w, h, left, right, floor, cx, hole: floor - 41,
+    stands: { bandit: { x: left + 5, y: rows[0] + 9 - ROBBER_H, w: ROBBER_W, h: ROBBER_H, cx: left + 21, top: rows[0] - 22 }, fortune: { x: right + 5 - r, y: wheel[1] - r, w: r, h: r * 2, cx: right - 20, top: rows[0] - 22, wheel } },
     tables: Object.fromEntries(Object.entries(tables).map(([name, [x, y, wide]]) => [name, { x: Math.round(x - wide / 2), y, w: wide, cx: x, top: y - 37 }])),
     candles: ORDER.map((name) => { const [x, y, wide] = tables[name]; return [Math.round(x + (x < cx ? 0.36 : -0.36) * wide) - 4, y - 8]; }),
     sigil: [cx, Math.round((rows[0] + TABLE_H + rows[1]) / 2) + 1, 47, Math.min(26, Math.round((rows[1] - rows[0] - TABLE_H) / 2) + 2)],
@@ -51,7 +54,7 @@ export class Crypt {
     this.sigil = new Sigil();
     this.candles = new Candles(ORDER.length, { single: true, map: COLD });
     this.warm = {};
-    this.turn = 0;
+    this.turn = this.spun = 0;
     this.time = 0;
     this.where = null; // za którym stołem stoi gospodarz, null: przy sarkofagu
     this.blink = 0;
@@ -113,7 +116,7 @@ export class Crypt {
     this.skulls = [];
     const high = Math.max(27, at.hole - 30), rows = at.floor - high > 62 ? 2 : 1;
     for (const side of [-1, 1]) {
-      for (let x = 66; x < at.cx - at.left - 22; x += 37) for (let row = 0; row < rows; row++) this.skulls.push([at.cx + side * x - 9, high + 7 + row * 32]);
+      for (let x = 66; x < at.cx - at.left - 52; x += 37) for (let row = 0; row < rows; row++) this.skulls.push([at.cx + side * x - 9, high + 7 + row * 32]);
       for (const [dx, long] of [[46, 20], [83, 11], [121, 16]]) if (dx < at.cx - 10) chain(s, at.cx + side * dx, long + Math.round((h - 216) * 0.3));
     }
     for (const [x, y] of this.skulls) { niche(s, x - 4, y - 7); drawSkull(s, x, y); }
@@ -128,6 +131,7 @@ export class Crypt {
     this.words = language();
     const { at: { tables, altar: [ax, ay] } } = this;
     this.things = { altar: { x: ax, y: ay, art: altar() } };
+    this.things.bandit = { x: this.at.stands.bandit.x, y: this.at.stands.bandit.y, art: robber(true) };
     for (const name of ORDER) { const { x, y, w } = tables[name]; this.things[name] = { x, y, art: gameTable(name, w - 2, find(`hall.${name}`)[0]).recolored(SHROUD) }; }
     this.shades = new Map();
     this.bright = {};
@@ -137,7 +141,8 @@ export class Crypt {
 
   get lamps() {
     const { at, candles } = this, list = at.candles.flatMap(([x, y], i) => (candles.lit[i] ? [{ x: x + 4, y: y + 4, rx: 100, ry: 62, power: 0.62 }] : []));
-    if (this.lit) list.push({ x: at.cx, y: at.hole, rx: 96, ry: 78, power: 0.8 }, { x: at.cx, y: (at.floor + at.h) / 2, rx: 80, ry: 40, power: 0.3 });
+    const { bandit, fortune } = at.stands;
+    if (this.lit) list.push({ x: bandit.cx + 8, y: bandit.y + 30, rx: 50, ry: 46, power: 0.85 }, { x: fortune.cx, y: fortune.wheel[1], rx: 60, ry: 50, power: 0.5 }, { x: at.cx, y: at.hole, rx: 96, ry: 78, power: 0.8 }, { x: at.cx, y: (at.floor + at.h) / 2, rx: 80, ry: 40, power: 0.3 });
     return list;
   }
 
@@ -164,9 +169,11 @@ export class Crypt {
     this.clock.update(dt);
     this.host.update(dt);
     this.candles.update(dt);
-    this.sigil.face(this.hot && at.tables[this.hot] ? [at.tables[this.hot].cx, at.tables[this.hot].y + 20] : null);
+    const faced = at.tables[this.hot] ?? at.stands[this.hot];
+    this.sigil.face(faced ? [faced.cx, faced.y + 20] : null);
     this.sigil.update(dt);
     this.turn += dt * (this.warm.roulette ? 1.2 : 0.2);
+    this.spun -= dt * (0.04 + (this.warm.fortune || 0) * 0.7);
     this.blink = Math.max(0, this.blink - dt);
     for (const name of Object.keys(this.warm)) this.warm[name] = Math.max(0, Math.min(1, this.warm[name] + (this.hot === name ? dt : -dt) * 7));
     // gospodarz przenosi się w mgnieniu oka
@@ -191,6 +198,7 @@ export class Crypt {
     if (lit) warmth(s, at.cx, at.hole, 34, 34, 0.18 + Math.sin(time * 1.7) * 0.08);
     if (!where && awake) this.drawKeeper(s, at.cx, at.hole - 20, at.altar[1] + 3);
     this.put(s, 'altar');
+    this.drawStands(s, ui);
     for (const name of ORDER) this.drawTable(s, ui, name);
     mist(s, at.floor + 26, time);
     this.drawLeave(s, ui);
@@ -233,6 +241,25 @@ export class Crypt {
     if (this.blink) this.host.mood = 'calm';
   }
 
+  /** To, co nie jest stołem: szkielet zbója po lewej i koło z kości po prawej, za tylnymi stołami. */
+  drawStands(s, ui) {
+    const { at: { stands: { bandit, fortune }, right }, time, warm, lit } = this, map = lit ? null : DARKER, seat = this.game.seat('fortune', true);
+    const place = (name, box) => {
+      if (!lit) return;
+      const state = ui.button(`deep-${name}`, box, t('cellar.sit', { game: t(`games.${name}`), min: money(this.game.seat(name, true).entry) }), () => this.sit(name), { keys: [String(GAMES.indexOf(name) + 1)] });
+      if (state.hot || state.down) this.hot = name;
+      if (state.hot && !(name in warm)) warm[name] = 0;
+    };
+    place('bandit', [bandit.x, bandit.y, bandit.w + 8, this.at.tables.baccarat.y - 10 - bandit.y]);
+    place('fortune', [fortune.x + 2, fortune.y + 2, right - fortune.x - 2, this.at.tables.holdem.y - 10 - fortune.y]);
+    robberArm(s, bandit.x, bandit.y, (warm.bandit || 0) > 0.5 ? Math.max(0, Math.sin(time * 4)) : 0, true, map);
+    this.put(s, 'bandit');
+    robberEyes(s, bandit.x, bandit.y, { wide: (warm.bandit || 0) > 0.5, wink: time % 9 > 8.8, deep: true });
+    if (lit) warmth(s, bandit.cx, bandit.y + 34, 30, 34, 0.2);
+    drawStandWheel(s, ...fortune.wheel, this.spun, { time, map: lit ? BONES : BONES.map((c) => DARKER[c]), lit: (warm.fortune || 0) > 0.5, blur: true });
+    if (seat.playing) s.blit(waiting(Math.floor(time * 2) % 2), fortune.x - 6, fortune.y + 10);
+  }
+
   drawTable(s, ui, name) {
     const { at, time } = this, { x, y, w, cx, top } = at.tables[name], i = ORDER.indexOf(name), seat = this.game.seat(name, true), on = this.candles.lit[i];
     if (on) {
@@ -270,8 +297,8 @@ export class Crypt {
 
   drawSign(s, name) {
     if (!this.game.hover) return;
-    const spot = this.at.tables[name], seat = this.game.seat(name, true), [title] = find(`hall.${name}`), sub = seat.playing ? t('hall.held') : t('cellar.from', { min: money(seat.entry) }), poor = seat.broke;
-    const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, x = Math.round(Math.max(3, Math.min(this.at.w - w - 3, spot.cx - w / 2))), y = Math.max(26, Math.round(spot.top - 20 + (1 - (this.warm[name] ?? 1)) * 5)), art = plaque(w, 28, { fill: 'n0', edge: 'r2' });
+    const spot = this.at.tables[name] ?? this.at.stands[name], seat = this.game.seat(name, true), [title] = find(`hall.${name}`), sub = seat.playing ? t('hall.held') : t('cellar.from', { min: money(seat.entry) }), poor = seat.broke;
+    const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, x = Math.round(Math.max(3, Math.min(this.at.w - w - 3, (name === 'bandit' ? spot.x + spot.w + 12 : name === 'fortune' ? spot.x - w - 8 : spot.cx - w / 2)))), y = Math.max(26, Math.round((this.at.stands[name] ? spot.y + 42 : spot.top) - 20 + (1 - (this.warm[name] ?? 1)) * 5)), art = plaque(w, 28, { fill: 'n0', edge: 'r2' });
     s.shadow(art, x + 2, y + 3).blit(art, x, y);
     royal10.center(s, title, x + w / 2, y + 5, 'r4');
     small7.center(s, sub, x + w / 2, y + 17, poor ? 'n5' : 'i2');

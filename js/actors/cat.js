@@ -26,6 +26,9 @@ export class Shuffler {
 
   get busy() { return this.rattle > 0 || this.hop.moving; }
 
+  /** Czy leży bez szuflera. */
+  get bare() { return false; }
+
   /** Czy to, co leży na szuflerze, odwzajemnia uczucia. */
   get loving() { return true; }
 
@@ -75,4 +78,14 @@ export class Shuffler {
 
   /** Czy punkt trafia w kota. */
   hit(x, y, px, py) { return px >= x + 2 && px < x + 38 && py >= y - 16 && py < y + 2; }
+}
+
+/** Kotka bez szuflera, tam, gdzie nie ma kart: śpi wprost na rancie stołu albo na ławie. */
+export class Napper extends Shuffler {
+  get bare() { return true; }
+
+  drawBox() {}
+
+  /** Tasowania tu nie słychać. */
+  shuffle() {}
 }

@@ -3,18 +3,22 @@
  * Obok tego, co wypadło, liczy też, co powinno wypaść w uczciwym kasynie, więc każdy może je sprawdzić.
  */
 import { cards, total } from './deck.js';
+import { odds } from './bandit/reels.js';
 import { DISGRACE as RUDE } from './blackjack/strategy.js';
+import { TRIALS, WHEEL } from './fortune/wheel.js';
 import { DISGRACE as ROUGH } from './holdem/odds.js';
 import { rate } from './session.js';
 
-export const GAMES = ['blackjack', 'roulette', 'baccarat', 'holdem'];
-/** Odznaki w kolejności z teczki, po sześć w rzędzie: sala, blackjack, dalej blackjack i głowa, ruletka, bakarat z hold'emem, wytrwałość. */
+export const GAMES = ['blackjack', 'roulette', 'baccarat', 'holdem', 'bandit', 'fortune'];
+/** Odznaki w kolejności z teczki, po sześć w rzędzie: sala, blackjack, dalej blackjack i głowa, ruletka,
+ * bakarat z hold'emem, bandyta z kołem fortuny, wytrwałość. */
 export const BADGES = [
   'tour', 'cat', 'bar', 'buyer', 'collector', 'scratch',
   'course', 'natural', 'pair', 'double', 'five', 'jack',
   'bare', 'miracle', 'book', 'finger', 'top', 'streak',
   'number', 'zero', 'color', 'spread', 'again', 'near',
   'nine', 'tie', 'banco', 'flush', 'full', 'monster',
+  'robbery', 'rows', 'dry', 'herald', 'trials', 'dragon',
   'guest', 'regular', 'thousand', 'comeback', 'rich',
 ];
 /** Ostatnie miejsce w ostatnim rzędzie. Leży zakryte, dopóki ktoś tej odznaki nie zdobędzie. */
@@ -23,14 +27,15 @@ export const ALL = [...BADGES, EXTRA];
 /** Progi odznak. guest to zarazem liczba pól na karcie stałego gościa. */
 export const GOALS = {
   cat: 21, bar: 7, scratch: 10, bare: 10, streak: 5, double: 10, five: 5, miracle: 0.2, book: 21, top: 21, color: 5, spread: 10, near: 5, banco: 10,
+  robbery: 20, rows: 3, dry: 7, dragon: 65,
   comeback: 2000, guest: 7, regular: 100, thousand: 1001, rich: 25000,
 };
 /** Od tylu rozdań porównanie z teorią ma sens. */
 export const SAMPLE = 50;
 /** Tyle odchyleń od średniej jeszcze nikogo nie powinno dziwić. Dalej trafia raz na sto teczek. */
-const ODD = 3;
+const ODD = 3.2;
 /** Co sprawdzamy i z jaką szansą powinno się zdarzać. null: szansa jest inna za każdym razem. */
-const FAIR = { mine: 4608 / 97032, house: 4608 / 97032, broken: null, zero: 1 / 37, bank: 0.458597, plays: 0.757772 };
+const FAIR = { mine: 4608 / 97032, house: 4608 / 97032, broken: null, zero: 1 / 37, bank: 0.458597, plays: 0.757772, pulls: null, trials: WHEEL.filter((field) => TRIALS.includes(field)).length / WHEEL.length };
 /** Od takiej straty na ruch Bolcowi brakuje słów. W blackjacku w stawkach, w hold'emie w ante. */
 const DISGRACE = { blackjack: RUDE, holdem: ROUGH };
 /** Najwyższy dług pola. Jeden błąd to dwa, dobry ruch spłaca jeden. */
@@ -41,6 +46,7 @@ const POINTS = 120;
 const COUNTS = [
   'hands', 'wins', 'pushes', 'losses', 'naturals', 'decisions', 'right', 'blunders', 'best', 'run', 'streak', 'clean', 'pets', 'knocks',
   'visits', 'falls', 'scratched', 'refused', 'doubled', 'colored', 'nearby', 'banked', 'paid',
+  'robbed', 'jousts', 'vaults', 'dragons',
 ];
 /** Najdłuższe imię w teczce. */
 export const LONGEST = 12;
@@ -199,6 +205,18 @@ export class Ledger {
     return { flush: won && kind === 5, full: won && kind === 6, monster: won && kind >= 7 };
   }
 
+  bandit({ times, lines }) {
+    this.check('pulls', times > 0, odds().hit);
+    this.robbed = times ? 0 : this.robbed + 1;
+    return { robbery: times >= GOALS.robbery, rows: lines >= GOALS.rows, dry: this.robbed >= GOALS.dry };
+  }
+
+  fortune({ stop, trial, prize, boosted }) {
+    this.check('trials', TRIALS.includes(WHEEL[stop]));
+    if (trial) this[`${trial}s`]++;
+    return { herald: boosted, trials: this.jousts > 0 && this.vaults > 0 && this.dragons > 0, dragon: trial === 'dragon' && prize >= GOALS.dragon };
+  }
+
   /* ---------- reszta teczki ---------- */
 
   /** Błąd zaznacza pole na ściądze, a dwa dobre ruchy w tej samej sytuacji zdejmują znak. */
@@ -244,9 +262,10 @@ export class Ledger {
   /** Jak daleko do odznaki: [ile jest, ile trzeba], a gdy nie ma czego liczyć, null. wealth: ile monet jest w portfelu. */
   progress(id, wealth = 0) {
     if (id === 'tour') return [GAMES.filter((game) => this.games[game].hands).length, GAMES.length];
+    if (id === 'trials') return [[this.jousts, this.vaults, this.dragons].filter(Boolean).length, 3];
     const have = {
       cat: this.pets, bar: this.knocks, scratch: this.scratched, bare: this.refused, streak: this.run, double: this.doubled, book: this.clean,
-      color: this.colored, near: this.nearby, banco: this.banked, guest: this.visits, regular: this.hands, thousand: this.hands, rich: wealth,
+      color: this.colored, near: this.nearby, banco: this.banked, dry: this.robbed, guest: this.visits, regular: this.hands, thousand: this.hands, rich: wealth,
       comeback: this.fell ? wealth : undefined,
     }[id];
     return have === undefined ? null : [Math.min(have, GOALS[id]), GOALS[id]];
