@@ -54,11 +54,14 @@ export class BlackjackSeat extends BetSeat {
     return this.after(events);
   }
 
+  /** Zakryta karta krupiera, gdy sowia nalewka pozwala ją podejrzeć. */
+  get hole() { const { round, brew, playing } = this; return brew === 'owl' && playing && !round.open ? round.dealer[1] : null; }
+
   insure(yes) {
-    const { round } = this, { win, ev } = insuranceOdds(round.hands[0].cards), loss = yes ? Math.max(0, -ev) : 0;
+    const { round, hole } = this, { win, ev } = insuranceOdds(round.hands[0].cards, hole), loss = yes ? Math.max(0, -ev) : 0;
     this.notes.push({
       hand: 0, cards: spell(round.hands[0].cards), move: yes ? 'insure' : 'decline', best: 'decline',
-      loss: loss < CLOSE ? 0 : loss, grade: yes ? (loss < BLUNDER ? 'slip' : 'blunder') : 'good', win: yes ? win : 1 - win,
+      loss: loss < CLOSE ? 0 : loss, grade: yes ? (!loss ? 'good' : loss < BLUNDER ? 'slip' : 'blunder') : 'good', win: yes ? win : 1 - win,
     });
     if (yes) this.balance -= round.bet / 2;
     return this.after(round.insure(yes));
@@ -68,10 +71,10 @@ export class BlackjackSeat extends BetSeat {
 
   /** Szanse i rada dla bieżącej decyzji. Liczone raz na decyzję. */
   get advice() {
-    const { round } = this;
+    const { round, hole } = this;
     if (!round || round.phase !== 'play') return null;
     this.view ||= advise({
-      cards: round.hand.cards, dealer: round.up, can: this.options(),
+      cards: round.hand.cards, dealer: round.up, hole, can: this.options(),
       others: round.hands.flatMap((hand, i) => (i === round.active ? [] : hand.cards)),
       splits: RULES.hands - round.hands.length,
     });
@@ -80,10 +83,10 @@ export class BlackjackSeat extends BetSeat {
 
   act(move) {
     if (!this.options()[move]) throw new Error(`Ruch niedozwolony: ${move}`);
-    const { round, advice } = this, { cards, bet } = round.hand, { loss, grade } = judge(advice, move), { row, column } = locate(cards, round.up, this.options());
+    const { round, advice, hole } = this, { cards, bet } = round.hand, { loss, grade } = judge(advice, move), { row, column } = locate(cards, round.up, this.options());
     this.notes.push({
       hand: round.active, cards: spell(cards), move, best: advice.best, loss, grade, win: advice.moves[move].win, top: advice.moves[advice.best].win,
-      house: advice.dealerBust, field: row * 10 + column,
+      house: advice.dealerBust, field: hole ? -1 : row * 10 + column, // ruch z podejrzaną kartą to nie jest ćwiczenie tabeli
     });
     if (move === 'double' || move === 'split') this.balance -= bet;
     return this.after(round.act(move));

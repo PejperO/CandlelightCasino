@@ -2,6 +2,17 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: nowe ceny w barze
+
+- **Autor miał rację, że ceny się nie zgadzały**, choć nie wszystkie. Kufel rycerza za 150 oddawał 300, więc przy grubszej grze był
+  darmowymi monetami, grzaniec dawał ponad dwa razy tyle, ile kosztował, a koniczyna opłacała się przy każdym rozdaniu hold'ema.
+- **Miara: napój zwraca się przy stawkach od 250 do 450**, a najwyższa to 500. Odważny wychodzi trochę na plus, ostrożny płaci za wrażenia.
+  Gdyby nie zwracał się nikomu, nikt by go nie zamówił drugi raz.
+- **Miód jest wyjątkiem dla małych stawek**: dorzuca tyle samo do każdej wygranej, więc przy dziesiątkach też ma sens.
+- **Przy sowiej nalewce radzą szanse, a nie tabela.** Tabela nie zna zakrytej karty, więc Bolec ganiłby za dobre ruchy. Takich ruchów
+  nie ma też w polach do poćwiczenia.
+- **Księżycówka nie losuje napojów do jednego stołu**, bo ktoś, kto nie gra w blackjacka, dostałby puste szkło.
+
 ## 2026-12-30: czas gry
 
 - **Klepsydra pod pieczęcią w księdze gości**, bo tak zaproponował autor, a miejsce akurat było wolne. Do dziesięciu godzin z minutami,
@@ -49,7 +60,7 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   do pięciu rund, tarcza do 300 monet. Z symulacji wychodzi najwyżej kilkaset monet dziennie (`gry.md`).
 - **Gra dalej mówi prawdę.** Co napój dołożył albo zabrał, widać na osobnej tabliczce, a rundy na zmienionych szansach nie wchodzą do
   statystyk, po których gracz sprawdza, czy zamek oszukuje.
-- **Smocza krew jest po to, żeby się bać.** Średnio nic nie daje, więc jest tania. To napój dla emocji, nie dla zysku.
+- **Smocza krew jest po to, żeby się bać.** Średnio nic nie daje, więc jest najtańsza. To napój dla emocji, nie dla zysku.
 - **Zlecenia wynikają z daty i są takie same dla wszystkich**, bo bez serwera inaczej się nie da, a dwie osoby mogą je porównać.
 - **Zapłata za zlecenie czeka w barze, także do następnego dnia.** Nikt nie ma tracić monet dlatego, że poszedł spać.
 - **Barman mówi swoim dymkiem i niższym głosem**, ale nigdy razem z Bolcem. Dwa dymki naraz to dwa razy mniej przeczytanych.

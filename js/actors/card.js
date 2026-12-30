@@ -14,6 +14,16 @@ const backs = {};
 /** Rewers; na znaku domu mruga kursor. */
 const backOf = (cursor = true, time = 0) => { const frame = backFrame(look.back, time); return (backs[look.back + cursor + frame] ||= drawBack(cursor, look.back, frame)); };
 
+/** Rewers z odgiętym rogiem, spod którego widać wartość i kolor. */
+const FOLD = 33;
+function bent(card, back) {
+  const s = back.copy(), face = faceOf(card);
+  for (let y = 0; y < FOLD; y++) for (let x = 0; x < FOLD - y; x++) if (face.get(x, y)) s.set(x, y, face.get(x, y));
+  // zagięty kawałek leży na rewersie: jasna krawędź i cień pod nią
+  for (let i = 0; i <= FOLD; i++) { const x = FOLD - i; if (i > 0 && x > 0) s.set(x, i, 'n0').set(x - 1, i, 'g4').set(x + 1, i, 'n0'); }
+  return s;
+}
+
 export class CardActor {
   constructor(card, x, y) {
     this.card = card;
@@ -24,6 +34,7 @@ export class CardActor {
     this.turn = 0; // 0 rewers, 1 awers
     this.flash = 0;
     this.dim = false;
+    this.peep = false; // róg zakrytej karty odgięty tak, że widać, co to jest
     this.phase = Math.random() * Math.PI * 2;
     this.blinkAt = 2 + Math.random() * 6;
   }
@@ -66,6 +77,7 @@ export class CardActor {
     const skew = Math.max(-8, Math.min(8, this.x.speed * 0.016));
     const open = Math.abs(Math.cos(this.turn * Math.PI));
     let art = this.turn < 0.5 ? backOf(!still || (time * 1.7) % 2 < 1.2, time) : faceOf(this.card, this.blinkAt < 0);
+    if (this.peep && this.turn < 0.5) art = bent(this.card, art);
     if (open < 0.97) art = squeeze(art, Math.max(1, Math.round(CARD_W * open)));
     s.shadow(art, x + 1 + lift * 0.25, this.y.value + 2 + lift * 0.35, { skew });
     s.blit(art, x, y, { skew, map: this.flash > 0 ? FLASH : this.dim ? DARKER : null });

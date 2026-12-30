@@ -12,7 +12,7 @@ const EACH = 4 * DECKS;
 const WEIGHT = Array.from({ length: 11 }, (_, c) => (c ? (EACH + 1) ** (c - 1) : 0));
 
 const counts = new Uint8Array(11); // ile kart danej wartości jeszcze nie widać (razem z zakrytą krupiera)
-let left = 0, key = 0, up = 0, barred = 0, houses = new Map();
+let left = 0, key = 0, begun = { sum: 0, ace: false }, barred = 0, houses = new Map();
 
 const take = (c) => { counts[c]--; left--; key -= WEIGHT[c]; };
 const put = (c) => { counts[c]++; left++; key += WEIGHT[c]; };
@@ -20,12 +20,12 @@ const put = (c) => { counts[c]++; left++; key += WEIGHT[c]; };
 const score = (sum, ace) => (ace && sum <= 11 ? sum + 10 : sum);
 
 /**
- * Wszystkie ręce, przez które krupier może przejść od karty first, od najkrótszych. Te same karty w innej kolejności to ta sama ręka,
+ * Wszystkie ręce, przez które krupier może przejść od tego, co już widać, od najkrótszych. Te same karty w innej kolejności to ta sama ręka,
  * więc liczy się ją raz, a nie po kilkanaście razy. W steps każde dobranie to cztery liczby: z której ręki, jaka karta, ile takich
  * ta ręka już ma i dokąd prowadzi. Poniżej zera są wyniki: -1 to 17, a -6 bust.
  */
-function routes(first) {
-  const hands = [{ sum: first, ace: first === 1, drawn: Array(11).fill(0) }], places = new Map(), sizes = [0], steps = [];
+function routes({ sum: first, ace: soft }) {
+  const hands = [{ sum: first, ace: soft, drawn: Array(11).fill(0) }], places = new Map(), sizes = [0], steps = [];
   for (let from = 0; from < hands.length; from++) {
     const { sum, ace, drawn } = hands[from];
     for (let c = 1; c <= 10; c++) {
@@ -42,7 +42,9 @@ const ROUTES = [];
 function house() {
   const known = houses.get(key);
   if (known) return known;
-  const { sizes, steps, reach } = (ROUTES[up] ||= routes(up)), out = new Float64Array(6);
+  const out = new Float64Array(6), points = score(begun.sum, begun.ace);
+  if (points > 16) { out[points - 17] = 1; return out; } // obie karty widać i krupier już nie dobiera
+  const { sizes, steps, reach } = (ROUTES[begun.sum * 2 + begun.ace] ||= routes(begun));
   reach.fill(0);
   reach[0] = 1;
   for (let i = 0; i < steps.length; i += 4) {
@@ -145,8 +147,8 @@ function splitting(pair, again) {
   return result;
 }
 
-/** Ustawia wszystkie talie bez kart, które widać na stole. */
-function set(visible, upCard) {
+/** Ustawia wszystkie talie bez kart, które widać na stole. hole: zakryta karta krupiera, gdy gracz ją zna. */
+function set(visible, upCard, hole) {
   counts.fill(EACH);
   counts[0] = 0;
   counts[10] = 4 * EACH;
@@ -154,17 +156,20 @@ function set(visible, upCard) {
   key = 0;
   for (let c = 1; c <= 10; c++) key += counts[c] * WEIGHT[c];
   for (const card of visible) take(worth(card));
-  up = worth(upCard);
-  barred = up === 1 ? 10 : up === 10 ? 1 : 0;
+  const up = worth(upCard);
+  if (hole) take(worth(hole));
+  begun = { sum: up + (hole ? worth(hole) : 0), ace: up === 1 || Boolean(hole && worth(hole) === 1) };
+  barred = hole ? 0 : up === 1 ? 10 : up === 10 ? 1 : 0;
   houses = new Map();
 }
 
 /**
  * Szanse dla każdego dozwolonego ruchu. win, push, lose: prawdopodobieństwa, ev: średni zysk w stawkach.
  * others: karty z pozostałych rozdzielonych rąk, splits: ile razy wolno jeszcze rozdzielić.
+ * hole: zakryta karta krupiera, gdy gracz ją zna.
  */
-export function odds({ cards, dealer, others = [], double = true, split = false, splits = 3 }) {
-  set([...cards, dealer, ...others], dealer);
+export function odds({ cards, dealer, hole = null, others = [], double = true, split = false, splits = 3 }) {
+  set([...cards, dealer, ...others], dealer, hole);
   const sum = cards.reduce((n, card) => n + worth(card), 0), ace = cards.some((card) => worth(card) === 1);
   const moves = { hit: hitting(sum, ace, new Map()), stand: standing(score(sum, ace)) };
   if (double) moves.double = doubling(sum, ace);
@@ -178,7 +183,8 @@ export function odds({ cards, dealer, others = [], double = true, split = false,
 }
 
 /** Szansa, że krupier z asem ma pod spodem dziesiątkę, i średni zysk z ubezpieczenia w stawkach. */
-export function insuranceOdds(cards) {
+export function insuranceOdds(cards, hole = null) {
+  if (hole) return worth(hole) === 10 ? { win: 1, ev: 1 } : { win: 0, ev: -0.5 };
   const tens = 4 * EACH - cards.filter((card) => worth(card) === 10).length, win = tens / (13 * EACH - 1 - cards.length);
   return { win, ev: (3 * win - 1) / 2 };
 }

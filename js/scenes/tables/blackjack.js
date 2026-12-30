@@ -5,9 +5,9 @@
 import { CARD_H } from '../../art/cards.js';
 import { royal10, small7 } from '../../art/font.js';
 import { audio } from '../../core/audio.js';
-import { cameo, hint, insuranceQuip, reaction, verdict } from '../../game/blackjack/coach.js';
+import { LABEL, cameo, hint, insuranceQuip, reaction, verdict } from '../../game/blackjack/coach.js';
 import { insuranceOdds } from '../../game/blackjack/odds.js';
-import { spell, total } from '../../game/deck.js';
+import { spell, total, worth } from '../../game/deck.js';
 import { brief, signed } from '../../game/talk.js';
 import { find, t } from '../../i18n/index.js';
 import { LOOKS, pile } from '../felt.js';
@@ -32,6 +32,7 @@ export class Blackjack extends StakeTable {
     const { round } = this.seat;
     this.hands = round.hands.map(({ cards }) => { const hand = pile(); this.put(hand, cards); return hand; });
     this.put(this.dealer, round.dealer, 1);
+    this.dealer.cards[1].peep = Boolean(this.seat.hole);
     this.active = round.active;
     for (const hand of this.hands.slice(0, this.active)) this.close(hand);
     this.focused = round.hands.length > 1;
@@ -52,7 +53,7 @@ export class Blackjack extends StakeTable {
     const { round } = this.seat, { cards } = round.hand;
     this.open('play');
     this.voice = [round.hands.length > 1 ? t('voice.split', { n: round.active + 1, of: round.hands.length }) : '',
-      t('voice.hand', { cards: spell(cards), sum: total(cards).sum, up: round.up.rank })].join(' ');
+      t('voice.hand', { cards: spell(cards), sum: total(cards).sum, up: round.up.rank }), this.seat.hole ? t('voice.hole', { cards: spell([this.seat.hole]) }) : ''].join(' ').trim();
     if (this.hints) this.advise();
   }
 
@@ -62,7 +63,7 @@ export class Blackjack extends StakeTable {
     const { advice, round } = this.seat, percent = (p) => `${t('ui.bust')} ${Math.round(p * 100)}%`;
     if (advice.bust > 0) Object.assign(this.hands[this.active], { note: percent(advice.bust), ink: advice.bust > 0.5 ? 'r5' : 'i2' });
     Object.assign(this.dealer, { note: percent(advice.dealerBust), ink: advice.dealerBust > 0.35 ? 'e5' : 'i2' });
-    this.suggest(hint(round, advice));
+    this.suggest(this.seat.hole ? { topic: 'owl.move', mood: 'smug', params: { hole: spell([this.seat.hole]), best: LABEL[advice.best] } } : hint(round, advice));
   }
 
   async act(move) {
@@ -88,7 +89,8 @@ export class Blackjack extends StakeTable {
   }
 
   tease() {
-    const { guest: { store }, seat: { round } } = this, first = !store.get('asked');
+    const { guest: { store }, seat: { round, hole } } = this, first = !store.get('asked');
+    if (hole) { this.speak({ topic: worth(hole) === 10 ? 'owl.yes' : 'owl.no', mood: 'wink' }); return; }
     store.set({ asked: true });
     this.speak({ ...insuranceQuip(round.hands[0].cards), first });
   }
@@ -252,6 +254,7 @@ export class Blackjack extends StakeTable {
 const STEPS = {
   async card(table, { to, card, hidden, slow }) {
     await table.give(to === 'dealer' ? table.dealer : table.hands[to], card, { hidden, slow });
+    if (hidden && table.seat.hole) Object.assign(table.dealer.cards[1], { peep: true });
     // krupier dobiera wolniej, bo wtedy jest na co patrzeć
     if (to === 'dealer' && table.seat.round.open && table.dealer.cards.length > 2) await table.clock.wait(330);
   },

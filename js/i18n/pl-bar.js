@@ -12,6 +12,10 @@ export const plBar = {
       shield: ['KUFEL RYCERZA', 'Tarcza na najbliższą przegraną: do {cover} monet wraca do portfela.'],
       dragon: ['SMOCZA KREW', 'Przez pięć rund wygrane są o połowę większe. Przegrane też.'],
       clover: ['ELIKSIR Z KONICZYNY', 'W następnej rundzie los próbuje dwa razy i zostaje to, co lepsze dla ciebie.'],
+      mead: ['MIÓD BARTNIKA', 'Przez osiem rund każda wygrana daje ekstra {honey} monet, wszystko jedno, za ile grasz.'],
+      owl: ['SOWIA NALEWKA', 'W pięciu najbliższych rozdaniach blackjacka widać róg zakrytej karty krupiera.'],
+      echo: ['WINO Z ECHEM', 'Najbliższa wygrana wraca echem: jeszcze raz tyle samo, najwyżej {echo} monet.'],
+      moon: ['KSIĘŻYCÓWKA', 'Barman leje na ślepo. Zadziała jak jeden z innych napojów, a który, to niespodzianka.'],
       water: ['WODA ZE STUDNI', 'Nic nie robi i nic nie kosztuje. Zmywa za to działanie każdego napoju.'],
       round: ['KOLEJKA DLA SALI', 'Cały zamek pije za twoje zdrowie, a goście chodzą z kuflami do rana. Szans nie zmienia.'],
     },
@@ -37,6 +41,12 @@ export const plBar = {
     collector: ['CAŁA SZAFA', 'Wykupiona cała zwykła półka. Bolec poleciał na urlop.'],
   },
   say: {
+    /** Sowia nalewka: zakryta karta krupiera przestaje być tajemnicą. */
+    owl: {
+      move: ['Pod spodem *{hole}*. Czyli {best}.', 'Ma tam *{hole}*. *{best}* i nie ma o czym gadać.', 'Widzę *{hole}*. Tabela na bok, *{best}*.', '{name}, tam leży *{hole}*. Więc *{best}*.'],
+      yes: ['Widać dychę! *Bierz ubezpieczenie*, raz w życiu.', '{name}, tam *jest dycha*. Dziś polisa ma sens.'],
+      no: ['Dychy tam *nie ma*. Szkoda monet.', '{name}, *czysto pod spodem*. Odpuść polisę.'],
+    },
     hall: {
       guests: [
         'Dziś mamy *towarzystwo*. Nie karmić.', 'Goście jak goście. *Połowa liczy na cud*, reszta na mnie.', 'Ten w hełmie *przegrał łódź*. Wraca jutro po wiosła.', 'Ten z dziobem to *lekarz*. Nikt nie pytał, od czego.',
@@ -59,11 +69,16 @@ export const plBar = {
         shield: ['Kufel z tarczą. *Jedna wpadka na koszt zamku.*', 'Kufel, {name}. *Zbroja na portfel.*'],
         dragon: ['Smocza krew. *Piecze w obie strony.*', 'Smocza krew, {name}. *Dla odważnych.* Ja wolę kakao.'],
         clover: ['Koniczyna. *Los rzuca dwa razy.* Raz w życiu dziennie.', 'Koniczyna, {name}. *Stawiaj grubo*, bo to jedna runda.'],
+        mead: ['Miód. *Po trochu do każdej wygranej.*', 'Miód, {name}. *Dla cierpliwych.* Pszczoły też były.'],
+        owl: ['Sowia nalewka. *Widać w niej to, czego nie widać.*', 'Sowia, {name}. *Krupier udaje, że nic nie wie.*'],
+        echo: ['Wino z echem. *Wygrana odbije się od ścian.*', 'Z echem, {name}. *Wygrana, wygrana!* Słychać?'],
+        moon: ['Księżycówka. *Nawet barman nie wie, co to.*', 'Księżycówka, {name}? *Loteria w szklance.*'],
         water: ['Woda. *Też napój.* Bez przygód.', 'Woda, {name}. *Studnia ma swoje lata.*'],
         round: ['Kolejka dla sali? *To się nazywa gest!*', 'Kolejka, {name}? *Zamek będzie śpiewał.*'],
       },
       gulp: ['Do dna! *Teraz do stołu.*', 'Smakowało? *Zobaczymy przy stole.*', 'Na zdrowie! *Działa od następnej rundy.*', 'No to *chlup*. Barman kiwa z uznaniem.', '{name}, *na zdrowie!* Teraz do stołu.'],
       water: ['Orzeźwiające. *I po wszystkim.*', 'Woda. *Zmyła nawet magię.*', '{name}, *szalona noc*, nie ma co.'],
+      moon: ['I co to było? *{drink}!* Tak smakuje przypadek.', '{name}, trafiło się: *{drink}!* Na zdrowie.'],
       cheers: ['Kolejka dla wszystkich! *Słychać aż w wieży.*', '{name}, *zamek pije twoje zdrowie!*'],
       gone: ['Ten już dziś był. *Jutro naleje znowu.*', 'Raz dziennie. *Barman jest nieugięty.*', '{name}, *co za dużo*, to do jutra.'],
       busy: ['Jeden napój naraz. *Najpierw dopij tamten.*', 'Tego się nie miesza. *Woda zmywa, jakby co.*', '{name}, *nie mieszaj*. Krupier też tak mówi.'],
@@ -88,7 +103,10 @@ export const plBar = {
       shield: ['Tarcza czeka na *pierwszą przegraną*.', '{name}, tarcza *czeka na wpadkę*. Oby się nudziła.'],
       dragon: ['Smocza krew: *połowa więcej* w obie strony, {left}.', '{name}, *smok w żyłach*, {left}.'],
       clover: ['Koniczyna: los rzuci *dwa razy*. Stawiaj z sensem.', '{name}, *następna runda* z koniczyną.'],
-      idle: ['Ten napój działa *przy blackjacku*. Tu tylko ładnie wygląda.', '{name}, grzaniec czeka *na blackjacka*.'],
+      mead: ['Miód działa: *coś ekstra* do każdej wygranej, {left}.', '{name}, *miód w portfelu*, {left}.'],
+      owl: ['Patrz na *róg zakrytej karty*, {left}.', '{name}, *sowa widzi wszystko*, {left}.'],
+      echo: ['Echo czeka na *najbliższą wygraną*.', '{name}, *wygraj coś dużego*. Echo to powtórzy.'],
+      idle: ['Ten napój działa *przy blackjacku*. Tu tylko ładnie wygląda.', '{name}, to szkło czeka *na blackjacka*.'],
     },
   },
 };

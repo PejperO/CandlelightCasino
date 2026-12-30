@@ -12,7 +12,7 @@ import { DEVICES, screenOf } from './devices.js';
 /** Wszystkie teksty jako [ścieżka, tekst]. */
 const walk = (node, path = '') => (typeof node === 'string' ? [[path, node]] : Object.entries(node).flatMap(([key, next]) => walk(next, path ? `${path}.${key}` : key)));
 const params = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
-const sample = { sum: '16', up: '10', bust: '62', house: '42', best: 'DOUBLE', book: 'STAND', rival: 'STAND', ins: '31', net: '1250', streak: '5', win: '21', n: '21', total: '1000', balance: '12 500', left: '21', next: '777', mine: '26', his: '26', cards: '6', name: 'Przemysława', percent: '97', winning: '18', cost: '27', number: '36', run: '7', a: '9', b: '9', fee: '1250', idle: '17', times: '100', lines: '5', hit: '41', prize: '250', now: '120', more: '250', back: '98', pool: '12 500', point: '10' }; // szerszego imienia recepcja nie przyjmie
+const sample = { sum: '16', up: '10', bust: '62', house: '42', best: 'DOUBLE', book: 'STAND', rival: 'STAND', ins: '31', net: '1250', streak: '5', win: '21', n: '21', total: '1000', balance: '12 500', left: '21', next: '777', mine: '26', his: '26', cards: '6', name: 'Przemysława', percent: '97', winning: '18', cost: '27', number: '36', run: '7', a: '9', b: '9', fee: '1250', idle: '17', times: '100', lines: '5', hit: '41', prize: '250', now: '120', more: '250', back: '98', pool: '12 500', point: '10', hole: '10♠', drink: 'ELIKSIR Z KONICZYNY' }; // szerszego imienia recepcja nie przyjmie
 const filled = (text) => text.replace(/\{(\w+)\}/g, (_, name) => sample[name] ?? '100');
 
 test('oba języki mają te same klucze, a dialogów jest dużo', () => {

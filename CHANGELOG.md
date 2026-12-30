@@ -3,6 +3,19 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.6.0 (30 December 2026)
+
+### Added
+
+- **Four new drinks.** Owl cordial bends the corner of the dealer's hidden card, so for five blackjack hands you see what is there, and
+  Bolec's advice knows it too. Echo wine repeats your next win. Beekeeper's mead adds 40 coins to every win for eight rounds, no matter how
+  much you bet. And moonshine is whatever the barman pours blind.
+
+### Changed
+
+- **New prices at the bar.** The knight's tankard cost 150 and gave back 300, so for a bold player it was free money. Now a drink pays for
+  itself only at stakes of about 250 to 450, and careful players pay for the fun.
+
 ## 0.5.2 (30 December 2026)
 
 ### Added

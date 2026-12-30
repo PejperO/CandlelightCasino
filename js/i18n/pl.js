@@ -45,7 +45,7 @@ export const pl = {
     thrown: 'Nie starcza na stawkę. Lądujesz za drzwiami.',
   },
   voice: {
-    hand: 'Twoje karty: {cards}, razem {sum}. Krupier pokazuje {up}.',
+    hand: 'Twoje karty: {cards}, razem {sum}. Krupier pokazuje {up}.', hole: 'Pod spodem ma {cards}.',
     split: 'Ręka {n} z {of}.',
     ask: 'Krupier pyta o ubezpieczenie.',
     win: 'Wygrana {net}.', lose: 'Przegrana {net}.', push: 'Remis.', house: 'Krupier: {cards}, razem {sum}.',

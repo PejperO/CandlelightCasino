@@ -114,17 +114,21 @@ więc tyle samo szans, a do zwrotu dochodzi pula podzielona przez 60 000: przy �
 
 ## Napoje z baru
 
-Każdy raz dziennie i jeden naraz. Działają przy wszystkich stołach w sali, chyba że niżej stoi inaczej. „Warte" to średni zysk przy
-stawce 100, policzony z symulacji po kilka tysięcy rund.
+Każdy raz dziennie i jeden naraz. Działają przy wszystkich stołach w sali, chyba że niżej stoi inaczej. „Warte" to średni zysk z całego
+napoju przy najwyższej stawce, 500, policzony z symulacji po kilka tysięcy razy. Przy mniejszych jest proporcjonalnie mniejszy, z wyjątkiem miodu.
 
-| Napój | Cena | Co robi | Warte |
+| Napój | Cena | Co robi | Warte przy 500 |
 | --- | --- | --- | --- |
-| królewski grzaniec | 100 | w trzech rozdaniach blackjacka pierwsza karta to figura | około 13 na rozdanie |
-| kufel rycerza | 150 | najbliższa przegrana wraca, najwyżej 300 monet | tyle, ile przegrana |
-| smocza krew | 50 | przez pięć rund wygrana i przegrana są o połowę większe | nic, tylko większe wahania |
-| eliksir z koniczyny | 400 | jedna runda losowana dwa razy, zostaje lepszy wynik | od 46 (ruletka) do 146 (hold'em) |
+| smocza krew | 80 | przez pięć rund wygrana i przegrana są o połowę większe | nic, tylko większe wahania |
+| miód bartnika | 150 | przez osiem rund każda wygrana daje 40 monet ekstra | od 80 (bandyta) do 150, przy każdej stawce tyle samo |
+| królewski grzaniec | 150 | w trzech rozdaniach blackjacka pierwsza karta to figura | 220 |
+| księżycówka | 200 | losowo jeden z napojów, które działają przy każdym stole | około 250 |
+| kufel rycerza | 250 | najbliższa przegrana wraca, najwyżej 300 monet | 270 |
+| sowia nalewka | 300 | w pięciu rozdaniach blackjacka widać zakrytą kartę krupiera | 380, dla kogoś, kto umie to wykorzystać |
+| wino z echem | 400 | najbliższa wygrana liczy się podwójnie, najwyżej 500 monet ekstra | 480 |
+| eliksir z koniczyny | 600 | jedna runda losowana dwa razy, zostaje lepszy wynik | od 235 (ruletka) do 700 (hold'em) |
 | woda ze studni | 0 | zmywa działanie innego napoju | nic |
 | kolejka dla sali | 5000 | goście do rana chodzą z kuflami, szanse bez zmian | nic, i o to chodzi |
 
-Przy najwyższych stawkach da się z nich wyjąć kilkaset monet dziennie, mniej więcej tyle co z pieczątki na karcie gościa. Przy małych
-kosztują więcej, niż dają.
+Napój zwraca się więc przy stawkach od 250 do 450. Kto wypije wszystko, co się opłaca, i zawsze stawia 500, wyjmie z baru około 400 monet
+dziennie, mniej niż jedną dziesiątą tego, co i tak zarabia. Przy stawce 100 wszystko oprócz miodu kosztuje więcej, niż daje.

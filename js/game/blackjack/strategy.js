@@ -88,9 +88,10 @@ export const BLUNDER = 0.08;
 /** A od tej Bolcowi brakuje słów: dobieranie na 17 i więcej, double na 16. */
 export const DISGRACE = 0.4;
 
-/** Pełny obraz decyzji: szanse na każdy dozwolony ruch i ten, który radzi strategia. */
-export function advise({ cards, dealer, others = [], can, splits = 3 }) {
-  return { ...odds({ cards, dealer, others, double: can.double, split: can.split, splits }), best: chart(cards, dealer, can) };
+/** Pełny obraz decyzji: szanse na każdy dozwolony ruch i ten, który radzi strategia. Kto zna zakrytą kartę, temu tabela nie wystarczy i radzą same szanse. */
+export function advise({ cards, dealer, hole = null, others = [], can, splits = 3 }) {
+  const full = odds({ cards, dealer, hole, others, double: can.double, split: can.split, splits }), { moves } = full;
+  return { ...full, best: hole ? Object.keys(moves).reduce((a, b) => (moves[b].ev > moves[a].ev ? b : a)) : chart(cards, dealer, can) };
 }
 
 /** Ocena zagranego ruchu. loss: ile stawki średnio kosztował względem tego z tabeli. */

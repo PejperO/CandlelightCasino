@@ -10,7 +10,7 @@ import { cached } from './ui.js';
 const drawn = (paint) => { const s = new Surface(GLASS_W, GLASS_H); paint(s); return s; };
 const L = {
   k: 'n0', K: 'n1', r: 'r1', 2: 'r2', R: 'r3', q: 'r4', p: 'r5', g: 'g1', G: 'g2', Y: 'g3', W: 'g4', O: 'g5', i: 'i2', I: 'i3', L: 'i4',
-  b: 'b2', B: 'b3', C: 'b4', w: 'w2', x: 'w3', X: 'w4', z: 'w5', e: 'e2', E: 'e3', F: 'e4', f: 'e5', n: 'n3', N: 'n4', o: 'n5',
+  d: 'n4', b: 'b2', B: 'b3', C: 'b4', w: 'w2', x: 'w3', X: 'w4', z: 'w5', e: 'e2', E: 'e3', F: 'e4', f: 'e5', n: 'n3', N: 'n4', o: 'n5',
 };
 const sprite = (rows) => Surface.from(rows, L);
 export const GLASS_W = 17;
@@ -96,6 +96,86 @@ const GLASSES = {
 .kfEEEEkfkEEEeek.
 ..kEEEEEFkEEeek..
 ..kkEEEEEEEeekk..
+....kkkkkkkkk....
+.................`),
+  mead: sprite(`
+.............kk..
+............kOYk.
+..........kkkYk..
+.........kwWkk...
+..kkkkkkkwXkkkk..
+.kLLLLLLwXLLLLIk.
+.kIiiiiiiiiiiiik.
+..kkkkkkkkkkkkk..
+..kOWWYYYYYYYGk..
+.kOWYYYkkkYYYYGk.
+.kWWYYkOOWkYYYGk.
+.kWYYkOWWYGkYYGk.
+.kWYYkWkWkGkYYGk.
+.kWYYkWYYYGkYYGk.
+.kWYYYkYYGkYYYGk.
+.kWYYYYkkkYYYYGk.
+..kWYYYYYYYYYGk..
+..kkGGGGGGGGGkk..
+....kkkkkkkkk....`),
+  owl: sprite(`
+......kkkkk......
+......kXxwk......
+......kkkkk......
+......kBbbk......
+.....kkkkkkk.....
+...kkkCBBBbkkk...
+..kCkkCBBBbkkbk..
+..kCCCkBBbkbbbk..
+.kCkkkkkbkkkkkbk.
+.kkOOWkkkkOWWkbk.
+.kkOkkWkkOkkWkbk.
+.kkOkkWkkOkkWkbk.
+.kCkWWkGYkWWkbbk.
+.kCBkkBkYkBkkbbk.
+.kCBBCBBkBCBBbbk.
+.kCBCBBCBBCBCbbk.
+..kCBBCBBCBBbbk..
+..kkbbbbbbbbbkk..
+....kkkkkkkkk....`),
+  echo: sprite(`
+.................
+...kkkkkkkkkkk...
+.p.kLoooooooNk.p.
+p..kLNnnnnnnNk..p
+p.pkLqqqqqqpNkp.p
+p.pkqRRRRRRR2kp.p
+p.pkqRpRRRRR2kp.p
+p..kqRRRRRRR2k..p
+.p.kqRRRRRRR2k.p.
+....kqRRRRR2k....
+.....k2RRR2k.....
+......kkLkk......
+.......kLk.......
+.......kLk.......
+.......kLk.......
+......kkLkk......
+....kkLLLLNkk....
+...kLooooooNNk...
+...kkkkkkkkkkk...`),
+  moon: sprite(`
+......kkkkk......
+......kXxwk......
+......kXwwk......
+.....kkkkkkk.....
+....kiIIiiidkkk..
+.....kkkkkkk..dk.
+....kNoNNNnnk.dk.
+...kNoNNNNNnnkdk.
+..kNoNNWNNNNnnkk.
+..kNNNWNNNWNNnk..
+..kNNWWNNNNNNnk..
+..kNNWWNNNNNNnk..
+..kNNWWWNNNWNnk..
+..kNNNWWWWWNNnk..
+..kNNNNWWWNNNnk..
+..knNNNNNNNNnnk..
+...knnnnnnnnnk...
 ....kkkkkkkkk....
 .................`),
   water: sprite(`

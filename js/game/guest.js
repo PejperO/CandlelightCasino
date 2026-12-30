@@ -109,11 +109,11 @@ export class Guest {
   order(id) {
     const { bar, ledger } = this, { price } = DRINKS[id];
     if (bar.refuse(id) || (price && !this.affords(price))) return false;
-    bar.swallow(id);
+    const real = bar.swallow(id);
     this.gift(-price);
     if (MAGIC.every((name) => bar.tried.includes(name))) ledger.earn('drinks');
     if (id === 'round') ledger.earn('round');
-    return true;
+    return real;
   }
 
   /** Oddaje gotowe zlecenie. Za cały dzisiejszy komplet dochodzi zdrapka. Zwraca, ile to monet. */

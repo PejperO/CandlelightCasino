@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PATRONS } from '../js/art/patrons.js';
-import { DRINKS } from '../js/game/bar/drinks.js';
+import { BLIND, DRINKS, HONEY } from '../js/game/bar/drinks.js';
 import { LIST, daily } from '../js/game/bar/quests.js';
 import { capacity, crowd } from '../js/game/crowd.js';
 import { gameDay } from '../js/game/ledger.js';
@@ -86,6 +86,25 @@ test('grzaniec daje figurę, koniczyna lepszy z dwóch losów, a w statystykach 
   const draws = [2, 1];
   assert.equal(wheel.fate(() => draws.shift(), (n) => Number(n === 1)), 1);
   assert.equal(lucky.bar.drink, null, 'koniczyna starcza na jedną rundę');
+});
+
+test('miód dorzuca do wygranej, echo ją powtarza, a księżycówka działa jak któryś z napojów', async () => {
+  const play = async (drink, numbers) => { const stage = await sit('roulette', numbers, { bar: bar({ drink }) }), start = stage.game.guest.balance, sums = []; for (const _ of numbers) { await spin(stage, 'red'); sums.push(stage.game.guest.balance - start); assert.equal(stage.scene.shown, stage.game.guest.balance); } return [sums, stage.game.guest.bar.drink]; };
+  const [[plain]] = await play(null, [1]);
+  assert.deepEqual(await play({ id: 'mead', left: 8 }, [1, 2]), [[plain + HONEY, HONEY], { id: 'mead', left: 6 }]);
+  assert.deepEqual(await play({ id: 'echo', left: 1 }, [2, 1, 1]), [[-plain, plain, plain * 2], null], 'echo czeka na wygraną i działa raz');
+  const { guest } = new Stage(HD, { balance: 1000, bar: bar() }).game, real = guest.order('moon');
+  assert.ok(BLIND.includes(real) && guest.bar.drink.id === real && guest.bar.gone('moon') && !guest.bar.gone(real));
+});
+
+test('po sowiej nalewce widać zakrytą kartę, a rada i ocena ruchu ją znają', async () => {
+  const stage = await sit('blackjack', ['10♠ 10♥ 6♦ 10♣ 2♠'], { bar: bar({ drink: { id: 'owl', left: 5 } }) }), { ledger } = stage.game.guest;
+  stage.press('deal');
+  await stage.until(({ phase }) => phase === 'play');
+  assert.deepEqual([stage.scene.dealer.cards[1].peep, stage.seat.hole.rank, stage.seat.advice.dealerBust], [true, '10', 0]);
+  assert.equal(stage.seat.advice.best, 'hit', 'krupier ma 20, więc stanie to pewna przegrana');
+  stage.press('hit');
+  assert.deepEqual([stage.seat.notes[0].grade, Object.keys(ledger.owed).length], ['good', 0]);
 });
 
 test('zlecenia: trzy różne na dzień, postęp przy stole, zapłata w barze, a za komplet zdrapka', async () => {

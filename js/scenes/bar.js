@@ -13,7 +13,7 @@ import { feast } from '../art/look.js';
 import { CHECK, GLASS_H, LANTERN, WICK, glass, serving, slate, tavern } from '../art/tavern.js';
 import { button } from '../art/ui.js';
 import { audio } from '../core/audio.js';
-import { COVER, DRINKS, MENU } from '../game/bar/drinks.js';
+import { COVER, DRINKS, ECHO, HONEY, MENU } from '../game/bar/drinks.js';
 import { LIST } from '../game/bar/quests.js';
 import { RESERVE } from '../game/wardrobe.js';
 import { brief, money } from '../game/talk.js';
@@ -23,6 +23,8 @@ import { corner } from './corner.js';
 import { Felt } from './felt.js';
 import { tableLayout } from './layout.js';
 
+/** Liczby do opisów na karcie. */
+const SUMS = { cover: COVER, echo: ECHO, honey: HONEY };
 /** Wiersz tablicy ze zleceniem: odstęp i wysokość nagłówka. */
 const HEAD = 17;
 
@@ -32,7 +34,7 @@ export function barLayout(screen) {
   const counter = panelY - 44 - Math.min(10, Math.round(tall * 0.13)), left = joker[0] + 54, host = Math.max(left + 56, Math.round(w * 0.44));
   const from = host + 40, room = w - safe.right - 6 - from, wide = Math.min(178, room), top = safe.top + 26 + Math.round(tall * 0.16);
   return {
-    ...at, host, arcY: counter + 2, dealerTop: counter - 47,
+    ...at, w, host, arcY: counter + 2, dealerTop: counter - 47,
     bar: { counter, shelf: joker[0] + 44, text: [left, w - safe.right - 6] },
     board: [Math.round(from + (room - wide) / 2), top, wide, Math.min(116, counter - 5 - top)],
     lantern: [host - 8, safe.top - 1], murmur: { x: bubble.x, bottom: counter - 26, width: Math.min(112, host - 26 - bubble.x - 24) },
@@ -125,8 +127,8 @@ export class Bar extends Felt {
     const { pick: id, guest, bar, at, game: { time } } = this, { price } = DRINKS[id], why = bar.refuse(id);
     if (time < this.guard || this.served) return;
     if (why) { this.tell({ topic: `bar.${why}`, mood: 'idle' }); return; }
-    const before = this.shown;
-    if (!guest.order(id)) { this.tell({ topic: 'bar.short', mood: 'sad' }); return; }
+    const before = this.shown, real = guest.order(id);
+    if (!real) { this.tell({ topic: 'bar.short', mood: 'sad' }); return; }
     this.guard = time + 1.2;
     const [x, y] = at.hud, chips = price ? change(price).slice(0, 6) : [], mid = (at.bar.text[0] + at.bar.text[1]) / 2;
     this.busyHands = true;
@@ -157,7 +159,7 @@ export class Bar extends Felt {
     this.busyHands = false;
     this.house.feel('smile', 2);
     if (id === 'round') { this.party(true); audio.play('win', 4); }
-    this.tell({ topic: id === 'water' ? 'bar.water' : id === 'round' ? 'bar.cheers' : 'bar.gulp', mood: id === 'round' ? 'shock' : 'happy' });
+    this.tell(id === 'moon' ? { topic: 'bar.moon', mood: 'shock', params: { drink: find(`bar.drinks.${real}`)[0] } } : { topic: id === 'water' ? 'bar.water' : id === 'round' ? 'bar.cheers' : 'bar.gulp', mood: id === 'round' ? 'shock' : 'happy' });
   }
 
   /** Duży przycisk w panelu. */
@@ -272,15 +274,15 @@ export class Bar extends Felt {
     const { at: { bar: { counter, text: [from, to] } }, pick } = this, [name, what] = find(`bar.drinks.${pick}`), cx = Math.round((from + to) / 2), y = counter + 11;
     royal10.center(s, name, cx, y + 1, 'n0');
     royal10.center(s, name, cx, y, 'g4');
-    small7.wrap(fill(what, { cover: COVER }), Math.min(236, to - from - 8)).forEach((line, i) => { small7.center(s, line, cx, y + 14 + i * 9, 'n0'); small7.center(s, line, cx, y + 13 + i * 9, 'i3'); });
+    small7.wrap(fill(what, SUMS), Math.min(236, to - from - 8)).forEach((line, i) => { small7.center(s, line, cx, y + 14 + i * 9, 'n0'); small7.center(s, line, cx, y + 13 + i * 9, 'i3'); });
   }
 
   drawPanel(s, ui) {
-    const { at, bar, guest, pick, game: { time } } = this, { row } = at, step = 33, tray = step * MENU.length, buyW = 122, y = at.panelY + 11, h = row - 9, left = Math.round(at.cx - (tray + 8 + buyW) / 2);
+    const { at, bar, guest, pick, game: { time } } = this, { row } = at, buyW = Math.min(122, 104 + Math.max(0, at.w - 400)), step = Math.min(33, Math.floor((at.w - buyW - 20) / MENU.length)), tray = step * MENU.length, y = at.panelY + 11, h = row - 9, left = Math.round(at.cx - (tray + 8 + buyW) / 2);
     MENU.forEach((id, i) => {
       const { price } = DRINKS[id], [name] = find(`bar.drinks.${id}`), live = bar.drink?.id === id, gone = bar.gone(id), box = [left + i * step, y, step, row];
-      const state = ui.button(`drink-${id}`, box, t('bar.itemLabel', { name, price }), () => this.choose(id), { keys: [String(i + 1)] });
-      const text = live ? (DRINKS[id].keeps ? 'OK' : `x${bar.drink.left}`) : gone ? '-' : price ? brief(price) : t('bar.gratis');
+      const state = ui.button(`drink-${id}`, box, t('bar.itemLabel', { name, price }), () => this.choose(id), { keys: [String((i + 1) % 10)] });
+      const text = live ? (DRINKS[id].keeps ? 'OK' : `x${bar.drink.left}`) : gone ? '-' : price ? brief(price) : step < 30 ? '0' : t('bar.gratis');
       s.blit(serving(id, step - 3, h, { price: text, on: id === pick, live, gone: gone && !live, far: !gone && price > 0 && !guest.affords(price), hot: state.hot }), box[0] + 1, y + (state.down ? 1 : id === pick ? -1 : 0));
     });
     const box = [left + tray + 8, at.panelY + 12, buyW, row], { label, ramp = 'g', act, best = false } = this.offer(), state = ui.button('order', box, label, act, { off: Boolean(this.served), keys: [' ', 'enter'] });
@@ -290,7 +292,7 @@ export class Bar extends Felt {
   /** Dla czytnika ekranu. */
   get spoken() {
     const { pick, murmur, joker, bar } = this, [name, what] = find(`bar.drinks.${pick}`), list = bar.quests.map(({ id, have }) => `${t(`bar.quests.${id}`, { n: LIST[id].goal, sum: LIST[id].sum })} ${have}/${LIST[id].goal}`);
-    return [`${t('bar.title')}. ${name}: ${fill(what, { cover: COVER })} ${t('bar.board')}: ${list.join('. ')}.`, (murmur.text ?? joker.text)?.replaceAll('*', '')].filter(Boolean).join(' ');
+    return [`${t('bar.title')}. ${name}: ${fill(what, SUMS)} ${t('bar.board')}: ${list.join('. ')}.`, (murmur.text ?? joker.text)?.replaceAll('*', '')].filter(Boolean).join(' ');
   }
 
   tap(x, y) {

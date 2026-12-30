@@ -1,6 +1,7 @@
 /* Bar w zamku: co gracz dziś wypił, zlecenia barmana i ile plotek już słyszał. Monety liczy gość (game/guest.js). */
 import { GAMES, gameDay } from '../ledger.js';
-import { DRINKS, MAGIC, MENU, aftertaste } from './drinks.js';
+import { secure } from '../deck.js';
+import { BLIND, DRINKS, MAGIC, MENU, aftertaste } from './drinks.js';
 import { LIST, advance, daily } from './quests.js';
 
 const names = (list, known) => [...new Set([list].flat().filter((id) => known.includes(id)))];
@@ -43,14 +44,15 @@ export class Bar {
   /** Dlaczego nie można teraz zamówić: 'gone' (raz dziennie), 'busy' (coś już działa) albo null, gdy można. */
   refuse(id) { return id === 'water' ? null : this.gone(id) ? 'gone' : DRINKS[id].left && this.drink ? 'busy' : null; }
 
-  /** Wypity. Woda zmywa to, co działało przed nią. */
+  /** Wypity. Woda zmywa to, co działało przed nią, a księżycówka okazuje się którymś z pozostałych. Zwraca, co naprawdę było w szkle. */
   swallow(id) {
-    const { left } = DRINKS[id];
+    const real = id === 'moon' ? BLIND[secure(BLIND.length)] : id, { left } = DRINKS[real];
     if (id === 'water') this.drink = null; else this.drunk.push(id);
-    if (left) this.drink = { id, left };
+    if (left) this.drink = { id: real, left };
     if (id === 'round') this.cheers = this.day;
-    if (!this.tried.includes(id)) this.tried.push(id);
+    for (const name of [id, real]) if (!this.tried.includes(name)) this.tried.push(name);
     this.save();
+    return real;
   }
 
   /** Czy to, co gracz wypił, działa przy tym stole. */

@@ -45,7 +45,7 @@ export const en = {
     thrown: 'You can\'t cover the bet. You land outside the door.',
   },
   voice: {
-    hand: 'Your cards: {cards}, total {sum}. Dealer shows {up}.',
+    hand: 'Your cards: {cards}, total {sum}. Dealer shows {up}.', hole: 'Face down: {cards}.',
     split: 'Hand {n} of {of}.',
     ask: 'The dealer offers insurance.',
     win: 'You win {net}.', lose: 'You lose {net}.', push: 'Push.', house: 'Dealer: {cards}, total {sum}.',
