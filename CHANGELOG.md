@@ -3,6 +3,13 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.14.0 (31 December 2026)
+
+### Changed
+
+- The way up to the tower is now a spiral staircase winding around a stone pillar, with a red carpet and a golden handrail. It stands between the
+  bandit and baccarat and can be clicked anywhere, all the way up to the ceiling. Without the key a rope with a padlock closes it off.
+
 ## 0.13.1 (30 December 2026)
 
 ### Fixed

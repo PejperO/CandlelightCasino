@@ -2,6 +2,11 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31: kręte schody na wieżę
+
+Autorowi nie podobały się proste schody nad bandytą i trudno było w nie trafić: klikały się same drzwiczki. Teraz są kręte, wokół słupa, w szybie między
+bandytą a bakaratem, i klika się je całe. Lewa pochodnia przeszła nad bandytę, bo pod schodami nie dałoby się jej zgasić.
+
 ## 2026-12-30: równy rytm klatek
 
 Autor nadal widział przycinanie: Opera, losowe momenty, najczęściej gdy dużo rusza się naraz. Przyczyną był **monitor 120 Hz**, a wszystkie wcześniejsze

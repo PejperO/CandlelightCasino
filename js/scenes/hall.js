@@ -35,7 +35,7 @@ import { FEE } from '../game/seat.js';
 import { hallQuip, money } from '../game/talk.js';
 import { find, language, t } from '../i18n/index.js';
 import { bunting } from '../art/pennants.js';
-import { STAIRS, stairway } from '../art/tower.js';
+import { stairway } from '../art/stairs.js';
 import { DARKER, LIGHTER, SHIFT } from '../gfx/palette.js';
 import { Surface, dither } from '../gfx/surface.js';
 import { corner } from './corner.js';
@@ -61,6 +61,7 @@ export function hallLayout({ w, h, safe }) {
   const from = [robber + ROBBER_W + 2, desk + 3], room = [right - from[0] - 3, right + 3 - r - from[1] - 3];
   const near = Math.min(158, Math.floor((room[1] - 4) / 2)), far = Math.min(134, Math.floor((room[0] - 58) / 2)), cx = Math.round(from[0] + room[0] / 2), front = Math.round(from[1] + room[1] / 2);
   // tylny rząd rozsuwa się na boki, żeby między stołami było widać kominek
+  // kręte schody mieszczą się między zbójem a krupierem od bakarata
   const spread = Math.round(Math.min(room[0] / 2 - far / 2, 52 + far / 2 + Math.max(0, room[0] - 268) * 0.12)), beside = Math.round(Math.min(room[1] / 2 - near / 2, 6 + near / 2));
   const tables = {
     baccarat: [cx - spread, rows[0], far], holdem: [cx + spread, rows[0], far], blackjack: [front - beside, rows[1], near], roulette: [front + beside, rows[1], near],
@@ -72,17 +73,17 @@ export function hallLayout({ w, h, safe }) {
     return { table: name, x, foot, flip: side > 0, way: by === null ? [[x, lane]] : [[by, foot], [by, lane]] };
   };
   const seats = [corner('holdem', -1, -4), corner('blackjack', -1, 11, Math.round(front - beside - half) - 2), corner('baccarat', -1, 5), corner('blackjack', 1, 6, gap), { table: 'craps', x: cx - 36, foot: barrelY + BARREL_H + 2, flip: false, facing: true, way: [[cx - 36, lane]] }];
+  const well = [robber + ROBBER_W - 4, tables.baccarat[0] - 21], turn = Math.min(20, Math.floor((well[1] - well[0] - 9) / 2)), spire = Math.round((well[0] + well[1]) / 2 - turn - 4.5);
   return {
     w, h, left, right, floor, cx, desk, safe: safe.bottom, seats,
     tables: Object.fromEntries(Object.entries(tables).map(([name, [x, y, wide]]) => [name, { x: Math.round(x - wide / 2), y, w: wide, cx: x, top: y - 37 }])),
     stands: { bandit: { x: robber, y: floor + 15 - ROBBER_H, w: ROBBER_W, h: ROBBER_H, cx: robber + 16, top: floor + 15 - ROBBER_H }, fortune: { x: right + 3 - r, y: wheel[1] - r, w: r, h: h - wheel[1] + r, cx: right - 40, top: wheel[1] - r + 4, wheel }, craps: { x: cx - 21, y: floor + 27 + Math.round(tall * 0.2), w: BARREL_W, h: BARREL_H, cx, top: floor + 20 + Math.round(tall * 0.2) } },
     bar: { x: left + 2, y: floor - 59, w: shelf, h: 80, counter: 54 }, hearth: [cx - 33, floor - 55],
-    torches: [[from[0] + 1, floor - 56], [right - 16, floor - 56]], ring: [cx - 37, safe.top - 9 + Math.round(tall * 0.2)],
+    torches: [[robber + 9, floor + 15 - ROBBER_H - 22], [right - 16, floor - 56]], ring: [cx - 37, safe.top - 9 + Math.round(tall * 0.2)],
     joker: [left + 57, h - 45 - Math.round(safe.bottom * 0.4)], counter: h - 21 - Math.round(safe.bottom * 0.4), cat: [cx - 17, floor + 5 + Math.round(tall * 0.05)],
     bubble: { x: left + 5, bottom: h - 94 - Math.round(safe.bottom * 0.4), width: 106, tail: 'down', tailAt: 52 },
     purse: [left + 4, safe.top + 4], icons: [right - 4, safe.top + 4],
-    // drzwi na wieżę są nad zbójem, a schody schodzą od nich za bakarata
-    tower: [robber + 1, floor - 76],
+    tower: { x: spire, y: 0, r: turn, w: turn * 2 + 9, h: floor + 3, cx: spire + turn + 4 },
   };
 }
 
@@ -220,7 +221,7 @@ export class Hall {
     things.bar = { x: at.bar.x, y: at.bar.y + at.bar.counter, art: front };
     things.bandit = { x: at.stands.bandit.x, y: at.stands.bandit.y, art: robber() };
     things.craps = { x: at.stands.craps.x, y: at.stands.craps.y, art: barrel() };
-    things.tower = { x: at.tower[0], y: at.tower[1], art: stairway(this.guest.key) };
+    things.tower = { x: at.tower.x, y: 0, art: stairway({ r: at.tower.r, h: at.tower.h, open: this.guest.key }) };
     things.shelves = { x: at.bar.x, y: at.bar.y, art: back };
     things.folder = { x: at.left + 3, y: at.counter - BOOK.h + 3, art: BOOK };
     things.shop = { x: at.desk - TRUNK.w - 5, y: at.counter - TRUNK.h + 3, art: TRUNK };
@@ -320,12 +321,13 @@ export class Hall {
     if (!game.calm) for (const sky of this.skies) sky.draw(s);
     this.drawGuests(s);
     this.drawTrim(s);
-    this.drawStairs(s, ui);
+    this.put(s, 'tower');
     this.drawBar(s, ui);
     this.drawBandit(s, ui);
     drawBulbs(s, this.bulbs, time, this.dark);
     this.drawHearth(s, ui);
     for (const name of BACK_ROW) this.drawTable(s, ui, name);
+    this.pickStairs(ui); // po stołach, bo krupier od bakarata ma pole aż po schody
     this.drawCat(s);
     const near = at.stands.craps.y + BARREL_H, front = at.tables.blackjack.y + TABLE_H;
     this.drawPatrons(s, 0, near);
@@ -351,11 +353,10 @@ export class Hall {
     this.offer?.draw(s, screen);
   }
 
-  /** Schody na wieżę. Bez klucza drzwi są zamknięte, a za nimi czeka propozycja. */
-  drawStairs(s, ui) {
-    const { at: { tower: [x, y], stands: { bandit }, torches: [[torch]] } } = this;
-    if (!this.dark) this.spot(ui, 'tower', [x - 1, y, Math.min(STAIRS.w, torch - x - 4), bandit.y - y - 1], t('tower.gateLabel'), () => this.climb(), ['9']);
-    this.put(s, 'tower');
+  /** Schody na wieżę, całe do kliknięcia, od stołu aż po sufit. Bez klucza zagradza je sznur, a za nim czeka propozycja. */
+  pickStairs(ui) {
+    const { x, w } = this.at.tower;
+    if (!this.dark) this.spot(ui, 'tower', [x, 0, w, this.at.tables.baccarat.y], t('tower.gateLabel'), () => this.climb(), ['9']);
   }
 
   climb() {
@@ -368,9 +369,9 @@ export class Hall {
       buy: () => {
         if (!guest.unlock()) return;
         this.fold();
-        const [x, y] = this.at.tower;
+        const { x, w, h } = this.at.tower;
         audio.play('award');
-        this.fx.sparks(x, y + 4, 26, 36, 30);
+        this.fx.sparks(x, h - 24, w, 20, 30);
         clock.clear();
         joker.enter();
         joker.quip({ topic: 'tower.key', mood: 'shock' });
@@ -385,8 +386,8 @@ export class Hall {
   fold() { const open = this.covered; this.offer = null; return open; }
 
   /** Pole do kliknięcia. Zwraca stan i pamięta, co jest pod myszą. */
-  spot(ui, name, box, label, act, keys) {
-    const state = ui.button(name, box, label, act, { keys });
+  spot(ui, id, box, label, act, keys, name = id) {
+    const state = ui.button(id, box, label, act, { keys });
     if (state.hot || state.down) this.hot = name;
     if (state.hot && !(name in this.warm)) this.warm[name] = 0;
     return state;
@@ -394,7 +395,10 @@ export class Hall {
 
   drawTable(s, ui, name) {
     const { at, time } = this, { x, y, w, cx, top } = at.tables[name], held = this.game.seat(name).playing;
-    this.spot(ui, name, [x + 2, top + 4, w - 4, y + TABLE_H - top - 6], this.labelOf(name, held), () => game_(this, name), keyOf(name));
+    // stół do bakarata zachodzi za schody, więc ma dwa pola: krupiera z resztą blatu i sam lewy róg
+    const enter = () => game_(this, name), from = name === 'baccarat' ? at.tower.x + at.tower.w + 1 : x + 2, rim = from - x - 3;
+    this.spot(ui, name, [from, top + 4, x + w - 2 - from, y + TABLE_H - top - 6], this.labelOf(name, held), enter, keyOf(name));
+    if (rim >= 10) this.spot(ui, `${name}-side`, [x + 2, y + 1, rim, TABLE_H - 3], this.labelOf(name, held), enter, [], name);
     this.dealers[name].paint = this.dark ? onlyEyes : HOUSE[name];
     this.dealers[name].draw(s, cx, top, y + 2);
     this.put(s, name);
@@ -415,7 +419,7 @@ export class Hall {
   /** Zbój przy barze: pod myszą szerzej otwiera oczy i sam pociąga się za rękę. */
   drawBandit(s, ui) {
     const { at: { stands: { bandit: { x, y, w, h } } }, time, warm } = this, map = this.dark ? SHIFT[-2] : null, heat = warm.bandit || 0;
-    this.spot(ui, 'bandit', [x, y, w + 2, h], this.labelOf('bandit', false), () => game_(this, 'bandit'), keyOf('bandit'));
+    this.spot(ui, 'bandit', [x, y, this.at.tower.x - x - 1, h], this.labelOf('bandit', false), () => game_(this, 'bandit'), keyOf('bandit'));
     robberArm(s, x, y, heat > 0.5 ? Math.max(0, Math.sin(time * 5)) : 0, false, map);
     this.put(s, 'bandit');
     this.deck(s, 'bandit', x + 1, y + h - 13, w - 4);
@@ -526,7 +530,7 @@ export class Hall {
     if (!this.game.hover || this.dark) return;
     const { at, things } = this, spot = at.tables[name] ?? at.stands[name], seat = spot && this.game.seat(name), held = seat?.playing, { event } = this.guest.bar;
     const [title, locked, open] = name === 'tower' ? find('tower.gate') : find(`hall.${name}`), note = name === 'tower' && this.guest.key ? open : locked, sub = held ? t('hall.held') : event?.game === name ? t(event.ready ? 'gala.done' : 'gala.sign', event) : note.replace('{min}', seat && money(seat.min)).replace('{max}', seat && money(seat.max)).replace('{pool}', money(seat?.pool?.shown ?? 0));
-    const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, [cx, bottom] = spot ? [spot.cx, spot.top + 1] : name === 'tower' ? [at.tower[0] + 34, at.tower[1] + 84] : name === 'bar' ? [at.bar.x + at.bar.w / 2, at.bar.y + at.bar.counter + 34] : name === 'fire' ? [at.cx, at.hearth[1] + 6] : [things[name].x + things[name].art.w / 2, things[name].y - 5];
+    const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, [cx, bottom] = spot ? [spot.cx, spot.top + 1] : name === 'tower' ? [at.tower.cx, at.tower.h - 26] : name === 'bar' ? [at.bar.x + at.bar.w / 2, at.bar.y + at.bar.counter + 34] : name === 'fire' ? [at.cx, at.hearth[1] + 6] : [things[name].x + things[name].art.w / 2, things[name].y - 5];
     const x = Math.round(Math.max(at.left + 3, Math.min(at.right - w - 3, cx - w / 2))), y = Math.max(3, Math.round(bottom - 28 + (1 - (this.warm[name] ?? 1)) * 5)), art = plaque(w, 28, { edge: 'g3' });
     s.shadow(art, x + 2, y + 3).blit(art, x, y);
     royal10.center(s, title, x + w / 2, y + 6, 'n0');

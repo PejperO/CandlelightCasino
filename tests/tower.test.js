@@ -5,6 +5,7 @@ import { stackedDeck } from '../js/game/deck.js';
 import { KEY } from '../js/game/guest.js';
 import { gameDay } from '../js/game/ledger.js';
 import { LOFTY } from '../js/game/house.js';
+import { hallLayout } from '../js/scenes/hall.js';
 import { towerLayout } from '../js/scenes/tower.js';
 import { DEVICES, screenOf } from './devices.js';
 import { Stage } from './stage.js';
@@ -72,8 +73,11 @@ test('hold\'em na wieży chce trzech stawek, a komu ich brakuje, ten zostaje prz
   assert.ok(stage.name === 'tower' && /1\D?500/.test(stage.scene.whisper), stage.scene.whisper);
 });
 
-test('na wieży wszystko mieści się na ekranie', () => {
+test('na wieży wszystko mieści się na ekranie, a na schody łatwo trafić', () => {
   for (const device of DEVICES) {
+    const { tower: stairs, torches: [torch], tables: { baccarat }, stands: { bandit } } = hallLayout(screenOf(device));
+    assert.ok(stairs.w >= 32 && baccarat.y >= 70 && stairs.x > bandit.x + 26 && stairs.x + stairs.w < baccarat.cx - 14, `${device[0]}: schody`);
+    assert.ok(torch[0] + 11 < stairs.x, `${device[0]}: pochodnia nie wisi na schodach`);
     const { w, h, tables, seats, leave } = towerLayout(screenOf(device));
     for (const [name, box] of Object.entries(tables)) assert.ok(box.x >= 0 && box.x + box.w <= w && box.y + 40 <= h, `${device[0]}: ${name}`);
     for (const { x, table } of seats) assert.ok(x > 4 && x < w - 4 && tables[table], `${device[0]}: gość przy ${table}`);

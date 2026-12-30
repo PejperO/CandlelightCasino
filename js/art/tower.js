@@ -1,6 +1,6 @@
 /*
  * Ostatnie piętro najwyższej wieży: arkady ze złotymi kolumnami, a za nimi noc ponad chmurami. Kamień jest ten sam co na dole,
- * drożej robi się dopiero od złota, marmuru i widoku. Są tu też schody z sali i drzwi, które na to piętro prowadzą.
+ * drożej robi się dopiero od złota, marmuru i widoku. Schody z sali są w stairs.js.
  */
 import { C, LIGHTER, remap } from '../gfx/palette.js';
 import { Surface, dither } from '../gfx/surface.js';
@@ -157,7 +157,7 @@ export function drawOrb(s, cx, cy, r, time, heat = 0) {
   return s.rect(Math.round(cx - r * 0.55), Math.round(cy - r * 0.6), Math.max(2, Math.round(r / 4)), 1, 'i4').set(Math.round(cx - r * 0.62), Math.round(cy - r * 0.45), 'i4').set(Math.round(cx + r * 0.5), Math.round(cy + r * 0.55), 'b4');
 }
 
-/* ---------- z sali na górę ---------- */
+/* ---------- klucz i herb ---------- */
 
 /** Korona: herb tego piętra. */
 export const CROWN = Surface.from(`
@@ -200,55 +200,6 @@ kYYk.kbk.kGGk
 ....kYGgkGGk.
 ....kYGgkkk..
 .....kkk.....`, { k: 'n0', Y: 'g4', G: 'g3', g: 'g1', b: 'b3', B: 'i4' });
-
-const DOOR_W = 25, DOOR_H = 33, STEP_W = 6, STEP_H = 5, FLIGHT = 7;
-/** Miejsce kłódki na drzwiach. */
-const LOCK = [DOOR_W - 10, 19];
-/** Cały rysunek wejścia na wieżę: drzwi u góry po lewej i schody, które schodzą od nich w prawo. */
-export const STAIRS = { w: DOOR_W + 5 + FLIGHT * STEP_W + 8, h: DOOR_H + 9 + FLIGHT * STEP_H + 6, door: [0, 0, DOOR_W, DOOR_H + 9] };
-
-/** Drzwi na wieżę ze schodami. open: klucz już jest, więc skrzydło stoi otworem i widać gwiazdy. */
-export function stairway(open) {
-  const s = new Surface(STAIRS.w, STAIRS.h), top = 7, mid = (DOOR_W - 1) / 2, sill = top + DOOR_H;
-  // bieg z kamienia pod stopniami i czerwony chodnik na nich
-  for (let i = 0; i <= FLIGHT; i++) {
-    const x = DOOR_W + 4 + i * STEP_W, y = sill + i * STEP_H, w = i === FLIGHT ? 4 : STEP_W, thick = 11;
-    s.rect(x, y, w, thick, 'n2').rect(x, y + thick - 1, w, 2, 'n0').rect(x, y, w, 1, 'g2').rect(x, y + 1, w, 2, 'r3').rect(x, y + 3, w, 2, 'r1').set(x, y + 1, 'r4');
-    if (i) s.rect(x, y - STEP_H, 1, STEP_H, 'r1');
-  }
-  s.rect(0, sill, DOOR_W + 5, 11, 'n2').rect(0, sill, DOOR_W + 5, 1, 'g2').rect(0, sill + 1, DOOR_W + 5, 2, 'r3').rect(0, sill + 3, DOOR_W + 5, 2, 'r1').rect(0, sill + 10, DOOR_W + 5, 2, 'n0');
-  for (const x of [3, 14, 24]) s.rect(x, sill + 5, 1, 5, 'n1');
-  // ostrołuk w złotej ramie
-  const spring = 14, inside = (x, y, d) => x >= d && x <= DOOR_W - 1 - d && y < DOOR_H && (y >= spring || (Math.hypot(x - (DOOR_W - 1), y - spring) < DOOR_W - d && Math.hypot(x, y - spring) < DOOR_W - d && y >= d));
-  for (let y = 0; y < DOOR_H; y++) {
-    for (let x = 0; x < DOOR_W; x++) {
-      if (!inside(x, y, 0)) continue;
-      const wood = x % 5 === 3 ? 'b0' : x % 5 === 4 ? 'b2' : 'b1';
-      s.set(x, top + y, !inside(x, y, 1) ? 'n0' : !inside(x, y, 2) ? 'g4' : !inside(x, y, 3) ? 'g2' : !inside(x, y, 4) ? 'n0' : open ? (y < 12 ? 'b0' : dither(x, y, (y - 12) / 26) ? 'b2' : 'b1') : wood);
-    }
-  }
-  if (open) {
-    // schody dalej w górę i gwiazdy nad nimi, a skrzydło odchylone do środka
-    for (const [x, y, c] of [[8, 12, 'i4'], [14, 9, 'g5'], [17, 15, 'b4'], [11, 17, 'b4'], [12, 7, 'b4']]) s.set(x, top + y, c);
-    for (let i = 0; i < 4; i++) s.rect(9 + i, top + DOOR_H - 3 - i * 3, 12 - i * 2, 3, 'n3').rect(9 + i, top + DOOR_H - 3 - i * 3, 12 - i * 2, 1, 'g3');
-    for (let y = 9; y < DOOR_H; y++) for (let x = 4; x < 8; x++) if (inside(x, y, 4)) s.set(x, top + y, x === 7 ? 'g2' : 'b2');
-  } else {
-    for (const y of [14, 25]) { s.rect(4, top + y, 14, 3, 'n0').rect(4, top + y, 13, 2, 'g2').rect(4, top + y, 13, 1, 'g4'); for (const x of [6, 11]) s.set(x, top + y, 'g5'); }
-    const [lx, ly] = LOCK;
-    s.panel(lx - 1, top + ly - 1, 9, 9, 'n0', 1).panel(lx, top + ly, 7, 7, 'g2', 1).rect(lx, top + ly, 6, 1, 'g5').rect(lx + 3, top + ly + 2, 1, 3, 'n0').rect(lx + 1, top + ly - 4, 5, 4, 'n0').rect(lx + 2, top + ly - 3, 3, 3, 'b1').rect(lx + 1, top + ly - 4, 5, 1, 'g3');
-  }
-  s.blit(CROWN, Math.round(mid) - 7, 0);
-  return rail(s, sill).outlined('n0').crop(1, 1, STAIRS.w, STAIRS.h);
-}
-
-/** Złota poręcz: słupki co drugi stopień i ukośna listwa. */
-function rail(s, sill) {
-  const post = (x, y, tall) => s.rect(x, y - tall, 1, tall, 'g2').set(x, y - tall, 'g5');
-  for (let i = 0; i <= FLIGHT; i += 2) post(DOOR_W + 6 + i * STEP_W, sill + i * STEP_H, 9);
-  for (let k = 0; k <= FLIGHT * STEP_W; k++) { const y = sill - 9 + Math.round((k * STEP_H) / STEP_W); s.set(DOOR_W + 6 + k, y, 'g4').set(DOOR_W + 6 + k, y + 1, 'g1'); }
-  const x = DOOR_W + 6 + FLIGHT * STEP_W, y = sill + FLIGHT * STEP_H;
-  return s.rect(x - 1, y - 12, 4, 13, 'n0').rect(x, y - 11, 2, 12, 'g2').rect(x, y - 11, 1, 12, 'g4').ellipse(x + 0.5, y - 13, 1.8, 1.8, 'g4').set(x, y - 14, 'g5');
-}
 
 /** Rozjaśnia rysunek co kilka punktów, jakby padł na niego blask. */
 export const gleam = (s) => { const out = s.copy(); for (let i = 0; i < out.px.length; i++) if (dither(i % out.w, Math.floor(i / out.w), 0.3)) out.px[i] = LIGHTER[out.px[i]]; return out; };
