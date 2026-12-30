@@ -24,9 +24,9 @@ function check(stage, note) {
   for (const [i, { id, box: a }] of list.entries()) for (const { id: other, box: b } of list.slice(i + 1)) assert.ok(a[0] >= b[0] + b[2] || b[0] >= a[0] + a[2] || a[1] >= b[1] + b[3] || b[1] >= a[1] + a[3], `${note}: ${id} [${a}] nachodzi na ${other} [${b}]`);
 }
 
-const HANDS = { blackjack: ['10♠ A♥ 9♦ 7♣', '8♠ 6♥ 8♦ 10♦'], roulette: [17], baccarat: ['2♠ 7♥ 3♦ K♣ 4♥'], holdem: ['A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠'], bandit: ['crown'], fortune: ['joust'] };
+const HANDS = { blackjack: ['10♠ A♥ 9♦ 7♣', '8♠ 6♥ 8♦ 10♦'], roulette: [17], baccarat: ['2♠ 7♥ 3♦ K♣ 4♥'], holdem: ['A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠'], bandit: ['crown'], fortune: ['joust'], craps: ['5-3'] };
 /** Zakład, z którym da się nacisnąć główny przycisk. */
-const BETS = { roulette: ['red', 'n17'], baccarat: ['player'], fortune: ['n5', 'joust'] };
+const BETS = { roulette: ['red', 'n17'], baccarat: ['player'], fortune: ['n5', 'joust'], craps: ['pass', 'field'] };
 const rest = async (stage) => { await stage.until(({ phase }) => phase === 'bet', 40); await stage.run(3); };
 
 /** Wszystkie sceny na podanych ekranach. Ekrany leżą w kilku plikach *.test.js, bo Node puszcza pliki równolegle. */
@@ -46,7 +46,7 @@ export const buttons = (devices) => devices.forEach((device) => {
       table.press('sheet-close');
       await table.run(1);
       table.press('deal');
-      if (['blackjack', 'holdem', 'fortune'].includes(game)) await table.until(({ phase }) => phase !== 'busy');
+      if (['blackjack', 'holdem', 'fortune', 'craps'].includes(game)) await table.until(({ phase }) => phase !== 'busy');
       check(table, `${note}, gra`);
       if (game === 'blackjack') {
         await play(table, 'decline');
@@ -58,6 +58,7 @@ export const buttons = (devices) => devices.forEach((device) => {
       }
       if (game === 'holdem') table.press('call');
       if (game === 'fortune') await play(table, 'side-1');
+      if (game === 'craps') { table.decks.push('6-1'); table.press('odds'); table.press('n10'); await table.run(1); check(table, `${note}, punkt`); table.press('deal'); }
       await rest(table);
       check(table, `${note}, po rozdaniu`);
       table.open('summary', { name: game });

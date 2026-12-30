@@ -56,13 +56,6 @@ export const enLuck = {
     dragon: ['DRAGON BURGLAR', 'Carried {n} to 1 or more away from the dragon.'],
   },
   say: {
-    hall: {
-      first: ['Welcome to the castle! Six games, *take your pick*.', '{name}, welcome to the castle! Six games, *pick one*.'],
-      poke: [
-        'Not me, *the tables!*', '*That tickles!*', 'Pick something *before I doze off*.', 'Six games. *You can do it.*', 'I do *the talking*. You click the tables.', 'Once more and *I\'ll switch your language*.',
-        'Ow! *That was my card hand.*', 'Hands off, *cards on*.', 'Pull *the bandit*, not me.', '{name}, *the tables are over there*.', '{name}, *paws off!* I\'m ticklish.',
-      ],
-    },
     bandit: {
       first: ['The bandit! *Pull his arm*, the rest happens by itself.', '{name}, *pull his arm*. Gently, he only has one.'],
       hello: [

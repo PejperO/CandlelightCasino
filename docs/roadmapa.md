@@ -5,7 +5,7 @@ Wzór to Cookie Clicker: najpierw strona, w którą każdy gra za darmo, a dopie
 ## 1. Przeglądarka (teraz)
 
 - Gra jako strona na GitHub Pages, pod `pejpero.com/CandlelightCasino`.
-- Cztery stoły, bandyta, koło fortuny, sala, bar ze zleceniami i napojami, wspólny portfel, odznaki, sklepik.
+- Cztery stoły, kości, bandyta, koło fortuny, sala, bar ze zleceniami i napojami, wspólny portfel, odznaki, sklepik.
 - Działa bez sieci po pierwszej wizycie (`sw.js`), da się zainstalować jak aplikację.
 
 ## 2. Rozbudowa sali

@@ -244,6 +244,10 @@ export const SOUNDS = {
   },
   /** Kulka odbija się od przegródek. */
   hop(a, step = 0) { a.tone(rand(1500, 1900) - step * 130, { to: 1000, type: 'triangle', decay: 0.045, gain: 0.13 }); a.hiss(4200, { q: 3, decay: 0.014, gain: 0.2 }); },
+  /** Kostki grzechoczą w dłoni. */
+  rattle(a) { for (let i = 0; i < 6; i++) { a.tone(rand(1300, 2100), { to: 1000, type: 'triangle', at: i * 0.045 + rand(0, 0.012), decay: 0.025, gain: 0.1 }); a.hiss(rand(2600, 4200), { at: i * 0.045, q: 3, decay: 0.012, gain: 0.15 }); } },
+  /** Kostka uderza o bandę i toczy się po suknie, za każdym razem ciszej. */
+  knock(a, step = 1) { const gain = 1 / (1 + step * 0.35); a.tone(rand(820, 1050), { to: 480, type: 'triangle', decay: 0.05, gain: 0.24 * gain }); a.tone(210, { to: 100, type: 'sine', decay: 0.05, gain: 0.3 * gain }); a.hiss(2400, { q: 2, decay: 0.016, gain: 0.26 * gain }); },
   /** Ręka bandyty w dół: zapadka po zapadce, a na końcu sprężyna. */
   lever(a) {
     for (let i = 0; i < 7; i++) { a.hiss(2100 - i * 90, { at: i * 0.034, q: 3, decay: 0.014, gain: 0.2 }); a.tone(420 - i * 28, { to: 300 - i * 20, at: i * 0.034, decay: 0.02, gain: 0.08 }); }

@@ -64,13 +64,13 @@ async function visit({ page, url, ok, shot }) {
 async function hover({ page, url, ok, shot }) {
   await page.open(`${url}?go=hall&lang=pl&name=Ola`);
   await sleep(900);
-  for (const spot of ['blackjack', 'roulette', 'baccarat', 'holdem', 'bandit', 'fortune', 'bar', 'folder', 'shop']) {
+  for (const spot of ['blackjack', 'roulette', 'baccarat', 'holdem', 'bandit', 'fortune', 'craps', 'bar', 'folder', 'shop']) {
     await page.move(...await page.spot(spot));
     await sleep(320);
     ok(`pod myszą świeci: ${spot}`, await page.eval(`dev.scene.hot === '${spot}' && dev.scene.warm['${spot}'] === 1`));
     if (spot === 'roulette' || spot === 'bar') await shot(`mysz-${spot}`);
   }
-  await page.move(...await page.pixel('[dev.scene.at.cx, dev.scene.at.floor + 45]'));
+  await page.move(...await page.pixel('[dev.scene.at.tables.holdem.x - 3, dev.scene.at.floor + 25]'));
   await sleep(320);
   ok('a obok niczego nie świeci', await page.eval('Object.values(dev.scene.warm).every((heat) => !heat)'));
   await page.press('bar');
@@ -237,9 +237,31 @@ async function fortune({ page, url, ok, shot }) {
   ok('przerwana przygoda czeka po odświeżeniu strony i płaci', await page.eval(BALANCE) === before + 10 + 160, String(await page.eval(BALANCE) - before));
 }
 
+async function craps({ page, url, ok, shot }) {
+  await page.open(`${url}?go=craps&hints=1&lang=pl&balance=1000`);
+  await page.eval(`(${STAMPED}, dev.go('craps'), dev.next('4-2'))`);
+  await sleep(700);
+  await page.press('pass');
+  await page.press('deal');
+  await sleep(700);
+  await shot('kostki w locie');
+  await page.until("dev.scene.phase === 'point'", 20000);
+  await page.press('odds');
+  await sleep(500);
+  await shot('kości, punkt');
+  // karta zamknięta przy punkcie: po powrocie dokładka dalej leży
+  await page.again();
+  await page.until("dev.scene.phase === 'point'", 20000);
+  ok('przerwana runda czeka z punktem i żetonami', await page.eval('dev.scene.point === 6 && dev.scene.seat.bets.odds === 10'));
+  await page.eval("dev.next('3-3')");
+  await page.press('deal');
+  await page.settled();
+  ok('punkt płaci linię 1 do 1, a dokładkę 6 do 5', await page.eval('dev.scene.seat.last.net') === 22, String(await page.eval('dev.scene.seat.last.net')));
+}
+
 /** Ściąga przy każdym stole i przełącznik podpowiedzi. */
 async function cheat({ page, url, ok, shot }) {
-  for (const game of ['roulette', 'baccarat', 'holdem', 'bandit', 'fortune', 'blackjack']) {
+  for (const game of ['roulette', 'baccarat', 'holdem', 'bandit', 'fortune', 'craps', 'blackjack']) {
     await page.open(`${url}?go=${game}&hints=0&lang=pl&balance=1000&bet=50`);
     await sleep(500);
     await page.press('sheet');
@@ -399,7 +421,7 @@ async function phone({ page, url, ok, shot }) {
   await page.settled();
   ok('a dotknięcia trafiają', await page.eval(BALANCE) === 2220);
   await shot('telefon pionowo');
-  for (const game of ['roulette', 'baccarat', 'holdem', 'bandit', 'fortune', 'hall']) {
+  for (const game of ['roulette', 'baccarat', 'holdem', 'bandit', 'fortune', 'craps', 'hall']) {
     await page.eval(`dev.go('${game}')`);
     await fits(`telefon pionowo: ${game}`);
     await sleep(700);
@@ -565,7 +587,7 @@ const PORT = 8032, SETS = [
   ['chrome', Chrome, {}, [blackjack]],
   ['chrome', Chrome, {}, [roulette]],
   ['chrome', Chrome, {}, [baccarat, holdem]],
-  ['chrome', Chrome, {}, [bandit, fortune]],
+  ['chrome', Chrome, {}, [bandit, fortune, craps]],
   ['chrome', Chrome, {}, [cheat]],
   ['chrome', Chrome, {}, [keyboard]],
   ['chrome', Chrome, {}, [crypt]],
@@ -578,7 +600,7 @@ const PORT = 8032, SETS = [
   ['safari', Safari, {}, [blackjack]],
   ['safari', Safari, {}, [roulette, baccarat]],
   ['safari', Safari, {}, [holdem, papers]],
-  ['safari', Safari, {}, [bandit, fortune]],
+  ['safari', Safari, {}, [bandit, fortune, craps]],
   ['safari', Safari, {}, [cheat, crypt]],
   ['safari', Safari, {}, [retreat]],
   ['safari', Safari, {}, [update], PORT + 4],

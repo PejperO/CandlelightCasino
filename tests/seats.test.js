@@ -45,8 +45,11 @@ test('wszystkie gry wydają te same monety', () => {
   const luck = house.seat('fortune');
   luck.place('n5', 10);
   luck.play(spin('n5'));
-  assert.deepEqual([guest.played, guest.ledger.hands, guest.ledger.net], [6, 6, 650 + thief.last.net + 50]);
-  assert.deepEqual(GAMES.map((game) => guest.ledger.games[game].net), [50, 350, 100, 150, thief.last.net, 50]);
+  const shooter = house.seat('craps');
+  shooter.place('pass', 10);
+  shooter.play([6, 5]);
+  assert.deepEqual([guest.played, guest.ledger.hands, guest.ledger.net], [7, 7, 650 + thief.last.net + 60]);
+  assert.deepEqual(GAMES.map((game) => guest.ledger.games[game].net), [50, 350, 100, 150, thief.last.net, 50, 10]);
   assert.ok(guest.ledger.badges.tour, 'odznaka za wszystkie gry');
   assert.equal(again(house).guest.balance, guest.balance);
 });

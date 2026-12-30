@@ -29,7 +29,10 @@ export class SpotTable extends Table {
   get onTable() { return 0; }
 
   /** Rada dotyczy żetonów, a nie ruchu. */
-  get deciding() { return this.phase === 'bet' && this.seat.total > 0; }
+  get deciding() { return this.laying && this.seat.total > 0; }
+
+  /** Czy teraz kładzie się żetony. */
+  get laying() { return this.phase === 'bet'; }
 
   /** Numer wybranego żetonu na tacce. */
   get held() { const { tray, seat: { chip } } = this; return tray[Math.min(tray.length - 1, chip)]; }
@@ -39,7 +42,7 @@ export class SpotTable extends Table {
   /** Czy Bolec odchodzi od stołu, gdy zaczyna się rozdanie, nawet z podpowiedziami. */
   get aloof() { return false; }
 
-  get ready() { return this.phase === 'bet' && this.game.time >= this.guard && !this.paper; }
+  get ready() { return this.laying && this.game.time >= this.guard && !this.paper; }
 
   pick(place) {
     this.seat.chip = place;
@@ -82,7 +85,7 @@ export class SpotTable extends Table {
   wipe() {
     if (!this.ready) return;
     this.seat.clear();
-    this.laid = {};
+    this.laid = { ...this.seat.bets };
     this.later = 0;
     this.quiet();
     audio.play('slide');
@@ -91,7 +94,7 @@ export class SpotTable extends Table {
   /** Powtarza ostatnie zakłady albo podwaja te, które leżą. */
   more() {
     if (!this.ready) return;
-    const { seat } = this, step = seat.total ? seat.double() : seat.repeat();
+    const { seat } = this, step = seat.bare ? seat.repeat() : seat.double();
     if (!step.length) { audio.play('push'); return; }
     audio.play('chip');
     for (const [spot, sum] of step) this.fly(spot, sum, Math.max(0, CHIPS.findLastIndex(({ value }) => value <= sum)));
@@ -102,9 +105,9 @@ export class SpotTable extends Table {
     const { seat, hints } = this;
     if (!this.ready) return null;
     if (seat.broke) { this.rescue(); return null; }
-    if (!seat.total) { audio.play('push'); return null; }
+    if (!seat.armed) { audio.play('push'); return null; }
     this.settleDown();
-    const all = seat.total === seat.balance && seat.total >= 200, last = seat.play(this.deck());
+    const all = !seat.spare && seat.total >= 200, last = seat.play(this.deck());
     this.sweep();
     this.open('busy');
     this.shown -= last.total;
@@ -165,7 +168,7 @@ export class SpotTable extends Table {
   get second() { return null; }
 
   drawPanel(s, ui) {
-    const { at, seat, tray, phase } = this, y = at.panelY + 12, span = 30, leave = this.worthy && phase === 'bet', sumW = leave ? 62 : 0, goW = 100, open = phase === 'bet';
+    const { at, seat, tray, phase } = this, y = at.panelY + 12, span = 30, leave = this.worthy && phase === 'bet', sumW = leave ? 62 : 0, goW = 100, open = this.laying;
     const all = tray.length * span + 4 + 63 + 6 + goW + (leave ? sumW + 6 : 0), left = Math.round(at.cx - all / 2), x0 = left + (leave ? sumW + 6 : 0);
     this.boxes = tray.map((_, place) => [x0 + place * span, y + 1, 26, 28]);
     if (leave) {
@@ -179,16 +182,16 @@ export class SpotTable extends Table {
       if (on) halo(s, bx + 13, by + 13 - up);
       s.shadow(tops[i], bx + 2, by + 3).blit(tops[i], bx + 1, by + 1 - up, { map: off ? DARKER : null });
     });
-    const kx = x0 + tray.length * span + 4, ky = y + 6, laid = seat.total > 0;
+    const kx = x0 + tray.length * span + 4, ky = y + 6, loose = !seat.bare;
     const tool = (n, id, icon, label, act, able, keys) => {
       const state = ui.button(id, [kx + n * 21 - 1, ky - 3, 21, 26], label, act, { off: !open || !able, keys }), art = iconButton(icon, state);
       s.blit(art, kx + n * 21, ky, { map: !open || !able ? DARKER : null });
     };
     tool(0, 'undo', 'undo', t('ui.undo'), () => this.undo(), seat.steps.length > 0, ['u', 'backspace']);
-    tool(1, 'wipe', 'clear', t('ui.wipe'), () => this.wipe(), laid, ['c']);
-    tool(2, 'more', laid ? 'twice' : 'again', t(laid ? 'ui.twice' : 'ui.repeat'), () => this.more(), laid ? seat.doubles : seat.repeats, ['r']);
-    const gx = kx + 63 + 6, off = !open || !laid, state = ui.button('deal', [gx, y, goW, at.row], t(this.go[1], { bet: seat.total }), () => this.deal(), { off, keys: [' ', 'enter'] });
-    s.blit(button({ w: goW, h: at.row, ramp: 'g', label: t(this.go[0]), sub: laid ? `${t('ui.placed')}: ${money(seat.total)}` : '', off, best: !off && !state.down && this.game.time % 2.6 < 0.16, ...state }), gx, y);
+    tool(1, 'wipe', 'clear', t('ui.wipe'), () => this.wipe(), loose, ['c']);
+    tool(2, 'more', loose ? 'twice' : 'again', t(loose ? 'ui.twice' : 'ui.repeat'), () => this.more(), loose ? seat.doubles : seat.repeats, ['r']);
+    const gx = kx + 63 + 6, off = !open || !seat.armed, state = ui.button('deal', [gx, y, goW, at.row], t(this.go[1], { bet: seat.total }), () => this.deal(), { off, keys: [' ', 'enter'] });
+    s.blit(button({ w: goW, h: at.row, ramp: 'g', label: t(this.go[0]), sub: seat.total ? `${t('ui.placed')}: ${money(seat.total)}` : '', off, best: !off && !state.down && this.game.time % 2.6 < 0.16, ...state }), gx, y);
   }
 
   /** Napisy na głównym przycisku. */
@@ -202,7 +205,7 @@ export class SpotTable extends Table {
     super.tap(x, y);
   }
 
-  hover(x, y) { super.hover(x, y); this.over = this.sheet?.open || this.paper || this.phase !== 'bet' ? null : this.under(x, y); }
+  hover(x, y) { super.hover(x, y); this.over = this.sheet?.open || this.paper || !this.laying ? null : this.under(x, y); }
 }
 
 /** Złota poświata pod wybranym żetonem. */

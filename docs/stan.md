@@ -2,13 +2,13 @@
 
 Ostatnia aktualizacja: 2026-12-30
 
-**Wersja 0.3.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+**Wersja 0.4.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 do grających: najpierw testy, potem push.
 
 ## Następny krok
 
 1. Uwagi autora po graniu na żywo. Zmiany dopisuj do `CHANGELOG.md`, a numer podnoś w `js/core/version.js`.
-2. Po kolei, każde osobnym pushem: kości, goście w sali, zapis do pliku. O wszystkie prosił autor.
+2. Po kolei, każde osobnym pushem: goście w sali, zapis do pliku. O wszystkie prosił autor.
 
 ## Zrobione
 
@@ -20,7 +20,8 @@ do grających: najpierw testy, potem push.
 - [x] bakarat punto banco z tablicą ostatnich rozdań
 - [x] casino hold'em z dokładnymi szansami po flopie
 - [x] ściąga przy każdym stole, z podpowiedziami i bez
-- [x] wspólny portfel, zdrapki, karta gościa, 48 odznak, sklepik, podsumowanie i teczka dla wszystkich gier
+- [x] kości: linia, przeciw, dokładka, pole i numery, runda na kilka rzutów, beczka przy kominku
+- [x] wspólny portfel, zdrapki, karta gościa, 54 odznaki, sklepik, podsumowanie i teczka dla wszystkich gier
 - [x] jednoręki bandyta i koło fortuny z trzema przygodami, z policzonymi szansami i ściągą
 - [x] górna półka w sklepiku i wspólna pula u bandyty
 - [x] bar: trzy zlecenia dziennie, plotki barmana i sześć napojów

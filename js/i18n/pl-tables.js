@@ -125,7 +125,7 @@ export const plTables = {
         'Siema! Do którego stołu *dziś?*', 'O, znajoma twarz! *Co dziś gramy?*', 'Wchodź, wchodź. *Krzesła już nagrzane.*', 'Krupierzy pytali o ciebie. *Znaczy, spojrzeli.*',
         'Scrollowanie poczeka. *Siadaj.*', 'Pięć minut? *Jasne. Wszyscy tak mówią.*', 'Kominek grzeje, żetony brzęczą. *Gramy?*', 'Zamek ma sto komnat. *Karty są w tej.*',
         'Wybierz stół. *Ja wybiorę minę.*', 'Internet poczeka. *As nie będzie.*', 'Jedno rozdanie? *Nikt nigdy nie zagrał jednego.*', 'Czuję dziś *dobre karty*. Wczoraj też czułem.',
-        'Tu nie ma reklam. *Są tylko moje żarty.*', 'Wstęp wolny. *Z wyjściem trudniej.*', 'Fosa jest pusta. *Rekin poszedł na urlop.*', 'Sześć gier, *zero wymówek*.',
+        'Tu nie ma reklam. *Są tylko moje żarty.*', 'Wstęp wolny. *Z wyjściem trudniej.*', 'Fosa jest pusta. *Rekin poszedł na urlop.*', 'Siedem gier, *zero wymówek*.',
         'Ruletka, karty, bar. *Bar ma też plotki.*', 'Duchów tu nie ma. *Pytałem jednego.*',
         'Siema, {name}! *Co dziś gramy?*', 'O, {name}! *Krupierzy się wyprostowali.*', '{name}, stoły *pytały o ciebie*.', 'Krzesło wolne, {name}. *Twoje.*', '{name}! *Kotka podniosła ucho.*',
       ],

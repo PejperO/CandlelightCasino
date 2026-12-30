@@ -1,7 +1,7 @@
 # Candlelight Casino
 
 A whole cosy pixel art casino in an old castle. Push the gate open, walk into the hall and take a seat: **blackjack,
-European roulette, baccarat, casino hold'em**, a **one-armed bandit** or a **wheel of fortune**. **Bolec**, a joker who knows
+European roulette, baccarat, casino hold'em, craps**, a **one-armed bandit** or a **wheel of fortune**. **Bolec**, a joker who knows
 every odd in the house, sits next to you, does the maths and trash-talks you either way. In Polish and English.
 
 ### [▶ Play it at pejpero.com/CandlelightCasino](https://pejpero.com/CandlelightCasino)
@@ -11,9 +11,9 @@ side, but that is a courtesy: the phone has [its own game](https://github.com/Pe
 
 ![Walking through the castle gate into the hall, then a win at the roulette table](images/play.gif)
 
-## Six games
+## Seven games
 
-![Blackjack, roulette, baccarat, casino hold'em, the one-armed bandit and the wheel of fortune, each with Bolec's hints on](images/tables.png)
+![Blackjack, roulette, baccarat, casino hold'em, the one-armed bandit, the wheel of fortune and craps, each with Bolec's hints on, and the bar](images/tables.png)
 
 Every game has a switch for hints. With hints on, Bolec stays by your side: the exact chances, what he would do,
 and then what he thinks of what you did. With hints off it is just you and the dealer, and he only drops by when something
@@ -25,12 +25,13 @@ outrageous happens. The cheat sheet for the game is one click away in both cases
 | European roulette | one zero, every inside and outside bet, also on the lines between numbers | 2.7% of every chip |
 | Baccarat | punto banco, eight decks, banker pays 1 to 1 minus 5%, tie pays 8 to 1 | 1.06% banker, 1.24% player, 14.4% tie |
 | Casino hold'em | one deck, two cards and a flop, then call for twice the ante or fold, dealer plays from a pair of fours | about 2.2% of the ante |
+| Craps | pass, don't pass, field and place numbers, odds up to three times the line | 1.41% pass, 1.36% don't pass, 0% odds, 1.5% to 6.7% numbers, 2.8% field |
 | One-armed bandit | three reels, five lines, every line pays 1 to 200 times the whole bet | 4.3% of the bet |
 | Wheel of fortune | 54 fields: 1, 2, 5, 8, 10 and three adventures that pay up to 250 to 1, a herald multiplies one field by 2 to 20 | 2.2% on the 8 to 9.7% on the 10 |
 
 These are the odds of a real casino at its best, with perfect play where there is anything to decide. The bandit and the wheel
 are our own designs, and their cheat sheets print what every symbol and field gives back. The cards are shuffled before every
-hand with a Fisher-Yates driven by `crypto.getRandomValues`, the ball, the reels and the wheel stop the same way, and nobody
+hand with a Fisher-Yates driven by `crypto.getRandomValues`, the dice, the ball, the reels and the wheel stop the same way, and nobody
 cheats.
 Your file even keeps the numbers to check it.
 
@@ -41,7 +42,7 @@ It is play money only: coins cannot be bought and win nothing.
 - **One wallet for the whole castle.** What you win at one table you can lose at the next.
 - **Scratch cards** come every 21 rounds, wherever you play them. On average they give back more than the tables take from a
   sensible player, so the wallet grows while the odds stay honest.
-- **48 badges**, from the first blackjack to a number that hits twice in a row. Each one pays 500 coins and makes the scratch
+- **54 badges**, from the first blackjack to a number that hits twice in a row. Each one pays 500 coins and makes the scratch
   cards a little bigger.
 - **The guest card** gets a stamp and some coins when you first sit down each day. A break costs nothing.
 - **A receipt** after every sitting: how it went, how much of it was luck, and a grade where there was anything to decide.
@@ -61,9 +62,9 @@ remembers, your name included, stays in your browser.
 
 | Key | What it does |
 | --- | --- |
-| `1` to `6` | sit down to a game in the hall, `1` to `4` pick a chip at the table |
-| `7` | the bar |
-| `Space` or `Enter` | deal, spin, pull the lever |
+| `1` to `7` | sit down to a game in the hall, `1` to `4` pick a chip at the table |
+| `8` | the bar |
+| `Space` or `Enter` | deal, spin, roll, pull the lever |
 | `W` | hints on or off |
 | `T` | the cheat sheet |
 | `Q` | leave the table and see the receipt |

@@ -1,0 +1,86 @@
+/* Teksty stołu do gry w kości. */
+export const plCraps = {
+  ui: { roll: 'RZUCAJ', rollLabel: 'Rzuć kośćmi, na stole {bet}' },
+  games: { craps: 'Kości' },
+  hall: { craps: ['KOŚCI', 'dwie kostki, jedna linia'] },
+  banner: { made: ['PUNKT!'], hard: ['DUBLET!'], seven: ['SIÓDEMKA'], eleven: ['NATURAL!'], snake: ['OCZY', 'WĘŻA!'] },
+  craps: {
+    title: 'KOŚCI', board: 'ostatnio', tray: 'tu lądują kostki', on: 'ON', off: 'OFF', to: ' do ',
+    pass: 'LINIA', dont: 'PRZECIW', odds: 'DOKŁADKA', field: 'POLE', pays: { pass: 'płaci 1:1', dont: 'płaci 1:1', field: '' }, free: '{a}:{b} bez marży', after: 'gdy jest punkt',
+    bets: 'żeton na linię i rzucamy', ready: 'rzut na otwarcie', point: 'punkt: {point}, wypatruj go przed 7', count: 'rzuty: {n}',
+    /** Co robi pole pod myszą. Out: przed pierwszym rzutem, On: przy punkcie. */
+    info: { passOut: '7 i 11 wygrywa, 2, 3 i 12 nie', passOn: 'czeka na {point} przed siódemką', dontOut: '2 i 3 wygrywa, 12 oddaje', dontOn: 'czeka na 7 przed punktem', odds: '{point} przed siódemką', number: '{n} przed siódemką', field: 'jeden rzut: 2 x2, 12 x3, reszta x1' },
+    shut: { early: 'otwarte, gdy stoi punkt', locked: 'linia czeka na wynik', behind: 'tylko z żetonem na linii' },
+    spots: { pass: 'linia, płaci 1 do 1', dont: 'przeciw linii, płaci 1 do 1', odds: 'dokładka za linią, bez marży kasyna', field: 'pole, jeden rzut', number: 'numer {n}, płaci {pays}' },
+    /** Co woła krupier, od dwóch do dwunastu. */
+    calls: ['Oczy węża.', 'Trójka.', 'Cztery.', 'Pięć.', 'Sześć.', 'Siedem.', 'Osiem.', 'Dziewięć.', 'Dziesięć.', 'Jedenaście!', 'Dwie szóstki.'],
+    flying: 'Kostki lecą.', fell: 'Wypadło {a} i {b}, razem {sum}.',
+  },
+  summary: { roll: 'jeden rzut, za {sum}', rolls: 'rzuty: {n}, za {sum}' },
+  sheet: {
+    craps: {
+      title: 'ŚCIĄGA: KOŚCI', rolls: '36 rzutów', head: ['zakład', 'płaci', 'marża'],
+      rows: { pass: 'linia', dont: 'przeciw', odds: 'dokładka', six: 'numer 6 i 8', five: 'numer 5 i 9', four: 'numer 4 i 10', field: 'pole' },
+      how: 'JAK GRAĆ', notes: [
+        'Żeton na linię i rzut. 7 albo 11 wygrywa od razu, 2, 3 i 12 przegrywa. Każda inna suma zostaje punktem.',
+        'Potem rzucasz, aż wypadnie punkt i linia wygra, albo siódemka i wszystko przepadnie.',
+        'Dokładka to jedyny zakład w zamku bez marży. Dasz za linię do {top} razy tyle, co na niej leży.',
+        'Numery płacą za każdym razem, póki nie padnie 7. Zdejmiesz je, kiedy chcesz, a linii już nie.',
+      ],
+    },
+  },
+  folder: { sevens: 'siódemki na kościach' },
+  bar: { quests: { points: 'Kości: traf {n} punkty na linii', naturals: 'Kości: {n} razy 7 lub 11 na otwarcie', throws: 'Kości: rzuć {n} razy' } },
+  badges: {
+    point: ['MAMY PUNKT', 'Punkt trafiony przed siódemką, z żetonem na linii.'],
+    hardway: ['DUBLET', 'Punkt trafiony dwiema takimi samymi kostkami.'],
+    snake: ['OCZY WĘŻA', 'Dwie jedynki. Raz na 36 rzutów ktoś tak patrzy.'],
+    golden: ['ZŁOTA RĘKA', 'Runda, która trwała {n} rzutów albo dłużej.'],
+    hattrick: ['TRZY PUNKTY', '{n} trafione punkty bez siódemki po drodze.'],
+    behind: ['CZARNY CHARAKTER', 'Wygrane {n} razy przeciw linii. Kostki to pamiętają.'],
+  },
+  say: {
+    hall: {
+      first: ['Witaj w zamku! Siedem gier, *wybieraj*. Ja się dosiądę.', '{name}, witaj w zamku! Siedem gier, *wybieraj*.'],
+      poke: [
+        'Nie ja, *stoły!*', '*Łaskocze!*', 'Wybierz coś, *zanim zasnę*.', 'Siedem gier. *Dasz radę.*', 'Ja jestem *od gadania*. Klika się stoły.', 'Jeszcze raz, *a zmienię ci język*.',
+        'Au! *To była ręka do kart.*', 'Nie macaj, *graj*.', 'Pociągnij *bandytę*, nie mnie.', '{name}, *stoły są obok*.', '{name}, *łapy!* Mam łaskotki.',
+      ],
+    },
+    craps: {
+      first: ['Kości! *Żeton na linię* i RZUCAJ. Resztę powiem.', '{name}, *żeton na linię* i RZUCAJ. Resztę powiem.'],
+      hello: [
+        'Kostki ciepłe. *Dmuchasz ty czy ja?*', 'Jedyny stół, *gdzie wolno rzucać*. Nie krzesłami.', 'Krupier liczy oczka *od wieków*. Nadal na palcach.', 'Tu się krzyczy. *Ja zacznę: hop!*',
+        'Beczka po winie, *kostki po dziadku*.', '{name}, *twoja ręka*. Nadgarstek luźno.',
+      ],
+      early: ['Numery śpią *do pierwszego punktu*. Najpierw linia.', '{name}, *najpierw linia*. Numery otworzy punkt.'],
+      locked: ['Linii się *nie rusza*, póki stoi punkt.', '{name}, linia *zostaje do końca*. Taki układ.'],
+      behind: ['Dokładka idzie *za linię*. Bez linii nie ma za co.', '{name}, dokładka tylko *za żetonem na linii*.'],
+      tip: {
+        line: ['Najpierw *linia*. Bez niej kostki nie polecą.', 'Połóż coś na *LINII*, wtedy rzucamy.', '{name}, *linia* albo przeciw. Coś musi leżeć.'],
+        pass: ['Linia: *1,4%* dla zamku. Prawie prezent. Rzucaj!', '7 i 11 *biorą od razu*. Koszt około {cost}.', '{name}, *dobry wybór*. Rzucaj, zanim wystygną.'],
+        dont: ['Przeciw kostkom? *Odrobinę taniej* i zero przyjaciół.', 'Grasz *za siódemkę*. Zimno, ale rozsądnie.', '{name}, *przeciw*? Szanuję, choć stół patrzy krzywo.'],
+        both: ['Linia i przeciw naraz? *To się znosi*, a 12 boli.', '{name}, *obie strony naraz?* Płacisz tylko za dwunastkę.'],
+        odds: ['Punkt {point}. Daj *DOKŁADKĘ*: {a} do {b} i zero marży!', 'DOKŁADKA to *jedyny uczciwy zakład* w zamku. Serio.', '{name}, punkt {point}: *dorzuć za linię*. Kasyno nic nie bierze.'],
+        full: ['Pełna dokładka, *{percent}%* na {point}. Lepiej się nie da.', 'Książkowo. *{percent}%* i trzymamy kciuki.', '{name}, *podręcznik!* {percent}% na {point}.'],
+        point: ['*{percent}%*, że {point} zdąży przed siódemką.', 'Czekamy na *{point}*. Szansa {percent}%.', '{name}, *{point}* w {percent}%. Dokładki mieści się więcej.'],
+        wait: ['Teraz *siódemka* jest twoja. {percent}% szans.', '*{percent}%* na siódemkę przed {point}. Cicho sza.', '{name}, *{percent}%* po twojej stronie. Nie mów głośno.'],
+        dear: ['4 i 10 biorą *6,7%*. Szóstka i ósemka tylko 1,5%.', 'Drogie numery! *6 i 8* są cztery razy tańsze.', '{name}, *zejdź na 6 albo 8*. Ta sama zabawa, taniej.'],
+      },
+      set: ['Punkt: *{point}*. Teraz on przed siódemką.', '*{point}!* Krążek stoi, gramy dalej.', '{name}, punkt *{point}*. Siódemka to teraz wróg.'],
+      side: ['*+{net}* z boku! Żeton zostaje i pracuje.', '{number}! *+{net}*. Ładnie to tyka.', '{name}, *+{net}*, a runda trwa.'],
+      again: ['{number}. *Ani tu, ani tam.* Rzucaj.', 'Nic. *Kostki się rozgrzewają.*', '{name}, *jeszcze raz*. Do skutku.'],
+      natural: ['*{number} na otwarcie!* +{net}, bez czekania.', 'Od ręki! *+{net}.*', 'Natural! *Nawet nie usiadłem.* +{net}.', '{name}, *{number}!* Pierwszy rzut i po sprawie.'],
+      craps: ['{number} na otwarcie. *Najgorsze powitanie.*', 'Craps! *Raz na dziewięć rzutów* tak bywa.', '{name}, *{number}*. Kostki wstały lewą stroną.'],
+      snake: ['*Oczy węża!* Raz na 36 rzutów. Syczy.', 'Dwie jedynki. *Mniej się nie da.*', '{name}, *wąż na ciebie patrzy*.'],
+      made: ['*{point}!* Punkt siedzi, +{net}!', 'Jest *{point}!* Rzut numer {n}, bilans {net}.', 'Wróciło *{point}!* Kocham ten stół. +{net}.', '{name}, *punkt!* +{net}, ręka ze złota.'],
+      hard: ['*{point} z dubletu!* +{net}! Najtrudniejsza droga!', 'Dwie takie same! *+{net}!* Stół szaleje.', '{name}! *Dublet na punkt!* +{net}!'],
+      seven: ['Siódemka. *Musiała przyjść.*', '7 na sześć sposobów. *Jeden wystarczył.*', 'Siódemka *zamiata stół*. Nowa runda.', '{name}, *siódemka*. Kostki nie mają serca.'],
+      long: ['{n} rzutów! *Piękna ręka*, siódemka i tak przyszła.', '{name}, *{n} rzutów!* O takich rundach się opowiada.'],
+      against: ['Siódemka *dla ciebie*. +{net} i krzywe spojrzenia.', 'Wbrew stołowi *+{net}*. Zimna krew.', '{name}, *+{net}* na cudzym nieszczęściu.'],
+      win: ['*+{net}* z tej rundy. Ładnie.', 'Kostki słuchają. *+{net}.*', 'Klik, klak, *+{net}*.', '{name}, *+{net}*. Rzucamy dalej?'],
+      even: ['Na zero. *Kostki też myślą.*', 'Wyszło tyle, *co weszło*.', '{name}, *na zero*. Rozgrzewka.'],
+      lose: ['Przeszło bokiem. *Kostki są okrągłe tylko w duszy.*', 'Nie tym razem. *Chuchnij mocniej.*', 'Kostki *nic nie pamiętają*. My też nie.', '{name}, *otrzep dłonie*. Następna runda.'],
+    },
+  },
+};

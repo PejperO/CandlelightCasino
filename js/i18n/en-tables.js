@@ -123,7 +123,7 @@ export const enTables = {
         'Hey! Which table *today?*', 'A familiar face! *What\'s it today?*', 'Come in, come in. *The chairs are warm.*', 'The dealers asked about you. *Well, looked.*',
         'Scrolling can wait. *Sit.*', 'Five minutes? *Sure. They all say that.*', 'Fire crackles, chips clink. *Shall we?*', 'The castle has a hundred rooms. *Cards are in this one.*',
         'Pick a table. *I\'ll pick a face.*', 'The internet can wait. *Aces won\'t.*', 'One hand? *Nobody ever played just one.*', 'I feel *good cards* today. Felt them yesterday too.',
-        'No ads here. *Only my jokes.*', 'Free entry. *Leaving is harder.*', 'The moat is empty. *The shark is on leave.*', 'Six games, *zero excuses*.',
+        'No ads here. *Only my jokes.*', 'Free entry. *Leaving is harder.*', 'The moat is empty. *The shark is on leave.*', 'Seven games, *zero excuses*.',
         'Roulette, cards, a bar. *The bar has gossip too.*', 'No ghosts here. *I asked one.*',
         'Hey, {name}! *What\'s it today?*', 'Oh, {name}! *The dealers sat up straight.*', '{name}, the tables *asked about you*.', 'Free chair, {name}. *It\'s yours.*', '{name}! *The cat raised an ear.*',
       ],

@@ -56,13 +56,6 @@ export const plLuck = {
     dragon: ['ZŁODZIEJ SMOKÓW', 'Wyniesione od smoka {n} do 1 albo więcej.'],
   },
   say: {
-    hall: {
-      first: ['Witaj w zamku! Sześć gier, *wybieraj*. Ja się dosiądę.', '{name}, witaj w zamku! Sześć gier, *wybieraj*.'],
-      poke: [
-        'Nie ja, *stoły!*', '*Łaskocze!*', 'Wybierz coś, *zanim zasnę*.', 'Sześć gier. *Dasz radę.*', 'Ja jestem *od gadania*. Klika się stoły.', 'Jeszcze raz, *a zmienię ci język*.',
-        'Au! *To była ręka do kart.*', 'Nie macaj, *graj*.', 'Pociągnij *bandytę*, nie mnie.', '{name}, *stoły są obok*.', '{name}, *łapy!* Mam łaskotki.',
-      ],
-    },
     bandit: {
       first: ['Bandyta! *Pociągnij za rękę*, reszta dzieje się sama.', '{name}, *pociągnij go za rękę*. Tylko delikatnie.'],
       hello: [

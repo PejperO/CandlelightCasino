@@ -43,6 +43,11 @@ export const QUESTS = {
     pulls: { goal: 6, prize: 200, step: ({ times }) => times > 0 },
     lines: { goal: 1, prize: 250, step: ({ lines }) => lines >= 2 },
   },
+  craps: {
+    points: { goal: 2, prize: 200, step: ({ made, bets }) => made && Boolean(bets.pass) },
+    naturals: { goal: 2, prize: 200, step: ({ natural, bets }) => natural && Boolean(bets.pass) },
+    throws: { goal: 25, prize: 200, step: ({ rolls }) => rolls.length },
+  },
   fortune: {
     trial: { goal: 1, prize: 250, step: ({ trial }) => Boolean(trial) },
     turns: { goal: 5, prize: 200, step: won },

@@ -9,6 +9,7 @@ Przewaga kasyna to ułamek stawki, który stół zabiera średnio przy najlepsze
 | Ruletka europejska | 500 na pole, 100 na sam numer | 2,7% na każdym zakładzie |
 | Bakarat | 500 na pole | bank 1,06%, gracz 1,24%, remis 14,4% |
 | Casino hold'em | 500 ante (razem z dołożeniem 1500) | około 2,2% ante |
+| Kości | 500 na linii, 200 na polu i numerach, dokładka do 3 razy linia | linia 1,41%, przeciw 1,36%, dokładka 0%, numery 1,5-6,7%, pole 2,8% |
 | Jednoręki bandyta | 500 | 4,3%, a ze wspólną pulą od 1% do ujemnej |
 | Koło fortuny | 500 na 1, 2 i 5, 200 na 8 i 10, 100 na przygodę | od 2,2% na ósemce do 9,7% na dziesiątce |
 
@@ -40,6 +41,30 @@ tyle (CALL). Potem dwie ostatnie wspólne i porównanie najlepszych piątek z si
 - Krupier gra od pary czwórek. Gdy jej nie ma, ante płaci według tabeli, a CALL wraca.
 - Gdy krupier gra i gracz wygrywa, ante płaci według tabeli, a CALL 1:1. Remis zwraca wszystko.
 - Tabela ante: poker królewski 100:1, poker 20:1, kareta 10:1, full 3:1, kolor 2:1, wszystko inne 1:1.
+
+## Kości
+
+Craps w wersji bankowej, dwie kostki. Runda to cała kolejka: rzut na otwarcie i tyle następnych, ile trzeba. Żeby rzucać, trzeba mieć
+żeton na linii albo przeciw niej.
+
+- **Otwarcie.** 7 i 11 wygrywa linia, 2, 3 i 12 przegrywa, a każda inna suma zostaje punktem. Przeciw jest odwrotnie, tylko 12 oddaje
+  zakład.
+- **Punkt.** Rzuca się, aż wypadnie on (wygrywa linia) albo siódemka (przegrywa wszystko oprócz „przeciw"). Linii nie wolno już ruszyć,
+  resztę można dokładać i zdejmować między rzutami.
+
+| Pole | Płaci | Marża do rozstrzygnięcia |
+| --- | --- | --- |
+| linia | 1:1 | 1,41% |
+| przeciw | 1:1 | 1,36% |
+| dokładka za linią | 2:1 przy 4 i 10, 3:2 przy 5 i 9, 6:5 przy 6 i 8 | 0% |
+| numer 6, 8 | 7:6 | 1,52% |
+| numer 5, 9 | 7:5 | 4% |
+| numer 4, 10 | 9:5 | 6,67% |
+| pole, jeden rzut | 2 płaci 2:1, 12 płaci 3:1, a 3, 4, 9, 10 i 11 1:1 | 2,78% |
+
+Wygrany numer i wygrane pole wypłacają zysk od razu, a żeton leży dalej. 7 za 6 od dziesięciu monet nie wychodzi równo, więc stół
+pamięta szóste części monety i dokłada całą, gdy się uzbiera, tak jak połówki w bakaracie. Nie ma zakładów „come" ani zakładów na jeden
+rzut z rogu sukna: pierwsze to ta sama linia drugi raz, a drugie mają marżę do 17%.
 
 ## Jednoręki bandyta
 

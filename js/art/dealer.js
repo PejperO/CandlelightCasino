@@ -1,7 +1,8 @@
 /*
  * Krupierzy: postacie, których twarzy nikt nie widział. Widać kontur w świetle świec i oczy, a każdy stół ma swojego:
- * w cylindrze, w hełmie, w kapturze, w kapeluszu z piórem i w stożku z welonem.
+ * w cylindrze, w hełmie, w kapturze, w kapeluszu z piórem, w stożku z welonem i w kapalinie.
  */
+import { C } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { SNOUT } from './props.js';
 
@@ -65,6 +66,21 @@ const HEADS = {
     // pióro
     for (let i = 0; i < 34; i++) { const a = i / 33, x = 44 + a * 24 - a * a * 4, y = 10 - Math.sin(a * 1.9) * 13 + a * 5, thick = 0.8 + Math.sin(a * Math.PI) * 2.9; s.line(x, y - thick, x + 2, y + thick, i % 6 < 4 ? 'i2' : 'i1').set(x, y, 'i3'); }
   },
+  /** Kości: stary strażnik w kapalinie, z postawionym kołnierzem. */
+  kettle(s) {
+    coat(s, { fold: 'n2', bow: false });
+    s.poly([[12, 50], [15, 38], [24, 31], [28, 40], [26, 50]], 'n2').poly([[61, 50], [58, 38], [49, 31], [45, 40], [47, 50]], 'n2');
+    s.poly([[27, 33], [46, 33], [44, 50], [29, 50]], 'n1');
+    // chusta w kratę, spod której wystaje sama szczecina
+    s.poly([[25, 31], [48, 31], [45, 41], [37, 45], [28, 41]], 'r1');
+    for (let y = 32; y < 45; y += 3) for (let x = 26; x < 48; x++) if (s.get(x, y) === C.r1) s.set(x, y, 'r2');
+    for (let x = 28; x < 47; x += 4) for (let y = 31; y < 45; y++) if (s.get(x, y) === C.r1) s.set(x, y, 'r2');
+    // dzwon hełmu z grzebieniem i szerokie rondo
+    s.ellipse(MID - 0.5, 11, 13, 11.5, 'n2').ellipse(MID - 3, 9, 8, 8, 'n3').ellipse(MID - 5, 6, 4, 4, 'n4').rect(MID - 1.5, -1, 3, 14, 'n4').rect(MID - 1.5, -1, 1, 14, 'n5');
+    s.rect(23, 11, 27, 3, 'g1').rect(23, 11, 27, 1, 'g3');
+    for (const x of [26, 31, 42, 47]) s.set(x, 12, 'g5');
+    s.ellipse(MID - 0.5, 16, 24, 3.8, 'n2').ellipse(MID - 0.5, 15, 23, 2.8, 'n3').ellipse(MID - 5, 14.4, 14, 1.3, 'n5').rect(26, 17, 21, 3, 'n0');
+  },
   /** Koło fortuny: dama w wysokim stożku, z którego spływa welon. */
   hennin(s) {
     s.poly([[2, 50], [6, 41], [15, 36], [27, 32], [46, 32], [58, 36], [67, 41], [71, 50]], 'e1');
@@ -80,7 +96,7 @@ const HEADS = {
   },
 };
 /** Światło na krawędziach: jaki kolor łapie rondo, a jaki szata. */
-const RIMS = { hat: ['g1', 'g0', 'g1'], helm: ['g2', 'g1', 'g2'], hood: ['g1', 'g0', 'g1'], feather: ['g1', 'g0', 'g1'], hennin: ['g2', 'g1', 'g2'] };
+const RIMS = { hat: ['g1', 'g0', 'g1'], helm: ['g2', 'g1', 'g2'], hood: ['g1', 'g0', 'g1'], feather: ['g1', 'g0', 'g1'], hennin: ['g2', 'g1', 'g2'], kettle: ['g2', 'g1', 'g2'] };
 
 function silhouette(kind, rim) {
   const s = new Surface(DEALER_W, DEALER_H);

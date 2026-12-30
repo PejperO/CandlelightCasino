@@ -1,7 +1,8 @@
 /*
  * Skróty do testów, tylko na localhoście. W konsoli:
  *   dev.next('A♠ 10♥ K♦ 7♣')  następne rozdanie z tych kart, w kolejności rozdawania; w ruletce dev.next('17') to numer,
- *                             u bandyty dev.next('crown') to trzy korony w środku, a na kole dev.next('n5 x10') to pole i mnożnik herolda
+ *                             u bandyty dev.next('crown') to trzy korony w środku, a na kole dev.next('n5 x10') to pole i mnożnik herolda,
+ *                             a w kościach dev.next('4-2', '7') to dwa kolejne rzuty: czwórka z dwójką i jakaś siódemka
  *   dev.go('roulette'), dev.go('summary', { name: 'holdem' }), dev.set({ balance: 5 }), dev.reset()
  *   dev.skit('mouse')         mała scenka przy stole od razu: coin, moth, hat albo mouse
  *   dev.offline(true) włącza pracę bez internetu, a dev.offline(false) ją sprząta
@@ -9,6 +10,7 @@
  */
 import { stacked as shoe } from './game/baccarat/round.js';
 import { staged as reels } from './game/bandit/reels.js';
+import { staged as dice } from './game/craps/dice.js';
 import { stackedDeck } from './game/deck.js';
 import { staged as wheel } from './game/fortune/wheel.js';
 import { stacked as pack } from './game/holdem/round.js';
@@ -16,7 +18,7 @@ import { GAMES } from './game/ledger.js';
 import { setLanguage } from './i18n/index.js';
 
 /** Jak z tekstu zrobić wynik dla danej gry. */
-const RIG = { blackjack: stackedDeck, roulette: Number, baccarat: shoe, holdem: pack, bandit: reels, fortune: wheel };
+const RIG = { blackjack: stackedDeck, roulette: Number, baccarat: shoe, holdem: pack, bandit: reels, fortune: wheel, craps: dice };
 
 export function dev({ game, scenes, screen, ui, show, now }) {
   const queue = [], api = {

@@ -3,6 +3,7 @@ import { C, RGB } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { royal10, small7 } from './font.js';
 import { pip } from './suits.js';
+import { puck, tinyDie } from './tables/craps.js';
 import { trialMark } from './tables/fortune.js';
 import { glass } from './tavern.js';
 import { symbol } from './tables/symbols.js';
@@ -31,6 +32,48 @@ const trimmed = (art, x, y, w, h) => art.crop(x, y, w, h);
 
 /** [emalia, obrazek, obrazek na pustym miejscu, jeśli ma być inny] */
 const MEDALS = {
+  // krążek z punktem
+  point: ['e', drawn(17, 14, (s) => s.shadow(puck(true, 'ON'), 2, 3).blit(puck(true, 'ON'), 1, 1))],
+  // dwie takie same kostki
+  hardway: ['r', drawn(19, 16, (s) => s.blit(tinyDie(5), 0, 0).shadow(tinyDie(5), 9, 6).blit(tinyDie(5), 8, 5))],
+  // dwie jedynki zamiast oczu i rozdwojony język
+  snake: ['g', drawn(23, 17, (s) => s.ellipse(11, 7.5, 11, 7.5, 'n0').ellipse(11, 7.5, 10, 6.5, 'e2').ellipse(11, 6, 8, 4, 'e3').blit(tinyDie(1), 0, 1).blit(tinyDie(1), 12, 1).rect(11, 12, 1, 3, 'r4').set(10, 15, 'r4').set(12, 15, 'r4').set(10, 16, 'r4').set(12, 16, 'r4'))],
+  // złota dłoń z kostką
+  golden: ['b', icon(`
+....kk.kk......
+...kWWkWWkkk...
+...kWWkWWkWWk..
+...kWWkWWkWWkkk
+...kWWkWWkWWkWk
+...kYWkYWkYWkWk
+kk.kYWWWWWWWWWk
+kWkkYWWWWWWWWWk
+kYWkYWWkkkkkWWk
+.kYWWWWkLLLkWWk
+.kYYWWWkLRLkWk.
+..kYYWWkLLLkWk.
+...kYYYkkkkkWk.
+....kGGYYYYYk..
+....kkkkkkkkk..`)],
+  // trzy krążki
+  hattrick: ['b', drawn(21, 18, (s) => { for (const [x, y] of [[10, 5], [5, 12], [15, 12]]) s.ellipse(x, y, 5.4, 5.4, 'n0').ellipse(x, y, 4.4, 4.4, 'r3').ellipse(x, y, 3, 3, 'i4').rect(x - 1, y - 2, 2, 3, 'n1'); })],
+  // wąsy, cylinder i nic dobrego
+  behind: ['r', icon(`
+....kkkkkkk....
+....kKKKKnk....
+....kKKKKnk....
+....kRRRRqk....
+..kkkkkkkkkkk..
+.kKKKKKKKKKnnk.
+..kkkkkkkkkkk..
+...kIIIIIIIk...
+...kIkkIkkIk...
+...kIIIiIIIk...
+.kkkkkIiIkkkkk.
+kKkkKKkkkKKkkKk
+kKKKKkIIIkKKKKk
+.kkkkkkIkkkkkk.
+......kkk......`)],
   // kartka ze zleceniem, odhaczona
   errand: ['g', icon(`
 .....kkkkk.....

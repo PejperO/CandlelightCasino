@@ -9,6 +9,7 @@ import { COLD, EBONY, GLOOMY, altar, chain, drawHost, drawSkull, masonry, mist, 
 import { royal10, small7 } from '../art/font.js';
 import { flagstones, warmth } from '../art/hall/room.js';
 import { BONES, ROBBER_H, ROBBER_W, drawStandWheel, robber, robberArm, robberEyes } from '../art/hall/stands.js';
+import { drawPair } from '../art/tables/craps.js';
 import { DEPTH, TABLE_H, drawWheel, gameTable } from '../art/hall/tables.js';
 import { drawPurse } from '../art/purse.js';
 import { illuminate } from '../art/room.js';
@@ -38,7 +39,7 @@ export function cryptLayout({ w, h, safe }) {
   const r = 33 + Math.round(tall * 0.18), wheel = [right + 5, rows[0] - Math.round(r * 0.62), r];
   return {
     w, h, left, right, floor, cx, hole: floor - 41,
-    stands: { bandit: { x: left + 5, y: rows[0] + 9 - ROBBER_H, w: ROBBER_W, h: ROBBER_H, cx: left + 21, top: rows[0] - 22 }, fortune: { x: right + 5 - r, y: wheel[1] - r, w: r, h: r * 2, cx: right - 20, top: rows[0] - 22, wheel } },
+    stands: { bandit: { x: left + 5, y: rows[0] + 9 - ROBBER_H, w: ROBBER_W, h: ROBBER_H, cx: left + 21, top: rows[0] - 22 }, fortune: { x: right + 5 - r, y: wheel[1] - r, w: r, h: r * 2, cx: right - 20, top: rows[0] - 22, wheel }, craps: { x: cx - 48, y: floor - 12, w: 96, h: 24, cx, top: floor - 34 } },
     tables: Object.fromEntries(Object.entries(tables).map(([name, [x, y, wide]]) => [name, { x: Math.round(x - wide / 2), y, w: wide, cx: x, top: y - 37 }])),
     candles: ORDER.map((name) => { const [x, y, wide] = tables[name]; return [Math.round(x + (x < cx ? 0.36 : -0.36) * wide) - 4, y - 8]; }),
     sigil: [cx, Math.round((rows[0] + TABLE_H + rows[1]) / 2) + 1, 47, Math.min(26, Math.round((rows[1] - rows[0] - TABLE_H) / 2) + 2)],
@@ -130,7 +131,7 @@ export class Crypt {
     if (this.words === language()) return;
     this.words = language();
     const { at: { tables, altar: [ax, ay] } } = this;
-    this.things = { altar: { x: ax, y: ay, art: altar() } };
+    this.things = { craps: { x: ax, y: ay, art: altar() } };
     this.things.bandit = { x: this.at.stands.bandit.x, y: this.at.stands.bandit.y, art: robber(true) };
     for (const name of ORDER) { const { x, y, w } = tables[name]; this.things[name] = { x, y, art: gameTable(name, w - 2, find(`hall.${name}`)[0]).recolored(SHROUD) }; }
     this.shades = new Map();
@@ -177,7 +178,7 @@ export class Crypt {
     this.blink = Math.max(0, this.blink - dt);
     for (const name of Object.keys(this.warm)) this.warm[name] = Math.max(0, Math.min(1, this.warm[name] + (this.hot === name ? dt : -dt) * 7));
     // gospodarz przenosi się w mgnieniu oka
-    const goal = ORDER.includes(this.hot) ? this.hot : this.where;
+    const goal = this.hot === 'craps' ? null : ORDER.includes(this.hot) ? this.hot : this.where; // sarkofag to jego własny stół
     if (goal !== this.where && !this.blink) { this.blink = 0.16; this.goal = goal; }
     if (this.blink && this.blink < 0.08 && this.goal !== undefined) { this.where = this.goal; this.goal = undefined; this.host.look(0, 1); }
     // co jakiś czas któraś z czaszek otwiera oczy
@@ -197,7 +198,7 @@ export class Crypt {
     this.drawSigil(s, ui);
     if (lit) warmth(s, at.cx, at.hole, 34, 34, 0.18 + Math.sin(time * 1.7) * 0.08);
     if (!where && awake) this.drawKeeper(s, at.cx, at.hole - 20, at.altar[1] + 3);
-    this.put(s, 'altar');
+    this.put(s, 'craps');
     this.drawStands(s, ui);
     for (const name of ORDER) this.drawTable(s, ui, name);
     mist(s, at.floor + 26, time);
@@ -243,7 +244,7 @@ export class Crypt {
 
   /** To, co nie jest stołem: szkielet zbója po lewej i koło z kości po prawej, za tylnymi stołami. */
   drawStands(s, ui) {
-    const { at: { stands: { bandit, fortune }, right }, time, warm, lit } = this, map = lit ? null : DARKER, seat = this.game.seat('fortune', true);
+    const { at: { stands: { bandit, fortune, craps }, right }, time, warm, lit } = this, map = lit ? null : DARKER, seat = this.game.seat('fortune', true);
     const place = (name, box) => {
       if (!lit) return;
       const state = ui.button(`deep-${name}`, box, t('cellar.sit', { game: t(`games.${name}`), min: money(this.game.seat(name, true).entry) }), () => this.sit(name), { keys: [String(GAMES.indexOf(name) + 1)] });
@@ -252,6 +253,9 @@ export class Crypt {
     };
     place('bandit', [bandit.x, bandit.y, bandit.w + 8, this.at.tables.baccarat.y - 10 - bandit.y]);
     place('fortune', [fortune.x + 2, fortune.y + 2, right - fortune.x - 2, this.at.tables.holdem.y - 10 - fortune.y]);
+    place('craps', [craps.x, craps.y - 10, craps.w, craps.h + 10]);
+    drawPair(s, craps.cx, craps.y, time, warm.craps || 0, { skin: 'grave', half: 5, map });
+    if (this.game.seat('craps', true).playing) s.blit(waiting(Math.floor(time * 2) % 2), craps.x + craps.w - 14, craps.y - 12);
     robberArm(s, bandit.x, bandit.y, (warm.bandit || 0) > 0.5 ? Math.max(0, Math.sin(time * 4)) : 0, true, map);
     this.put(s, 'bandit');
     robberEyes(s, bandit.x, bandit.y, { wide: (warm.bandit || 0) > 0.5, wink: time % 9 > 8.8, deep: true });
@@ -298,7 +302,7 @@ export class Crypt {
   drawSign(s, name) {
     if (!this.game.hover) return;
     const spot = this.at.tables[name] ?? this.at.stands[name], seat = this.game.seat(name, true), [title] = find(`hall.${name}`), sub = seat.playing ? t('hall.held') : t('cellar.from', { min: money(seat.entry) }), poor = seat.broke;
-    const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, x = Math.round(Math.max(3, Math.min(this.at.w - w - 3, (name === 'bandit' ? spot.x + spot.w + 12 : name === 'fortune' ? spot.x - w - 8 : spot.cx - w / 2)))), y = Math.max(26, Math.round((this.at.stands[name] ? spot.y + 42 : spot.top) - 20 + (1 - (this.warm[name] ?? 1)) * 5)), art = plaque(w, 28, { fill: 'n0', edge: 'r2' });
+    const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, x = Math.round(Math.max(3, Math.min(this.at.w - w - 3, (name === 'bandit' ? spot.x + spot.w + 12 : name === 'fortune' ? spot.x - w - 8 : spot.cx - w / 2)))), y = Math.max(26, Math.round((name === 'craps' ? spot.y + 50 : this.at.stands[name] ? spot.y + 42 : spot.top) - 20 + (1 - (this.warm[name] ?? 1)) * 5)), art = plaque(w, 28, { fill: 'n0', edge: 'r2' });
     s.shadow(art, x + 2, y + 3).blit(art, x, y);
     royal10.center(s, title, x + w / 2, y + 5, 'r4');
     small7.center(s, sub, x + w / 2, y + 17, poor ? 'n5' : 'i2');

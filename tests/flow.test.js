@@ -32,6 +32,7 @@ async function round(stage, game, deck) {
   if (game === 'roulette') stage.press('red');
   if (game === 'baccarat') stage.press('player');
   if (game === 'fortune') stage.press('n5');
+  if (game === 'craps') stage.press('pass');
   await stage.run(0.6);
   stage.press('deal');
   if (game === 'blackjack' || game === 'holdem') {
@@ -48,7 +49,7 @@ async function signed(stage) {
   await stage.until(calm);
 }
 
-const DECKS = { blackjack: '10♠ 9♥ 10♦ 8♦', roulette: 1, baccarat: '9♠ 7♥ K♦ K♣', holdem: 'A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠', bandit: 'goblet', fortune: 'n5' };
+const DECKS = { blackjack: '10♠ 9♥ 10♦ 8♦', roulette: 1, baccarat: '9♠ 7♥ K♦ K♣', holdem: 'A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠', bandit: 'goblet', fortune: 'n5', craps: '6-5' };
 
 test('pierwszy wieczór: wrota, imię, sala, wszystkie gry, podsumowania i powrót', async () => {
   const stage = new Stage(HD, { met: [] }), { guest } = stage.game;
@@ -284,6 +285,7 @@ test('podsumowanie długiego posiedzenia przy każdym stole', async () => {
       if (game === 'baccarat') { seat.place(['player', 'banker', 'tie'][i % 3], 50); seat.play(); }
       if (game === 'bandit') seat.play();
       if (game === 'fortune') { seat.place(['n1', 'n10', 'dragon'][i % 3], 50); seat.play(); if (seat.playing) seat.choose('leave'); }
+      if (game === 'craps') { seat.place(i % 3 ? 'pass' : 'dont', 50); do seat.play(); while (seat.playing); }
       if (game === 'holdem') { seat.deal(); seat.act(i % 3 ? 'call' : 'fold'); }
       if (game === 'blackjack') { seat.deal(); if (seat.round.phase === 'insurance') seat.insure(false); while (seat.playing) seat.act('stand'); }
     }

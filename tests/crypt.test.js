@@ -38,7 +38,7 @@ test('każdy stół gra, wygrana i przegrana idą do tego samego portfela, a wyj
   const stage = await arrive({ balance: 50000 }), { guest } = stage.game;
   stage.game.go('crypt');
   await stage.run(3, { draw: 12 });
-  for (const [game, deck, spot, move] of [['blackjack', '10♠ 9♥ 10♦ 8♦', null, 'stand'], ['roulette', 2, 'red'], ['baccarat', '9♠ 7♥ K♦ K♣', 'player'], ['holdem', 'A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠', null, 'call'], ['bandit', 'goblet'], ['fortune', 'vault', 'vault', 'chest-1']]) {
+  for (const [game, deck, spot, move] of [['blackjack', '10♠ 9♥ 10♦ 8♦', null, 'stand'], ['roulette', 2, 'red'], ['baccarat', '9♠ 7♥ K♦ K♣', 'player'], ['holdem', 'A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠', null, 'call'], ['bandit', 'goblet'], ['fortune', 'vault', 'vault', 'chest-1'], ['craps', '6-5', 'pass']]) {
     stage.press(`deep-${game}`);
     await stage.run(2.5, { draw: 12 });
     assert.ok(!stage.can('hints'), 'tu nikt nie podpowiada');

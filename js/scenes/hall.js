@@ -13,6 +13,7 @@ import { royal10, small7 } from '../art/font.js';
 import { Particles } from '../art/fx.js';
 import { BOOK, TRUNK, bar, booth, drawBarman } from '../art/hall/bar.js';
 import { blaze, chandelier, flagstones, gothic, hearth, rug, shield, warmth } from '../art/hall/room.js';
+import { BARREL_H, BARREL_W, barrel, drawPair } from '../art/tables/craps.js';
 import { ROBBER_H, ROBBER_W, drawStandWheel, nameBoard, robber, robberArm, robberEyes } from '../art/hall/stands.js';
 import { DEPTH, SLIM, TABLE_H, drawWheel, gameTable } from '../art/hall/tables.js';
 import { feast, look } from '../art/look.js';
@@ -61,10 +62,10 @@ export function hallLayout({ w, h, safe }) {
   return {
     w, h, left, right, floor, cx, desk, safe: safe.bottom,
     tables: Object.fromEntries(Object.entries(tables).map(([name, [x, y, wide]]) => [name, { x: Math.round(x - wide / 2), y, w: wide, cx: x, top: y - 37 }])),
-    stands: { bandit: { x: robber, y: floor + 15 - ROBBER_H, w: ROBBER_W, h: ROBBER_H, cx: robber + 16, top: floor + 15 - ROBBER_H }, fortune: { x: right + 3 - r, y: wheel[1] - r, w: r, h: h - wheel[1] + r, cx: right - 40, top: wheel[1] - r + 4, wheel } },
+    stands: { bandit: { x: robber, y: floor + 15 - ROBBER_H, w: ROBBER_W, h: ROBBER_H, cx: robber + 16, top: floor + 15 - ROBBER_H }, fortune: { x: right + 3 - r, y: wheel[1] - r, w: r, h: h - wheel[1] + r, cx: right - 40, top: wheel[1] - r + 4, wheel }, craps: { x: cx - 21, y: floor + 27 + Math.round(tall * 0.2), w: BARREL_W, h: BARREL_H, cx, top: floor + 20 + Math.round(tall * 0.2) } },
     bar: { x: left + 2, y: floor - 59, w: shelf, h: 80, counter: 54 }, hearth: [cx - 33, floor - 55],
     torches: [[from[0] + 1, floor - 56], [right - 16, floor - 56]], ring: [cx - 37, safe.top - 9 + Math.round(tall * 0.2)],
-    joker: [left + 57, h - 45 - Math.round(safe.bottom * 0.4)], counter: h - 21 - Math.round(safe.bottom * 0.4), cat: [cx - 17, floor + 16 + Math.round(tall * 0.12)],
+    joker: [left + 57, h - 45 - Math.round(safe.bottom * 0.4)], counter: h - 21 - Math.round(safe.bottom * 0.4), cat: [cx - 17, floor + 5 + Math.round(tall * 0.05)],
     bubble: { x: left + 5, bottom: h - 94 - Math.round(safe.bottom * 0.4), width: 106, tail: 'down', tailAt: 52 },
     purse: [left + 4, safe.top + 4], icons: [right - 4, safe.top + 4],
   };
@@ -147,6 +148,8 @@ export class Hall {
     for (const name of TABLES) { const { x, y, w: wide } = hall(name); s.shadow(new Surface(wide, 7, 'n0').panel(0, 0, wide, 7, 'n0', 3), x + 3, y + TABLE_H - 5); }
     const { bandit } = at.stands;
     s.shadow(new Surface(ROBBER_W, 6, 'n0').panel(0, 0, ROBBER_W, 6, 'n0', 3), bandit.x + 3, bandit.y + ROBBER_H - 4);
+    const { craps } = at.stands;
+    s.shadow(new Surface(BARREL_W, 7, 'n0').panel(0, 0, BARREL_W, 7, 'n0', 3), craps.x + 2, craps.y + BARREL_H - 7);
     this.raw = s;
     this.backs = new Map();
     this.words = null;
@@ -175,6 +178,7 @@ export class Hall {
     const { back, front } = bar(at.bar.w, at.bar.h, at.bar.counter, t('hall.open'));
     things.bar = { x: at.bar.x, y: at.bar.y + at.bar.counter, art: front };
     things.bandit = { x: at.stands.bandit.x, y: at.stands.bandit.y, art: robber() };
+    things.craps = { x: at.stands.craps.x, y: at.stands.craps.y, art: barrel() };
     things.shelves = { x: at.bar.x, y: at.bar.y, art: back };
     things.folder = { x: at.left + 3, y: at.counter - BOOK.h + 3, art: BOOK };
     things.shop = { x: at.desk - TRUNK.w - 5, y: at.counter - TRUNK.h + 3, art: TRUNK };
@@ -276,6 +280,7 @@ export class Hall {
     this.drawHearth(s, ui);
     for (const name of BACK_ROW) this.drawTable(s, ui, name);
     this.drawCat(s);
+    this.drawBarrel(s, ui);
     for (const name of TABLES) if (!BACK_ROW.includes(name)) this.drawTable(s, ui, name);
     this.drawFortune(s, ui);
     this.drawDesk(s, ui);
@@ -336,11 +341,21 @@ export class Hall {
     s.blit(wheel, x - 25, y - 14, { map: this.dark ? SHIFT[-2] : null });
   }
 
+  /** Beczka do gry w kości przed kominkiem. Pod myszą kostki same podskakują. */
+  drawBarrel(s, ui) {
+    const { at: { stands: { craps: { x, y, w, h, cx } }, tables }, time, warm } = this, held = this.game.seat('craps').playing, map = this.dark ? SHIFT[-2] : null, board = nameBoard(find('hall.craps')[0]), heat = warm.craps || 0;
+    this.spot(ui, 'craps', [x, y - 4, w, Math.min(h + 4, tables.roulette.top + 8 - y)], this.labelOf('craps', held), () => game_(this, 'craps'), keyOf('craps'));
+    this.put(s, 'craps');
+    s.shadow(board, Math.round(cx - board.w / 2) + 1, y + 21).blit(board, Math.round(cx - board.w / 2), y + 19, { map });
+    drawPair(s, cx, y + 6, time, heat, { map });
+    if (held) s.blit(waiting(Math.floor(time * 2) % 2), x + w - 4, y - 8 - Math.round(Math.abs(Math.sin(time * 3)) * 2));
+  }
+
   labelOf(name, held) { return `${t('hall.enterLabel', { game: t(`games.${name}`) })}${held ? `, ${t('hall.held')}` : ''}`; }
 
   drawBar(s, ui) {
     const { x, y, w, h, counter } = this.at.bar;
-    this.spot(ui, 'bar', [x, y, w, h], t('hall.barLabel'), () => this.game.go('bar'), ['7']);
+    this.spot(ui, 'bar', [x, y, w, h], t('hall.barLabel'), () => this.game.go('bar'), ['8']);
     if (this.hot === 'bar') this.warm.shelves ??= 0;
     this.warm.shelves = this.warm.bar || 0;
     this.put(s, 'shelves');

@@ -161,6 +161,12 @@ export class SpotSeat extends Seat {
   /** Najwyższa kwota na polu. */
   cap() { return this.max; }
 
+  /** Czy na stole jest dość, żeby zacząć. */
+  get armed() { return this.total > 0; }
+
+  /** Czy nie leży nic, co dałoby się zdjąć. */
+  get bare() { return !this.total; }
+
   get total() { return Object.values(this.bets).reduce((sum, bet) => sum + bet, 0); }
 
   /** Ile monet jeszcze można położyć. */

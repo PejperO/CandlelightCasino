@@ -11,6 +11,7 @@ const ROUNDS = Number(process.env.ROUNDS) || 30;
 const SEED = Number(process.env.SEED) || Math.ceil(Math.random() * 1e9);
 const pick = (list) => list[Math.floor(Math.random() * list.length)], chance = (p) => Math.random() < p;
 const MOVES = ['hit', 'stand', 'stand', 'double', 'split', 'split', 'fold', 'call', 'call', 'side-0', 'side-1', 'chest-0', 'chest-4', 'more', 'more', 'leave'];
+const POINT = ['odds', 'field', 'n4', 'n6', 'n8', 'n9', 'undo', 'wipe', 'more', 'chip-50'];
 const CHIPS = ['chip-10', 'chip-50', 'chip-100', 'chip-500', 'bet-clear', 'undo', 'wipe', 'more', 'more'];
 
 /** Każda gra ma swój plik *.test.js, bo Node puszcza pliki równolegle. */
@@ -46,7 +47,11 @@ export const wander = (game) => [false, true].forEach((hints) => {
         gifts += guest.balance - before;
         await stage.run(0.2);
       } else if (scene.phase === 'insurance') stage.press(pick(['insure', 'decline']));
-      else if (scene.phase !== 'bet') stage.press(pick(can(...MOVES)));
+      else if (scene.phase === 'point') { // między rzutami można dokładać i zdejmować, a potem rzuca się dalej
+        if (chance(0.5)) { stage.press(pick(can(...POINT))); await stage.run(0.3); }
+        tidy(stage, note);
+        if (stage.can('deal')) stage.press('deal');
+      } else if (scene.phase !== 'bet') stage.press(pick(can(...MOVES)));
       else {
         if (chance(0.5)) await stage.until(calm);
         if (scene.paper) continue;

@@ -11,13 +11,14 @@ import { Summary } from './summary.js';
 import { Baccarat } from './tables/baccarat.js';
 import { Bandit } from './tables/bandit.js';
 import { Blackjack } from './tables/blackjack.js';
+import { Craps } from './tables/craps.js';
 import { Fortune } from './tables/fortune.js';
 import { Holdem } from './tables/holdem.js';
 import { Lesson } from './tables/lesson.js';
 import { Roulette } from './tables/roulette.js';
 
 /** Stoły w sali. Scena nazywa się tak samo jak gra. */
-export const TABLES = ['blackjack', 'roulette', 'baccarat', 'holdem', 'bandit', 'fortune'];
+export const TABLES = ['blackjack', 'roulette', 'baccarat', 'holdem', 'bandit', 'fortune', 'craps'];
 
 export const SCENES = {
   gate: (game) => new Gate(game),
@@ -29,7 +30,8 @@ export const SCENES = {
   holdem: (game) => new Holdem(game),
   bandit: (game) => new Bandit(game),
   fortune: (game) => new Fortune(game),
-  ...Object.fromEntries(Object.entries({ blackjack: Blackjack, roulette: Roulette, baccarat: Baccarat, holdem: Holdem, bandit: Bandit, fortune: Fortune }).map(([name, Base]) => [`deep-${name}`, (game) => new (Grim(Base))(game)])),
+  craps: (game) => new Craps(game),
+  ...Object.fromEntries(Object.entries({ blackjack: Blackjack, roulette: Roulette, baccarat: Baccarat, holdem: Holdem, bandit: Bandit, fortune: Fortune, craps: Craps }).map(([name, Base]) => [`deep-${name}`, (game) => new (Grim(Base))(game)])),
   crypt: (game) => new Crypt(game),
   lesson: (game) => new Lesson(game),
   summary: (game) => new Summary(game),

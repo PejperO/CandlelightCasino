@@ -3,6 +3,7 @@ import { small7 } from '../art/font.js';
 import { SHIELD, miniHand } from '../art/receipt.js';
 import { LABEL } from '../game/blackjack/coach.js';
 import { mini } from '../art/tables/symbols.js';
+import { tinyDie } from '../art/tables/craps.js';
 import { TONES, digits, isNumber, trialMark } from '../art/tables/fortune.js';
 import { at } from '../game/bandit/reels.js';
 import { points } from '../game/baccarat/round.js';
@@ -113,4 +114,12 @@ function fortune({ stop, bets, bet, net }, w, n) {
   return s;
 }
 
-export const ROWS = { blackjack, roulette, baccarat, holdem, bandit, fortune };
+/** Kostki z rzutu, który skończył rundę, i ile rzutów to było. */
+function craps({ rolls, bet, net, made }, w, n) {
+  const s = new Surface(w, 26).rect(8, 0, w - 16, 1, 'i2'), x = amount(s, net, 4, n), text = t(rolls.length > 1 ? 'summary.rolls' : 'summary.roll', { n: rolls.length, sum: money(bet) });
+  rolls.at(-1).forEach((value, i) => s.blit(tinyDie(value), 9 + i * 13, 7));
+  small7.draw(s, small7.measure(text) < x - 44 ? text : money(bet), 40, 10, made || net > 0 ? 'n2' : 'i0');
+  return s;
+}
+
+export const ROWS = { blackjack, roulette, baccarat, holdem, bandit, fortune, craps };

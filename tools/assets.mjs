@@ -91,6 +91,8 @@ const SCENES = {
   holdem: (lang) => table(lang, 'holdem', 'A♠ K♠ 9♦ 9♣ Q♠ 7♥ 2♠ J♠ 4♥', ['deal', 5.5]),
   bandit: (lang) => table(lang, 'bandit', 'goblet', ['deal', 6.4]),
   fortune: (lang) => table(lang, 'fortune', 'n5 x5', ['chip-50', 'n2', 0.4, 'n5', 0.4, 'chip-10', 'dragon', 4.5]),
+  craps: (lang) => table(lang, 'craps', '5-3', ['chip-50', 'pass', 0.6, 'deal', 3.4, 'chip-100', 'odds', 0.4, 'chip-50', 'n6', 0.4, 'field', 4.5]),
+  bar: async (lang) => { const stage = visit(lang, { bar: { day: gameDay(), quests: [{ id: 'wins', have: 5 }, { id: 'red', have: 3 }, { id: 'points', have: 0 }] } }); stage.open('bar'); await stage.run(5, { draw: 6 }); return stage; },
 };
 
 /** Zrzuty w kratkę, z odstępem. */
@@ -122,13 +124,13 @@ if (wants('og')) {
 // okienko instalacji w Chrome i na Androidzie pokazuje te obrazki; opis gry w manifeście jest po polsku, więc one też
 if (wants('shots')) {
   savePNG(file('images/shot-hall.png'), (await hall('pl', 'blackjack')).draw(), 5);
-  for (const game of ['blackjack', 'roulette', 'holdem', 'bandit', 'fortune']) savePNG(file(`images/shot-${game}.png`), (await SCENES[game]('pl')).draw(), 5);
+  for (const game of ['blackjack', 'roulette', 'holdem', 'bandit', 'fortune', 'craps', 'bar']) savePNG(file(`images/shot-${game}.png`), (await SCENES[game]('pl')).draw(), 5);
 }
 
-// sześć gier w README, a pod nimi rachunek, księga gości i sklepik
+// siedem gier i bar w README, a pod nimi rachunek, księga gości i sklepik
 if (wants('sheet')) {
   const tables = [];
-  for (const game of GAMES) tables.push((await SCENES[game]('en')).draw().copy());
+  for (const game of [...GAMES, 'bar']) tables.push((await SCENES[game]('en')).draw().copy());
   savePNG(file('images/tables.png'), collage(tables, 2, 6), 2);
 
   const stage = visit('en', { balance: 4000 }), { house } = stage.game;
@@ -164,7 +166,7 @@ if (wants('film')) {
   stage.press('enter');
   while (stage.name !== 'hall') await roll(STEP);
   await roll(1);
-  for (const id of ['blackjack', 'baccarat', 'holdem', 'bandit', 'fortune', 'bar', 'roulette']) await point(id, 0.6);
+  for (const id of ['blackjack', 'baccarat', 'holdem', 'bandit', 'fortune', 'craps', 'bar', 'roulette']) await point(id, 0.6);
   await press('roulette');
   await roll(1);
   for (const id of ['chip-50', 'red', 'chip-10', 'n17']) { await press(id); await roll(0.3); }

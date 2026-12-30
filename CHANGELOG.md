@@ -3,6 +3,19 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.4.0 (30 December 2026)
+
+### Added
+
+- **Craps**, thrown on a barrel by the fireplace. A pass line and a don't pass, a field, six numbers, and odds behind the line, the one
+  bet in the castle with no house edge at all. A round lasts as many rolls as it takes, you can add and remove chips between them,
+  and an interrupted round waits with everything still on the table. Bolec's hints, a cheat sheet and a receipt come with it.
+- Six badges for the dice, 54 in all, and three new errands at the bar.
+
+### Changed
+
+- The cat moved closer to the fire to make room for the barrel. The key `7` sits you down at the dice and the bar moved to `8`.
+
 ## 0.3.0 (30 December 2026)
 
 ### Added

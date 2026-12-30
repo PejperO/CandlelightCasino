@@ -2,6 +2,18 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: kości
+
+- **Beczka zamiast piątego stołu.** Cztery stoły z krupierami już wypełniają salę, a piąty cień zrobiłby z niej tłok. Beczka stoi
+  w jedynym pustym miejscu, przed kominkiem, i od razu widać, że to inna gra. Krupiera spotyka się dopiero przy stole.
+- **Tylko zakłady, które da się wytłumaczyć jednym zdaniem.** Prawdziwy stół ma ich kilkadziesiąt. Zostały te z najniższą marżą i pole,
+  a zakłady na jeden rzut z marżą do 17% odpadły z tego samego powodu co poboczne w bakaracie.
+- **Runda to cała kolejka, a nie rzut.** Zdrapki, zlecenia i passa liczą się po rozstrzygnięciu linii, inaczej jeden wieczór z kośćmi
+  dawałby trzy razy więcej zdrapek niż przy innych stołach.
+- **Kostki obracają się naprawdę**, promień po promieniu w trzech wymiarach, a zatrzymują się zawsze na wyniku wylosowanym wcześniej.
+  Klatki rysowane ręcznie wyglądały jak migające kwadraty.
+- **Nazwy pól po polsku**: linia, przeciw, dokładka, pole. Angielskie zostały w angielskiej wersji.
+
 ## 2026-12-30: bar
 
 - **Napoje zmieniają szanse, choć sklepik nigdy tego nie robi.** Autor chciał ich od początku i sam zapytał, czy to nie za mocne. Bez

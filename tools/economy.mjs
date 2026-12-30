@@ -9,6 +9,7 @@ import { pull, settle as lines } from '../js/game/bandit/reels.js';
 import { Round as Blackjack } from '../js/game/blackjack/round.js';
 import { chart } from '../js/game/blackjack/strategy.js';
 import { freshDeck, total } from '../js/game/deck.js';
+import { roll, settle as throws } from '../js/game/craps/dice.js';
 import { NUMBERS, PAYS, WHEEL, begin, decide, spin as whirl } from '../js/game/fortune/wheel.js';
 import { LEAST, PREMIUM, PRIZES, START, TICKET_EVERY } from '../js/game/guest.js';
 import { hand } from '../js/game/holdem/hands.js';
@@ -61,6 +62,17 @@ const fortune = (...fields) => () => {
   return (1 + prize * (call.field === field ? call.times : 1)) / fields.length - 1;
 };
 
+/** Kości: linia i za każdym razem tyle samo razy odds za nią, gdy stoi punkt. */
+const craps = (odds) => () => {
+  let point = null, net = 0;
+  for (;;) {
+    const bets = { pass: 60, ...(point && odds ? { odds: 60 * odds } : {}) }, { gains, lost, over, next } = throws(bets, point, roll(dice).reduce((a, b) => a + b));
+    net += Object.values(gains).reduce((sum, value) => sum + value / 6, 0) - lost.reduce((sum, spot) => sum + bets[spot], 0);
+    if (over) return net / 60;
+    point = next;
+  }
+};
+
 /** Wynik jednego rozdania w stawkach, dla typowych graczy przy każdym stole. */
 const PLAYERS = {
   'blackjack z tabeli': () => blackjack(({ cards: mine }, up, can) => chart(mine, up, can)),
@@ -71,6 +83,8 @@ const PLAYERS = {
   'bakarat, gracz': cards('player', 1),
   "casino hold'em": holdem,
   bandyta: bandit,
+  'kości, linia': craps(0),
+  'kości, linia i dokładka': craps(3),
   'koło, 2 i 8': fortune('n2', 'n8'),
   'koło, przygody': fortune('joust', 'vault', 'dragon'),
 };
