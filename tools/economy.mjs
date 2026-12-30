@@ -5,9 +5,11 @@
  */
 import { random } from '../js/art/room.js';
 import { deck as eight, play as punto } from '../js/game/baccarat/round.js';
+import { pull, settle as lines } from '../js/game/bandit/reels.js';
 import { Round as Blackjack } from '../js/game/blackjack/round.js';
 import { chart } from '../js/game/blackjack/strategy.js';
 import { freshDeck, total } from '../js/game/deck.js';
+import { NUMBERS, PAYS, WHEEL, begin, decide, spin as whirl } from '../js/game/fortune/wheel.js';
 import { LEAST, PREMIUM, PRIZES, START, TICKET_EVERY } from '../js/game/guest.js';
 import { hand } from '../js/game/holdem/hands.js';
 import { Round as Holdem } from '../js/game/holdem/round.js';
@@ -49,6 +51,16 @@ function holdem() {
 const wheel = (bets) => () => { const all = Object.values(bets).reduce((sum, bet) => sum + bet, 0); return (settle(bets, spin(dice)).pay - all) / all; };
 const cards = (spot, pays) => () => { const { winner } = punto(octo()); return winner === spot ? pays : winner === 'tie' ? 0 : -1; };
 
+const bandit = () => lines(pull(dice)).times - 1;
+/** Koło: po jednym żetonie na każdym z podanych pól, a przy smoku gracz sięga raz i ucieka. */
+const fortune = (...fields) => () => {
+  const { stop, call } = whirl(dice), field = WHEEL[stop];
+  if (!fields.includes(field)) return -1;
+  let prize = PAYS[field];
+  if (!NUMBERS.includes(field)) { const trial = begin(field, dice); prize = decide(trial, field === 'dragon' ? 'more' : 0, dice) ?? decide(trial, 'leave', dice); }
+  return (1 + prize * (call.field === field ? call.times : 1)) / fields.length - 1;
+};
+
 /** Wynik jednego rozdania w stawkach, dla typowych graczy przy każdym stole. */
 const PLAYERS = {
   'blackjack z tabeli': () => blackjack(({ cards: mine }, up, can) => chart(mine, up, can)),
@@ -58,6 +70,9 @@ const PLAYERS = {
   'bakarat, bank': cards('banker', 0.95),
   'bakarat, gracz': cards('player', 1),
   "casino hold'em": holdem,
+  bandyta: bandit,
+  'koło, 2 i 8': fortune('n2', 'n8'),
+  'koło, przygody': fortune('joust', 'vault', 'dragon'),
 };
 const POOLS = Object.fromEntries(Object.entries(PLAYERS).map(([name, play]) => [name, Float32Array.from({ length: ROUNDS }, play)]));
 
@@ -68,7 +83,7 @@ const row = (...cells) => console.log(cells.map((cell, i) => (i ? String(cell).p
 const prize = (badges = 0) => ticket('bonus', { badges, random: dice }).total;
 
 /** Po tylu rozdaniach środkowy gracz, który siada przy różnych stołach, ma tyle odznak z samej gry. Zmierzone na prawdziwej teczce, bez kotki, baru, kursu i sklepiku. */
-const MEDALS = [[0, 0], [10, 1], [50, 5], [100, 9], [200, 13], [400, 18], [700, 22], [1100, 24]];
+const MEDALS = [[0, 0], [10, 3], [50, 6], [100, 10], [200, 13], [400, 18], [700, 23], [1100, 27]];
 const medals = (played) => MEDALS.findLast(([from]) => played >= from)[1];
 
 /** Jeden gracz: portfel, zdrapki drapane od razu, premie za odznaki i coraz mniejsza ratunkowa, gdy skończą się monety. */

@@ -64,7 +64,7 @@ async function visit({ page, url, ok, shot }) {
 async function hover({ page, url, ok, shot }) {
   await page.open(`${url}?go=hall&lang=pl&name=Ola`);
   await sleep(900);
-  for (const spot of ['blackjack', 'roulette', 'baccarat', 'holdem', 'bar', 'folder', 'shop']) {
+  for (const spot of ['blackjack', 'roulette', 'baccarat', 'holdem', 'bandit', 'fortune', 'bar', 'folder', 'shop']) {
     await page.move(...await page.spot(spot));
     await sleep(320);
     ok(`pod myszą świeci: ${spot}`, await page.eval(`dev.scene.hot === '${spot}' && dev.scene.warm['${spot}'] === 1`));
@@ -184,9 +184,53 @@ async function holdem({ page, url, ok, shot }) {
   ok('PAS kosztuje samo ante', await page.eval(BALANCE) === start + 100);
 }
 
+async function bandit({ page, url, ok, shot }) {
+  await page.open(`${url}?go=bandit&hints=1&lang=pl&balance=1000&bet=50`);
+  await page.eval(`(${STAMPED}, dev.go('bandit'), dev.next('goblet', 'web'))`);
+  const start = await page.eval(BALANCE);
+  await sleep(700);
+  await page.press('arm');
+  await sleep(500);
+  await shot('bandyta w ruchu');
+  await page.settled();
+  await shot('bandyta');
+  const { pay, times } = await page.eval('dev.scene.seat.last');
+  ok('ramię kręci bębnami, a trzy puchary płacą', times >= 3 && pay === times * 50 && await page.eval(BALANCE) === start - 50 + pay, `${times}, ${await page.eval(BALANCE) - start}`);
+  const before = await page.eval(BALANCE);
+  await page.press('deal');
+  await page.settled();
+  ok('przycisk robi to samo co ramię', await page.eval(BALANCE) === before + await page.eval('dev.scene.seat.last.net'));
+}
+
+async function fortune({ page, url, ok, shot }) {
+  await page.open(`${url}?go=fortune&hints=1&lang=pl&balance=1000`);
+  await page.eval(`(${STAMPED}, dev.go('fortune'), dev.next('n5', 'dragon'))`);
+  const start = await page.eval(BALANCE);
+  await sleep(700);
+  await page.press('chip-10');
+  await page.press('n5');
+  await page.press('deal');
+  await sleep(2500);
+  await shot('koło w ruchu');
+  await page.settled();
+  ok('piątka płaci 5 do 1', await page.eval(BALANCE) === start + 50, String(await page.eval(BALANCE) - start));
+  await page.press('dragon');
+  await page.press('deal');
+  await page.until("dev.scene.phase === 'dragon'", 20000);
+  await sleep(500);
+  await shot('smok');
+  // karta zamknięta przy smoku: po powrocie śpi dalej
+  await page.again();
+  const before = await page.eval(BALANCE);
+  await page.until("dev.scene.phase === 'dragon'", 20000);
+  await page.press('leave');
+  await page.settled();
+  ok('przerwana przygoda czeka po odświeżeniu strony i płaci', await page.eval(BALANCE) === before + 10 + 160, String(await page.eval(BALANCE) - before));
+}
+
 /** Ściąga przy każdym stole i przełącznik podpowiedzi. */
 async function cheat({ page, url, ok, shot }) {
-  for (const game of ['roulette', 'baccarat', 'holdem', 'blackjack']) {
+  for (const game of ['roulette', 'baccarat', 'holdem', 'bandit', 'fortune', 'blackjack']) {
     await page.open(`${url}?go=${game}&hints=0&lang=pl&balance=1000&bet=50`);
     await sleep(500);
     await page.press('sheet');
@@ -346,7 +390,7 @@ async function phone({ page, url, ok, shot }) {
   await page.settled();
   ok('a dotknięcia trafiają', await page.eval(BALANCE) === 2220);
   await shot('telefon pionowo');
-  for (const game of ['roulette', 'baccarat', 'holdem', 'hall']) {
+  for (const game of ['roulette', 'baccarat', 'holdem', 'bandit', 'fortune', 'hall']) {
     await page.eval(`dev.go('${game}')`);
     await fits(`telefon pionowo: ${game}`);
     await sleep(700);
@@ -512,6 +556,7 @@ const PORT = 8032, SETS = [
   ['chrome', Chrome, {}, [blackjack]],
   ['chrome', Chrome, {}, [roulette]],
   ['chrome', Chrome, {}, [baccarat, holdem]],
+  ['chrome', Chrome, {}, [bandit, fortune]],
   ['chrome', Chrome, {}, [cheat]],
   ['chrome', Chrome, {}, [keyboard]],
   ['chrome', Chrome, {}, [crypt]],
@@ -524,6 +569,7 @@ const PORT = 8032, SETS = [
   ['safari', Safari, {}, [blackjack]],
   ['safari', Safari, {}, [roulette, baccarat]],
   ['safari', Safari, {}, [holdem, papers]],
+  ['safari', Safari, {}, [bandit, fortune]],
   ['safari', Safari, {}, [cheat, crypt]],
   ['safari', Safari, {}, [retreat]],
   ['safari', Safari, {}, [update], PORT + 4],

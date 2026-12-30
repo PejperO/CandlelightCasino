@@ -232,29 +232,29 @@ export const SOUNDS = {
   },
   /** Bębny w ruchu: drewniany terkot. value: ile sekund. */
   reels(a, long = 1.5) {
-    a.hiss(420, { to: 300, attack: 0.1, decay: long, gain: 0.16, q: 1 });
-    for (let at = 0.04, i = 0; at < long; at += 0.052, i++) a.hiss(i % 3 ? 1500 : 2300, { at, q: 4, decay: 0.012, gain: 0.09 });
+    a.hiss(420, { to: 300, attack: 0.1, decay: long, gain: 0.26, q: 1 });
+    for (let at = 0.04, i = 0; at < long; at += 0.052, i++) a.hiss(i % 3 ? 1500 : 2300, { at, q: 4, decay: 0.012, gain: 0.16 });
   },
   /** Bęben staje na zapadce, każdy następny pół tonu wyżej. */
-  halt(a, i = 0) { a.tone(170 + i * 22, { to: 74, type: 'sine', decay: 0.1, gain: 0.42 }); a.hiss(1300, { decay: 0.03, gain: 0.24 }); a.tone(note(i * 2, 392), { type: 'triangle', at: 0.01, decay: 0.16, gain: 0.07 }); },
+  halt(a, i = 0) { a.tone(170 + i * 22, { to: 74, type: 'sine', decay: 0.1, gain: 0.42 }); a.hiss(1300, { decay: 0.03, gain: 0.24 }); a.tone(note(i * 2, 392), { type: 'triangle', at: 0.01, decay: 0.16, gain: 0.12 }); },
   /** Koryto zostało puste: głuche stuknięcie. */
-  nothing(a) { a.tone(196, { to: 130, type: 'triangle', decay: 0.13, gain: 0.13 }); a.tone(147, { to: 98, type: 'triangle', at: 0.12, decay: 0.2, gain: 0.13 }); a.hiss(500, { type: 'lowpass', at: 0.12, decay: 0.05, gain: 0.12 }); },
+  nothing(a) { a.tone(392, { to: 262, type: 'triangle', decay: 0.13, gain: 0.12 }); a.tone(294, { to: 196, type: 'triangle', at: 0.12, decay: 0.2, gain: 0.12 }); a.hiss(500, { type: 'lowpass', at: 0.12, decay: 0.05, gain: 0.12 }); },
   /** Trąbka herolda: trzy nuty i jedna długa. */
   herald(a) { [[392, 0, 0.09], [392, 0.12, 0.09], [523.25, 0.24, 0.1], [659.25, 0.37, 0.5]].forEach(([f, at, decay]) => { a.tone(f, { type: 'square', at, attack: 0.012, decay, gain: 0.085, cut: 2300 }); a.tone(f, { type: 'sawtooth', at, attack: 0.02, decay, gain: 0.045, cut: 1700 }); }); },
   /** Ktoś ciągnie za obręcz wielkiego koła. */
-  heave(a) { a.tone(74, { to: 128, type: 'sine', attack: 0.05, decay: 0.4, gain: 0.36 }); a.hiss(420, { to: 900, attack: 0.08, decay: 0.5, gain: 0.2, q: 1 }); a.tone(300, { to: 430, attack: 0.06, decay: 0.22, gain: 0.05, cut: 900 }); },
+  heave(a) { a.tone(74, { to: 128, type: 'sine', attack: 0.05, decay: 0.4, gain: 0.2 }); a.hiss(620, { to: 1300, attack: 0.08, decay: 0.5, gain: 0.26, q: 1 }); a.tone(300, { to: 430, attack: 0.06, decay: 0.22, gain: 0.05, cut: 900 }); },
   /** Gwóźdź na obręczy trąca palec. value: od 0 do 1, jak szybko. */
   peg(a, fast = 0) { a.tone(780 + fast * 260, { to: 520, type: 'triangle', decay: 0.03, gain: 0.2 - fast * 0.09 }); a.hiss(2600, { q: 3, decay: 0.012, gain: 0.2 - fast * 0.08 }); },
   /** Dwa konie na raz. value: ile sekund. */
-  gallop(a, long = 1) { for (let at = 0; at < long; at += 0.27) for (const [step, gain] of [[0, 0.3], [0.07, 0.24], [0.14, 0.34]]) { a.tone(rand(118, 140), { to: 58, type: 'sine', at: at + step, decay: 0.06, gain }); a.hiss(700, { type: 'lowpass', at: at + step, decay: 0.03, gain: gain * 0.5 }); } },
+  gallop(a, long = 1) { for (let at = 0; at < long; at += 0.27) for (const [step, gain] of [[0, 0.3], [0.07, 0.24], [0.14, 0.34]]) { a.tone(rand(118, 140), { to: 58, type: 'sine', at: at + step, decay: 0.06, gain }); a.hiss(900, { at: at + step, q: 1.5, decay: 0.03, gain: gain * 0.6 }); } },
   /** Kopia idzie w drzazgi. */
   splinter(a) { a.tone(170, { to: 52, type: 'sine', decay: 0.2, gain: 0.5 }); a.hiss(1500, { decay: 0.16, gain: 0.42 }); for (let i = 0; i < 8; i++) a.hiss(rand(1700, 3600), { at: 0.03 + i * 0.035, q: 3, decay: 0.025, gain: 0.2 }); a.tone(1244, { type: 'sine', decay: 0.3, gain: 0.05 }); },
   /** Kopia ześlizguje się po tarczy. */
   parry(a) { for (const f of [988, 1480, 2217]) a.tone(f, { to: f * 0.97, type: 'sine', decay: 0.34, gain: 0.07 }); a.hiss(3600, { to: 1800, decay: 0.12, gain: 0.2 }); a.tone(120, { to: 70, type: 'sine', decay: 0.1, gain: 0.26 }); },
   /** Stare wieko. */
-  creak(a) { for (let i = 0; i < 17; i++) a.tone(rand(210, 250) + i * 11, { to: 190 + i * 9, type: 'sawtooth', at: i * 0.047, decay: 0.035, gain: 0.05, cut: 1300 }); a.tone(96, { to: 50, type: 'sine', at: 0.82, decay: 0.16, gain: 0.4 }); },
+  creak(a) { for (let i = 0; i < 17; i++) a.tone(rand(210, 250) + i * 11, { to: 190 + i * 9, type: 'sawtooth', at: i * 0.047, decay: 0.035, gain: 0.08, cut: 2000 }); a.tone(96, { to: 50, type: 'sine', at: 0.82, decay: 0.16, gain: 0.34 }); },
   /** Smok wstał. */
-  roar(a) { a.tone(92, { to: 41, type: 'sawtooth', attack: 0.06, decay: 1, gain: 0.3, cut: 700 }); a.tone(138, { to: 58, type: 'square', attack: 0.08, decay: 0.8, gain: 0.12, cut: 520 }); a.hiss(520, { to: 190, type: 'lowpass', attack: 0.05, decay: 1, gain: 0.5 }); a.hiss(1500, { to: 600, attack: 0.3, decay: 0.7, gain: 0.26 }); },
+  roar(a) { a.tone(92, { to: 41, type: 'sawtooth', attack: 0.06, decay: 1, gain: 0.23, cut: 700 }); a.tone(138, { to: 58, type: 'square', attack: 0.08, decay: 0.8, gain: 0.1, cut: 520 }); a.hiss(520, { to: 190, type: 'lowpass', attack: 0.05, decay: 1, gain: 0.36 }); a.hiss(1500, { to: 600, attack: 0.3, decay: 0.7, gain: 0.2 }); },
   /** Łapią za kołnierz. */
   grab(a) { a.tone(150, { to: 60, type: 'sine', decay: 0.14, gain: 0.45 }); a.hiss(1100, { to: 500, attack: 0.01, decay: 0.18, gain: 0.6 }); a.tone(620, { to: 320, decay: 0.09, gain: 0.24 }); },
   /** Ciężka brama: huk, echo i brzęk kołatki. */

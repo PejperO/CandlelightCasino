@@ -2,6 +2,27 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: bandyta i koło fortuny
+
+- **Każda trafiona linia u bandyty płaci co najmniej całą stawkę.** Prawdziwe automaty świętują fanfarami wygrane mniejsze od stawki.
+  To przegrana przebrana za wygraną i nie pasuje do gry, która mówi prawdę o szansach.
+- **Na każdym bębnie jest ten sam zestaw znaków, tylko w innej kolejności**, a „prawie” zdarza się tak często, jak wypada z losu.
+  Automaty potrafią przerzedzać trzeci bęben, żeby dwa takie same znaki częściej kusiły.
+- **Bez kręcenia samego i bez kumulowanej puli.** Automat, który gra sam, nie potrzebuje gracza. Pula rosnąca z każdym pociągnięciem
+  zmieniałaby szanse z dnia na dzień i ściąga przestałaby być prawdą. Można do niej wrócić razem z barem.
+- **Pola koła mają różne zwroty i ściąga to pokazuje.** Wypłata jest równa liczbie na polu, a pól jest całkowita liczba, więc nie da
+  się wyrównać wszystkich. Dziesiątka jest najgorsza i Bolec o tym mówi.
+- **Wybór w przygodzie nigdy nie jest lepszy ani gorszy średnio.** Gdyby był, ktoś by to policzył i zabawa zamieniłaby się w tabelkę.
+- **Herold ogłasza pole po zakładach, a przed rzutem.** Wzór to mnożniki z telewizyjnych kół na żywo. Inaczej liczby byłyby tylko
+  czekaniem na przygodę.
+- **Przygoda zapisuje się po każdym ruchu**, więc po zamknięciu strony smok śpi dalej w tym samym miejscu.
+- **Na polach, które płacą najwięcej, wolno położyć mniej.** Smok z heroldem to do 5000 razy stawka i jeden żeton nie ma prawa kupić
+  całego sklepiku na zawsze.
+- **Bandyta stoi między barem a bakaratem, a koło wystaje do połowy zza prawej krawędzi, na dole.** Tak chciał autor i to działa: koło
+  jest największą rzeczą w sali, a zajmuje tyle co pół stołu. Stoły zwęziły się o kilkanaście pikseli, a bar jest pod klawiszem 7.
+- **Bandyta gra bez krupiera, bo sam nim jest**: kaptur, chusta, ramię z dźwignią. Przy kole stoi Fortuna w stożkowym czepcu.
+- **42 odznaki.** Sześć nowych to pełny rząd. Portfel rośnie w tym samym tempie co wcześniej (`tools/economy.mjs`).
+
 ## 2026-12-30: co przeszło z BlackJacka 1.5 i nowszych
 
 - **Pory roku i święta są w całym zamku.** Pogoda wisi w obu oknach sali i pada przed bramą, zimą na murach leży śnieg, na Boże Narodzenie
@@ -45,7 +66,7 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   z BlackJacka 1.5.1, bo tamten zmienił się w trakcie tej pracy.
 - **Karta gościa nie wchodzi na przerwane rozdanie.** Czeka, aż się skończy, i pojawia się przed następnym.
 - **Podpowiedzi przełącza klawisz W**, a nie P. P to split w blackjacku i jedno naciśnięcie robiło dwie rzeczy naraz.
-- **Krupierów poznaje się po nakryciu głowy.** Bez twarzy i bez głosu to jedyny sposób, żeby cztery cienie były czterema osobami.
+- **Krupierów poznaje się po nakryciu głowy.** Bez twarzy i bez głosu to jedyny sposób, żeby cienie były różnymi osobami.
 - **36 odznak, każda powiększa zdrapkę o 3%**, a nie o 5% jak w BlackJacku, gdzie jest ich 24. Pełna teczka daje prawie tyle samo, więc
   sklepik kosztuje podobną liczbę wieczorów (`tools/economy.mjs`).
 - **Losowy gracz i test przycisków są rozbite na pliki.** Node puszcza pliki równolegle, więc całość trwa około 20 sekund.

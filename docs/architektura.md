@@ -8,7 +8,7 @@
 | `js/core/` | ekran i skala, zegar i sprężyny, przyciski, Wstecz, dźwięk i muzyka, zapis, numer wersji |
 | `js/game/` | wspólne: gość i portfel (`guest.js`), miejsce przy stole (`seat.js`), całe kasyno z jednego zapisu (`house.js`), posiedzenie, teczka (`ledger.js`), szafa, zdrapki |
 | `js/game/<gra>/` | zasady, dokładne szanse, miejsce przy tym stole i `coach.js`, czyli co Bolec o tym myśli |
-| `js/i18n/` | wszystkie teksty po polsku i angielsku; kwestie nowych stołów w `*-tables.js` |
+| `js/i18n/` | wszystkie teksty po polsku i angielsku; kwestie stołów w `*-tables.js`, a bandyty i koła w `*-luck.js` |
 | `js/scenes/` | brama, recepcja, sala, podsumowanie, teczka, sklepik; `scenes/tables/` to stoły i samouczek, `scenes/sheets/` to ściągi |
 | `js/main.js` | pętla, przejścia za kurtyną, wejście |
 | `js/dev.js` | skróty do testów, ładowane tylko na localhoście |
@@ -25,14 +25,16 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
 
 | Klasa | Kto po niej dziedziczy |
 | --- | --- |
-| `Seat` (`game/seat.js`) | `BetSeat`: jedna stawka (blackjack, hold'em), `SpotSeat`: żetony na wielu polach, cofanie, powtórka, podwojenie (ruletka, bakarat) |
+| `Seat` (`game/seat.js`) | `BetSeat`: jedna stawka (blackjack, hold'em, bandyta), `SpotSeat`: żetony na wielu polach, cofanie, powtórka, podwojenie (ruletka, bakarat, koło) |
 | `Felt` (`scenes/felt.js`) | sala przy stole, karty, efekty; na nim `Table` i `Shop` |
 | `Table` (`scenes/table.js`) | przebieg gry, rada, ściąga, nagrody; po niej `StakeTable` (`tables/stake.js`) i `SpotTable` (`tables/spots.js`), a dalej konkretne stoły |
 | `Sheet` (`scenes/sheet.js`) | ściąga każdej gry w `scenes/sheets/` |
 | `Papers` (`scenes/papers.js`) | podsumowanie i teczka |
 
 - W blackjacku i hold'emie każde działanie `Round` zwraca listę zdarzeń (`card`, `turn`, `reveal`, `settle`), a stół pokazuje je po
-  kolei według `STEPS`. W ruletce i bakaracie nikt niczego po drodze nie wybiera, więc `seat.play()` daje cały wynik naraz.
+  kolei według `STEPS`. W ruletce i bakaracie nikt niczego po drodze nie wybiera, więc `seat.play()` daje cały wynik naraz. U bandyty tak samo.
+- Na kole `seat.play()` rozlicza liczby od razu, a obstawiona przygoda zostaje w `seat.trial` i czeka na `seat.choose()`. Scena ma wtedy fazę
+  o nazwie przygody i rozwija nad stołem gobelin (`art/tables/trials.js`).
 - Scena ma `enter(options)`, `leave()`, `resize(screen)`, `update(dt)`, `draw(surface, ui)`, `tap(x, y)` i `busy`, a gdy trzeba, też
   `drag`, `drop`, `hover`, `wheel`, `rush` (dotknięcie w trakcie animacji), `covered` (czy coś leży na wierzchu), `fold` (chowa to)
   i `exit` (Escape i Wstecz). Gdy `busy` jest fałszem, pętla zwalnia do 20 klatek.
@@ -72,8 +74,8 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
 1. `js/game/<gra>/`: zasady bez strony i losu z zewnątrz, dokładne szanse, `seat.js` na `BetSeat` albo `SpotSeat`, `coach.js`.
 2. Wpis w `SEATS` (`house.js`) i `GAMES` (`ledger.js`), a w `ledger.js` metoda o nazwie gry, która zwraca jej odznaki.
 3. `js/scenes/tables/<gra>.js` na `StakeTable` albo `SpotTable` i ściąga w `scenes/sheets/`.
-4. Wpis w `scenes/index.js`, w `STEPS` (`core/trail.js`) i w `RIG` (`dev.js`).
-5. Stół w sali: rysunek w `art/hall/tables.js`, miejsce w `scenes/hall.js`, krupier w `art/dealer.js`.
+4. Wpis w `scenes/index.js`, w `STEPS` (`core/trail.js`) i w `RIG` (`dev.js` i `tests/stage.js`), herb w `CRESTS` (`summary.js`) i wiersz w `ROWS` (`rows.js`).
+5. Stół w sali: rysunek w `art/hall/tables.js` (to, co stołem nie jest, w `art/hall/stands.js`), miejsce w `scenes/hall.js`, krupier w `art/dealer.js`.
 6. Teksty w obu językach, zasady w `docs/gry.md`, test zasad i losowy gracz (`tests/random-<gra>.test.js`), runda w `check.mjs`.
 
 **Bar**: `scenes/hall.js` ma już miejsce, podświetlenie i odpowiedzi barmana. Otwarcie go to nowa scena i zmiana tego, co robi kliknięcie.
@@ -90,7 +92,8 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
 
 Na localhoście w konsoli jest `dev`, a to samo działa z adresu:
 
-- `dev.next('A♠ 10♥ K♦ 7♣')`: następne rozdanie z tych kart, w kolejności rozdawania. W ruletce `dev.next('17')` to numer.
+- `dev.next('A♠ 10♥ K♦ 7♣')`: następne rozdanie z tych kart, w kolejności rozdawania. W ruletce `dev.next('17')` to numer,
+  u bandyty `dev.next('crown')` to trzy korony w środku, a na kole `dev.next('n5 x10')` to pole i mnożnik herolda.
 - `?go=roulette&hints=1&balance=1000&bet=50&played=20&tickets=1&lang=en&name=Ola`, a `go` to nazwa sceny z `scenes/index.js`.
   Puste `&name=` to gość, który nie chciał się przedstawić.
 - `dev.go('summary', { name: 'holdem' })`, `dev.set({ balance: 5 })`, `dev.reset()`.

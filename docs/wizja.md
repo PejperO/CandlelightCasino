@@ -14,6 +14,8 @@ Bolec, blackjack działający tak samo, a do tego nowe gry w jednej sali.
 - **Sala.** Widać całe kasyno: stoły do blackjacka, ruletki, bakarata i hold'ema oraz bar. Stół lekko się podświetla, gdy najedzie
   się na niego myszą, a kliknięcie do niego siada.
 - **Gry na start:** blackjack, ruletka europejska, bakarat i hold'em przeciwko kasynu (casino hold'em).
+- **Dołożone potem (2026-12-30):** jednoręki bandyta przy barze i koło fortuny wystające zza prawej krawędzi, z liczbami 1, 2, 5, 8, 10
+  i trzema przygodami. Mają wyglądać na średniowieczne tak samo jak reszta zamku.
 - **Podpowiedzi włącza się przy samym stole.** Włączone działają jak Szkółka w BlackJacku: Bolec siedzi obok, pokazuje procenty
   i doradza. Wyłączone jak „na żywioł": Bolec wpada tylko w rzadkich chwilach.
 - **Ściąga jest dostępna zawsze**, przy każdym stole i w obu trybach.

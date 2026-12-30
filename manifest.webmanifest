@@ -17,9 +17,11 @@
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "screenshots": [
-    { "src": "images/shot-hall.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Sala: cztery stoły, bar i kominek" },
+    { "src": "images/shot-hall.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Sala: sześć gier, bar i kominek" },
     { "src": "images/shot-blackjack.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Blackjack z podpowiedziami" },
     { "src": "images/shot-roulette.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Ruletka europejska" },
-    { "src": "images/shot-holdem.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Casino hold'em" }
+    { "src": "images/shot-holdem.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Casino hold'em" },
+    { "src": "images/shot-bandit.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Jednoręki bandyta" },
+    { "src": "images/shot-fortune.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Koło fortuny" }
   ]
 }

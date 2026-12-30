@@ -9,6 +9,8 @@ Przewaga kasyna to ułamek stawki, który stół zabiera średnio przy najlepsze
 | Ruletka europejska | 500 na pole, 100 na sam numer | 2,7% na każdym zakładzie |
 | Bakarat | 500 na pole | bank 1,06%, gracz 1,24%, remis 14,4% |
 | Casino hold'em | 500 ante (razem z dołożeniem 1500) | około 2,2% ante |
+| Jednoręki bandyta | 500 | 4,3% |
+| Koło fortuny | 500 na 1, 2 i 5, 200 na 8 i 10, 100 na przygodę | od 2,2% na ósemce do 9,7% na dziesiątce |
 
 ## Blackjack
 
@@ -38,3 +40,40 @@ tyle (CALL). Potem dwie ostatnie wspólne i porównanie najlepszych piątek z si
 - Krupier gra od pary czwórek. Gdy jej nie ma, ante płaci według tabeli, a CALL wraca.
 - Gdy krupier gra i gracz wygrywa, ante płaci według tabeli, a CALL 1:1. Remis zwraca wszystko.
 - Tabela ante: poker królewski 100:1, poker 20:1, kareta 10:1, full 3:1, kolor 2:1, wszystko inne 1:1.
+
+## Jednoręki bandyta
+
+Trzy bębny po 32 znaki, okno trzy na trzy i pięć linii: trzy poziome i dwie ukośne. Stawka jest jedna i obejmuje wszystkie linie,
+a każda trafiona linia płaci wielokrotność **całej** stawki, nie jej piątej części.
+
+| Na linii | Płaci | | Na linii | Płaci |
+| --- | --- | --- | --- | --- |
+| trzy Bolce | 200 | | trzy tarcze | 5 |
+| trzy korony | 50 | | trzy puchary | 3 |
+| trzy dzwony | 20 | | trzy podkowy | 2 |
+| trzy pary mieczy | 10 | | dwie podkowy od lewej | 1 |
+
+Bolec zastępuje każdy znak. Pajęczyna to puste miejsce. Zwraca 95,66%, a coś trafia w 40,6% pociągnięć; obie liczby wychodzą
+z przejścia wszystkich 32 768 ustawień (`odds()` w `game/bandit/reels.js`) i takie same stoją na ściądze.
+
+## Koło fortuny
+
+54 pola. Liczba płaci tyle do jednego, ile na niej stoi. Przygoda zaczyna się, gdy koło stanie na polu, na którym leży żeton.
+
+| Pole | Ile na kole | Płaci | Wraca |
+| --- | --- | --- | --- |
+| 1 | 20 | 1:1 | 93,5% |
+| 2 | 13 | 2:1 | 97,5% |
+| 5 | 6 | 5:1 | 95,8% |
+| 8 | 4 | 8:1 | 97,8% |
+| 10 | 3 | 10:1 | 90,3% |
+| turniej | 3 | 3, 7, 12 albo 25:1 | 95,6% |
+| skarbiec | 3 | 5, 5, 8, 10 albo 25:1 | 95,4% |
+| smok | 2 | od 16 do 250:1 | 94,1% |
+
+- **Herold.** Po zamknięciu zakładów ogłasza jedno z ośmiu pól i mnożnik: 2 (30%), 3 (25%), 5 (25%), 10 (14%) albo 20 (6%). Gdy koło
+  stanie właśnie tam, wygrana rośnie tyle razy, także w przygodzie. Jest już wliczony w tabelę.
+- **Turniej.** Czerwony albo niebieski rycerz, trzy starcia po pół na pół. Płaci liczba skruszonych kopii.
+- **Skarbiec.** Jedna z pięciu skrzyń, a potem otwierają się wszystkie, żeby było widać, co w nich leżało.
+- **Smok.** W worku jest 16. Można uciec albo sięgnąć: 25, 40, 65, 120, 250. Gdy smok się zbudzi, zostaje 5. Szansa na każdym schodku
+  jest dobrana tak, że sięgnięcie i ucieczka są średnio warte tyle samo, więc to pytanie o nerwy, a nie o matematykę.

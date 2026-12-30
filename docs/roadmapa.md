@@ -5,7 +5,7 @@ Wzór to Cookie Clicker: najpierw strona, w którą każdy gra za darmo, a dopie
 ## 1. Przeglądarka (teraz)
 
 - Gra jako strona na GitHub Pages, pod `pejpero.com/CandlelightCasino`.
-- Cztery stoły, sala, bar za sznurem, wspólny portfel, odznaki, sklepik.
+- Cztery stoły, bandyta, koło fortuny, sala, bar za sznurem, wspólny portfel, odznaki, sklepik.
 - Działa bez sieci po pierwszej wizycie (`sw.js`), da się zainstalować jak aplikację.
 
 ## 2. Rozbudowa sali
@@ -14,6 +14,7 @@ Każda rzecz osobno, dopiero gdy poprzednia dobrze działa. Pomysły, nie obietn
 
 - **Bar.** Miejsce i barman już są. Kandydaci: drinki z krótkim, czysto wizualnym efektem, plotki barmana o gościach, zlecenia
   („wygraj trzy razy na czerwonym") i gry w kości przy ladzie.
+- Kumulowana pula u bandyty, osobno od zwykłych wygranych i z własną ściągą.
 - Nowe stoły: poker trzykartowy, kości, wojna. Dodanie stołu opisuje `architektura.md`.
 - Piątka dnia, czyli te same karty dla wszystkich jednego dnia, z notatek BlackJacka.
 

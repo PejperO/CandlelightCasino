@@ -32,7 +32,7 @@ stronę Bolcowi i tablicy (`wideLayout`).
 - **Brama**: noc, księżyc, dwie baszty z pochodniami i złoty napis, na którym płoną dwie świece (`houseLogo`). Po kliknięciu wrota się otwierają, a kamera wjeżdża do środka,
   gdzie widać już prawdziwą salę.
 - **Sala**: kamień w rampie `n`, belki w `w`, chorągwie z karcianymi znakami. Światło dają pochodnie, żyrandol i kominek. Po lewej
-  stoją bar i lada Bolca, po prawej cztery stoły na czerwonym dywanie.
+  stoją bar i lada Bolca, po prawej cztery stoły na czerwonym dywanie. Między barem a stołami stoi bandyta, a z prawej na dole wystaje pół koła fortuny.
 - **Podświetlenie pod myszą jest lekkie**: stół jaśnieje o jeden stopień rampy, dostaje złoty kontur i szyld z nazwą. Żadnych
   poświat na pół ekranu.
 - Każdy stół w sali ma ten sam krój co stół z bliska: półkole blackjacka, prostokąt z kołem, owal bakarata i hold'ema. Sukno ze
@@ -45,9 +45,18 @@ stronę Bolcowi i tablicy (`wideLayout`).
   idle, smug, happy, wink, shock, angry, sad, a ze środkowym palcem rude i cheeky. W sali stoi za ladą, przy stole wychyla się z lewej.
   Rysunek sięga dużo niżej niż krawędź, za którą stoi, żeby nigdzie nie było widać, gdzie się kończy.
 - **Krupierzy**: cienie, widać tylko oczy, a poznaje się ich po nakryciu głowy: cylinder przy blackjacku, hełm z pióropuszem przy
-  ruletce, granatowy kaptur przy bakaracie, kapelusz z piórem przy hold'emie. Nigdy nie mówią, czasem mrugają.
+  ruletce, granatowy kaptur przy bakaracie, kapelusz z piórem przy hold'emie, stożkowy czepiec
+  Fortuny przy kole. Nigdy nie mówią, czasem mrugają.
 - **Barman**: kaptur, wąsy i kufel, który wyciera od lat. Bar jest nieczynny i mówi o tym tabliczka.
 - **Talia**: kotka, z natury ruda. W sali śpi przed kominkiem, przy stole na szuflerze. Tasuje, mruczy po dotknięciu.
+
+## Bandyta i koło
+
+- **Bandyta to mebel, który jest postacią**: zielony kaptur, czerwona chusta, dwoje oczu i żelazne ramię. Oczy śledzą bębny. Znaki mają
+  gruby kontur `n0` i jeden kolor przewodni, żeby czytały się rozmazane w ruchu.
+- **Koło** rysuje `drawFortune` od nowa w każdej klatce, bo gotowego obrazka nie wolno obracać. Pole ma kolor, który je znaczy, na kole i na suknie
+  ten sam: kość 1, granat 2, śliwka 5, drewno 8, burgund 10, a przygody jaśniejsze i ze znakiem.
+- **Przygody dzieją się na gobelinie**, który rozwija się nad stołem: haftowany brzeg, płaskie figury, żadnej perspektywy.
 
 ## Nowe stoły
 

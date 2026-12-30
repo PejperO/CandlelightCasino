@@ -2,7 +2,7 @@
 
 Ostatnia aktualizacja: 2026-12-30
 
-**Wersja 0.1.1 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+**Wersja 0.2.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 do grających: najpierw testy, potem push.
 
 ## Następny krok
@@ -14,21 +14,23 @@ do grających: najpierw testy, potem push.
 
 - [x] silnik, styl i Bolec przeniesione z BlackJacka, układ poziomy, dzień od 5 rano
 - [x] brama zamku z wejściem do środka i recepcja z pytaniem o imię
-- [x] sala: cztery stoły i bar podświetlane pod myszą, lada Bolca, teczka, sklepik, kotka przy kominku
+- [x] sala: cztery stoły, bandyta, koło fortuny i bar podświetlane pod myszą, lada Bolca, teczka, sklepik, kotka przy kominku
 - [x] blackjack ze Szkółką jako przełącznikiem, samouczek
 - [x] ruletka europejska ze wszystkimi zakładami, także na liniach i rogach
 - [x] bakarat punto banco z tablicą ostatnich rozdań
 - [x] casino hold'em z dokładnymi szansami po flopie
 - [x] ściąga przy każdym stole, z podpowiedziami i bez
-- [x] wspólny portfel, zdrapki, karta gościa, 36 odznak, sklepik, podsumowanie i teczka dla wszystkich gier
+- [x] wspólny portfel, zdrapki, karta gościa, 42 odznaki, sklepik, podsumowanie i teczka dla wszystkich gier
+- [x] jednoręki bandyta i koło fortuny z trzema przygodami, z policzonymi szansami i ściągą
+- [x] pory roku, święta i scenki przy stołach przeniesione z BlackJacka 1.5 i nowszych
 - [x] dźwięki kasyna, zmierzona głośność
 - [x] praca bez sieci, ikony, obrazki, README, lista zmian
 - [x] testy w Node oraz w prawdziwym Chrome i silniku Safari (co i jak: koniec `architektura.md`)
-- [x] strona na żywo: brama, sala, rozdanie przy każdym stole i odświeżenie bez internetu
+- [x] strona na żywo: brama, sala, rozdanie w każdej grze i odświeżenie bez internetu
 - [x] sekret, o którym repo milczy (`wizja.md`)
 
 ## Czego nie dało się sprawdzić
 
-- Dźwięku na ucho. Głośność jest równa, ale o tym, czy ruletka i brama brzmią przyjemnie, zdecyduje autor.
+- Dźwięku na ucho. Głośność jest równa, ale o tym, czy ruletka, brama, bębny i smok brzmią przyjemnie, zdecyduje autor.
 - Prawdziwego telefonu. Jest za to Chrome udający telefon, na boku i pionowo.
 - Windowsa i Firefoksa. Gra nie używa niczego, czego by tam nie było, ale nikt jej tam jeszcze nie uruchomił.

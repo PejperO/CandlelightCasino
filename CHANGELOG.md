@@ -3,6 +3,27 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.2.0 (30 December 2026)
+
+### Added
+
+- **The one-armed bandit**, next to the bar. Three wooden reels, five lines and a lever you can pull by the hand. Every winning line
+  pays at least the whole bet, so a win is never a loss in disguise.
+- **The wheel of fortune**, leaning out of the right edge of the hall. Back 1, 2, 5, 8, 10 or one of three adventures: pick a knight
+  in a joust, open a chest in the vault, or steal from a sleeping dragon until you lose your nerve. Before each spin
+  a herald calls one field and multiplies it up to 20 times.
+- **Seasons and holidays.** Weather outside the hall windows and in front of the gate, snow on the walls in winter, pumpkins for
+  Halloween, trees and lights for Christmas, fireworks for New Year.
+- Small scenes at the tables, when nobody is in a hurry: the cat has opinions about coins, moths and mice.
+- The guest's file shows the whole stamp card, hands on the receipt are numbered, and a blue "i" explains the two numbers people
+  ask about most.
+- Six new badges, 42 in total.
+
+### Changed
+
+- The hall was rearranged to make room, and the keys `5` and `6` sit you down at the new games. The bar moved to `7`.
+- Papers follow the mouse wheel smoothly.
+
 ## 0.1.1 (30 December 2026)
 
 ### Changed
