@@ -197,7 +197,7 @@ export class Holdem extends StakeTable {
   drawPrint(s) {
     const { at, ink, held, phase, game: { time }, seat } = this, [x, y, w] = at.ladder, rows = LADDER.map((kind) => [t(`hands.${kind === 4 ? 'less' : ['flush', 'full', 'quads', 'straightFlush', 'royal'][kind - 5]}`), PAYS[kind]]);
     const alive = held && !(phase === 'bet' && seat.round?.result === 'fold');
-    drawLadder(s, x, y, w, t('holdem.table'), rows, alive ? LADDER.findIndex((kind) => held.kind >= kind || kind === 4) : -1, time);
+    drawLadder(s, x, y, w, t('holdem.table'), rows, alive ? LADDER.findIndex((kind) => held.kind >= kind || kind === 4) : -1, time, this.wood);
     if (!this.board.cards.length) {
       ['spade', 'heart'].forEach((suit, i) => drawPlace(s, at.houseX + i * 24, at.dealerY, suit, ink));
       ['club', 'diamond', 'spade', 'heart', 'club'].forEach((suit, i) => drawPlace(s, at.boardX + i * at.step, at.dealerY, suit, ink));

@@ -14,7 +14,7 @@ function when(sum) {
 }
 
 export class BaccaratSheet extends Sheet {
-  get size() { return [372, 196]; }
+  get size() { return [372, 176]; }
 
   mark(s, x, y) {
     const { seat } = this.table, head = find('sheet.baccarat.head'), left = x + 12, w = 176, columns = [98, 136, w];

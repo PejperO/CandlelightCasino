@@ -11,7 +11,7 @@ export const SIDES = { player: ['b1', 'b2', 'b3', 'b4'], tie: ['e2', 'e3', 'e4',
 const ROWS = 6, CELL = 11;
 
 /** Drewniana tablica z koralikami. Wypełnia się kolumnami z góry na dół, a najnowszy mruga. */
-export function drawRoad(s, x, y, w, winners, letters, title, time = 0) {
+export function drawRoad(s, x, y, w, winners, letters, title, time = 0, map = null) {
   const columns = Math.floor((w - 10) / CELL), wide = columns * CELL + 10, h = ROWS * CELL + 24, x0 = Math.round(x + (w - wide) / 2);
   s.blit(cached(`road|${wide}|${title}`, () => {
     const art = new Surface(wide, h).panel(0, 0, wide, h, 'n0', 2).panel(1, 1, wide - 2, h - 2, 'w4', 1).panel(2, 2, wide - 4, h - 4, 'w2', 1).rect(3, h - 4, wide - 6, 1, 'w1').rect(4, 14, wide - 8, h - 19, 'n0').rect(5, 15, wide - 10, h - 21, 'n1');
@@ -19,7 +19,7 @@ export function drawRoad(s, x, y, w, winners, letters, title, time = 0) {
     small7.center(art, title, wide / 2, 5, 'w0');
     small7.center(art, title, wide / 2, 4, 'g4');
     return art;
-  }), x0, y);
+  }), x0, y, { map });
   // pełne kolumny odjeżdżają w lewo, żeby najnowsza zawsze była widoczna
   const skip = Math.max(0, Math.ceil(winners.length / ROWS) - columns) * ROWS;
   winners.slice(skip).forEach((side, i, all) => {

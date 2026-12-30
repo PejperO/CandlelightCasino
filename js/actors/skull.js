@@ -4,6 +4,11 @@ import { audio } from '../core/audio.js';
 import { Shuffler } from './cat.js';
 
 export class Skull extends Shuffler {
+  /** box: czy czaszka leży na szuflerze, czy wprost na rancie stołu. */
+  constructor({ box = true } = {}) { super(); this.boxed = box; }
+
+  drawBox(...args) { if (this.boxed) super.drawBox(...args); }
+
   get loving() { return false; }
 
   pet() {

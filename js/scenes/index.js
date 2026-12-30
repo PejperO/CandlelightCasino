@@ -1,6 +1,8 @@
 /* Wszystkie sceny gry po nazwie. Do każdej wchodzi się przez game.go(nazwa). */
+import { Crypt } from './crypt.js';
 import { Folder } from './folder.js';
 import { Gate } from './gate.js';
+import { Grim } from './grim.js';
 import { Hall } from './hall.js';
 import { Hello } from './hello.js';
 import { Shop } from './shop.js';
@@ -22,6 +24,8 @@ export const SCENES = {
   roulette: (game) => new Roulette(game),
   baccarat: (game) => new Baccarat(game),
   holdem: (game) => new Holdem(game),
+  ...Object.fromEntries(Object.entries({ blackjack: Blackjack, roulette: Roulette, baccarat: Baccarat, holdem: Holdem }).map(([name, Base]) => [`deep-${name}`, (game) => new (Grim(Base))(game)])),
+  crypt: (game) => new Crypt(game),
   lesson: (game) => new Lesson(game),
   summary: (game) => new Summary(game),
   folder: (game) => new Folder(game),

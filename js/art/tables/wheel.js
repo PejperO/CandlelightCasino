@@ -51,9 +51,9 @@ export const reach = (r, out) => r * (0.605 + 0.325 * out);
 
 /**
  * Rysuje koło ze środkiem w (cx, cy). turn: obrót, blur: czy kręci się za szybko na czytanie numerów,
- * ball: { angle, out, hop } albo null, lucky: numer, którego kieszeń ma świecić.
+ * ball: { angle, out, hop } albo null, lucky: numer, którego kieszeń ma świecić, map: podmiana kolorów drewna.
  */
-export function drawBigWheel(s, cx, cy, r, turn, { blur = false, ball = null, lucky = null, time = 0 } = {}) {
+export function drawBigWheel(s, cx, cy, r, turn, { blur = false, ball = null, lucky = null, time = 0, map = null } = {}) {
   const { size, mid, still, angle, zone, art, ring, pocket, cone } = plan(r), win = lucky === null ? -1 : WHEEL.indexOf(lucky), blink = time % 0.5 < 0.28;
   art.px.set(still.px);
   for (let at = 0; at < zone.length; at++) {
@@ -83,7 +83,7 @@ export function drawBigWheel(s, cx, cy, r, turn, { blur = false, ball = null, lu
   for (const k of [0, 1]) { const a = turn + (k * Math.PI) / 2, [ux, uy] = [Math.cos(a), Math.sin(a)]; for (let d = -r * 0.24; d <= r * 0.24; d++) art.set(Math.round(top[0] + ux * d), Math.round(top[1] + uy * d), Math.abs(d) > r * 0.2 ? 'g5' : 'g4'); }
   art.ellipse(mid, mid, 2.2, 2.2, 'g5');
   const x = Math.round(cx - mid), y = Math.round(cy - mid);
-  s.shadow(still, x + 3, y + 4).blit(art, x, y);
+  s.shadow(still, x + 3, y + 4).blit(art, x, y, { map });
   if (ball) {
     const d = reach(r, ball.out), a = ball.angle - Math.PI / 2, bx = Math.round(cx + Math.cos(a) * d), by = Math.round(cy + Math.sin(a) * d), up = Math.round(ball.hop || 0);
     s.set(bx + 1, by + 2, 'n0').set(bx, by + 2, 'n0').set(bx + 2, by + 1, 'n0');

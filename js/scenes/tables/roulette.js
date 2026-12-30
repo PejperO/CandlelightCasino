@@ -17,7 +17,6 @@ import { C } from '../../gfx/palette.js';
 import { Surface } from '../../gfx/surface.js';
 import { tableLayout } from '../layout.js';
 import { RouletteSheet } from '../sheets/roulette.js';
-import { dye } from '../felt.js';
 import { SpotTable } from './spots.js';
 
 const TURN = Math.PI * 2;
@@ -148,9 +147,9 @@ export class Roulette extends SpotTable {
   drawPrint(s) {
     const { at: { wheel: [x, y, r], grid, board }, ball, lucky, seat, phase, game: { time } } = this, over = phase === 'bet' ? this.over : null;
     const shown = this.phase === 'busy' && lucky === null ? seat.board.slice(0, -1) : seat.board; // tablica nie zdradza wyniku, póki kulka leci
-    drawBigWheel(s, x, y, r, this.turn, { blur: this.speed > 0.75, ball, lucky, time });
+    drawBigWheel(s, x, y, r, this.turn, { blur: this.speed > 0.75, ball, lucky, time, map: this.wood });
     if (lucky !== null) this.drawLucky(s, x, y);
-    drawGrid(s, grid, this.words, { hot: over && SPOTS[over].numbers, spot: over, lucky, time, cloth: dye() });
+    drawGrid(s, grid, this.words, { hot: over && SPOTS[over].numbers, spot: over, lucky, time, cloth: this.cloth });
     if (shown.length) drawBoard(s, shown, ...board, t('roulette.board'));
     this.drawInfo(s, over);
   }
@@ -166,7 +165,7 @@ export class Roulette extends SpotTable {
 
   /** Nad siatką: co jest pod myszą, a gdy nic, to ile pokrywają żetony. */
   drawInfo(s, over) {
-    const { at: { info: [x, y], grid }, seat, phase, hints } = this, bright = seat.total ? 'i3' : dye()?.[C.e5] ?? 'e5';
+    const { at: { info: [x, y], grid }, seat, phase, hints } = this, bright = seat.total ? 'i3' : this.cloth?.[C.e5] ?? 'e5';
     if (phase === 'busy') return;
     let text = t('roulette.bets'), extra = '';
     if (over) [text, extra] = [this.spell(over), t('roulette.pays', { n: pays(SPOTS[over].numbers) })];

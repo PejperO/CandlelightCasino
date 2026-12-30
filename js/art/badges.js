@@ -2,6 +2,7 @@
 import { C, RGB } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { royal10, small7 } from './font.js';
+import { pip } from './suits.js';
 import { cached, plaque } from './ui.js';
 
 const L = {
@@ -12,8 +13,176 @@ const icon = (rows) => Surface.from(rows, L);
 /** Obrazek, który łatwiej narysować liniami niż literami. */
 const drawn = (w, h, paint) => { const s = new Surface(w, h); paint(s); return s; };
 
+/** Kulka z ruletki. (x, y): środek. */
+const ball = (s, x, y) => s.blit(icon(`
+..kkk..
+.kLLIk.
+kLLLIIk
+kLLIIik
+kIIIiik
+.kIiik.
+..kkk..`), x - 3, y - 3);
+
 /** [emalia, obrazek, obrazek na pustym miejscu, jeśli ma być inny] */
 const MEDALS = {
+  // cztery kolory, cztery stoły
+  tour: ['n', drawn(17, 17, (s) => {
+    for (const [suit, ink, x, y] of [['spade', 'i4', 5, 0], ['heart', 'r4', 0, 5], ['diamond', 'g4', 10, 5], ['club', 'e5', 5, 10]]) s.blit(pip(suit, ink).outlined('n0'), x - 1, y - 1);
+  })],
+  // kufel, z którego jeszcze nikt nic nie dostał
+  bar: ['b', icon(`
+..kkkkkkk.....
+.kLLILLILk....
+kLLLLLLLLLk...
+kILLLILLLIkkk.
+.kYLYYLYYkYYYk
+.kWGWWGWYkkkYk
+.kWGWWGWYk.kYk
+.kWGWWGWYk.kYk
+.kWGWWGWYkkYYk
+.kWGWWGWYkYYk.
+.kYGYYGYYkkk..
+.kkkkkkkkk....`)],
+  // kulka w przegródce z numerem
+  number: ['b', drawn(17, 16, (s) => {
+    s.panel(0, 0, 14, 16, 'n0', 3).panel(1, 1, 12, 14, 'g4', 2).panel(2, 2, 10, 12, 'r2', 2).rect(3, 2, 8, 1, 'r3');
+    royal10.center(s, '7', 6, 4, 'n0');
+    royal10.center(s, '7', 6, 3, 'i4');
+    ball(s, 13, 12);
+  })],
+  // zielone zero
+  zero: ['n', drawn(14, 16, (s) => {
+    s.panel(0, 0, 14, 16, 'n0', 3).panel(1, 1, 12, 14, 'g4', 2).panel(2, 2, 10, 12, 'e3', 2).rect(3, 2, 8, 1, 'e4');
+    royal10.center(s, '0', 7, 4, 'n0');
+    royal10.center(s, '0', 7, 3, 'i4');
+  })],
+  // karo pomalowane do połowy
+  color: ['b', icon(`
+.......k.......
+......kLk......
+.....kRLKk.....
+....kqRLKnk....
+...kqRRLKKnk...
+..kqRRRLKKKnk..
+.kqRRRRLKKKKnk.
+kRRRRRRLKKKKKKk
+.krRRRRLKKKKKk.
+..krRRRLKKKKk..
+...krRRLKKKk...
+....krRLKKk....
+.....krLKk.....
+......kLk......
+.......k.......`)],
+  // żeton na żetonie
+  spread: ['e', drawn(18, 16, (s) => {
+    for (const [x, y, edge, dark] of [[5, 0, 'b3', 'b1'], [0, 5, 'r3', 'r1'], [10, 5, 'g4', 'g2'], [5, 9, 'i4', 'i1']]) {
+      s.ellipse(x + 4, y + 4, 4.6, 3.9, 'n0').ellipse(x + 4, y + 4, 3.6, 2.9, dark).ellipse(x + 4, y + 3, 3.6, 2.9, edge).ellipse(x + 4, y + 3, 1.7, 1.2, dark);
+      s.set(x + 1, y + 3, 'i4').set(x + 7, y + 3, 'i4').set(x + 4, y + 1, 'i4');
+    }
+  })],
+  // ta sama kulka po raz drugi
+  again: ['r', drawn(17, 17, (s) => {
+    s.blit(icon(`
+.....kkkkkk.k....
+...kkOWWWWOkWk...
+..kOWWkkkkWWWk...
+.kOWkk...kWWWk...
+.kWk....kWWWWk...
+kWWk.....kkkkkk..
+kWk...........kk.
+kk...........kWk.
+.............kWk.
+.kk...........kk.
+kYk...........kk.
+.kk...........kk.
+..kkkkkk.....kYYk
+...kYYYYk....kYk.
+...kYYYk...kkYGk.
+...kYYYkkkkYYGk..
+...kYkGYYYYGkk...
+....k.kkkkkk.....`), 0, 0);
+    ball(s, 8, 8);
+  })],
+  // kulka obok tarczy
+  near: ['n', drawn(18, 14, (s) => {
+    for (const [r, ink] of [[5.6, 'n0'], [4.7, 'r3'], [3.4, 'i4'], [2, 'r3']]) s.ellipse(5, 7, r, r, ink);
+    s.set(5, 7, 'g5');
+    ball(s, 14, 7);
+  })],
+  // naturalna dziewiątka
+  nine: ['b', drawn(15, 14, (s) => {
+    s.panel(0, 1, 9, 12, 'n0', 1).rect(1, 2, 7, 10, 'i3').panel(5, 0, 10, 14, 'n0', 1).rect(6, 1, 8, 12, 'i4');
+    royal10.center(s, '9', 10, 2, 'r3');
+  })],
+  // waga, która stoi równo
+  tie: ['e', icon(`
+.......k.......
+......kWk......
+.kkkkkkOkkkkkk.
+kWWWWWWOWWWWWWk
+.kGkkkkYkkkkGk.
+.kGk..kYk..kGk.
+kGkGk.kYk.kGkGk
+kGkGk.kYk.kGkGk
+kkkkkkkYkkkkkkk
+kbBBbkkYkkrRRrk
+.kkkk.kYk.kkkk.
+.....kkYkk.....
+....kWYYYGk....
+....kkkkkkk....`)],
+  // bank z kolumnami
+  banco: ['r', icon(`
+.......k.......
+.....kkOkk.....
+...kkLLWLLkk...
+.kkLLLWGWLLLkk.
+kLLLLLLWLLLLLLk
+kIIIIIIIIIIIIIk
+.kLIkkLIkkLIkk.
+.kLIk.kLIkkLIk.
+.kLIk.kLIkkLIk.
+.kLIk.kLIkkLIk.
+.kLIkkkLIkkLIk.
+kLLLLLLLLLLLLLk
+kIIIIIIIIIIIIIk
+kkkkkkkkkkkkkkk`)],
+  // wachlarz z pięciu kart w jednym kolorze
+  flush: ['r', drawn(17, 13, (s) => {
+    for (let i = 0; i < 5; i++) { const x = i * 2, y = Math.abs(i - 2); s.panel(x, y, 9, 11, 'n0', 1).rect(x + 1, y + 1, 7, 9, i % 2 ? 'i3' : 'i4'); }
+    s.blit(pip('spade', 'n1'), 9, 4);
+  })],
+  // dom, w którym palą się wszystkie światła
+  full: ['b', icon(`
+.......kk......
+......kRRkkkk..
+.....kqRRRkrk..
+....kqRRRRRrk..
+...kqRRRRRRRk..
+..kqRRRRRRRRrk.
+.kqRRRRRRRRRRrk
+kkkkkkkkkkkkkkk
+.kxxxxxxxxxxxk.
+.kxOOkxkkkxOOk.
+.kxOWkxkGkxOWk.
+.kxxxxxkGkxxxk.
+.kwwwwwkGkwwwk.
+.kkkkkkkkkkkkk.`)],
+  // to, co mieszka w wieży
+  monster: ['n', icon(`
+.kk.........kk.
+kIIk.......kIIk
+.kIIkkkkkkkIIk.
+..kkEEEEEEEkk..
+..kEFFEEEEEek..
+.kEEEEEEEEEEek.
+.kEOOkEEEkOOek.
+.kEOkkEEEkkOek.
+.kEEEEEEEEEEek.
+.kEkkkkkkkkkek.
+.kEkLkLkLkLkek.
+..kekkkkkkkek..
+...keeeeeeek...
+....kkkkkkk....`)],
   // czapka absolwenta
   course: ['b', icon(`
 .......k.......
@@ -226,27 +395,6 @@ EFE...........EFE
     royal10.center(s, 'S', 8.5, 1, 'n0');
     royal10.center(s, 'S', 8.5, 0, 'g5');
   })],
-  // strzała w samym środku tarczy
-  flawless: ['e', drawn(15, 13, (s) => {
-    for (const [r, color] of [[6.4, 'n0'], [5.5, 'r3'], [4.3, 'i4'], [3, 'r3'], [1.6, 'i4']]) s.ellipse(6, 6, r, r, color);
-    s.line(6, 7, 12, 1, 'n0').line(7, 7, 13, 1, 'n0').line(6, 6, 12, 0, 'g4').set(6, 6, 'n0');
-    s.rect(11, 0, 1, 2, 'b4').rect(12, 0, 1, 2, 'b3').rect(13, 1, 2, 1, 'b4').rect(12, 2, 2, 1, 'b3');
-  })],
-  // cztery ręce z jednej
-  quad: ['b', icon(`
-kkkkkk.kkkkkk
-kLLLLk.kLLLLk
-kLqqLk.kLKKLk
-kLqqLk.kLKKLk
-kLLLLk.kLLLLk
-kkkkkk.kkkkkk
-.............
-kkkkkk.kkkkkk
-kLLLLk.kLLLLk
-kLKKLk.kLqqLk
-kLKKLk.kLqqLk
-kLLLLk.kLLLLk
-kkkkkk.kkkkkk`)],
   // sto rozdań
   regular: ['e', drawn(17, 9, (s) => {
     small7.draw(s, '100', 1, 2, 'n0');

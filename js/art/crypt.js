@@ -11,6 +11,8 @@ export const GLOOMY = remap({
   w0: 'n0', w1: 'n0', w2: 'n1', w3: 'n2', w4: 'n3', w5: 'n4',
   e0: 'n0', e1: 'n0', e2: 'r0', e3: 'r1', e4: 'r2', e5: 'r3',
 });
+/** Samo drewno na czarno, a reszta kolorów bez zmian. */
+export const EBONY = remap({ w0: 'n0', w1: 'n0', w2: 'n1', w3: 'n2', w4: 'n3', w5: 'n4' });
 /** Wnętrze panelu z przyciskami: czerń w złotą kratkę. */
 export const LACQUER = remap({ w1: 'n0', w2: 'n1', w3: 'n2', w4: 'n3', w5: 'n4', r0: 'n0', r1: 'n1', r2: 'n2', e0: 'n0' });
 
@@ -158,10 +160,58 @@ kLMkkkkkkMkkkkkkLIk
 const JAW = sprite(['..kIkLkLkLkIkik..', '..kkIIIIIIIIIkk..', '...kkkkkkkkkkk...']);
 const GLARE = [['.B.', 'BDB', 'CMC'], ['...', '.C.', 'BDB'], ['..B', '.CB', 'BMC']].map(sprite);
 
-/** Czaszka: w oczodołach pali się zimny ogień, a szczęka kłapie, gdy open > 0. */
-export function drawSkull(s, x, y, t, open = 0) {
+/** Czaszka: w oczodołach pali się zimny ogień, a szczęka kłapie, gdy open > 0. Bez t oczy są puste. */
+export function drawSkull(s, x, y, t = null, open = 0) {
   s.blit(JAW, x + 1, y + 12 + open).blit(SKULL, x, y);
+  if (t === null) return;
   [4, 11].forEach((dx, i) => s.blit(GLARE[Math.floor(t * 7 + i) % 3], x + dx, y + 6));
+}
+
+/* ---------- krypta ---------- */
+
+/** Nisza w murze, w której coś leży. (x, y): lewy górny róg, 27x25. */
+export function niche(s, x, y) {
+  for (let j = 0; j < 25; j++) {
+    const half = j < 11 ? 13 * Math.sqrt(1 - ((11 - j) / 11.5) ** 2) : 13;
+    for (let i = 0; i < 27; i++) { const d = Math.abs(i - 13); if (d <= half) s.set(x + i, y + j, d > half - 1.4 || !j ? 'n4' : d > half - 2.6 || j < 3 ? 'n1' : 'n0'); }
+  }
+  return s.rect(x - 1, y + 24, 29, 3, 'n0').rect(x, y + 24, 27, 2, 'n4').rect(x, y + 24, 27, 1, 'n5');
+}
+
+/** Łańcuch zwisający z góry. */
+export function chain(s, x, long) {
+  for (let y = 0; y < long; y += 5) s.rect(x - 1, y, 3, 4, 'n0').rect(x, y - 1, 1, 6, 'n0').rect(x - 1, y, 1, 4, 'n4').rect(x + 1, y, 1, 4, 'n3').rect(x, y + 4, 1, 2, 'n5');
+  return s.panel(x - 3, long, 7, 7, 'n0', 2).panel(x - 2, long + 1, 5, 5, 'n4', 1).rect(x - 1, long + 2, 3, 3, 'n0');
+}
+
+/** Kamienny sarkofag, za którym stoi gospodarz. */
+export function altar(w = 96, h = 24) {
+  const s = new Surface(w, h);
+  s.rect(0, 0, w, 7, 'n0').rect(1, 1, w - 2, 5, 'n4').rect(1, 1, w - 2, 1, 'n5').rect(1, 5, w - 2, 1, 'n2');
+  s.rect(5, 7, w - 10, h - 9, 'n0').rect(6, 7, w - 12, h - 10, 'n3').rect(6, 7, w - 12, 2, 'n1').rect(2, h - 3, w - 4, 3, 'n0').rect(3, h - 3, w - 6, 2, 'n4');
+  for (let x = 12; x < w - 14; x += 14) if (Math.abs(x + 6 - w / 2) > 12) s.rect(x, 10, 9, h - 15, 'n1').rect(x + 1, 11, 8, h - 16, 'n2').rect(x + 4, 12, 1, h - 18, 'n4').rect(x + 2, 13, 5, 1, 'n4');
+  s.blit(SKULL.crop(0, 0, 19, 13), w / 2 - 10, 8);
+  return s;
+}
+
+/** Znak na posadzce: krąg z gwiazdą, w skrócie. */
+export function sigil(s, cx, cy, rx, ry) {
+  const at = (i, k = 1) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5; return [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]; };
+  for (let i = 0; i < 5; i++) s.line(...at(i), ...at(i + 2), 'r1');
+  for (const [k, c] of [[1.12, 'r1'], [1, 'r2']]) for (let a = 0; a < 360; a++) s.set(cx + Math.cos((a * Math.PI) / 180) * rx * k, cy + Math.sin((a * Math.PI) / 180) * ry * k, c);
+  return s;
+}
+
+/** Mgła przy podłodze: rastrowane kłęby, które powoli płyną. */
+export function mist(s, y0, t) {
+  for (let y = y0; y < s.h; y++) {
+    const deep = (y - y0) / (s.h - y0);
+    for (let x = 0; x < s.w; x++) {
+      const wave = Math.sin(x * 0.021 + t * 0.32 + y * 0.06) + Math.sin(x * 0.047 - t * 0.21 + y * 0.11) * 0.7;
+      if (wave > 0.2 && dither(x, y, (wave - 0.2) * 0.3 * deep)) s.set(x, y, 'n3');
+    }
+  }
+  return s;
 }
 
 /* ---------- drzwi i ci, którzy przy nich stoją ---------- */

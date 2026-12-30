@@ -1,25 +1,22 @@
 /*
- * Drugi stół. Zasady i karty są te same, ale stawki nie mają górnej granicy, krupier nie jest taki uprzejmy, a kto nie ma
- * na najniższą, ten wylatuje. Bolec o tym miejscu nie wie, więc nikt tu niczego nie komentuje ani nie rozdaje prezentów.
+ * Te same stoły w innym miejscu: stawki bez górnej granicy, krupier mniej uprzejmy, a kto nie ma na najniższą, ten wylatuje.
+ * Bolec o nich nie wie, więc nikt tu niczego nie komentuje ani nie rozdaje prezentów. Grim(Table) robi taki stół z każdego zwykłego.
  */
 import { Candles } from '../actors/candles.js';
 import { DealerActor } from '../actors/dealer.js';
 import { Skull } from '../actors/skull.js';
 import { CARD_H } from '../art/cards.js';
-import { CHEST, COLD, GLOOMY, GRIP, LACQUER, drawHost, gate, hoard, masonry, portal, recede } from '../art/cellar.js';
+import { CHEST, COLD, EBONY, GLOOMY, GRIP, LACQUER, drawHost, gate, hoard, masonry, portal, recede } from '../art/crypt.js';
 import { CHIPS } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
 import { illuminate, panel, table } from '../art/room.js';
 import { audio } from '../core/audio.js';
 import { ease } from '../core/anim.js';
+import { FEE } from '../game/seat.js';
 import { money } from '../game/talk.js';
-import { CellarSeat, FEE } from '../game/cellar.js';
-import { EXTRA } from '../game/ledger.js';
-import { whole } from '../game/seat.js';
 import { find, t } from '../i18n/index.js';
 import { C } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
-import { Table } from './table.js';
 
 const nothing = () => {};
 /** Puste miejsce po Bolcu. */
@@ -27,75 +24,67 @@ const NOBODY = Object.fromEntries(['setWidth', 'vanish', 'enter', 'leave', 'quip
 /** Numer pierwszego żetonu, którym się tu gra, i ile żetonów mieści tacka. */
 const FIRST = CHIPS.findIndex(({ value }) => value === FEE), TRAY = 4;
 const MUTE = { button: () => ({ hot: false, down: false }), announce: nothing };
-const any = (list) => list[Math.floor(Math.random() * list.length)];
+export const any = (list) => list[Math.floor(Math.random() * list.length)];
 
-export class Cellar extends Table {
+export const Grim = (Base) => class extends Base {
   constructor(game) {
     super(game);
-    Object.assign(this, { joker: NOBODY, cat: new Skull(), house: new DealerActor(drawHost), candles: new Candles(2, { map: COLD }), out: null });
+    Object.assign(this, { joker: NOBODY, cat: new Skull({ box: this.name !== 'roulette' }), house: new DealerActor(drawHost), candles: new Candles(2, { map: COLD }), out: null });
   }
 
-  get seat() { return this.own; }
+  get deep() { return true; }
+
+  get hints() { return false; }
 
   get busy() { return super.busy || Boolean(this.out); }
 
   enter() {
-    const { store, ledger } = this.game.seat, { seat } = Object.assign(this, { own: new CellarSeat(store, { ledger }), out: null, barred: false });
+    Object.assign(this, { out: null, barred: false });
     super.enter();
-    if (seat.broke) return;
-    const { name, badges: { [EXTRA]: known } } = ledger;
-    ledger.earn(EXTRA);
-    if (seat.playing) return;
-    this.show('cellar', { hold: 1.5, wide: 3 });
+    const { seat, guest: { ledger: { name } } } = this;
+    if (seat.playing || seat.broke) return;
     audio.play('toll');
-    // za pierwszym razem zna imię, którego nikt mu nie podał
-    this.whisper = name && (!known || Math.random() < 0.3) ? `${name}.` : any(find('cellar.hello'));
-    this.clock.wait(2200).then(() => { this.whisper = ''; });
+    this.whisper = name && Math.random() < 0.3 ? `${name}.` : any(find('cellar.hello'));
+    this.clock.wait(1900).then(() => { this.whisper = ''; });
   }
 
-  /** Monety są wspólne, więc stół na górze musi wiedzieć, ile ich zostało. Liczy się zapis, bo druga karta z grą mogła go zmienić. */
-  leave() {
-    super.leave();
-    const { seat } = this.game;
-    seat.balance = whole(seat.store.get('balance'), seat.balance);
-    seat.gift(0);
-  }
+  exit() { this.game.go('crypt'); }
 
-  exit() { this.game.go('menu'); }
-
-  get exitLabel() { return t('ui.menuLabel'); }
+  get exitLabel() { return t('cellar.back'); }
 
   /* ---------- sala ---------- */
 
   build(screen, at) { return this.paint(screen, at); }
 
-  get rooms() { return this.hall; }
+  get rooms() { return this.chamber; }
 
-  paint({ w, h, portrait }, at) {
-    const { cx, arcY, sag, panelY, dealerY, dealerTop } = at, raw = new Surface(w, h), top = new Surface(w, h), desk = new Surface(w, h), base = arcY + sag + 3, high = Math.min(portrait ? 30 : 38, arcY - 4);
+  get cloth() { return GLOOMY; }
+
+  get wood() { return EBONY; }
+
+  /** Nadruk na ciemnym suknie musi być jaśniejszy niż na zielonym. */
+  get ink() { return 'r3'; }
+
+  paint({ w, h }, at) {
+    const { cx, arcY, sag, seam, panelY, dealerTop } = at, raw = new Surface(w, h), top = new Surface(w, h), desk = new Surface(w, h), base = arcY + sag + 3, high = Math.min(38, arcY - 4);
     masonry(raw, 0, 0, w, base + 12);
     portal(raw, cx, dealerTop + 20, 29);
     // hałdy złota po obu stronach krupiera
-    if (portrait) {
-      hoard(raw, -14, cx - 18, 22, high, base, { seed: 2 });
-      hoard(raw, cx + 20, w + 16, w - 26, high + 4, base, { seed: 6 });
-    } else {
-      hoard(raw, cx * 0.24, cx - 30, cx * 0.62, high, base, { seed: 2 });
-      raw.blit(CHEST, cx * 0.24 - 8, arcY - 8);
-      hoard(raw, -20, cx * 0.3, 8, high - 8, base, { seed: 9 });
-      hoard(raw, cx + 30, w - cx * 0.2, cx * 1.36, high, base, { seed: 5 });
-      raw.blit(CHEST, w - cx * 0.2 - 22, arcY - 8, { flipX: true });
-      hoard(raw, w - cx * 0.26, w + 20, w - 6, high - 6, base, { seed: 3 });
-    }
-    table(top, { arcY, sag, bottom: panelY });
+    hoard(raw, cx * 0.24, cx - 30, cx * 0.62, high, base, { seed: 2 });
+    raw.blit(CHEST, cx * 0.24 - 8, arcY - 8);
+    hoard(raw, -20, cx * 0.3, 8, high - 8, base, { seed: 9 });
+    hoard(raw, cx + 30, w - cx * 0.2, cx * 1.36, high, base, { seed: 5 });
+    raw.blit(CHEST, w - cx * 0.2 - 22, arcY - 8, { flipX: true });
+    hoard(raw, w - cx * 0.26, w + 20, w - 6, high - 6, base, { seed: 3 });
+    table(top, { arcY, sag, seam, bottom: panelY });
     raw.blit(top, 0, 0, { map: GLOOMY });
     // gdzie widać złoto, tam potrafi błysnąć
     this.gold = Array.from({ length: w * base }, (_, i) => [i % w, Math.floor(i / w)]).filter(([x, y]) => !top.get(x, y) && [C.g4, C.g5].includes(raw.get(x, y)));
     const lights = [
-      ...at.candles.map(([x, y]) => ({ x: x + 14, y: y + 2, rx: portrait ? 92 : 112, ry: portrait ? 76 : 86, power: 0.86 })),
-      { x: cx, y: (dealerY + panelY) / 2, rx: portrait ? w * 0.6 : w * 0.4, ry: (panelY - arcY) * 0.56, power: 0.74 },
+      ...at.candles.map(([x, y]) => ({ x: x + 14, y: y + 2, rx: 112, ry: 86, power: 0.86 })),
+      { x: at.mid ?? cx, y: (arcY + 20 + panelY) / 2, rx: w * 0.4, ry: (panelY - arcY) * 0.56, power: 0.74 },
       { x: cx, y: dealerTop + 20, rx: 62, ry: 56, power: 0.95 },
-      ...(portrait ? [{ x: w - 24, y: arcY, rx: 78, ry: 62, power: 0.72 }] : [0.08, 0.92].map((side) => ({ x: w * side, y: arcY, rx: 96, ry: 60, power: 0.6 }))),
+      ...[0.08, 0.92].map((side) => ({ x: w * side, y: arcY, rx: 96, ry: 60, power: 0.6 })),
     ];
     panel(desk, panelY, h - panelY);
     const paint = (power, ambient) => illuminate(raw.copy(), lights.map((light) => ({ ...light, power: light.power * power })), { ambient, clip: [0, 0, w, panelY] }).blit(desk, 0, 0, { map: LACQUER });
@@ -106,14 +95,15 @@ export class Cellar extends Table {
   drawFloor(s, flicker) {
     super.drawFloor(s, flicker);
     const { game: { time }, gold } = this;
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 5 && gold.length; i++) {
       const clock = time * 0.7 + i / 5, [x, y] = gold[(Math.floor(clock) * 5 + i) * 7919 % gold.length];
       if (clock % 1 < 0.24) s.set(x, y, 'i4').set(x - 1, y, 'g5').set(x + 1, y, 'g5').set(x, y - 1, 'g5').set(x, y + 1, 'g5');
     }
   }
 
   drawPrint(s) {
-    if (this.banner) return;
+    if (this.name !== 'blackjack') { super.drawPrint(s); return; }
+    if (this.dealer.cards.length || this.gone.length) return;
     const { at } = this, y = Math.round((at.dealerY + at.playerY + CARD_H) / 2) - 12;
     royal10.center(s, t('cellar.title'), at.cx, y - 6, 'g2');
     small7.center(s, t('cellar.from', { min: money(this.seat.min) }), at.cx, y + 10, 'r3');
@@ -148,15 +138,17 @@ export class Cellar extends Table {
 
   /* ---------- co przy tym stole działa inaczej ---------- */
 
-  get help() { return {}; }
+  get help() { return { sheet: () => this.study() }; }
   get progress() { return null; }
   get generous() { return false; }
+  get worthy() { return false; }
 
   comment() { return null; }
   tease() {}
   drawSlot() {}
+  drawTicket() {}
 
-  warm() { audio.scene('cellar', Math.max(0, Math.min(3, this.seat.session.streak - 1))); }
+  warm() { audio.scene('crypt', Math.max(0, Math.min(3, this.seat.session.streak - 1))); }
 
   gloomy(hard = false) { super.gloomy(hard); this.house.feel('smile', 2.6); }
 
@@ -201,7 +193,7 @@ export class Cellar extends Table {
     game.shake(10, 0.55);
     game.buzz([140]);
     await clock.wait(1250);
-    game.go('menu');
+    game.go('hall');
   }
 
   draw(s, ui) {
@@ -218,4 +210,4 @@ export class Cellar extends Table {
   }
 
   tap(x, y) { if (!this.out) super.tap(x, y); }
-}
+};

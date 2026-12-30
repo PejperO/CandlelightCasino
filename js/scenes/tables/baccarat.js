@@ -11,7 +11,7 @@ import { cameo, tip, verdict, why } from '../../game/baccarat/coach.js';
 import { SPOTS, chances, points } from '../../game/baccarat/round.js';
 import { money, percent, signed } from '../../game/talk.js';
 import { t } from '../../i18n/index.js';
-import { LOOKS, dye } from '../felt.js';
+import { LOOKS } from '../felt.js';
 import { wideLayout } from '../layout.js';
 import { BaccaratSheet } from '../sheets/baccarat.js';
 import { SpotTable } from './spots.js';
@@ -128,9 +128,9 @@ export class Baccarat extends SpotTable {
   /* ---------- rysowanie ---------- */
 
   drawPrint(s) {
-    const { at, seat, phase, winner, hints, odds, game: { time } } = this, [x, y, w] = at.road, cloth = dye();
+    const { at, seat, phase, winner, hints, odds, game: { time } } = this, [x, y, w] = at.road, { cloth } = this;
     const names = Object.fromEntries(ORDER.map((id) => [id, t(`baccarat.${id}`)])), letters = Object.fromEntries(ORDER.map((id) => [id, names[id][0]]));
-    drawRoad(s, x, y, w, phase === 'busy' && !winner ? seat.board.slice(0, -1) : seat.board, letters, t('baccarat.road'), time);
+    drawRoad(s, x, y, w, phase === 'busy' && !winner ? seat.board.slice(0, -1) : seat.board, letters, t('baccarat.road'), time, this.wood);
     if (!this.dealer.cards.length) this.drawBlank(s);
     for (const id of ORDER) {
       const state = winner ? (winner === id ? 'won' : 'lost') : this.over === id && phase === 'bet' && this.ready ? 'hot' : '';

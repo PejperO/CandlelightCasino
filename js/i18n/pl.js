@@ -40,6 +40,7 @@ export const pl = {
     title: 'SKARBIEC', from: 'stawki od {min}', free: 'bez górnej granicy', all: 'WSZYSTKO', allLabel: 'Postaw wszystko: {sum}',
     // krupier nigdy nie mówi więcej niż jedno słowo
     hello: ['Nareszcie.', 'Siadaj.', 'Witaj.'], out: ['Precz.', 'Dość.', 'Żegnam.'],
+    short: ['Za mało.', 'Nie stać cię.'], sit: 'Usiądź: {game}, od {min}',
     thrown: 'Nie starcza na stawkę. Lądujesz za drzwiami.',
   },
   voice: {

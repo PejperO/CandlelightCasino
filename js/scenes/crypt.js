@@ -1,0 +1,251 @@
+/*
+ * To, co jest pod paleniskiem: cztery stoły, zimne świece i jeden gospodarz na wszystkie. Pod myszą zapala się świeca,
+ * a gospodarz staje za stołem, na który się patrzy.
+ */
+import { Candles } from '../actors/candles.js';
+import { DealerActor } from '../actors/dealer.js';
+import { COLD, EBONY, GLOOMY, altar, chain, drawHost, drawSkull, masonry, mist, niche, portal, sigil, watch } from '../art/crypt.js';
+import { royal10, small7 } from '../art/font.js';
+import { flagstones, warmth } from '../art/hall/room.js';
+import { DEPTH, TABLE_H, drawWheel, gameTable } from '../art/hall/tables.js';
+import { drawPurse } from '../art/purse.js';
+import { illuminate } from '../art/room.js';
+import { button, drawWhisper, plaque } from '../art/ui.js';
+import { audio } from '../core/audio.js';
+import { Clock } from '../core/anim.js';
+import { EXTRA, GAMES } from '../game/ledger.js';
+import { FEE } from '../game/seat.js';
+import { money } from '../game/talk.js';
+import { find, language, t } from '../i18n/index.js';
+import { DARKER, LIGHTER, swap } from '../gfx/palette.js';
+import { Surface, dither } from '../gfx/surface.js';
+import { corner } from './corner.js';
+import { waiting } from './hall.js';
+import { any } from './grim.js';
+
+const BACK = ['baccarat', 'holdem'], ORDER = [...BACK, 'blackjack', 'roulette'];
+/** Zasłony stołów w sali mają kolory chorągwi, a tu wszystkie są czarne i krwiste. */
+const SHROUD = GLOOMY.map((to, from) => swap({ b: 'n', g: 'r' })[from] === from ? to : from);
+
+export function cryptLayout({ w, h, safe }) {
+  const left = safe.left, right = w - safe.right, tall = h - 216, room = right - left - 8, cx = Math.round((left + right) / 2);
+  const floor = 86 + Math.round(tall * 0.42), rows = [floor - 3 + Math.round(tall * 0.12), h - 53 - Math.round(tall * 0.14)];
+  const far = Math.min(140, Math.floor((room - 108) / 2)), near = Math.min(162, Math.floor((room - 72) / 2));
+  const spread = Math.round(Math.min(room / 2 - far / 2, 58 + far / 2 + (room - 376) * 0.12)), beside = Math.round(Math.min(room / 2 - near / 2, 40 + near / 2));
+  const tables = { baccarat: [cx - spread, rows[0], far], holdem: [cx + spread, rows[0], far], blackjack: [cx - beside, rows[1], near], roulette: [cx + beside, rows[1], near] };
+  return {
+    w, h, left, right, floor, cx, hole: floor - 41,
+    tables: Object.fromEntries(Object.entries(tables).map(([name, [x, y, wide]]) => [name, { x: Math.round(x - wide / 2), y, w: wide, cx: x, top: y - 37 }])),
+    candles: ORDER.map((name) => { const [x, y, wide] = tables[name]; return [Math.round(x + (x < cx ? 0.36 : -0.36) * wide) - 4, y - 8]; }),
+    altar: [cx - 48, floor - 12], leave: [cx - 33, h - 27 - Math.round(safe.bottom * 0.4), 66, 22], purse: [left + 4, safe.top + 4], icons: [right - 4, safe.top + 4],
+  };
+}
+
+export class Crypt {
+  constructor(game) {
+    this.game = game;
+    this.clock = new Clock();
+    this.host = new DealerActor(drawHost);
+    this.candles = new Candles(ORDER.length, { single: true, map: COLD });
+    this.warm = {};
+    this.turn = 0;
+    this.time = 0;
+    this.where = null; // za którym stołem stoi gospodarz, null: przy sarkofagu
+    this.blink = 0;
+  }
+
+  get guest() { return this.game.guest; }
+
+  get busy() { return true; }
+
+  /** fall: ktoś dopiero spadł przez palenisko, więc światła zapalają się na jego oczach. */
+  enter({ fall = false } = {}) {
+    const { clock, candles, game: { house }, guest: { ledger, balance } } = this, known = ledger.badges[EXTRA], { name } = ledger;
+    clock.clear();
+    Object.assign(this, { whisper: '', where: null, lit: !fall, awake: !fall, glare: { i: -1, left: 0 }, next: 4 });
+    candles.lit.fill(fall ? 0 : 1);
+    this.host.feel('calm', 0);
+    audio.scene('crypt');
+    if (balance < FEE && !house.held(true)) {
+      this.whisper = any(find('cellar.out'));
+      this.host.feel('sharp', 9);
+      clock.wait(1500).then(() => { audio.play('slam'); this.game.shake(6, 0.4); this.game.go('hall'); });
+      return;
+    }
+    ledger.earn(EXTRA);
+    (async () => {
+      if (fall) {
+        await clock.wait(700);
+        this.awake = true;
+        audio.play('toll');
+        await clock.wait(1100);
+        for (const i of [2, 3, 0, 1]) { candles.lit[i] = 1; audio.play('match'); await clock.wait(240); }
+        this.lit = true;
+        this.host.feel('wide', 0.8);
+        await clock.wait(500);
+      } else await clock.wait(600);
+      // za pierwszym razem zna imię, którego nikt mu nie podał
+      this.whisper = fall ? (name && (!known || Math.random() < 0.3) ? `${name}.` : any(find('cellar.hello'))) : any(find('cellar.pick'));
+      await clock.wait(2300);
+      this.whisper = '';
+    })();
+  }
+
+  leave() { this.clock.clear(); }
+
+  exit() { this.game.go('hall'); }
+
+  /* ---------- malowanie ---------- */
+
+  resize(screen) {
+    const { w, h } = screen, at = this.at = cryptLayout(screen), s = new Surface(w, h);
+    this.screen = screen;
+    masonry(s, 0, 0, w, at.floor);
+    flagstones(s, at.floor, { seed: 13 });
+    portal(s, at.cx, at.hole, 29);
+    sigil(s, at.cx, Math.round((at.floor + h) / 2) + 2, 40, 15);
+    // nisze z czaszkami po obu stronach, od portalu na zewnątrz
+    this.skulls = [];
+    const high = Math.max(27, at.hole - 30), rows = at.floor - high > 62 ? 2 : 1;
+    for (const side of [-1, 1]) {
+      for (let x = 66; x < at.cx - at.left - 22; x += 37) for (let row = 0; row < rows; row++) this.skulls.push([at.cx + side * x - 9, high + 7 + row * 32]);
+      for (const [dx, long] of [[46, 20], [83, 11], [121, 16]]) if (dx < at.cx - 10) chain(s, at.cx + side * dx, long + Math.round((h - 216) * 0.3));
+    }
+    for (const [x, y] of this.skulls) { niche(s, x - 4, y - 7); drawSkull(s, x, y); }
+    for (const name of ORDER) { const { x, y, w: wide } = at.tables[name]; s.shadow(new Surface(wide, 7, 'n0').panel(0, 0, wide, 7, 'n0', 3), x + 3, y + TABLE_H - 5); }
+    this.raw = s;
+    this.backs = new Map();
+    this.words = null;
+  }
+
+  write() {
+    if (this.words === language()) return;
+    this.words = language();
+    const { at: { tables, altar: [ax, ay] } } = this;
+    this.things = { altar: { x: ax, y: ay, art: altar() } };
+    for (const name of ORDER) { const { x, y, w } = tables[name]; this.things[name] = { x, y, art: gameTable(name, w - 2, find(`hall.${name}`)[0]).recolored(SHROUD) }; }
+    this.shades = new Map();
+    this.bright = {};
+  }
+
+  get mix() { return this.candles.lit.join('') + Number(this.lit); }
+
+  get lamps() {
+    const { at, candles } = this, list = at.candles.flatMap(([x, y], i) => (candles.lit[i] ? [{ x: x + 4, y: y + 4, rx: 100, ry: 62, power: 0.62 }] : []));
+    if (this.lit) list.push({ x: at.cx, y: at.hole, rx: 96, ry: 78, power: 0.8 }, { x: at.cx, y: (at.floor + at.h) / 2, rx: 80, ry: 40, power: 0.3 });
+    return list;
+  }
+
+  get back() {
+    const { backs, mix } = this;
+    if (!backs.has(mix)) backs.set(mix, illuminate(this.raw.copy(), this.lamps, { ambient: 0.05 }));
+    return backs.get(mix);
+  }
+
+  put(s, name) {
+    const { x, y, art } = this.things[name], key = `${name}|${this.mix}`, heat = this.warm[name] || 0;
+    if (!this.shades.has(key)) this.shades.set(key, illuminate(art.copy(), this.lamps.map((lamp) => ({ ...lamp, x: lamp.x - x, y: lamp.y - y })), { ambient: 0.1 }));
+    s.blit(this.shades.get(key), x, y);
+    if (!heat) return;
+    const glow = this.bright[name] ||= (() => { const out = art.copy(); for (let j = 0; j < out.h; j++) for (let i = 0; i < out.w; i++) if (dither(i, j, 0.25)) out.px[j * out.w + i] = LIGHTER[out.px[j * out.w + i]]; return out.outlined('r4'); })();
+    for (let j = 0; j < glow.h; j++) for (let i = 0; i < glow.w; i++) if (glow.px[j * glow.w + i] && (heat >= 1 || dither(i, j, heat))) s.set(x - 1 + i, y - 1 + j, glow.px[j * glow.w + i]);
+  }
+
+  /* ---------- klatka ---------- */
+
+  update(dt) {
+    this.time += dt;
+    this.clock.update(dt);
+    this.host.update(dt);
+    this.candles.update(dt);
+    this.turn += dt * (this.warm.roulette ? 1.2 : 0.2);
+    this.blink = Math.max(0, this.blink - dt);
+    for (const name of Object.keys(this.warm)) this.warm[name] = Math.max(0, Math.min(1, this.warm[name] + (this.hot === name ? dt : -dt) * 7));
+    // gospodarz przenosi się w mgnieniu oka
+    const goal = ORDER.includes(this.hot) ? this.hot : this.where;
+    if (goal !== this.where && !this.blink) { this.blink = 0.16; this.goal = goal; }
+    if (this.blink && this.blink < 0.08 && this.goal !== undefined) { this.where = this.goal; this.goal = undefined; this.host.look(0, 1); }
+    // co jakiś czas któraś z czaszek otwiera oczy
+    const { glare } = this;
+    glare.left -= dt;
+    this.next -= dt;
+    if (this.next < 0 && this.awake) { this.next = 3 + Math.random() * 6; Object.assign(glare, { i: Math.floor(Math.random() * this.skulls.length), left: 1.1 + Math.random(), jaw: false }); }
+  }
+
+  draw(s, ui) {
+    this.write();
+    const { at, time, awake, lit, where, glare } = this;
+    ui.announce(this.whisper);
+    this.hot = null;
+    s.px.set(this.back.px);
+    if (glare.left > 0 && this.skulls[glare.i]) drawSkull(s, ...this.skulls[glare.i], time, glare.jaw && Math.floor(time * 14) % 2 ? 2 : 0);
+    if (lit) warmth(s, at.cx, at.hole, 34, 34, 0.18 + Math.sin(time * 1.7) * 0.08);
+    if (!where && awake) this.drawKeeper(s, at.cx, at.hole - 20, at.altar[1] + 3);
+    this.put(s, 'altar');
+    for (const name of ORDER) this.drawTable(s, ui, name);
+    mist(s, at.floor + 26, time);
+    this.drawLeave(s, ui);
+    drawPurse(s, ...at.purse, this.guest.balance, {});
+    corner(s, ui, this.game, at.icons, {});
+    if (this.whisper) drawWhisper(s, this.whisper, where ? at.tables[where].cx : at.cx, where ? at.tables[where].top + 40 : at.floor + 14);
+    else if (this.hot && lit) this.drawSign(s, this.hot);
+  }
+
+  /** Dopóki nie zapłonie portal, z gospodarza widać same oczy. */
+  drawKeeper(s, cx, top, bottom) {
+    this.host.paint = this.lit ? drawHost : (surface, x, y, { eyes, look, clip }) => watch(surface, x + 28, y + 19, { eyes, look, clip });
+    if (this.blink) this.host.mood = 'closed';
+    this.host.draw(s, cx, top, bottom);
+    if (this.blink) this.host.mood = 'calm';
+  }
+
+  drawTable(s, ui, name) {
+    const { at, time } = this, { x, y, w, cx, top } = at.tables[name], i = ORDER.indexOf(name), seat = this.game.seat(name, true), on = this.candles.lit[i];
+    if (on) {
+      const state = ui.button(`deep-${name}`, [x + 2, y - 8, w - 4, TABLE_H + 6], t('cellar.sit', { game: t(`games.${name}`), min: money(seat.entry) }), () => this.sit(name), { keys: [String(GAMES.indexOf(name) + 1)] });
+      if (state.hot || state.down) this.hot = name;
+      if (state.hot && !(name in this.warm)) this.warm[name] = 0;
+    }
+    if (this.where === name) this.drawKeeper(s, cx, top, y + 2);
+    this.put(s, name);
+    if (name === 'roulette') { const wheel = this.wheel ||= new Surface(50, 30); drawWheel(wheel.clear(), 25, 14, this.turn, 1.2 - this.turn * 1.7); s.blit(wheel.recolored(EBONY), x + 3, y + Math.round(DEPTH / 2) - 13, { map: on ? null : DARKER }); }
+    if (on) { const [px, py] = at.candles[i]; warmth(s, px + 4, py + 2, 17, 13, 0.3); }
+    this.candles.draw(s, at.candles.map((spot, k) => (k === i ? spot : [-99, -99])), on ? null : DARKER);
+    if (seat.playing) s.blit(waiting(Math.floor(time * 2) % 2), Math.round(cx + 24), top - 2 - Math.round(Math.abs(Math.sin(time * 3)) * 2));
+  }
+
+  sit(name) {
+    const seat = this.game.seat(name, true);
+    if (!seat.playing && seat.broke) {
+      this.host.feel('smile', 1.6);
+      this.whisper = any(find('cellar.short'));
+      audio.play('push');
+      this.clock.clear();
+      this.clock.wait(1500).then(() => { this.whisper = ''; });
+      return;
+    }
+    audio.play('chip');
+    this.game.go(`deep-${name}`);
+  }
+
+  drawLeave(s, ui) {
+    const { at: { leave: [x, y, w, h] } } = this, state = ui.button('exit', [x, y, w, h], t('ui.hallLabel'), () => this.exit(), { keys: ['escape', 'q'] });
+    if (this.lit) s.blit(button({ w, h, ramp: 'n', label: t('cellar.back'), small: true, ...state }), x, y);
+  }
+
+  drawSign(s, name) {
+    if (!this.game.hover) return;
+    const spot = this.at.tables[name], seat = this.game.seat(name, true), [title] = find(`hall.${name}`), sub = seat.playing ? t('hall.held') : t('cellar.from', { min: money(seat.entry) }), poor = seat.broke;
+    const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, x = Math.round(Math.max(3, Math.min(this.at.w - w - 3, spot.cx - w / 2))), y = Math.max(26, Math.round(spot.top - 20 + (1 - (this.warm[name] ?? 1)) * 5)), art = plaque(w, 28, { fill: 'n0', edge: 'r2' });
+    s.shadow(art, x + 2, y + 3).blit(art, x, y);
+    royal10.center(s, title, x + w / 2, y + 5, 'r4');
+    small7.center(s, sub, x + w / 2, y + 17, poor ? 'n5' : 'i2');
+  }
+
+  tap(x, y) {
+    const i = this.skulls.findIndex(([sx, sy]) => x > sx - 3 && x < sx + 22 && y > sy - 5 && y < sy + 18);
+    if (i < 0) return;
+    Object.assign(this.glare, { i, left: 0.6, jaw: true });
+    audio.play('clack');
+  }
+}

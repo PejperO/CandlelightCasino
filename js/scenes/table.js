@@ -51,7 +51,7 @@ export class Table extends Felt {
   get busy() { return super.busy || this.pop.moving || this.flying.size > 0 || Boolean(this.prize || this.paper?.busy || this.sheet?.moving); }
 
   enter({ graduate = false } = {}) {
-    const { seat, guest } = this, met = guest.store.get('met') || [], first = !met.includes(this.name) && !graduate;
+    const { seat, guest } = this, met = guest.store.get('met') || [], first = !this.deep && !met.includes(this.name) && !graduate;
     this.settleDown();
     this.clean();
     this.candles.light();
@@ -64,7 +64,7 @@ export class Table extends Felt {
     this.arrange(true);
     this.stackUp();
     this.jolt = 0; // stosik już leżał, nikt go teraz nie dokłada
-    if (guest.due) { this.visit(); return; }
+    if (guest.due && !this.deep) { this.visit(); return; }
     if (seat.broke) { this.rescue(); return; }
     if (!this.hints && !first) { if (seat.playing) this.proceed(); return; }
     if (first) guest.store.set({ met: [...met, this.name] });
@@ -397,7 +397,13 @@ export class Table extends Felt {
   get spoken() { return [this.voice, this.joker.text?.replaceAll('*', '')].filter(Boolean).join(' '); }
 
   /** Kolor nadruku na suknie. */
-  get ink() { return dye()?.[C.e4] ?? 'e4'; }
+  get ink() { return this.cloth?.[C.e4] ?? 'e4'; }
+
+  /** Podmiana kolorów sukna albo null, gdy leży zwykłe, zielone. */
+  get cloth() { return dye(); }
+
+  /** Podmiana kolorów drewna na tablicach i kole. */
+  get wood() { return null; }
 
   /** Zasady nadrukowane na suknie, jak na prawdziwym stole. */
   drawPrint() {}
