@@ -6,6 +6,8 @@ every odd in the house, sits next to you, does the maths and trash-talks you eit
 
 ### [▶ Play it at pejpero.com/CandlelightCasino](https://pejpero.com/CandlelightCasino)
 
+Finished: version 1.0.0, with a beginning, an ending and a lot of blackjack in between.
+
 Free, with no ads, no accounts and nothing to install. Made for a computer with a mouse. It runs on a phone too, held on its
 side, but that is a courtesy: the phone has [its own game](https://github.com/PejperO/BlackJack).
 
@@ -37,6 +39,12 @@ cheats.
 Your file even keeps the numbers to check it.
 
 It is play money only: coins cannot be bought and win nothing.
+
+## A beginning and an ending
+
+You do not just open the casino, you turn up at its gate. A short intro shows how, and it can be skipped at any moment. There is an ending too, behind
+the door that stands ajar in the hall. Bolec would rather you did not use it, and that is all this page will say about it. Your coins, badges and
+everything else are safe, and the game goes on after the credits.
 
 ## Something to come back for
 
@@ -70,18 +78,19 @@ file and load it there.
 | `1` to `7` | sit down to a game in the hall, `1` to `4` pick a chip at the table |
 | `8` | the bar |
 | `9` | the tower, and back down |
+| `0` | the door outside |
 | `1` to `5`, `B` | at the oracle's table: hold a card, hold what Bolec would |
 | `Space` or `Enter` | deal, spin, roll, pull the lever; on an empty table, the same bets as last time; hold it to go again and again |
 | `W` | hints on or off |
 | `T` | the cheat sheet |
 | `Q` | leave the table and see the receipt |
-| `Esc` | one step back |
+| `Esc` | one step back, or skip a scene |
 
 The moves at the tables have keys too, printed in the corner of each button.
 
 ## Where it is going
 
-For now it lives in the browser. The plan is the road Cookie Clicker took: a free page first, and later a desktop game that
+The game itself is complete, and from here on it gets fixes rather than features. For now it lives in the browser. The plan is the road Cookie Clicker took: a free page first, and later a desktop game that
 works fully offline. Nothing in here needs a server, so the same files will run in both.
 
 ## Running it
@@ -118,7 +127,7 @@ about a million deals, before the cards stop moving.
 | Folder | What is inside |
 | --- | --- |
 | `js/game` | rules, odds and Bolec's head, one folder per game |
-| `js/scenes` | gate, hall, tables, receipt, file, shop |
+| `js/scenes` | gate, hall, tables, receipt, file, shop, and the intro and the ending |
 | `js/art`, `js/actors` | drawings and the things that move |
 | `js/core`, `js/gfx` | screen, input, animation, sound, renderer |
 | `js/i18n` | every line in Polish and English |

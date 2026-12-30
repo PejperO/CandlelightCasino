@@ -2,6 +2,10 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31: 1.0.0
+
+Autor zdecydował, że gra jest gotowa, gdy ma początek i koniec, i że to ostatni element. Od teraz idą poprawki, a nie nowe rzeczy, chyba że sam o coś poprosi.
+
 ## 2026-12-31: zakończenie
 
 Za drzwiami na lewej krawędzi sali jest zakończenie. O tym, co się w nim dzieje, repo milczy tak samo jak o sekrecie: kto chce wiedzieć, niech wyjdzie.

@@ -60,6 +60,14 @@ stronę Bolcowi i tablicy (`wideLayout`).
   ten sam: kość 1, granat 2, śliwka 5, drewno 8, burgund 10, a przygody jaśniejsze i ze znakiem.
 - **Przygody dzieją się na gobelinie**, który rozwija się nad stołem: haftowany brzeg, płaskie figury, żadnej perspektywy.
 
+## Scenki
+
+- Składają się z tego, co już jest w grze: front zamku z ekranu tytułowego, kamień, okna, świece, dymki i Bolec. Nowe rysunki trzymają te same rampy i ditering.
+- Gracz to najwyżej brzeg kaptura na krawędziach ekranu. Nigdy nie widać jego twarzy ani rąk.
+- Zimno jest granatowe (`b`), a wnętrze śliwkowe i ciepłe. Zimne światło na posadzce poznaje się po tym, że przebiega przez nie granat.
+- Biel śniegu (`i4`) tylko tam, gdzie nie ma na niej napisów. Pod napisami śnieg schodzi do `b4`.
+- Zmiana ujęcia to rozsypanie się obrazu punkt po punkcie, mrugnięcie albo ciemność. Kurtyna jest dla zwykłego chodzenia po zamku.
+
 ## Nowe stoły
 
 - Pola do obstawiania to kontur w jaśniejszym tonie sukna i nazwa. Kolor mają tylko pola, które go znaczą: czerwone i czarne w ruletce,

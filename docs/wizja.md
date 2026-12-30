@@ -29,6 +29,9 @@ Bolec, blackjack działający tak samo, a do tego nowe gry w jednej sali.
   przesady, z gośćmi jak z dworu i bez bandyty. Schody w sali mają od razu mówić, że prowadzą na wyższe progi.
 - **Monety, zdrapki, karta gościa, odznaki, sklepik, teczka i podsumowanie** przychodzą z BlackJacka. Co by tu pasowało słabo, robimy
   od nowa, ale tak, żeby pasowało do reszty.
+- **Początek i koniec (2026-12-31).** Wstęp wyjaśnia, skąd gracz wziął się w zamku, a za drzwiami na lewej krawędzi sali czeka zakończenie z długimi napisami,
+  jak w dużych filmach, tylko z tymi samymi nazwiskami. Wszystko z pierwszej osoby: gracza nigdy nie widać. Scenki mają wyglądać jak reszta gry, dać się pominąć
+  i niczego nie zabierać. O czym jest zakończenie, repo nie mówi.
 - **Sekret.** Jest i tutaj. Tyle wolno o nim napisać.
 
 ## Dla kogo i na czym

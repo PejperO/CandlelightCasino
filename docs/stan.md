@@ -2,21 +2,21 @@
 
 Ostatnia aktualizacja: 2026-12-31
 
-**Wersja 0.16.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+**Wersja 1.0.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 do grających: najpierw testy, potem push.
 
 ## Następny krok
 
+Gra jest skończona. Zostają poprawki po uwagach autora i graczy.
+
 1. Uwagi autora po graniu na żywo. Zmiany dopisuj do `CHANGELOG.md`, a numer podnoś w `js/core/version.js`.
-2. Pomysły odłożone na później czekają w `roadmapa.md`.
+2. Testerzy alfa i beta w napisach końcowych: autor musi ich zapytać o zgodę na nazwisko. Miejsce czeka w `js/i18n/pl-credits.js` i `en-credits.js`.
+3. Następny duży krok to aplikacja na komputer, gdy autor o nią poprosi: `roadmapa.md`, punkt 3.
 
-## Do 1.0.0
+## Po 1.0.0
 
-Zawartość jest zamknięta: osiem gier, sala, bar, wieża, wydarzenia, odznaki, ustawienia i zapis do pliku. Nowych rzeczy przed 1.0.0 już nie dokładamy.
-Brakuje tylko tego, czego nie sprawdzi żaden test:
+Autor uznał grę za gotową na 1.0.0, gdy dostała początek i koniec. Dwie rzeczy nadal czekają na jego słowo:
 
-- [x] dźwięki brzmią dobrze (autor, 2026-12-30)
-- [x] prawdziwy telefon, Firefox i Windows: działa znośnie (autor, 2026-12-30)
 - [ ] gra nie przycina u autora; przyczyna znaleziona w 0.13.1 (monitor 120 Hz i skaczący rytm klatek), czeka na jego potwierdzenie
 - [ ] klucz za 30 000 wypada w dobrym momencie; autor musi jeszcze trochę pograć
 
@@ -56,3 +56,4 @@ Brakuje tylko tego, czego nie sprawdzi żaden test:
 
 - Dźwięku, prawdziwego telefonu, Firefoksa i Windowsa żaden test tu nie sprawdza. Autor sprawdził je sam przy 0.12.0, więc po większej zmianie
   w dźwięku albo w układzie trzeba go o to poprosić jeszcze raz.
+- Dźwięków ze scenek autor jeszcze nie oceniał. Są zmierzone (`tools/loudness.js`) i nie głośniejsze od reszty.

@@ -3,6 +3,14 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 1.0.0 (31 December 2026)
+
+The castle is finished: a way in, eight games, a bar, a tower, a secret and a way out.
+
+### Changed
+
+- New pictures in the README and in the install window, with the spiral staircase and the door in the hall.
+
 ## 0.16.0 (31 December 2026)
 
 ### Added
