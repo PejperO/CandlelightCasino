@@ -2,6 +2,19 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31: zakończenie
+
+Za drzwiami na lewej krawędzi sali jest zakończenie. O tym, co się w nim dzieje, repo milczy tak samo jak o sekrecie: kto chce wiedzieć, niech wyjdzie.
+Tu są tylko zasady, które za nim stoją:
+
+- **Nic nie ginie.** Zapis po zakończeniu różni się od tego sprzed niego jednym licznikiem. Zamknięcie karty w połowie też niczego nie psuje.
+- **Bolec nie jest naciągaczem.** Autor bał się, że tak to wyjdzie, więc cena wyjścia jest wymówką, a nie zarobkiem, i płaci się ją raz.
+- **10 000 monet**, bo tyle zbiera się po mniej więcej stu rozdaniach: długo przed kluczem do wieży, ale nie pierwszego wieczoru.
+- **Pominąć da się wszystko, ale rozdziałami.** Kto pomija napisy, i tak widzi to, co jest zaraz po nich.
+- **Bez odznaki.** Mamy ich 60, równo dziesięć rzędów, a nowa zdradzałaby, że jest czego szukać.
+- To, czego po każdym wyjściu przybywa, ma granicę. Ktoś może obejrzeć zakończenie tysiąc razy.
+- Napisy podpisuje imię i nazwisko autora, a nie nazwa firmy. Testerzy pojawią się z nazwiska, jeśli się zgodzą: wystarczy dopisać ich w `i18n/pl-credits.js` i `en-credits.js`.
+
 ## 2026-12-31: wstęp
 
 Autor chciał, żeby gra miała początek i koniec. Zasady dla wszystkich scenek:

@@ -1,7 +1,12 @@
 /* Scenki: wstęp, który da się przejść i pominąć, i to, że każda kwestia mieści się w dymku. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { royal10, small7 } from '../js/art/font.js';
+import { reelOf } from '../js/art/story/credits.js';
 import { layoutSpeech } from '../js/art/ui.js';
+import { Store, memory } from '../js/core/store.js';
+import { START } from '../js/game/guest.js';
+import { BILL, COATS, Story, TOTAL } from '../js/game/story.js';
 import { BOOKS } from '../js/i18n/index.js';
 import { DEVICES } from './devices.js';
 import { Stage } from './stage.js';
@@ -36,7 +41,68 @@ test('kwestie ze scenek mieszczą się w trzech wierszach i domykają gwiazdki',
   for (const [lang, { story }] of Object.entries(BOOKS)) {
     for (const [path, text] of walk(story)) {
       assert.equal((text.match(/\*/g) || []).length % 2, 0, `${lang}${path}: ${text}`);
-      assert.ok(layoutSpeech(text.replaceAll('{name}', 'Maksymilian'), 130).lines.length <= 3, `${lang}${path}: ${text}`);
+      assert.ok(layoutSpeech(text.replaceAll('{name}', 'Maksymilian').replace('{left}', '9 999'), 130).lines.length <= 3, `${lang}${path}: ${text}`);
     }
+  }
+});
+
+test('rachunek: pozycje dają dziesięć tysięcy, a płaszczy nie przybywa bez końca', () => {
+  assert.deepEqual([TOTAL, BILL[0][1]], [10000, START]);
+  const store = new Store(memory()), story = new Story(store);
+  assert.deepEqual([story.free, story.coats, story.recall()], [false, COATS.first, false]);
+  for (let i = 0; i < 1000; i++) story.end();
+  const again = new Story(store);
+  assert.deepEqual([again.free, again.coats, again.recall(), again.recall()], [true, COATS.most, true, false], 'Bolec mówi o tym raz');
+});
+
+test('drzwi: rachunek płaci się raz, a po powrocie w portfelu jest tyle, ile było', async () => {
+  for (const device of [HD, PHONE]) {
+    const stage = new Stage(device, { seen: true, balance: 9000, ledger: { name: 'Ola' } }), { guest } = stage.game;
+    const go = async (id) => { await stage.until(() => { stage.scene.nudge?.(); return stage.can(id); }, 60); stage.press(id); };
+    stage.start('hall');
+    await stage.run(1);
+    stage.press('exit');
+    await stage.until(() => stage.name === 'porch');
+    await go('choice-leave');
+    await stage.until(() => stage.scene.next && stage.scene.bills > BILL.length, 40);
+    assert.match(stage.scene.joker.text, /Brakuje 1 000/);
+    await go('choice-back');
+    await stage.until(() => stage.name === 'hall', 20);
+
+    guest.gift(3500);
+    stage.press('exit');
+    await go('choice-leave');
+    await go('choice-pay');
+    await stage.until(() => { stage.scene.nudge?.(); return stage.name === 'epilogue'; }, 60);
+    assert.equal(guest.balance, 12500, 'w zapisie nic nie ubyło');
+    for (let i = 0; i < 6; i++) { assert.equal(stage.scene.part, i); await stage.run(0.3); stage.press('skip'); }
+    await stage.until(() => stage.name === 'hall');
+    await stage.run(3);
+    assert.ok(stage.shows('12 500'));
+    assert.match(stage.scene.joker.text, /^Ola\.\.\. Znam to imię/);
+
+    stage.press('exit');
+    await go('choice-leave');
+    await stage.until(() => { stage.scene.nudge?.(); return stage.name === 'epilogue'; }, 60);
+    assert.equal(guest.story.exits, 1, 'drugi raz bez rachunku');
+  }
+});
+
+test('zakończenie: ostrzeżenie zawsze wychodzi żartem, a na koniec zostaje jedna kwestia', async () => {
+  const stage = new Stage(HD, { seen: true, ledger: { name: 'Ola' } });
+  stage.start('epilogue', { part: 4 });
+  for (let i = 0; i < 3; i++) { await stage.until(() => { stage.scene.nudge(); return stage.can('choice-run'); }, 40); stage.press('choice-run'); }
+  await stage.until(() => { stage.scene.nudge(); return stage.can('choice-alive'); }, 40);
+  assert.equal(stage.can('choice-run'), false);
+  stage.press('choice-alive');
+  await stage.until(() => { stage.scene.nudge?.(); return stage.name === 'hall'; }, 60);
+  assert.equal(stage.game.guest.story.exits, 1);
+});
+
+test('napisy mieszczą się na najwęższym ekranie i trwają mniej więcej dwie minuty', () => {
+  for (const { credits } of Object.values(BOOKS)) {
+    const { rows, height } = reelOf(credits);
+    assert.ok(rows.every(({ art }) => art.w < 240) && height > 3000 && height < 4200, String(height));
+    for (const text of credits.flat()) for (const ch of text) if (ch !== ' ') assert.ok(small7.glyphs.has(ch) && (!/Polecki/.test(text) || royal10.glyphs.has(ch.toUpperCase())), `${ch} w ${text}`);
   }
 });

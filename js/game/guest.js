@@ -5,6 +5,7 @@
 import { Bar } from './bar/bar.js';
 import { DRINKS, MAGIC } from './bar/drinks.js';
 import { GOALS, Ledger, gameDay } from './ledger.js';
+import { Story } from './story.js';
 import { ticket } from './ticket.js';
 import { RESERVE, Wardrobe } from './wardrobe.js';
 
@@ -34,6 +35,7 @@ export class Guest {
     this.ledger = new Ledger(store);
     this.wardrobe = new Wardrobe(store);
     this.bar = new Bar(store);
+    this.story = new Story(store);
     this.load();
   }
 
@@ -47,6 +49,7 @@ export class Guest {
     this.ledger.load();
     this.wardrobe.load();
     this.bar.load();
+    this.story.load();
     this.shopped();
   }
 

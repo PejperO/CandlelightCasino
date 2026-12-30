@@ -19,6 +19,8 @@ import { Roulette } from './tables/roulette.js';
 import { Oracle } from './tables/oracle.js';
 import { Royal } from './royal.js';
 import { Tower } from './tower.js';
+import { Epilogue } from './story/epilogue.js';
+import { Doorway } from './story/porch.js';
 import { Prologue } from './story/prologue.js';
 
 /** Stoły w sali. Scena nazywa się tak samo jak gra. */
@@ -45,4 +47,6 @@ export const SCENES = {
   shop: (game) => new Shop(game),
   bar: (game) => new Bar(game),
   prologue: (game) => new Prologue(game),
+  porch: (game) => new Doorway(game),
+  epilogue: (game) => new Epilogue(game),
 };

@@ -9,7 +9,7 @@
 | `js/game/` | wspólne: gość i portfel (`guest.js`), miejsce przy stole (`seat.js`), całe kasyno z jednego zapisu (`house.js`), posiedzenie, teczka (`ledger.js`), szafa, zdrapki |
 | `js/game/<gra>/` | zasady, dokładne szanse, miejsce przy tym stole i `coach.js`, czyli co Bolec o tym myśli |
 | `js/i18n/` | wszystkie teksty po polsku i angielsku; kwestie stołów w `*-tables.js`, bandyty i koła w `*-luck.js`, baru w `*-bar.js`, a kości w `*-craps.js` |
-| `js/scenes/` | brama, recepcja, sala, podsumowanie, teczka, sklepik; `scenes/tables/` to stoły i samouczek, `scenes/sheets/` to ściągi |
+| `js/scenes/` | brama, recepcja, sala, podsumowanie, teczka, sklepik; `scenes/story/` to scenki, `scenes/tables/` to stoły i samouczek, `scenes/sheets/` to ściągi |
 | `js/main.js` | pętla, przejścia za kurtyną, wejście |
 | `js/dev.js` | skróty do testów, ładowane tylko na localhoście |
 | `sw.js` | praca bez internetu |
@@ -92,6 +92,16 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
 4. Wpis w `scenes/index.js`, w `STEPS` (`core/trail.js`) i w `RIG` (`dev.js` i `tests/stage.js`), herb w `CRESTS` (`summary.js`) i wiersz w `ROWS` (`rows.js`).
 5. Stół w sali: rysunek w `art/hall/tables.js` (to, co stołem nie jest, w `art/hall/stands.js`), miejsce w `scenes/hall.js`, krupier w `art/dealer.js`.
 6. Teksty w obu językach, zasady w `docs/gry.md`, test zasad i losowy gracz (`tests/random-<gra>.test.js`), runda w `check.mjs`.
+
+**Scenka** to klasa na `Film` (`scenes/story/film.js`), a jej scenariusz to jedna funkcja `play()`:
+
+- `cutTo('drawX')` zmienia ujęcie, `to(nazwa, wartość, ms)` płynnie przesuwa którąś z wartości ujęcia, `line()` to kwestia Bolca, `own()` gracza,
+  a `choose()` czeka na przycisk. Pominięcie gasi zegar, więc reszta scenariusza po prostu nie nadchodzi.
+- Pola sceny nie mogą się nazywać jak jej metody ani jak to, o co pyta pętla gry (`drop`, `hover`, `tap`). Raz już się tak stało.
+- Rysunki są w `art/story/`, a kwestie w `story` (`i18n/*-story.js`): tu nic się nie losuje, każda ma swoje miejsce.
+- Do następnej sceny idzie się przez `game.cut()`: bez kurtyny, a stary obraz rozsypuje się punkt po punkcie.
+- Nowa scenka musi trafić do `FILMS` w `main.js`, żeby nowa wersja gry nie wczytała się w połowie filmu.
+- Stan historii to `guest.story` (`game/story.js`).
 
 **Bar** to `scenes/bar.js`, a jego stan i reguły są w `game/bar/` i u gościa (`guest.bar`).
 

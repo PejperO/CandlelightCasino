@@ -161,9 +161,9 @@ export class Film {
     if (choice) this.drawChoice(s, ui, choice);
   }
 
-  /** Przyciski wyboru wjeżdżają z dołu, jeden nad drugim. */
+  /** Przyciski wyboru wjeżdżają z dołu, jeden nad drugim, na środku albo tam, gdzie każe aside. */
   drawChoice(s, ui, { list, age, done }) {
-    const w = Math.max(...list.map(({ label }) => small7.measure(t(`story.${label}`)))) + 30, h = 25, x = Math.round((this.w - w) / 2);
+    const w = Math.max(...list.map(({ label }) => small7.measure(t(`story.${label}`)))) + 30, h = 25, x = Math.round((this.aside ?? this.w / 2) - w / 2);
     list.forEach(({ id, label, ramp = 'n' }, i) => {
       const rise = Math.round((1 - ease.out(Math.max(0, Math.min(1, (age - i * 0.08) / 0.25)))) * 40), y = this.h - 8 - Math.round(this.safe.bottom * 0.6) - (list.length - i) * (h + 3) + rise, text = t(`story.${label}`);
       s.blit(button({ w, h, ramp, label: text, small: true, ...ui.button(`choice-${id}`, [x, y, w, h], text, () => done(id), { off: rise > 6, keys: [String(i + 1), ...(i === list.length - 1 ? ['enter'] : [])] }) }), x, y);

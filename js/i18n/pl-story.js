@@ -1,5 +1,6 @@
 /* Scenki: wstęp i to, co czeka za drzwiami. Tu każda kwestia ma swoje miejsce, więc nic się nie losuje. */
 export const plStory = {
+  hall: { exit: ['WYJŚCIE', 'tam mróz'], exitLabel: 'Drzwi na dwór' },
   story: {
     skip: 'POMIŃ', skipLabel: 'Pomiń scenkę', next: 'Dalej', knock: 'PUK!', replay: 'WSTĘP JESZCZE RAZ', replayLabel: 'Obejrzyj wstęp jeszcze raz',
     bed: {
@@ -13,5 +14,29 @@ export const plStory = {
       down: 'Obserwujemy na dole. *Przy stole najlepiej widać.*',
     },
     bag: 'Na dobry początek. Nie dziękuj, *zapisałem*.',
+    door: {
+      stay: 'ZOSTAJĘ', leave: 'WYCHODZĘ', pay: 'PŁACĘ 10 000', back: 'WRACAM DO STOŁU', mineLabel: 'Twój płaszcz', oldLabel: 'Stary płaszcz',
+      first: 'Po co nam drzwi? Tam mróz, *tu rosół i blackjack*.',
+      mine: 'Twój płaszcz. *Jeszcze schnie.*',
+      old: 'Ten? Ktoś zostawił. *Też wpadł tylko na chwilę.*',
+      more: 'Kolejny zapominalski. *Dziwne, ten sam rozmiar.*',
+      stays: 'I słusznie. *Rosół sam się nie zje.*',
+      bill: 'Jasne, droga wolna. *Tylko drobny rachunek.*',
+      sum: 'Dziesięć tysięcy. *Życie w cenie promocyjnej.*',
+      short: 'Brakuje {left}. Nic nie szkodzi, *mamy czas*.',
+      paid: 'Liczyłem, że *tym razem* nie uzbierasz.',
+      coat: 'Trudno. Masz, *pasuje na każdego*.',
+      bye: 'Idź prosto przed siebie. *Zawsze się dochodzi.*',
+      again: ['Znowu? *Rosół ledwo wystygł.*', 'Wiem, wiem. *Tylko na chwilę.*', 'Ten płaszcz zna drogę *lepiej ode mnie*.'],
+      free: 'Rachunek? Zapłacony. *Nawet nie pamiętam kiedy.*',
+    },
+    bill: { title: 'RACHUNEK', bag: 'WOREK MONET', interest: 'ODSETKI', bed: 'NOCLEG I ROSÓŁ', coat: 'SUSZENIE PŁASZCZA', snow: 'WYCIĄGANIE Z ZASPY', life: 'URATOWANIE ŻYCIA', sum: 'RAZEM' },
+    end: {
+      role: 'W ROLI BOLCA', you: 'TY', fin: 'KONIEC',
+      run: ['UCIEKAJ STĄD', 'NIE GRAJ TU', 'JA TO TY'], alive: 'ŻYJE! KOTKA, WISISZ MI DYCHĘ',
+      joke: ['Ucieka... *ją mi najlepsze żarty!*', 'Nie graj tu... *bą po północy!*', 'Ja to ty... *le gadam, że rosół stygnie!*'],
+      who: 'Kim... jesteś?',
+    },
+    back: 'Znam to imię. *Dobrze się nosi.*', faceless: 'Znam tę twarz. *Dobrze się nosi.*',
   },
 };

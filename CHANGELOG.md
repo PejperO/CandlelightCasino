@@ -3,6 +3,13 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.16.0 (31 December 2026)
+
+### Added
+
+- **A door outside.** It stands ajar at the left edge of the hall, right behind Bolec, with cold light falling through it. He would rather you did not
+  use it. What is out there is best seen for yourself: the game has an ending now, credits included, and it goes on after them. Nothing is lost on the way.
+
 ## 0.15.0 (31 December 2026)
 
 ### Added

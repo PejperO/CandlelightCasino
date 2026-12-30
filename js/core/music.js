@@ -7,7 +7,8 @@ import { rand } from './synth.js';
 
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
-const BEAT = 60 / 74, SWING = 0.62; // druga ósemka lekko spóźniona
+export const BEAT = 60 / 74;
+const SWING = 0.62; // druga ósemka lekko spóźniona
 /** Tam, gdzie robi się poważnie, tempo spada prawie do tętna. */
 const SLOW = 60 / 56;
 
@@ -45,6 +46,7 @@ const PLACES = {
   summary: { keys: 0.8, pad: 0.9, bass: 0.6, bell: 0.8, brush: 0, fire: 0.8 },
   story: { keys: 0, pad: 0, bass: 0, bell: 0, brush: 0, fire: 0 },
   chamber: { keys: 0.3, pad: 0.7, bass: 0, bell: 0.55, brush: 0, fire: 1.3 },
+  march: { keys: 1, pad: 0.8, bass: 0.9, bell: 1, brush: 0.7, fire: 0 },
   dark: { keys: 0, pad: 0.8, bass: 1, bell: 0.3, brush: 0, fire: 0 },
   tower: { keys: 0.55, pad: 1.3, bass: 0.5, bell: 1.5, brush: 0, fire: 0.25 },
   crypt: { keys: 0.45, pad: 1.5, bass: 1.1, bell: 0.75, brush: 0, fire: 1.1 },
@@ -97,6 +99,9 @@ export class Music {
   }
 
   /** place: gdzie jest gracz, heat: od 0 do 3, rośnie z passą wygranych. */
+  /** Która to ćwierćnuta, z ułamkiem. Dzięki temu coś na ekranie może iść równo z muzyką. */
+  get beats() { const { step, next, ctx, grim } = this; return (step >> 1) + (step % 2 ? SWING : 0) - (next - ctx.currentTime) / (grim ? SLOW : BEAT); }
+
   set(place, heat = 0) {
     if (this.place === place && this.heat === heat) return;
     Object.assign(this, { place, heat });

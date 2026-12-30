@@ -1,5 +1,6 @@
 /* Scenki po angielsku: wstęp i to, co czeka za drzwiami. */
 export const enStory = {
+  hall: { exit: ['WAY OUT', 'freezing out there'], exitLabel: 'The door outside' },
   story: {
     skip: 'SKIP', skipLabel: 'Skip this scene', next: 'Next', knock: 'KNOCK!', replay: 'WATCH THE INTRO', replayLabel: 'Watch the intro again',
     bed: {
@@ -13,5 +14,29 @@ export const enStory = {
       down: 'We observe downstairs. *You see best from a table.*',
     },
     bag: 'To get you started. Don\'t thank me, *I wrote it down*.',
+    door: {
+      stay: 'I\'LL STAY', leave: 'I\'M LEAVING', pay: 'PAY 10 000', back: 'BACK TO THE TABLES', mineLabel: 'Your coat', oldLabel: 'An old coat',
+      first: 'What do we need a door for? Frost there, *broth and blackjack here*.',
+      mine: 'Your coat. *Still drying.*',
+      old: 'That one? Someone left it. *They were only passing through too.*',
+      more: 'Another forgetful one. *Funny, same size.*',
+      stays: 'Quite right. *The broth won\'t eat itself.*',
+      bill: 'Of course, off you go. *Just a small bill.*',
+      sum: 'Ten thousand. *Your life was on sale.*',
+      short: 'You are {left} short. No harm done, *we have time*.',
+      paid: 'I was hoping you wouldn\'t save up *this time*.',
+      coat: 'Oh well. Here, *it fits everyone*.',
+      bye: 'Walk straight ahead. *You always get there.*',
+      again: ['Again? *The broth is barely cold.*', 'I know, I know. *Just for a moment.*', 'That coat knows the way *better than I do*.'],
+      free: 'The bill? Paid. *I can\'t even remember when.*',
+    },
+    bill: { title: 'THE BILL', bag: 'BAG OF COINS', interest: 'INTEREST', bed: 'BED AND BROTH', coat: 'COAT DRYING', snow: 'DIGGING YOU OUT', life: 'SAVING YOUR LIFE', sum: 'TOTAL' },
+    end: {
+      role: 'IN THE ROLE OF BOLEC', you: 'YOU', fin: 'THE END',
+      run: ['GET OUT OF HERE', 'DON\'T PLAY HERE', 'I AM YOU'], alive: 'IT LIVES! CAT, YOU OWE ME TEN',
+      joke: ['Get out... *of bed, the broth is hot!*', 'Don\'t play... *hard to get, play cards!*', 'I am you... *r biggest fan!*'],
+      who: 'Who... are you?',
+    },
+    back: 'I know that name. *It wears well.*', faceless: 'I know that face. *It wears well.*',
   },
 };

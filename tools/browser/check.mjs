@@ -450,6 +450,34 @@ async function tower({ page, url, ok, shot }) {
   await page.scene('hall');
 }
 
+/** Drzwi na dwór i wszystko, co za nimi. Wystarczy, że każdy rozdział się rysuje, a po powrocie zgadza się portfel. */
+async function outside({ page, url, ok, shot }) {
+  const nudge = async (until, tries = 90) => { for (let i = 0; i < tries && !await page.eval(until); i++) { await page.eval('dev.scene.nudge?.()'); await sleep(250); } };
+  await page.open(`${url}?go=hall&lang=pl&balance=12000&name=Ola`);
+  await sleep(900);
+  await page.press('exit');
+  await page.scene('porch');
+  await nudge('Boolean(dev.scene.choice)');
+  await sleep(500);
+  await page.press('choice-leave');
+  await nudge('Boolean(dev.scene.choice)');
+  await sleep(500);
+  await shot('rachunek');
+  await page.press('choice-pay');
+  await nudge("dev.now() === 'epilogue'");
+  await page.scene('epilogue');
+  await sleep(6500);
+  await shot('marsz');
+  for (let part = 1; part < 6; part++) {
+    await page.press('skip');
+    await page.until(`dev.scene.part === ${part}`);
+    await sleep([0, 5200, 9000, 5000, 2600, 2000][part]);
+    await shot(`rozdział ${part}`);
+  }
+  await page.scene('hall');
+  ok('po powrocie w portfelu jest tyle, ile było', await page.eval(BALANCE) === 12000 && await page.eval('dev.game.guest.story.exits') === 1);
+}
+
 /**
  * Telefon poleżał chwilę, a potem samo Wstecz, krok po kroku. Safari pomija wpisy w historii dodane bez udziału gracza,
  * a każde nasze zajrzenie na stronę zaciera ślad dotknięcia, więc strona zapisuje drogę sama i czytamy ją dopiero na końcu.
@@ -743,7 +771,7 @@ const PORT = 8032, SETS = [
   ['chrome', Chrome, PHONE, [phone]],
   ['chrome', Chrome, PHONE, [retreat]],
   ['chrome', Chrome, {}, [offline], PORT + 1],
-  ['chrome', Chrome, {}, [rescue]],
+  ['chrome', Chrome, {}, [rescue, outside]],
   ['chrome', Chrome, {}, [update], PORT + 2],
   ['safari', Safari, {}, [visit, shop]],
   ['safari', Safari, {}, [blackjack]],
@@ -751,7 +779,7 @@ const PORT = 8032, SETS = [
   ['safari', Safari, {}, [holdem, papers, savefile, options]],
   ['safari', Safari, {}, [bandit, fortune, craps]],
   ['safari', Safari, {}, [cheat, crypt, tower]],
-  ['safari', Safari, {}, [retreat]],
+  ['safari', Safari, {}, [retreat, outside]],
   ['safari', Safari, {}, [update], PORT + 4],
 ], LAST = [['chrome', Chrome, {}, [smooth]], ['safari', Safari, {}, [smooth]]];
 const names = SETS.map(([name]) => name), only = args.filter((arg) => !names.includes(arg));

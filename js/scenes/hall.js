@@ -13,6 +13,7 @@ import { dealerOf, drawEyes } from '../art/dealer.js';
 import { royal10, small7 } from '../art/font.js';
 import { Particles } from '../art/fx.js';
 import { BOOK, TRUNK, bar, booth, drawBarman } from '../art/hall/bar.js';
+import { exitDoor } from '../art/hall/exit.js';
 import { blaze, chandelier, flagstones, gothic, hearth, rug, shield, warmth } from '../art/hall/room.js';
 import { BARREL_H, BARREL_W, barrel, drawPair } from '../art/tables/craps.js';
 import { drawSack } from '../art/tables/trials.js';
@@ -85,6 +86,7 @@ export function hallLayout({ w, h, safe }) {
     joker: [left + 57, h - 45 - Math.round(safe.bottom * 0.4)], counter: h - 21 - Math.round(safe.bottom * 0.4), cat: [cx - 17, floor + 5 + Math.round(tall * 0.05)],
     bubble: { x: left + 5, bottom: h - 94 - Math.round(safe.bottom * 0.4), width: 106, tail: 'down', tailAt: 52 },
     purse: [left + 4, safe.top + 4], icons: [right - 4, safe.top + 4],
+    exit: { y: floor - 14, h: 88 + Math.round(tall * 0.3), top: floor + 22 },
     tower: { x: spire, y: 0, r: turn, w: turn * 2 + 9, h: floor + 3, cx: spire + turn + 4 },
   };
 }
@@ -137,10 +139,18 @@ export class Hall {
     Object.assign(this, { watch: 14 + Math.random() * 14, peep: 0, side: 0, eyes: null, sink: null, whisper: '', sack: null, purse: fresh ? 0 : null });
     this.clock.wait(quiet + (first ? 500 : 350)).then(() => { this.joker.enter(); return this.clock.wait(420); })
       .then(() => (fresh ? this.endow() : null))
-      .then(() => this.joker.quip({ ...hallQuip(guest, { first, held: house.held(), recent: house.recent, company: this.company.size, toast, gala }), first }));
+      .then(() => (this.recall() ? null : this.joker.quip({ ...hallQuip(guest, { first, held: house.held(), recent: house.recent, company: this.company.size, toast, gala }), first })));
   }
 
   leave() { this.clock.clear(); this.joker.hush(); this.company.hush(); this.offer = null; }
+
+  /** Kto właśnie wrócił zza drzwi, ten słyszy o tym raz. */
+  recall() {
+    const { guest } = this;
+    if (!guest.story.recall()) return false;
+    this.joker.say(guest.ledger.name ? `${guest.ledger.name}... ${t('story.back')}` : t('story.faceless'), 'wink');
+    return true;
+  }
 
   /** Worek na ladę, a z niego monety, jedna po drugiej, do pustego portfela. W zapisie leżą tam od początku, więc nic nie zginie. */
   async endow() {
@@ -243,7 +253,7 @@ export class Hall {
 
   /** Napisy na meblach zależą od języka, więc te rysunki powstają od nowa po jego zmianie. */
   write() {
-    const words = language() + look.cloth + this.guest.key;
+    const words = language() + look.cloth + this.guest.key + this.guest.story.coats;
     if (this.words === words) return;
     this.words = words;
     const { at } = this, dye = CLOTHS[look.cloth], things = {};
@@ -257,6 +267,9 @@ export class Hall {
     things.craps = { x: at.stands.craps.x, y: at.stands.craps.y, art: barrel() };
     things.tower = { x: at.tower.x, y: 0, art: stairway({ r: at.tower.r, h: at.tower.h, open: this.guest.key }) };
     things.shelves = { x: at.bar.x, y: at.bar.y, art: back };
+    const { art: door, beam } = exitDoor(at.exit.h, this.guest.story.coats, at.left);
+    things.exit = { x: 0, y: at.exit.y, art: door };
+    this.beam = beam;
     things.folder = { x: at.left + 3, y: at.counter - BOOK.h + 3, art: BOOK };
     things.shop = { x: at.desk - TRUNK.w - 5, y: at.counter - TRUNK.h + 3, art: TRUNK };
     things.booth = { x: 0, y: at.counter, art: booth(at.desk - 2, this.screen.h - at.counter) };
@@ -293,7 +306,9 @@ export class Hall {
     if (!shades.has(key)) {
       if (shades.size > 60) shades.clear();
       const { x, y, art } = this.things[name];
-      shades.set(key, illuminate(art.copy(), this.lamps.map((lamp) => ({ ...lamp, x: lamp.x - x, y: lamp.y - y })), { ambient: this.ambient + (this.dark ? 0 : 0.16) }));
+      // płaszcze przy drzwiach oświetla śnieg za progiem, nawet gdy w sali jest ciemno
+      const snow = name === 'exit' ? [{ x: this.at.left + 14, y: y + art.h * 0.55, rx: 64, ry: 84, power: 0.62 }] : [];
+      shades.set(key, illuminate(art.copy(), [...this.lamps, ...snow].map((lamp) => ({ ...lamp, x: lamp.x - x, y: lamp.y - y })), { ambient: this.ambient + (this.dark ? 0 : 0.16) }));
     }
     return shades.get(key);
   }
@@ -351,12 +366,14 @@ export class Hall {
     ui.announce((this.company.murmur.text ?? this.joker.text)?.replaceAll('*', '') || '');
     this.hot = null;
     s.px.set(this.back.px);
+    s.blit(this.beam, 0, at.exit.y);
     this.drawFire(s);
     if (!game.calm) for (const sky of this.skies) sky.draw(s);
     this.drawGuests(s);
     this.drawTrim(s);
     this.put(s, 'tower');
     this.drawBar(s, ui);
+    this.drawExit(s, ui);
     this.drawBandit(s, ui);
     drawBulbs(s, this.bulbs, time, this.dark);
     this.drawHearth(s, ui);
@@ -450,6 +467,15 @@ export class Hall {
 
   /** Goście, których stopy są między tymi wysokościami. */
   drawPatrons(s, from, to) { this.company.draw(s, [from, to], { lamps: () => this.lamps, mix: this.mix, ambient: this.ambient + 0.12, dark: this.dark }); }
+
+  /** Drzwi na dwór na lewej krawędzi. Zimne światło spod nich widać nawet wtedy, gdy w sali zgaszą wszystko. */
+  drawExit(s, ui) {
+    const { at: { left, exit: { top, y, h }, counter }, time } = this, bottom = Math.min(y + h, counter - BOOK.h - 4);
+    this.spot(ui, 'exit', [left, top, 34, bottom - top], t('hall.exitLabel'), () => { audio.play('creak'); this.game.go('porch'); }, ['0']);
+    this.put(s, 'exit');
+    if (this.game.calm) return;
+    for (let i = 0; i < 5; i++) { const u = (time * 0.16 + i * 0.21) % 1; s.set(left + 8 + u * (34 + i * 9) + Math.sin(time * 1.3 + i) * 3, y + h * (0.24 + (i % 3) * 0.12 + u * 0.55), u > 0.7 ? 'b4' : 'i4'); }
+  }
 
   /** Zbój przy barze: pod myszą szerzej otwiera oczy i sam pociąga się za rękę. */
   drawBandit(s, ui) {

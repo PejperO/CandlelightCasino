@@ -2,7 +2,7 @@
 
 Ostatnia aktualizacja: 2026-12-31
 
-**Wersja 0.15.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+**Wersja 0.16.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 do grających: najpierw testy, potem push.
 
 ## Następny krok
@@ -24,6 +24,7 @@ Brakuje tylko tego, czego nie sprawdzi żaden test:
 
 - [x] silnik, styl i Bolec przeniesione z BlackJacka, układ poziomy, dzień od 5 rano
 - [x] brama zamku z wejściem do środka i recepcja z pytaniem o imię
+- [x] drzwi na dwór i zakończenie z napisami, po którym gra toczy się dalej
 - [x] wstęp dla nowego gościa, do pominięcia i do obejrzenia jeszcze raz z księgi
 - [x] sala: cztery stoły, bandyta, koło fortuny i bar podświetlane pod myszą, lada Bolca, teczka, sklepik, kotka przy kominku
 - [x] blackjack ze Szkółką jako przełącznikiem, samouczek

@@ -85,6 +85,9 @@ class Sound {
 
   get live() { return this.on && this.ctx?.state === 'running'; }
 
+  /** Miejsce w takcie albo null, gdy muzyka nie gra. */
+  get beats() { return this.live && this.tunes && !this.severed ? this.music.beats : null; }
+
   tick() { if (this.live && this.tunes) this.music.tick(); }
 
   /** Pierwszy klik budzi dźwięk; to, co miało wtedy zagrać, gra chwilę później. */
@@ -119,8 +122,12 @@ class Sound {
     this.quiet.gain.setTargetAtTime(level, this.ctx.currentTime, time);
   }
 
+  /** Muzyka urywa się w pół taktu. Wraca dopiero w następnym miejscu, w którym ma co grać. */
+  cut() { this.fade(0, 0.012); this.scene('story'); this.severed = true; }
+
   /** Miejsce w grze i temperatura przy stole ustawiają warstwy muzyki. */
   scene(place, heat = 0) {
+    if (this.severed && place !== 'story') { this.severed = false; this.fade(this.tunes ? this.hum : 0, 0.3); }
     this.place = place;
     this.heat = heat;
     this.music?.set(place, heat);
@@ -130,7 +137,7 @@ class Sound {
     if (!this.on || !this.ctx) return;
     if (this.ctx.state !== 'running') { this.late = { name, value, at: performance.now() }; return; }
     SOUNDS[name](this.synth, value);
-    if (!DUCK[name] || !this.tunes) return;
+    if (!DUCK[name] || !this.tunes || this.severed) return;
     const [level, hold] = DUCK[name];
     this.fade(this.hum * level, 0.04);
     this.quiet.gain.setTargetAtTime(this.hum, this.ctx.currentTime + hold, 0.4);
@@ -321,6 +328,14 @@ export const SOUNDS = {
   snow(a, step = 0) { const low = step % 2 ? 0.88 : 1; for (const [at, gain] of [[0, 0.24], [0.07, 0.15]]) for (let i = 0; i < 3; i++) a.hiss(rand(1500, 2600) * low, { at: at + i * 0.016, q: 1.4, attack: 0.006, decay: 0.045, gain }); a.hiss(420 * low, { type: 'lowpass', decay: 0.09, gain: 0.26 }); },
   /** Krok na kamiennym stopniu przykrytym dywanem. */
   tread(a, step = 0) { a.tone(step % 2 ? 118 : 132, { to: 62, type: 'sine', decay: 0.09, gain: 0.3 }); a.hiss(900, { decay: 0.03, gain: 0.13 }); },
+  /** Dzwonki przy czapce, które odzywają się przy każdym kroku. force: od 0 do 1. */
+  jingle(a, force = 1) { for (let i = 0; i < 4; i++) a.tone([3136, 3520, 4186, 4699][i] * rand(0.98, 1.02), { type: 'sine', at: rand(0, 0.12), decay: 0.12, gain: 0.034 * force }); },
+  /** Czas cofa się: szum narasta, a kamienie trafiają na swoje miejsca, coraz gęściej. */
+  rewind(a) {
+    a.hiss(160, { to: 700, type: 'lowpass', attack: 6, decay: 0.7, gain: 0.3 });
+    a.tone(52, { to: 104, type: 'sine', attack: 6, decay: 0.6, gain: 0.16 });
+    for (let i = 0; i < 46; i++) { const at = 6.4 * (i / 46) ** 0.72 + rand(0, 0.08); a.tone(rand(130, 230), { to: rand(70, 110), type: 'sine', at, decay: 0.05, gain: 0.1 }); a.hiss(rand(900, 2400), { at, decay: 0.03, gain: 0.1 }); }
+  },
   /** Ktoś pada w zaspę. */
   fall(a) { a.hiss(1600, { to: 300, attack: 0.02, decay: 0.4, gain: 0.34, q: 0.6 }); a.tone(96, { to: 38, type: 'sine', at: 0.04, decay: 0.3, gain: 0.46 }); },
   /** Coś ciężkiego jedzie po posadzce. */
