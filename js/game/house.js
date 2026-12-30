@@ -11,6 +11,9 @@ import { RouletteSeat } from './roulette/seat.js';
 
 const SEATS = { blackjack: BlackjackSeat, roulette: RouletteSeat, baccarat: BaccaratSeat, holdem: HoldemSeat, bandit: BanditSeat, fortune: FortuneSeat, craps: CrapsSeat };
 
+/** Stoły na wieży. */
+export const LOFTY = ['blackjack', 'roulette', 'baccarat'];
+
 export class House {
   constructor(store) {
     this.guest = new Guest(store);
@@ -21,15 +24,15 @@ export class House {
   /** Po podmianie całego zapisu: stoły biorą wszystko od nowa. */
   renew() { this.seats = {}; this.recent = null; this.guest.load(); }
 
-  /** deep: ten drugi komplet stołów. */
-  seat(game, deep = false) { return this.seats[(deep ? 'deep-' : '') + game] ||= new SEATS[game](this.guest, { deep }); }
+  /** floor: '' to sala, 'tower' wieża, 'deep' ten drugi komplet stołów. */
+  seat(game, floor = '') { return this.seats[(floor && `${floor}-`) + game] ||= new SEATS[game](this.guest, { floor }); }
 
   /** Gra, przy której czeka przerwane rozdanie, albo null. */
-  held(deep = false) { return GAMES.find((game) => this.seat(game, deep).playing) ?? null; }
+  held(floor = '') { return (floor === 'tower' ? LOFTY : GAMES).find((game) => this.seat(game, floor).playing) ?? null; }
 
   /** Zamyka posiedzenie: następna gra przy tym stole to już nowe. */
-  close(game) {
-    const seat = this.seat(game), { count, net } = seat.session;
+  close(game, floor = '') {
+    const seat = this.seat(game, floor), { count, net } = seat.session;
     this.recent = { game, count, net };
     seat.newSession();
   }

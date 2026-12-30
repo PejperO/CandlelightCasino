@@ -5,6 +5,17 @@ import WebKit
 
 let spy = """
 const tell = (text) => webkit.messageHandlers.log.postMessage(text);
+// testy grają po cichu: wszystko, co idzie do głośnika, przechodzi przez zero, a gra o tym nie wie
+const { connect } = AudioNode.prototype;
+AudioNode.prototype.connect = function (to, ...more) {
+  if (!(to instanceof AudioDestinationNode)) return connect.call(this, to, ...more);
+  const mute = to.context.createGain();
+  mute.gain.value = 0;
+  globalThis.hushed = (globalThis.hushed || 0) + 1;
+  connect.call(mute, to);
+  connect.call(this, mute);
+  return to;
+};
 for (const kind of ['log', 'warn', 'error']) { const old = console[kind]; console[kind] = (...all) => { tell(kind + ' ' + all.map(String).join(' ')); old.apply(console, all); }; }
 addEventListener('error', (event) => tell('wyjątek ' + event.message + ' ' + event.filename + ':' + event.lineno));
 addEventListener('unhandledrejection', (event) => tell('wyjątek ' + (event.reason?.stack || event.reason)));

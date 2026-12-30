@@ -55,13 +55,13 @@ export class Stage {
       time: 0, hover: mouse(device), house: new House(this.store),
       get guest() { return this.house.guest; },
       files: { save: (name, bytes) => { this.saved = [name, bytes]; }, open: (done) => { this.asked = done; } },
-      seat(name, deep) { return this.house.seat(name, deep); },
+      seat(name, floor) { return this.house.seat(name, floor); },
       options: new Options(() => { decorate(this.date); this.scene.resize(this.screen); }),
       shake() {}, buzz() {}, drape() {},
       go(name, options) { stage.visited.push([name, options]); if (stage.whole) stage.show(name, options); },
       peek(name, options) { return stage.make(name, options); },
       step(name) { stage.visited.push([name]); stage.scene.leave(); stage.name = name; stage.scene = stage.made[name]; },
-      rig: (name) => { const hand = this.decks.shift(); return hand === undefined ? undefined : RIG[name.replace('deep-', '')](hand); },
+      rig: (name) => { const hand = this.decks.shift(); return hand === undefined ? undefined : RIG[name.replace(/^\w+-/, '')](hand); },
     };
     this.made = {};
     this.ui = {

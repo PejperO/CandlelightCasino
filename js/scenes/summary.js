@@ -23,8 +23,8 @@ export class Summary extends Papers {
   get title() { return t('summary.title'); }
 
   /** name: przy którym stole skończyło się posiedzenie. */
-  enter({ name = this.name } = {}) {
-    Object.assign(this, { name, session: this.game.seat(name).session, only: false, rows: 0, told: new Set() });
+  enter({ name = this.name, floor = this.floor || '' } = {}) {
+    Object.assign(this, { name, floor, session: this.game.seat(name, floor).session, only: false, rows: 0, told: new Set() });
     audio.scene('summary');
     this.lay();
     this.clock.wait(500).then(() => this.reveal());
@@ -33,8 +33,8 @@ export class Summary extends Papers {
   /** Czy w tej grze jest co oceniać. */
   get skilled() { return this.session.decisions > 0; }
 
-  /** Do sali; następna gra to już nowe posiedzenie. */
-  exit() { this.game.house.close(this.name); this.game.go('hall'); }
+  /** Tam, gdzie stał stół; następna gra to już nowe posiedzenie. */
+  exit() { this.game.house.close(this.name, this.floor); this.game.go(this.floor || 'hall'); }
 
   async reveal() {
     for (this.rows = 1; this.rows < 6; this.rows++) { audio.play('type'); await this.clock.wait(170); }
@@ -103,7 +103,7 @@ export class Summary extends Papers {
 
   get buttons() {
     return [
-      { id: 'quit', ramp: 'n', label: t('ui.back'), spoken: t('ui.hallLabel'), act: () => this.exit(), keys: ['escape'] },
+      { id: 'quit', ramp: 'n', label: t(this.floor ? 'tower.up' : 'ui.back'), spoken: t(this.floor ? 'tower.back' : 'ui.hallLabel'), act: () => this.exit(), keys: ['escape'] },
       { id: 'more', ramp: 'g', label: t('ui.more'), act: () => this.game.go(this.name), keys: ['enter', ' '] },
     ];
   }

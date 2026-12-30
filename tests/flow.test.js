@@ -170,13 +170,13 @@ test('imię: można go nie podać, dopisać w księdze i się rozmyślić', asyn
 
 test('Wstecz: w historii leży tyle wpisów, ile kroków naprawdę dzieli scenę od sali', async () => {
   for (const [name, make] of Object.entries(SCENES)) {
-    const stage = new Stage(HD, { balance: 50000, ledger: { visit: gameDay() } });
+    const stage = new Stage(HD, { balance: 50000, key: true, ledger: { visit: gameDay() } });
     assert.equal(name in STEPS, 'exit' in make(stage.game), `${name}: każda scena z wyjściem musi być w STEPS`);
     if (!(name in STEPS)) continue;
-    const game = GAMES.includes(name) ? name : 'blackjack';
+    const game = GAMES.includes(name) || name.startsWith('tower-') ? name : 'blackjack', kind = game.replace('tower-', '');
     stage.start(game);
     await stage.run(0.6);
-    await round(stage, game, DECKS[game]); // po zagranym rozdaniu droga jest najdłuższa, przez podsumowanie
+    await round(stage, kind, DECKS[kind]); // po zagranym rozdaniu droga jest najdłuższa, przez podsumowanie
     if (name !== game) stage.game.go(name, name === 'summary' ? { name: game } : {});
     let steps = 0;
     while (stage.name !== 'hall') { stage.scene.exit(); steps++; assert.ok(steps < 9, name); }

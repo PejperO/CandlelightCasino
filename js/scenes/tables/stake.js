@@ -109,7 +109,7 @@ export class StakeTable extends Table {
 
   /** locked: gra właśnie trwa, więc wszystko leży na swoim miejscu, ale niczego nie da się nacisnąć. */
   drawBets(s, ui, locked = false) {
-    const { at, seat, second } = this, { row } = at, y = at.panelY + 12, span = 34, tray = span * 4 + 20, dealW = 104, sumW = second ? 88 : 0;
+    const { at, seat, second } = this, { row } = at, y = at.panelY + 12, span = 34, tray = span * this.tray.length + 20, dealW = 104, sumW = second ? 88 : 0;
     const all = tray + 8 + dealW + (second ? sumW + 8 : 0), left = Math.round(at.cx - all / 2), x0 = left + (second ? sumW + 8 : 0);
     this.tray.forEach((i, place) => {
       const { value } = CHIPS[i], off = locked || seat.bet >= seat.limit, box = [x0 + place * span, y + 1, 26, 28];
@@ -117,7 +117,7 @@ export class StakeTable extends Table {
       const up = state.down ? -1 : state.hot ? 2 : 0;
       s.shadow(tops[i], box[0] + 2, box[1] + 3).blit(tops[i], box[0] + 1, box[1] + 1 - up, { map: off ? DARKER : null });
     });
-    const cx = x0 + 4 * span, cy = y + 6, clear = ui.button('bet-clear', [cx - 3, cy - 3, 26, 26], t('ui.clear', { min: seat.min }), () => this.clearBet(), { off: locked, keys: ['c', 'backspace'] });
+    const cx = x0 + this.tray.length * span, cy = y + 6, clear = ui.button('bet-clear', [cx - 3, cy - 3, 26, 26], t('ui.clear', { min: seat.min }), () => this.clearBet(), { off: locked, keys: ['c', 'backspace'] });
     s.blit(iconButton('clear', clear), cx, cy, { map: locked ? DARKER : null });
     if (second) {
       const { id, key, ramp, label, spoken, act, off = false } = second, box = [left, y, sumW, row], state = ui.button(id, box, spoken, act, { off: off || locked, keys: [key] });

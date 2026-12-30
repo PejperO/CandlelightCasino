@@ -5,7 +5,7 @@
  */
 
 /** Ile razy Wstecz cofa z każdej sceny, zanim dojdzie do sali. To, co leży na wierzchu, to jeden krok więcej. */
-export const STEPS = { bar: 1, crypt: 1, folder: 1, hello: 1, shop: 1, summary: 1, lesson: 3, blackjack: 2, roulette: 2, baccarat: 2, holdem: 2, bandit: 2, fortune: 2, craps: 2, 'deep-blackjack': 2, 'deep-roulette': 2, 'deep-baccarat': 2, 'deep-holdem': 2, 'deep-bandit': 2, 'deep-fortune': 2, 'deep-craps': 2 };
+export const STEPS = { tower: 1, 'tower-blackjack': 3, 'tower-roulette': 3, 'tower-baccarat': 3, bar: 1, crypt: 1, folder: 1, hello: 1, shop: 1, summary: 1, lesson: 3, blackjack: 2, roulette: 2, baccarat: 2, holdem: 2, bandit: 2, fortune: 2, craps: 2, 'deep-blackjack': 2, 'deep-roulette': 2, 'deep-baccarat': 2, 'deep-holdem': 2, 'deep-bandit': 2, 'deep-fortune': 2, 'deep-craps': 2 };
 /** Tyle ms po dotknięciu wolno dołożyć wpis. Safari uznaje to za udział gracza przez 10 sekund. */
 const FRESH = 5000;
 

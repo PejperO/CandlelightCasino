@@ -44,6 +44,7 @@ const PLACES = {
   lesson: { keys: 0.8, pad: 0.7, bass: 0.6, bell: 0.8, brush: 0.4, fire: 0.7 },
   summary: { keys: 0.8, pad: 0.9, bass: 0.6, bell: 0.8, brush: 0, fire: 0.8 },
   dark: { keys: 0, pad: 0.8, bass: 1, bell: 0.3, brush: 0, fire: 0 },
+  tower: { keys: 0.55, pad: 1.3, bass: 0.5, bell: 1.5, brush: 0, fire: 0.25 },
   crypt: { keys: 0.45, pad: 1.5, bass: 1.1, bell: 0.75, brush: 0, fire: 1.1 },
 };
 

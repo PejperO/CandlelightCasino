@@ -29,6 +29,7 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
 | `Felt` (`scenes/felt.js`) | sala przy stole, karty, efekty; na nim `Table` i `Shop` |
 | `Table` (`scenes/table.js`) | przebieg gry, rada, ściąga, nagrody; po niej `StakeTable` (`tables/stake.js`) i `SpotTable` (`tables/spots.js`), a dalej konkretne stoły |
 | `Sheet` (`scenes/sheet.js`) | ściąga każdej gry w `scenes/sheets/` |
+| `Tower` (`scenes/tower.js`) i `Royal` (`scenes/royal.js`) | sala na wieży i domieszka, która z każdego stołu z sali robi stół na wieży: krupier, sukno, widok i tacka. Piętro (`floor`) decyduje o stawkach (`STAKES` w `game/seat.js`) i o osobnym zapisie stołu |
 | `Papers` (`scenes/papers.js`) | podsumowanie i teczka |
 
 - W blackjacku i hold'emie każde działanie `Round` zwraca listę zdarzeń (`card`, `turn`, `reveal`, `settle`), a stół pokazuje je po

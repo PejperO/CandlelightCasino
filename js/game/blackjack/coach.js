@@ -105,7 +105,7 @@ export function cameo(seat, random = Math.random) {
   if (net < 0 && bad?.loss >= DISGRACE) return say('finger.move', 'rude');
   if (worst === 'blunder' && bad && net !== 0) return net > 0 ? say('wild.win', 'smug') : say('wild.lose', 'angry');
   if (net > 0 && chance < 0.27) return say('wild.longshot', 'shock');
-  if (net >= 500) return say('wild.big', 'shock');
+  if (net >= seat.max) return say('wild.big', 'shock');
   if (round.natural && net > 0 && random() < 0.35) return say('wild.natural', 'happy');
   if (net > 0 && streak >= 5 && streak % 3 === 2) return say('wild.streak', 'shock');
   if (net < 0 && streak >= 6 && streak % 3 === 0) return say('wild.slump', 'sad');

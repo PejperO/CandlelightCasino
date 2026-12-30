@@ -136,7 +136,7 @@ export class SpotTable extends Table {
       await this.clock.wait(i * 40);
       const from = this.centre(spot);
       delete this.laid[spot];
-      await this.toss(Math.max(0, Math.min(3, CHIPS.findLastIndex(({ value }) => value <= bets[spot]))), from, goal, 250);
+      await this.toss(Math.max(0, Math.min(this.highest, CHIPS.findLastIndex(({ value }) => value <= bets[spot]))), from, goal, 250);
     }));
     for (const spot of lost) delete this.laid[spot];
     if (pay) {

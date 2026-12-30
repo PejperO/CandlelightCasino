@@ -15,9 +15,8 @@ Każda rzecz osobno, dopiero gdy poprzednia dobrze działa. Pomysły, nie obietn
 - **Na co wydawać duże monety.** Rozbudowa zamku (nowe skrzydła, które widać w sali) i własna komnata z trofeami: medale na ścianie,
   kupione rzeczy na półkach, portret Bolca nad kominkiem. Autor chce tego, ale później. Na razie górną półką rządzą bardzo drogie
   rzeczy ze sklepiku.
-- **Wieża dla bogatych gości.** Piętro wyżej, po schodach: stoły ze stawkami ponad te z sali, miejsce na jeszcze jedną grę i bardziej
-  królewski wystrój. W sali samej nic już nie przybywa, bo jest pełna w sam raz.
-- **Video poker.** Ma prawdziwe decyzje, więc Bolec miałby co podpowiadać. Czeka, aż będzie na niego miejsce. Sic bo i keno to czysty los,
+- **Wyrocznia na wieży.** Video poker bez ekranu: karty wypływają z kryształowej kuli, a wymieniane płoną zimnym ogniem. Ma prawdziwe
+  decyzje, więc Bolec ma co podpowiadać. Na razie wyrocznia siedzi w niszy i mówi, że karty jeszcze śnią. Sic bo i keno to czysty los,
   a tego mamy już dość.
 
 ## 3. Komputer, w pełni offline

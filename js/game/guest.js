@@ -22,6 +22,12 @@ export const PRIZES = [300, 400, 500, 600, 800, 1000, 1777];
 /** Liczba monet z zapisu albo fallback, gdy leży tam coś, czego nie da się wydać. */
 export const whole = (value, fallback) => { const n = Math.floor(value); return n >= 0 && n <= Number.MAX_SAFE_INTEGER ? n : fallback; };
 
+/**
+ * Klucz do wieży i ile po jego kupnie musi zostać w portfelu: dziesięć najniższych stawek z góry. Przy tej cenie wychodzi mniej więcej
+ * dziesięć wieczorów, a przy 50 tysiącach ktoś, kto gra krótko, czekałby prawie trzy tygodnie (docs/decyzje.md).
+ */
+export const KEY = { price: 30000, reserve: 5000 };
+
 export class Guest {
   constructor(store) {
     this.store = store;
@@ -37,18 +43,31 @@ export class Guest {
     this.balance = whole(store.get('balance'), START);
     this.played = whole(store.get('played'), 0);
     this.tickets = whole(store.get('tickets'), 0);
+    this.key = store.get('key') === true;
     this.ledger.load();
     this.wardrobe.load();
     this.bar.load();
     this.shopped();
   }
 
+  /** Czy starczy na klucz do wieży, a po zakupie zostanie za co tam zagrać. */
+  get worthy() { return !this.key && this.balance >= KEY.price + KEY.reserve; }
+
+  /** Kupuje klucz do wieży, raz na zawsze. */
+  unlock() {
+    if (!this.worthy) return false;
+    this.balance -= KEY.price;
+    this.key = true;
+    this.save();
+    return true;
+  }
+
   /** Czyta zapis jeszcze raz, bo mogła go zmienić druga karta z grą. */
   reload() { this.store.read(); this.load(); }
 
   save() {
-    const { balance, played, tickets } = this;
-    this.store.set({ balance, played, tickets });
+    const { balance, played, tickets, key } = this;
+    this.store.set({ balance, played, tickets, key });
   }
 
   /** Skończone rozdanie przy dowolnym stole przybliża do zdrapki. */

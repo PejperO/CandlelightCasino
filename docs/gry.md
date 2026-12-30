@@ -1,6 +1,6 @@
 # Gry przy naszych stołach
 
-Wszędzie najniższa stawka to 10, karty tasowane są od nowa przed każdym rozdaniem, a los pochodzi z generatora kryptograficznego.
+W sali najniższa stawka to 10, karty tasowane są od nowa przed każdym rozdaniem, a los pochodzi z generatora kryptograficznego.
 Przewaga kasyna to ułamek stawki, który stół zabiera średnio przy najlepszej grze.
 
 | Gra | Najwyższa stawka | Przewaga kasyna |
@@ -12,6 +12,9 @@ Przewaga kasyna to ułamek stawki, który stół zabiera średnio przy najlepsze
 | Kości | 500 na linii, 200 na polu i numerach, dokładka do 3 razy linia | linia 1,41%, przeciw 1,36%, dokładka 0%, numery 1,5-6,7%, pole 2,8% |
 | Jednoręki bandyta | 500 | 4,3%, a ze wspólną pulą od 1% do ujemnej |
 | Koło fortuny | 500 na 1, 2 i 5, 200 na 8 i 10, 100 na przygodę | od 2,2% na ósemce do 9,7% na dziesiątce |
+
+Na wieży stoją blackjack, ruletka i bakarat z tymi samymi zasadami i tą samą przewagą, ale stawki idą tam od 500 do 5000 (w ruletce na sam numer
+do 1000). Klucz kosztuje 30 000 raz na zawsze.
 
 ## Blackjack
 

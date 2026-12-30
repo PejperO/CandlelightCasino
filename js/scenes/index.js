@@ -16,6 +16,8 @@ import { Fortune } from './tables/fortune.js';
 import { Holdem } from './tables/holdem.js';
 import { Lesson } from './tables/lesson.js';
 import { Roulette } from './tables/roulette.js';
+import { Royal } from './royal.js';
+import { Tower } from './tower.js';
 
 /** Stoły w sali. Scena nazywa się tak samo jak gra. */
 export const TABLES = ['blackjack', 'roulette', 'baccarat', 'holdem', 'bandit', 'fortune', 'craps'];
@@ -33,6 +35,8 @@ export const SCENES = {
   craps: (game) => new Craps(game),
   ...Object.fromEntries(Object.entries({ blackjack: Blackjack, roulette: Roulette, baccarat: Baccarat, holdem: Holdem, bandit: Bandit, fortune: Fortune, craps: Craps }).map(([name, Base]) => [`deep-${name}`, (game) => new (Grim(Base))(game)])),
   crypt: (game) => new Crypt(game),
+  tower: (game) => new Tower(game),
+  ...Object.fromEntries(Object.entries({ blackjack: Blackjack, roulette: Roulette, baccarat: Baccarat }).map(([name, Base]) => [`tower-${name}`, (game) => new (Royal(Base))(game)])),
   lesson: (game) => new Lesson(game),
   summary: (game) => new Summary(game),
   folder: (game) => new Folder(game),

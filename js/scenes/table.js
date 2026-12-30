@@ -48,12 +48,14 @@ export class Table extends Felt {
     this.skits.done = (name) => this.gossip(name);
   }
 
-  /** Czy to ten drugi komplet stołów. */
-  get deep() { return false; }
+  /** Na którym piętrze stoi ten stół: '' to sala, 'tower' wieża, 'deep' ten drugi komplet. */
+  get floor() { return ''; }
+
+  get deep() { return this.floor === 'deep'; }
 
   get guest() { return this.game.guest; }
 
-  get seat() { return this.game.seat(this.name, this.deep); }
+  get seat() { return this.game.seat(this.name, this.floor); }
 
   /** Czy Bolec ma teraz podpowiadać. */
   get hints() { return this.seat.hints; }
@@ -61,7 +63,7 @@ export class Table extends Felt {
   get busy() { return super.busy || this.pop.moving || this.flying.size > 0 || Boolean(this.prize || this.paper?.busy || this.sheet?.moving); }
 
   enter({ graduate = false } = {}) {
-    const { seat, guest } = this, met = guest.store.get('met') || [], first = !this.deep && !met.includes(this.name) && !graduate;
+    const { seat, guest } = this, met = guest.store.get('met') || [], first = !this.floor && !met.includes(this.name) && !graduate;
     this.settleDown();
     this.clean();
     this.candles.light();
@@ -491,7 +493,7 @@ export class Table extends Felt {
   /** Stuknięcie przypomina, co ten napój robi. */
   drawGlass(s, ui) {
     const { guest: { bar }, glassAt: [gx, y], game: { time }, seat } = this, id = seat.brew ?? bar.drink?.id;
-    if (!id || this.deep) return;
+    if (!id || this.floor) return;
     const { left = 1 } = bar.drink ?? {}, on = Boolean(seat.brew) || bar.works(this.name), many = !DRINKS[id].keeps && left > 1, text = t('bar.left', { left });
     const state = ui.button('glass', [gx - 2, y - 3, GLASS_W + 4, GLASS_H + 6], t('bar.glassLabel', { name: find(`bar.drinks.${id}`)[0], left: text }), () => this.speak({ topic: `glass.${on ? id : 'idle'}`, mood: 'wink', params: { left: text } }), { keys: ['j'] });
     const art = glass(id), top = y - (state.hot ? 2 : 0) + (state.down ? 1 : 0);
@@ -546,9 +548,9 @@ export class Table extends Felt {
   /** Czy przy wyjściu jest co podsumować. */
   get worthy() { return this.seat.session.count > 0 && !this.seat.playing; }
 
-  get exitLabel() { return t(this.worthy ? 'ui.sumLabel' : 'ui.hallLabel'); }
+  get exitLabel() { return t(this.worthy ? 'ui.sumLabel' : this.floor ? 'tower.back' : 'ui.hallLabel'); }
 
-  exit() { if (this.worthy) this.game.go('summary', { name: this.name }); else this.game.go('hall'); }
+  exit() { if (this.worthy) this.game.go('summary', { name: this.name, floor: this.floor }); else this.game.go(this.floor || 'hall'); }
 
   drawPanel() {}
 

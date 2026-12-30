@@ -26,9 +26,9 @@ export function dev({ game, scenes, screen, ui, show, now }) {
     get scene() { return scenes[now()]; },
     next(...hands) { queue.push(...hands); return queue.length; },
     go(name, options) { game.change = null; show(name, options); },
-    set({ balance, bet, played, tickets, name, hints }) {
+    set({ balance, bet, played, tickets, key, name, hints }) {
       const { guest } = game;
-      for (const [key, value] of Object.entries({ balance, played, tickets })) if (value !== undefined) guest[key] = value;
+      for (const [field, value] of Object.entries({ balance, played, tickets, key })) if (value !== undefined) guest[field] = value;
       if (name !== undefined) guest.ledger.rename(name);
       guest.save();
       for (const table of GAMES) {
@@ -47,7 +47,7 @@ export function dev({ game, scenes, screen, ui, show, now }) {
       return caches.delete('candlelight');
     },
   };
-  game.rig = (name) => { const hand = queue.shift(); return hand === undefined ? undefined : RIG[name.replace('deep-', '')](hand); };
+  game.rig = (name) => { const hand = queue.shift(); return hand === undefined ? undefined : RIG[name.replace(/^\w+-/, '')](hand); };
   window.dev = api;
   const query = new URLSearchParams(location.search);
   if (query.has('date')) {
@@ -57,7 +57,7 @@ export function dev({ game, scenes, screen, ui, show, now }) {
   if (query.has('lang')) setLanguage(query.get('lang'));
   if (query.has('deck')) for (const hand of query.getAll('deck')) api.next(hand.replaceAll(',', ' '));
   const number = (key) => (query.has(key) ? Number(query.get(key)) : undefined);
-  api.set({ balance: number('balance'), bet: number('bet'), played: number('played'), tickets: number('tickets'), name: query.get('name') ?? undefined, hints: query.has('hints') ? query.get('hints') !== '0' : undefined });
+  api.set({ balance: number('balance'), bet: number('bet'), played: number('played'), tickets: number('tickets'), key: query.has('key') || undefined, name: query.get('name') ?? undefined, hints: query.has('hints') ? query.get('hints') !== '0' : undefined });
   const go = query.get('go');
   if (go) api.go(go);
 }

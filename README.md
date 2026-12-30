@@ -52,6 +52,7 @@ It is play money only: coins cannot be bought and win nothing.
 - **Seasons and holidays** come to the castle: snow, rain, pumpkins, a tree by the fireplace.
 - **The bar** has three errands a day, a barman who knows every rumour in the castle, and drinks that bend luck for a few rounds.
   Each drink works once a day and one at a time, and the game shows every coin it adds or takes.
+- **The tower** stands above the hall. A key bought once opens three tables with bets up to 5000, a view over the clouds and far nobler company.
 - **Events** take over one table a week for three days, with a task, a prize and a pennant to collect.
 - **A secret.** There is one. That is all you get.
 
@@ -67,6 +68,7 @@ file and load it there.
 | --- | --- |
 | `1` to `7` | sit down to a game in the hall, `1` to `4` pick a chip at the table |
 | `8` | the bar |
+| `9` | the tower, and back down |
 | `Space` or `Enter` | deal, spin, roll, pull the lever; on an empty table, the same bets as last time; hold it to go again and again |
 | `W` | hints on or off |
 | `T` | the cheat sheet |

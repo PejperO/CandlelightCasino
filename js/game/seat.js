@@ -10,26 +10,31 @@ import { Session } from './session.js';
 export const BREAK = 6 * 3600e3;
 /** Najniższa stawka przy stołach, o których w sali się nie mówi. */
 export const FEE = 1000;
+/** Najniższa i najwyższa stawka na każdym piętrze. '' to sala, a tower to wieża: zaczyna tam, gdzie sala kończy. */
+const STAKES = { '': [10, 500], tower: [500, 5000], deep: [FEE, Infinity] };
 
 export class Seat {
-  /** deep: ten drugi komplet stołów. Tam nic nie liczy się do posiedzenia ani do zdrapek. */
-  constructor(guest, { deep = false, now = Date.now() } = {}) {
-    Object.assign(this, { guest, deep });
+  /** floor: na którym piętrze stoi ten stół. Na wieży wszystko liczy się tak samo jak w sali, tylko stawki są wyższe. */
+  constructor(guest, { floor = '', now = Date.now() } = {}) {
+    Object.assign(this, { guest, floor });
     this.load(now);
   }
 
   /** Nazwa gry; po niej poznaje się teksty i zapis. */
   get game() { throw new Error('Każda gra ma swoją nazwę'); }
 
-  get key() { return this.deep ? `deep-${this.game}` : this.game; }
+  get key() { return this.floor ? `${this.floor}-${this.game}` : this.game; }
+
+  /** Ten drugi komplet stołów. Tam nic nie liczy się do posiedzenia ani do zdrapek. */
+  get deep() { return this.floor === 'deep'; }
 
   get store() { return this.guest.store; }
   get ledger() { return this.guest.ledger; }
   get balance() { return this.guest.balance; }
   set balance(sum) { this.guest.balance = sum; }
 
-  get min() { return this.deep ? FEE : 10; }
-  get max() { return this.deep ? Infinity : 500; }
+  get min() { return STAKES[this.floor][0]; }
+  get max() { return STAKES[this.floor][1]; }
 
   /** Ile monet trzeba mieć, żeby zagrać za najniższą stawkę. */
   get entry() { return this.min; }
@@ -81,8 +86,9 @@ export class Seat {
 
   /* ---------- napoje z baru ---------- */
 
-  /** Rozdanie rusza z tym, co gracz akurat wypił. Kto zamówi coś w jego trakcie, poczeka do następnego. */
-  pour() { this.brew = this.deep ? null : this.guest.bar.pour(this.game); this.extra = null; }
+  /** Rozdanie rusza z tym, co gracz akurat wypił. Kto zamówi coś w jego trakcie, poczeka do następnego.
+   * Działa tylko w sali: przy stawkach z wieży zwrot za jeden kufel byłby wart więcej niż cały wieczór. */
+  pour() { this.brew = this.floor ? null : this.guest.bar.pour(this.game); this.extra = null; }
 
   /** Losuje. Po eliksirze z koniczyny los próbuje dwa razy i zostaje to, co lepsze dla gracza. */
   fate(draw, worth) {
@@ -117,7 +123,7 @@ export class Seat {
 
 /** Stawka jedną kwotą, dokładana żetonami: blackjack i hold'em. */
 export class BetSeat extends Seat {
-  restore({ bet }) { this.bet = Math.max(this.min, Math.min(this.max, Math.floor((Number.isFinite(bet) && bet > 0 ? bet : this.deep ? this.min : 50) / 10) * 10)); }
+  restore({ bet }) { this.bet = Math.max(this.min, Math.min(this.max, Math.floor((Number.isFinite(bet) && bet > 0 ? bet : this.floor ? this.min : 50) / 10) * 10)); }
 
   /** Ile razy stawkę trzeba mieć w portfelu, żeby zagrać rozdanie do końca. */
   get need() { return 1; }

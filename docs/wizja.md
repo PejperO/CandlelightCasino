@@ -25,6 +25,8 @@ Bolec, blackjack działający tak samo, a do tego nowe gry w jednej sali.
 - **Wydarzenia (2026-12-30):** autor chciał, żeby trwały kilka dni raz na tydzień albo znikały po wykonaniu, i zostawił wolną rękę. Jest
   jedno i drugie.
 - **Sala jest pełna w sam raz.** Autor lubi ten przepych, ale więcej już nie: nowe rzeczy idą do nowych pomieszczeń.
+- **Wieża (2026-12-30):** drugi pokój to ostatnie piętro najwyższej wieży, z wejściem na klucz. Ma być ekskluzywnie i wysoko, bogato, ale bez
+  przesady, z gośćmi jak z dworu i bez bandyty. Schody w sali mają od razu mówić, że prowadzą na wyższe progi.
 - **Monety, zdrapki, karta gościa, odznaki, sklepik, teczka i podsumowanie** przychodzą z BlackJacka. Co by tu pasowało słabo, robimy
   od nowa, ale tak, żeby pasowało do reszty.
 - **Sekret.** Jest i tutaj. Tyle wolno o nim napisać.

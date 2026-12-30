@@ -227,15 +227,15 @@ test('ocena posiedzenia: umiejętność oddzielona od szczęścia', () => {
 });
 
 test('drugi komplet stołów: tylko wyższa stawka, ten sam portfel i te same zasady', () => {
-  const house = open({ balance: 5000 }), deep = house.seat('blackjack', true), usual = house.seat('blackjack');
+  const house = open({ balance: 5000 }), deep = house.seat('blackjack', 'deep'), usual = house.seat('blackjack');
   assert.deepEqual([deep.min, deep.max, deep.bet], [FEE, Infinity, FEE]);
   deep.raise(Infinity);
   assert.equal(deep.bet, 5000);
   deep.deal(stackedDeck('10♠ 9♥ 10♦ 8♦'));
-  assert.ok(!usual.playing && house.held() === null && house.held(true) === 'blackjack');
+  assert.ok(!usual.playing && house.held() === null && house.held('deep') === 'blackjack');
   deep.act('stand');
   assert.deepEqual([house.guest.balance, usual.balance, usual.session.count, house.guest.played], [10000, 10000, 0, 0]);
-  const wheel = house.seat('roulette', true);
+  const wheel = house.seat('roulette', 'deep');
   assert.equal(wheel.place('n17', 3000), 3000, 'na numerze też bez górnej granicy');
-  assert.ok(open({ balance: 999 }).seat('baccarat', true).broke);
+  assert.ok(open({ balance: 999 }).seat('baccarat', 'deep').broke);
 });

@@ -388,6 +388,37 @@ async function crypt({ page, url, ok, shot }) {
   ok('przegrana schodzi z tego samego portfela', await page.eval(BALANCE) < 4000 && await page.eval("dev.game.seat('blackjack').session.count") === 0);
 }
 
+/** Schody w sali, klucz, wieża i jedno rozdanie przy tamtejszym stole. */
+async function tower({ page, url, ok, shot }) {
+  await page.open(`${url}?go=hall&lang=pl&balance=40000`);
+  await sleep(700);
+  await page.press('tower');
+  await sleep(400);
+  await shot('klucz');
+  await page.press('offer-buy');
+  ok('klucz kosztuje raz i zostaje w zapisie', await page.eval(BALANCE) === 10000 && await page.eval('dev.game.guest.key'));
+  await page.scene('tower');
+  await sleep(3600);
+  await shot('na wieży');
+  await page.press('tower-blackjack');
+  await page.scene('tower-blackjack');
+  await page.eval("dev.next('10♠ 10♥ 8♦ 10♦')");
+  await sleep(600);
+  await page.press('deal');
+  await page.until("dev.scene.phase === 'play'");
+  await shot('przy stole na wieży');
+  await page.press('stand');
+  await page.until("dev.scene.phase !== 'busy'", 20000);
+  ok('najniższa stawka na wieży to 500', await page.eval(BALANCE) === 9500);
+  await page.press('exit');
+  await page.scene('summary');
+  await sleep(1500);
+  await page.eval('dev.scene.exit()');
+  await page.scene('tower');
+  await page.press('exit');
+  await page.scene('hall');
+}
+
 /**
  * Telefon poleżał chwilę, a potem samo Wstecz, krok po kroku. Safari pomija wpisy w historii dodane bez udziału gracza,
  * a każde nasze zajrzenie na stronę zaciera ślad dotknięcia, więc strona zapisuje drogę sama i czytamy ją dopiero na końcu.
@@ -674,7 +705,7 @@ const PORT = 8032, SETS = [
   ['chrome', Chrome, {}, [bandit, fortune, craps]],
   ['chrome', Chrome, {}, [cheat]],
   ['chrome', Chrome, {}, [keyboard]],
-  ['chrome', Chrome, {}, [savefile, options, crypt]],
+  ['chrome', Chrome, {}, [savefile, options, crypt, tower]],
   ['chrome', Chrome, PHONE, [phone]],
   ['chrome', Chrome, PHONE, [retreat]],
   ['chrome', Chrome, {}, [offline], PORT + 1],
@@ -685,7 +716,7 @@ const PORT = 8032, SETS = [
   ['safari', Safari, {}, [roulette, baccarat]],
   ['safari', Safari, {}, [holdem, papers, savefile, options]],
   ['safari', Safari, {}, [bandit, fortune, craps]],
-  ['safari', Safari, {}, [cheat, crypt]],
+  ['safari', Safari, {}, [cheat, crypt, tower]],
   ['safari', Safari, {}, [retreat]],
   ['safari', Safari, {}, [update], PORT + 4],
 ], LAST = [['chrome', Chrome, {}, [smooth]], ['safari', Safari, {}, [smooth]]];

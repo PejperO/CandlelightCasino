@@ -85,7 +85,7 @@ export class Crypt {
     this.gather(true);
     this.host.feel('calm', 0);
     audio.scene('crypt');
-    if (balance < FEE && !house.held(true)) {
+    if (balance < FEE && !house.held('deep')) {
       this.whisper = any(find('cellar.out'));
       this.host.feel('sharp', 9);
       clock.wait(1500).then(() => { audio.play('slam'); this.game.shake(6, 0.4); this.game.go('hall'); });
@@ -270,10 +270,10 @@ export class Crypt {
 
   /** To, co nie jest stołem: szkielet zbója po lewej i koło z kości po prawej, za tylnymi stołami. */
   drawStands(s, ui) {
-    const { at: { stands: { bandit, fortune, craps }, right }, time, warm, lit } = this, map = lit ? null : DARKER, seat = this.game.seat('fortune', true);
+    const { at: { stands: { bandit, fortune, craps }, right }, time, warm, lit } = this, map = lit ? null : DARKER, seat = this.game.seat('fortune', 'deep');
     const place = (name, box) => {
       if (!lit) return;
-      const state = ui.button(`deep-${name}`, box, t('cellar.sit', { game: t(`games.${name}`), min: money(this.game.seat(name, true).entry) }), () => this.sit(name), { keys: [String(GAMES.indexOf(name) + 1)] });
+      const state = ui.button(`deep-${name}`, box, t('cellar.sit', { game: t(`games.${name}`), min: money(this.game.seat(name, 'deep').entry) }), () => this.sit(name), { keys: [String(GAMES.indexOf(name) + 1)] });
       if (state.hot || state.down) this.hot = name;
       if (state.hot && !(name in warm)) warm[name] = 0;
     };
@@ -281,7 +281,7 @@ export class Crypt {
     place('fortune', [fortune.x + 2, fortune.y + 2, right - fortune.x - 2, this.at.tables.holdem.y - 10 - fortune.y]);
     place('craps', [craps.x, craps.y - 10, craps.w, craps.h + 10]);
     drawPair(s, craps.cx, craps.y, time, warm.craps || 0, { skin: 'grave', half: 5, map });
-    if (this.game.seat('craps', true).playing) s.blit(waiting(Math.floor(time * 2) % 2), craps.x + craps.w - 14, craps.y - 12);
+    if (this.game.seat('craps', 'deep').playing) s.blit(waiting(Math.floor(time * 2) % 2), craps.x + craps.w - 14, craps.y - 12);
     robberArm(s, bandit.x, bandit.y, (warm.bandit || 0) > 0.5 ? Math.max(0, Math.sin(time * 4)) : 0, true, map);
     this.put(s, 'bandit');
     robberEyes(s, bandit.x, bandit.y, { wide: (warm.bandit || 0) > 0.5, wink: time % 9 > 8.8, deep: true });
@@ -291,7 +291,7 @@ export class Crypt {
   }
 
   drawTable(s, ui, name) {
-    const { at, time } = this, { x, y, w, cx, top } = at.tables[name], i = ORDER.indexOf(name), seat = this.game.seat(name, true), on = this.candles.lit[i];
+    const { at, time } = this, { x, y, w, cx, top } = at.tables[name], i = ORDER.indexOf(name), seat = this.game.seat(name, 'deep'), on = this.candles.lit[i];
     if (on) {
       const state = ui.button(`deep-${name}`, [x + 2, y - 8, w - 4, TABLE_H + 6], t('cellar.sit', { game: t(`games.${name}`), min: money(seat.entry) }), () => this.sit(name), { keys: [String(GAMES.indexOf(name) + 1)] });
       if (state.hot || state.down) this.hot = name;
@@ -306,7 +306,7 @@ export class Crypt {
   }
 
   sit(name) {
-    const seat = this.game.seat(name, true);
+    const seat = this.game.seat(name, 'deep');
     if (!seat.playing && seat.broke) {
       this.host.feel('smile', 1.6);
       this.company.cheer();
@@ -328,7 +328,7 @@ export class Crypt {
 
   drawSign(s, name) {
     if (!this.game.hover) return;
-    const spot = this.at.tables[name] ?? this.at.stands[name], seat = this.game.seat(name, true), [title] = find(`hall.${name}`), sub = seat.playing ? t('hall.held') : t('cellar.from', { min: money(seat.entry) }), poor = seat.broke;
+    const spot = this.at.tables[name] ?? this.at.stands[name], seat = this.game.seat(name, 'deep'), [title] = find(`hall.${name}`), sub = seat.playing ? t('hall.held') : t('cellar.from', { min: money(seat.entry) }), poor = seat.broke;
     const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, x = Math.round(Math.max(3, Math.min(this.at.w - w - 3, (name === 'bandit' ? spot.x + spot.w + 12 : name === 'fortune' ? spot.x - w - 8 : spot.cx - w / 2)))), y = Math.max(26, Math.round((name === 'craps' ? spot.y + 50 : this.at.stands[name] ? spot.y + 42 : spot.top) - 20 + (1 - (this.warm[name] ?? 1)) * 5)), art = plaque(w, 28, { fill: 'n0', edge: 'r2' });
     s.shadow(art, x + 2, y + 3).blit(art, x, y);
     royal10.center(s, title, x + w / 2, y + 5, 'r4');

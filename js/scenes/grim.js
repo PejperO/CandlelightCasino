@@ -32,7 +32,7 @@ export const Grim = (Base) => class extends Base {
     Object.assign(this, { joker: NOBODY, cat: new Skull({ box: !this.cat.bare }), house: new DealerActor(this.mask ?? drawHost), candles: new Candles(this.candles.groups, { map: COLD }), out: null });
   }
 
-  get deep() { return true; }
+  get floor() { return 'deep'; }
 
   get hints() { return false; }
 

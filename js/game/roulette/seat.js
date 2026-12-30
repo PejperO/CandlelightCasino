@@ -19,7 +19,7 @@ export class RouletteSeat extends SpotSeat {
   isSpot(spot) { return Object.hasOwn(SPOTS, spot); }
 
   /** Na numerach w środku stołu wolno mniej, bo płacą nawet 35 do 1. */
-  cap(spot) { return this.deep || !inside(spot) ? this.max : 100; }
+  cap(spot) { return this.deep || !inside(spot) ? this.max : this.max / 5; }
 
   fits({ number, bets }) { return Number.isInteger(number) && Boolean(bets) && Object.keys(bets).every((spot) => this.isSpot(spot)); }
 

@@ -2,13 +2,14 @@
 
 Ostatnia aktualizacja: 2026-12-30
 
-**Wersja 0.10.3 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+**Wersja 0.11.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 do grających: najpierw testy, potem push.
 
 ## Następny krok
 
-1. Uwagi autora po graniu na żywo. Zmiany dopisuj do `CHANGELOG.md`, a numer podnoś w `js/core/version.js`.
-2. Pomysły odłożone na później czekają w `roadmapa.md`.
+1. **Wyrocznia na wieży** (0.12.0): video poker z kryształową kulą. Zasady i strategia są policzone, brakuje sceny stołu, ściągi, tekstów i odznak.
+2. Uwagi autora po graniu na żywo. Zmiany dopisuj do `CHANGELOG.md`, a numer podnoś w `js/core/version.js`.
+3. Pomysły odłożone na później czekają w `roadmapa.md`.
 
 ## Zrobione
 
@@ -23,6 +24,7 @@ do grających: najpierw testy, potem push.
 - [x] kości: linia, przeciw, dokładka, pole i numery, runda na kilka rzutów, beczka przy kominku
 - [x] wspólny portfel, zdrapki, karta gościa, 54 odznaki, sklepik, podsumowanie i teczka dla wszystkich gier
 - [x] jednoręki bandyta i koło fortuny z trzema przygodami, z policzonymi szansami i ściągą
+- [x] wieża na klucz: schody w sali, trzy stoły po 500-5000, dwór z własnymi kwestiami, proporce pod sufitem
 - [x] górna półka w sklepiku i wspólna pula u bandyty
 - [x] bar: trzy zlecenia dziennie, plotki barmana i dziesięć napojów
 - [x] goście odpowiadają na kliknięcie jednym zdaniem

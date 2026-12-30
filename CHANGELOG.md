@@ -3,6 +3,16 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.11.0 (30 December 2026)
+
+### Added
+
+- **The tower.** Stairs in the hall lead to a crowned door above the bandit. The key costs 30,000 coins, you buy it once, and it opens the top
+  floor above the clouds: blackjack, roulette and baccarat with bets from 500 to 5000.
+- The tower has its own dealers, music and company: a king, a queen, a sultan, a doge, a paladin and a lady in a mask, each with lines of their own.
+- Pennants won in the weekly events hang there under the ceiling.
+- The `9` key takes you up and back down.
+
 ## 0.10.3 (30 December 2026)
 
 ### Changed

@@ -2,6 +2,23 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: wieża na klucz
+
+Drugie pomieszczenie, bo sala jest już pełna w sam raz: ostatnie piętro najwyższej wieży, arkady nad chmurami, dwór zamiast mieszczan.
+
+- **Klucz kosztuje 30 000, a nie 50 000**, i kupuje się go raz. Policzone na symulacji portfela razem ze zdrapkami, zleceniami i zakupami
+  w sklepiku: przy 63 rundach dziennie po 100 monet 30 tysięcy wychodzi po około 10 wieczorach, a 50 tysięcy po 14. Przy krótkiej grze
+  (30 rund po 50) to 12 i 19 wieczorów, a prawie trzy tygodnie czekania na jedne drzwi to za długo.
+- **Klucza nie da się kupić za ostatnie monety.** Musi zostać 5000, czyli dziesięć najniższych stawek. Z taką sumą i stawką 500 szansa na pustą
+  sakiewkę w jeden wieczór to około 28%, a z 10 000 już tylko 2%.
+- **Stawki 500-5000** zaczynają się tam, gdzie kończą się w sali. Dzięki temu góra nie zastępuje dołu, tylko jest następnym krokiem.
+- **Bez bandyty.** Autor uznał go za mało prestiżowego i miał rację: dźwignia i owoce psują nastrój. Bez kasynowego hold'ema, bo stół do
+  Texasa gra tam rolę ozdoby: goście grają między sobą i nikogo nie dopuszczają.
+- **Bez ratunkowych zdrapek i bez napojów na górze.** Komu brakuje na stawkę, tego Bolec odprowadza do sali. Napoje liczone są pod stawki
+  z sali i przy 5000 rozjechałyby portfel.
+- **Rozdanie na górze liczy się jak każde inne**: do zdrapek, zleceń, odznak i księgi gości.
+- Schody widać od razu, razem z kłódką. Drzwi z koroną nad bandytą mają kusić od pierwszego wieczoru.
+
 ## 2026-12-30: płynność
 
 Autor zgłosił, że gra czasem przycina na laptopie przy ruchomych rewersach i drogich suknach. Zmierzone na Macu z M4, okno 1470x890 Retina:

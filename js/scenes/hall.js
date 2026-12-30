@@ -35,9 +35,11 @@ import { FEE } from '../game/seat.js';
 import { hallQuip, money } from '../game/talk.js';
 import { find, language, t } from '../i18n/index.js';
 import { bunting } from '../art/pennants.js';
+import { STAIRS, stairway } from '../art/tower.js';
 import { DARKER, LIGHTER, SHIFT } from '../gfx/palette.js';
 import { Surface, dither } from '../gfx/surface.js';
 import { corner } from './corner.js';
+import { Offer } from './offer.js';
 
 const SITE = 'https://pejpero.com';
 const MUTE = { button: () => ({ hot: false, down: false }), announce() {} };
@@ -79,6 +81,8 @@ export function hallLayout({ w, h, safe }) {
     joker: [left + 57, h - 45 - Math.round(safe.bottom * 0.4)], counter: h - 21 - Math.round(safe.bottom * 0.4), cat: [cx - 17, floor + 5 + Math.round(tall * 0.05)],
     bubble: { x: left + 5, bottom: h - 94 - Math.round(safe.bottom * 0.4), width: 106, tail: 'down', tailAt: 52 },
     purse: [left + 4, safe.top + 4], icons: [right - 4, safe.top + 4],
+    // drzwi na wieżę są nad zbójem, a schody schodzą od nich za bakarata
+    tower: [robber + 1, floor - 76],
   };
 }
 
@@ -111,7 +115,7 @@ export class Hall {
 
   get guest() { return this.game.guest; }
 
-  get busy() { return this.clock.busy || this.joker.busy || this.fx.busy || this.company.busy || Boolean(this.eyes || this.sink !== null) || this.skies.some((sky) => sky.busy); }
+  get busy() { return this.clock.busy || Boolean(this.offer) || this.joker.busy || this.fx.busy || this.company.busy || Boolean(this.eyes || this.sink !== null) || this.skies.some((sky) => sky.busy); }
 
   get dark() { return !LIGHTS.some((name) => this.lit[name]); }
 
@@ -131,7 +135,7 @@ export class Hall {
       .then(() => this.joker.quip({ ...hallQuip(guest, { first, held: house.held(), recent: house.recent, company: this.company.size, toast, gala }), first }));
   }
 
-  leave() { this.clock.clear(); this.joker.hush(); this.company.hush(); }
+  leave() { this.clock.clear(); this.joker.hush(); this.company.hush(); this.offer = null; }
 
   /** Kto jest teraz w sali. now: od razu na miejscach, bo gracz dopiero wchodzi. */
   gather(now = false) {
@@ -204,8 +208,9 @@ export class Hall {
 
   /** Napisy na meblach zależą od języka, więc te rysunki powstają od nowa po jego zmianie. */
   write() {
-    if (this.words === language() + look.cloth) return;
-    this.words = language() + look.cloth;
+    const words = language() + look.cloth + this.guest.key;
+    if (this.words === words) return;
+    this.words = words;
     const { at } = this, dye = CLOTHS[look.cloth], things = {};
     for (const name of TABLES) {
       const { x, y, w } = at.tables[name], art = gameTable(name, w - 2, find(`hall.${name}`)[0]);
@@ -215,6 +220,7 @@ export class Hall {
     things.bar = { x: at.bar.x, y: at.bar.y + at.bar.counter, art: front };
     things.bandit = { x: at.stands.bandit.x, y: at.stands.bandit.y, art: robber() };
     things.craps = { x: at.stands.craps.x, y: at.stands.craps.y, art: barrel() };
+    things.tower = { x: at.tower[0], y: at.tower[1], art: stairway(this.guest.key) };
     things.shelves = { x: at.bar.x, y: at.bar.y, art: back };
     things.folder = { x: at.left + 3, y: at.counter - BOOK.h + 3, art: BOOK };
     things.shop = { x: at.desk - TRUNK.w - 5, y: at.counter - TRUNK.h + 3, art: TRUNK };
@@ -274,6 +280,7 @@ export class Hall {
     this.veil = Math.max(0, this.veil - dt);
     this.clock.update(dt);
     this.fx.update(dt);
+    this.offer?.update(dt);
     this.joker.update(dt);
     this.barman.update(dt);
     this.cat.update(dt);
@@ -304,7 +311,7 @@ export class Hall {
 
   draw(s, screen) {
     this.write();
-    const ui = this.sink === null ? screen : MUTE;
+    const ui = this.sink === null && !this.offer ? screen : MUTE;
     const { at, time, lit, game } = this;
     ui.announce((this.company.murmur.text ?? this.joker.text)?.replaceAll('*', '') || '');
     this.hot = null;
@@ -313,6 +320,7 @@ export class Hall {
     if (!game.calm) for (const sky of this.skies) sky.draw(s);
     this.drawGuests(s);
     this.drawTrim(s);
+    this.drawStairs(s, ui);
     this.drawBar(s, ui);
     this.drawBandit(s, ui);
     drawBulbs(s, this.bulbs, time, this.dark);
@@ -340,7 +348,41 @@ export class Hall {
     if (lit.fire) warmth(s, at.fire[0], at.fire[1] + 10, 46 + Math.floor(time * 7) % 3, 14, 0.35);
     if (this.whisper) drawWhisper(s, this.whisper, at.cx, at.floor + 6);
     if (this.sink !== null) this.drawSink(s);
+    this.offer?.draw(s, screen);
   }
+
+  /** Schody na wieżę. Bez klucza drzwi są zamknięte, a za nimi czeka propozycja. */
+  drawStairs(s, ui) {
+    const { at: { tower: [x, y], stands: { bandit }, torches: [[torch]] } } = this;
+    if (!this.dark) this.spot(ui, 'tower', [x - 1, y, Math.min(STAIRS.w, torch - x - 4), bandit.y - y - 1], t('tower.gateLabel'), () => this.climb(), ['9']);
+    this.put(s, 'tower');
+  }
+
+  climb() {
+    const { guest, joker, clock } = this;
+    if (guest.key) { audio.play('chip'); this.game.go('tower'); return; }
+    audio.play('peek');
+    joker.hush();
+    this.offer = new Offer(guest, {
+      close: () => { this.fold(); if (!guest.worthy) { joker.enter(); joker.quip({ topic: 'tower.want', mood: 'wink' }); } },
+      buy: () => {
+        if (!guest.unlock()) return;
+        this.fold();
+        const [x, y] = this.at.tower;
+        audio.play('award');
+        this.fx.sparks(x, y + 4, 26, 36, 30);
+        clock.clear();
+        joker.enter();
+        joker.quip({ topic: 'tower.key', mood: 'shock' });
+        clock.wait(3400).then(() => this.game.go('tower'));
+      },
+    });
+  }
+
+  get covered() { return Boolean(this.offer); }
+
+  /** Chowa propozycję. Zwraca, czy było co schować. */
+  fold() { const open = this.covered; this.offer = null; return open; }
 
   /** Pole do kliknięcia. Zwraca stan i pamięta, co jest pod myszą. */
   spot(ui, name, box, label, act, keys) {
@@ -483,8 +525,8 @@ export class Hall {
   drawSign(s, name) {
     if (!this.game.hover || this.dark) return;
     const { at, things } = this, spot = at.tables[name] ?? at.stands[name], seat = spot && this.game.seat(name), held = seat?.playing, { event } = this.guest.bar;
-    const [title, note] = find(`hall.${name}`), sub = held ? t('hall.held') : event?.game === name ? t(event.ready ? 'gala.done' : 'gala.sign', event) : note.replace('{min}', seat && money(seat.min)).replace('{max}', seat && money(seat.max)).replace('{pool}', money(seat?.pool?.shown ?? 0));
-    const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, [cx, bottom] = spot ? [spot.cx, spot.top + 1] : name === 'bar' ? [at.bar.x + at.bar.w / 2, at.bar.y + at.bar.counter + 34] : name === 'fire' ? [at.cx, at.hearth[1] + 6] : [things[name].x + things[name].art.w / 2, things[name].y - 5];
+    const [title, locked, open] = name === 'tower' ? find('tower.gate') : find(`hall.${name}`), note = name === 'tower' && this.guest.key ? open : locked, sub = held ? t('hall.held') : event?.game === name ? t(event.ready ? 'gala.done' : 'gala.sign', event) : note.replace('{min}', seat && money(seat.min)).replace('{max}', seat && money(seat.max)).replace('{pool}', money(seat?.pool?.shown ?? 0));
+    const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, [cx, bottom] = spot ? [spot.cx, spot.top + 1] : name === 'tower' ? [at.tower[0] + 34, at.tower[1] + 84] : name === 'bar' ? [at.bar.x + at.bar.w / 2, at.bar.y + at.bar.counter + 34] : name === 'fire' ? [at.cx, at.hearth[1] + 6] : [things[name].x + things[name].art.w / 2, things[name].y - 5];
     const x = Math.round(Math.max(at.left + 3, Math.min(at.right - w - 3, cx - w / 2))), y = Math.max(3, Math.round(bottom - 28 + (1 - (this.warm[name] ?? 1)) * 5)), art = plaque(w, 28, { edge: 'g3' });
     s.shadow(art, x + 2, y + 3).blit(art, x, y);
     royal10.center(s, title, x + w / 2, y + 6, 'n0');
@@ -552,7 +594,7 @@ export class Hall {
   stir() {
     const { eyes, game: { house }, guest, clock } = this;
     if (!eyes || this.sink !== null) return this.sink !== null;
-    if (guest.balance >= FEE || house.held(true)) {
+    if (guest.balance >= FEE || house.held('deep')) {
       this.sink = 0;
       clock.clear();
       this.joker.leave();
@@ -581,7 +623,7 @@ export class Hall {
     const { at } = this, [rx, ry] = at.ring, [cx, cy] = at.cat;
     const torch = at.torches.findIndex(([tx, ty]) => x > tx - 4 && x < tx + 15 && y > ty - 16 && y < ty + 18);
     const pane = this.peep > 0 && this.panes[this.side];
-    if (this.sink !== null) return;
+    if (this.sink !== null || this.offer) return;
     if (pane && x > pane[0] && x < pane[0] + pane[2] && y > pane[1] && y < pane[1] + pane[3]) this.spook();
     else if (torch >= 0) this.flick(['left', 'right'][torch], at.torches[torch][0] + 5, at.torches[torch][1] - 4);
     else if (x > rx - 2 && x < rx + 76 && y > ry + 8 && y < ry + 34) this.flick('ring', rx + 37, ry + 14);

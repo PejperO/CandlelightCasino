@@ -5,6 +5,7 @@
  */
 import { C, DARKER } from '../gfx/palette.js';
 import { Surface, dither } from '../gfx/surface.js';
+import { nobles } from './nobles.js';
 
 /** Rozmiar rysunku od czubka kapelusza do butów i jego środek. */
 export const PATRON_W = 37, PATRON_H = 62, MID = 18;
@@ -162,6 +163,10 @@ const KINDS = {
 function pelt(s, long) { for (let x = 6; x < 31; x++) { const y = 32 + Math.abs(x - MID) * 0.28; for (let j = 0; j < long + noise(x, 5, 3) * 4; j++) s.set(x, y + j, ['w2', 'w3', 'w4', 'w3'][Math.floor(noise(x, j, 7) * 4)]); } }
 function braids(s, spots, y) { for (const x of spots) s.rect(x, y, 3, 7, 'g1').rect(x, y, 1, 7, 'g2').rect(x, y + 3, 3, 1, 'g4').rect(x + 1, y + 7, 1, 2, 'g2'); }
 export const PATRONS = Object.keys(KINDS);
+const noble = nobles({ shoulders, face, beard, nape, mirror });
+/** Ci, których spotyka się tylko na wieży. */
+export const NOBLES = Object.keys(noble);
+Object.assign(KINDS, noble);
 
 const arts = {};
 /**
@@ -191,7 +196,7 @@ export function patronArt(kind, part, dead = false) {
     if (/\d$/.test(part)) {
       const [what, [side, step]] = part.split('-'), { arm, cup } = POSES[side][Number(step)], [hx, hy] = arm[2];
       if (what === 'arm') { sleeve(s, side === 'r' && step === '0' ? arm.slice(0, 2) : arm, dead ? it.cloth.map((c) => DARKER[C[c]]) : it.cloth); return trim(s); }
-      if (what === 'cup') s.blit(dead ? GOBLET : MUG, ...cup);
+      if (what === 'cup') s.blit(dead || kind in noble ? GOBLET : MUG, ...cup);
       s.panel(hx - 2, hy - 2, 5, 4, 'n0', 1).panel(hx - 1, hy - 1, 3, 2, dead ? 'i2' : 'n3', 0);
       return s;
     }

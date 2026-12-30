@@ -10,7 +10,7 @@ import { store } from './core/store.js';
 import { STEPS, Trail } from './core/trail.js';
 import { files } from './core/files.js';
 import { TICKET_EVERY } from './game/guest.js';
-import { House } from './game/house.js';
+import { House, LOFTY } from './game/house.js';
 import { address, language, setLanguage } from './i18n/index.js';
 import { SCENES, TABLES } from './scenes/index.js';
 import { Options } from './scenes/options.js';
@@ -34,8 +34,8 @@ const game = {
   files,
   /** Panel ustawień. Po zmianie ozdób każda scena maluje się od nowa, gdy przyjdzie jej kolej. */
   options: new Options(() => { for (const scene of Object.values(scenes)) scene.sized = null; }),
-  /** Miejsce przy stole z daną grą. deep: ten drugi komplet stołów. */
-  seat(table, deep) { return this.house.seat(table, deep); },
+  /** Miejsce przy stole z daną grą. floor: '' to sala, 'tower' wieża. */
+  seat(table, floor) { return this.house.seat(table, floor); },
   get hover() { return mouse.matches; },
   /** Czy ktoś prosi system o mniej ruchu. */
   get calm() { return calm.matches; },
@@ -69,7 +69,7 @@ const SHUT = 0.36;
 const ALONE = 30000, GONE = 120000;
 const scenes = Object.fromEntries(Object.entries(SCENES).map(([key, make]) => [key, make(game)]));
 /** Sceny, w których widać portfel albo jego skutki, więc po powrocie z innej karty przeglądarki trzeba je postawić od nowa. */
-const LIVE = new Set([...TABLES, ...TABLES.map((table) => `deep-${table}`), 'crypt', 'summary', 'folder', 'shop', 'bar']);
+const LIVE = new Set([...TABLES, ...TABLES.map((table) => `deep-${table}`), ...LOFTY.map((table) => `tower-${table}`), 'tower', 'crypt', 'summary', 'folder', 'shop', 'bar']);
 
 /** Tło sceny maluje się dopiero, gdy jest potrzebne, zwykle za zasuniętą kurtyną, więc tego nie widać. */
 function prepare(scene) {
@@ -100,14 +100,14 @@ function restage(next = name) {
   store().read();
   game.house = new House(store());
   game.change = null;
-  show(next === 'summary' && !game.seat(current.name).session.count ? 'hall' : next, next === 'summary' ? { name: current.name } : undefined);
+  show(next === 'summary' && !game.seat(current.name, current.floor).session.count ? 'hall' : next, next === 'summary' ? { name: current.name, floor: current.floor } : undefined);
 }
 
 /** Wraca do gry po przerwie. Druga karta z grą mogła tymczasem coś zapisać i wtedy bierzemy to, zamiast nadpisać starym portfelem. */
 function comeBack() {
   if (document.hidden || stopped) return;
   const { stale } = store();
-  if (stale ? LIVE.has(name) : TABLES.includes(name) && current.seat.rested) restage();
+  if (stale ? LIVE.has(name) : current.seat?.rested && !current.deep) restage();
   else if (stale) { store().read(); game.house = new House(store()); }
 }
 
@@ -171,7 +171,7 @@ function tick(now) {
   if (away < GONE && name !== 'gate') game.guest.ledger.spend(Math.min(1, rest / 1000));
   const closed = transition(dt);
   // scena docelowa jest znana, zanim zasunie się kurtyna, a im bliżej dotknięcia, tym pewniej przeglądarka uzna wpis za ruch gracza
-  if (!back) trail.keep((STEPS[game.change?.next ?? name] || 0) + (current.covered || game.options.open ? 1 : 0), now);
+  if (!back) trail.keep((STEPS[game.change?.next ?? name] || 0) + (name === 'summary' && current.floor && !game.change ? 1 : 0) + (current.covered || game.options.open ? 1 : 0), now);
   prepare(current);
   ui.enabled = !game.change;
   current.update(dt);

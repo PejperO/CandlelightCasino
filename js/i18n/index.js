@@ -6,16 +6,18 @@ import { enCraps } from './en-craps.js';
 import { enGuests } from './en-guests.js';
 import { enLuck } from './en-luck.js';
 import { enTables } from './en-tables.js';
+import { enTower } from './en-tower.js';
 import { pl } from './pl.js';
 import { plBar } from './pl-bar.js';
 import { plCraps } from './pl-craps.js';
 import { plGuests } from './pl-guests.js';
 import { plLuck } from './pl-luck.js';
 import { plTables } from './pl-tables.js';
+import { plTower } from './pl-tower.js';
 
 /** Składa książki w jedną. Lista kwestii z późniejszej zastępuje całą listę z wcześniejszej. */
 const merge = (base, more) => ({ ...base, ...Object.fromEntries(Object.entries(more).map(([key, value]) => [key, value && typeof value === 'object' && !Array.isArray(value) ? merge(base[key] || {}, value) : value])) });
-export const BOOKS = { pl: [plTables, plLuck, plBar, plCraps, plGuests].reduce(merge, pl), en: [enTables, enLuck, enBar, enCraps, enGuests].reduce(merge, en) };
+export const BOOKS = { pl: [plTables, plLuck, plBar, plCraps, plGuests, plTower].reduce(merge, pl), en: [enTables, enLuck, enBar, enCraps, enGuests, enTower].reduce(merge, en) };
 let lang = null;
 
 /** Wybrany język, a za pierwszym razem język przeglądarki. */
