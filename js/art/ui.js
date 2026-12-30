@@ -90,46 +90,6 @@ const L = {
 };
 const icon = (rows) => Surface.from(rows, L);
 const ICONS = {
-  sound: icon(`
-....W...W..
-...WW....W.
-.WWWW..W..W
-WWWWW...W.W
-WWWWW...W.W
-WWWWW...W.W
-.WWWW..W..W
-...WW....W.
-....W...W..`),
-  mute: icon(`
-....W......
-...WW......
-.WWWW.q...q
-WWWWW..q.q.
-WWWWW...q..
-WWWWW..q.q.
-.WWWW.q...q
-...WW......
-....W......`),
-  music: icon(`
-...WWWWWWW.
-...WWWWWWW.
-...W.....W.
-...W.....W.
-...W.....W.
-.WWW...WWW.
-WWWW..WWWW.
-WWWW..WWWW.
-.WW....WW..`),
-  hush: icon(`
-...WWWW....
-...WWWW....
-...W..q...q
-...W...q.q.
-...W....q..
-.WWW...q.q.
-WWWW..q...q
-WWWW.......
-.WW........`),
   gear: icon(`
 ....WWW....
 .WW.WWW.WW.

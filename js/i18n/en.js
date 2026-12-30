@@ -1,7 +1,7 @@
 /* English texts. Same keys as pl.js, checked by tests. *Stars* highlight words in the bubble. */
 export const en = {
   options: {
-    title: 'SETTINGS', done: 'DONE', music: 'Music', effects: 'Sounds', full: 'Full screen', slow: 'Battery saver, 30 fps', festive: 'Holiday decorations',
+    title: 'SETTINGS', mute: 'press M to mute everything', done: 'DONE', music: 'Music', effects: 'Sounds', full: 'Full screen', slow: 'Battery saver, 30 fps', festive: 'Holiday decorations',
     openLabel: 'Settings', musicLabel: 'Music', effectsLabel: 'Sounds', fullLabel: 'Full screen', slowLabel: 'At most 30 frames a second, saves the battery',
     festiveLabel: 'Holiday decorations', onLabel: 'on', offLabel: 'off', lessLabel: '{what}, now {level} of 10. Quieter', moreLabel: '{what}, now {level} of 10. Louder',
   },
@@ -13,10 +13,6 @@ export const en = {
     sum: 'SUM UP',
     sumLabel: 'Sum up the game',
     more: 'PLAY ON',
-    soundOn: 'Sound is on. Mute everything',
-    soundOff: 'Sound is off. Turn on',
-    musicOn: 'Music is on. Keep effects only',
-    musicOff: 'Music is off. Turn on',
     language: 'Zmień na polski',
     site: 'Author: PejperO',
     odds: '{label}, {sub}, {percent}% chance to win',

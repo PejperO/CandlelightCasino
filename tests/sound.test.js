@@ -10,10 +10,10 @@ let copy = 0;
 /** Dźwięk po ponownym otwarciu gry: moduł czyta zapis przy wczytaniu. */
 const reopen = async () => (await import(`../js/core/audio.js?copy=${copy++}`)).audio;
 
-test('muzykę wycisza się osobno, a głośnik pamięta, czy grała', async () => {
+test('muzykę wycisza się osobno, a klawisz M pamięta, czy grała', async () => {
   let audio = await reopen();
   assert.deepEqual([audio.on, audio.tuned], [true, true], 'na dzień dobry gra wszystko');
-  audio.toggleMusic();
+  audio.tune('music', 0);
   assert.deepEqual([audio.on, audio.tuned], [true, false], 'zostają efekty');
   audio = await reopen();
   assert.deepEqual([audio.on, audio.tuned], [true, false], 'także po ponownym otwarciu');
@@ -23,8 +23,8 @@ test('muzykę wycisza się osobno, a głośnik pamięta, czy grała', async () =
   audio.toggle();
   assert.deepEqual([audio.on, audio.tuned], [true, false], 'muzyka dalej wyłączona');
   audio.toggle();
-  audio.toggleMusic();
-  assert.deepEqual([audio.on, audio.tuned], [true, true], 'nuta włącza wszystko');
+  audio.tune('music', 10);
+  assert.deepEqual([audio.on, audio.tuned], [true, true], 'suwak włącza wszystko');
 });
 
 test('śmieci w zapisie nie wyłączają dźwięku', async () => {
@@ -33,20 +33,6 @@ test('śmieci w zapisie nie wyłączają dźwięku', async () => {
     const audio = await reopen();
     assert.deepEqual([audio.on, audio.tuned], [on, tuned], word);
   }
-});
-
-test('obie ikony są w rogu i działają', async () => {
-  saved.clear();
-  const { audio } = await import('../js/core/audio.js'), stage = new Stage(DEVICES[0]);
-  stage.open('hall');
-  await stage.run(0.5);
-  assert.ok(audio.tuned);
-  stage.press('music');
-  assert.equal(saved.get(KEY), 'fx');
-  stage.press('sound');
-  assert.ok(!audio.on);
-  stage.press('music');
-  assert.ok(audio.tuned);
 });
 
 test('ustawienia: suwaki, ozdoby i panel, który zasłania przyciski sceny', async () => {

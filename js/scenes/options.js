@@ -28,7 +28,7 @@ export class Options {
   /** Rysuje scenę, a na niej panel, jeśli jest otwarty. */
   over(scene, s, ui) {
     scene.draw(s, this.open ? DEAF : ui);
-    if (this.open) this.draw(s, ui);
+    if (this.open) this.draw(s, ui, scene.game.hover);
   }
 
   get rows() {
@@ -37,8 +37,9 @@ export class Options {
       ['festive', prefs.festive, () => { prefs.festive = !prefs.festive; decorate(); this.repaint(); }]];
   }
 
-  draw(s, ui) {
-    const { rows } = this, h = 58 + rows.length * ROW, x = Math.round((s.w - W) / 2), y = Math.round((s.h - h) / 2);
+  /** typed: gracz ma klawiaturę, więc warto mu powiedzieć o skrócie. */
+  draw(s, ui, typed) {
+    const { rows } = this, h = 58 + rows.length * ROW + (typed ? 12 : 0), x = Math.round((s.w - W) / 2), y = Math.round((s.h - h) / 2);
     s.tint(0, 0, s.w, s.h, DARKER, 0.62);
     s.blit(plaque(W, h), x, y);
     small7.center(s, t('options.title'), x + W / 2, y + 9, 'g5');
@@ -50,6 +51,7 @@ export class Options {
       const label = `${t(`options.${name}Label`)}: ${t(on ? 'options.onLabel' : 'options.offLabel')}`;
       s.blit(switcher(on, ui.button(`option-${name}`, [x + 6, top, W - 12, ROW - 1], label, press, { keys: key ? [key] : [] })), x + W - 38, top + 2);
     });
+    if (typed) small7.center(s, t('options.mute'), x + W / 2, y + h - 40, 'n5');
     const [bx, by] = [x + W / 2 - 40, y + h - 28];
     s.blit(button({ w: 80, h: 22, label: t('options.done'), small: true, ...ui.button('option-done', [bx, by, 80, 22], t('options.done'), () => this.fold(), { keys: ['escape', 'enter', ','] }) }), bx, by);
   }

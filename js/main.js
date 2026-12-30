@@ -224,6 +224,8 @@ for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => 
 addEventListener('wheel', ({ deltaY, ctrlKey }) => { if (!ctrlKey && !game.change && !game.options.open) { touched = performance.now(); current.wheel?.(deltaY); } }, { passive: true });
 /** Klawisze do przewijania papierów. */
 const SCROLL = { ArrowDown: 100, ArrowUp: -100, PageDown: 400, PageUp: -400, Home: -1e5, End: 1e5 };
+// szybkie wyciszenie bez otwierania ustawień
+addEventListener('keydown', ({ key, repeat, ctrlKey, metaKey, altKey }) => { if (key.toLowerCase() === 'm' && !repeat && !ctrlKey && !metaKey && !altKey && !game.typing) audio.toggle(); });
 addEventListener('keydown', ({ key }) => { if (SCROLL[key] && !game.change && !game.options.open) { touched = performance.now(); current.wheel?.(SCROLL[key]); } });
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 document.addEventListener('visibilitychange', () => { comeBack(); if (document.hidden) { game.guest.ledger.clockOut(); audio.sleep(); } else if (audio.ctx) audio.unlock(); });

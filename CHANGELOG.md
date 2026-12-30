@@ -3,6 +3,13 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.10.1 (30 December 2026)
+
+### Changed
+
+- The note and the speaker are gone from the corner. The volume sliders in the settings do the same job, and the M key still mutes
+  everything at once. While the game is muted, the cog wears a small red cross.
+
 ## 0.10.0 (30 December 2026)
 
 ### Added

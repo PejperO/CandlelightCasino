@@ -24,7 +24,8 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 ## 2026-12-30: ustawienia
 
 - **Suwak umie tylko ściszać.** Dziesiątka to głośność zmierzona dla całej gry. Wyżej ogranicznik zacząłby zgniatać dźwięk.
-- **Szybkie wyłączniki w rogu zostają** obok suwaków: wyciszyć grę trzeba czasem w sekundę.
+- **W rogu jest tylko zębatka.** Nuta i głośnik dublowały suwaki, więc na uwagę autora zniknęły. Zostało szybkie wyciszenie pod klawiszem M,
+  a wyciszona gra ma na zębatce czerwony krzyżyk.
 - **30 klatek to wybór, a nie domyślne.** Gra i tak sama zwalnia, gdy nic się nie dzieje. Przełącznik jest dla laptopa na baterii.
 - **Wyłączone ozdoby nie zabierają pory roku.** Śnieg za oknem to pogoda, a nie święto.
 - **Piątka dnia odpada.** Bez serwera nie ma rankingu, oszukać jest banalnie, a powód do codziennego powrotu dają zlecenia barmana.

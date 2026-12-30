@@ -54,9 +54,9 @@ async function visit({ page, url, ok, shot }) {
   await page.press('language');
   ok('język angielski', await page.eval('document.documentElement.lang') === 'en');
   await page.press('language');
-  for (const [icon, mode] of [['music', 'fx'], ['sound', 'none'], ['sound', 'fx'], ['music', 'all'], ['sound', 'off'], ['music', 'all']]) {
-    await page.press(icon);
-    ok(`dźwięk: ${mode}`, await page.eval("import('/js/core/audio.js').then(({ audio }) => audio.mode)") === mode);
+  for (const mode of ['off', 'all']) {
+    await page.eval("dispatchEvent(new KeyboardEvent('keydown', { key: 'm' }))"); // tak samo w obu przeglądarkach
+    ok(`klawisz M, dźwięk: ${mode}`, await page.eval("import('/js/core/audio.js').then(({ audio }) => audio.mode)") === mode);
   }
 }
 

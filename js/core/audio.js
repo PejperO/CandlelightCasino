@@ -104,9 +104,6 @@ class Sound {
     this.set(true, this.tunes);
   }
 
-  /** Sama muzyka. Gdy wszystko było wyciszone, włącza też resztę. */
-  toggleMusic() { this.set(true, !this.tuned); }
-
   set(on, tunes) {
     Object.assign(this, { on, tunes });
     try { localStorage.setItem(KEY, this.mode); } catch { /* tryb prywatny */ }
