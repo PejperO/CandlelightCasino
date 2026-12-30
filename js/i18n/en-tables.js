@@ -6,7 +6,7 @@ export const enTables = {
     presents: 'presents', ready: '{name}, the gate is open',
     back: 'TO THE HALL', hallLabel: 'Back to the hall',
     helped: ['WITH BOLEC', 'he counts the odds and hints'], wild: ['PLAY IT WILD', 'pure game, zero mercy'],
-    undo: 'Take back the last chip', wipe: 'Clear the table', twice: 'Double everything on the table', repeat: 'Place the same bets as last time',
+    undo: 'Take back the last chip', wipe: 'Clear the table', twice: 'Double everything on the table', repeat: 'Place the same bets as last time', again: 'REPEAT', before: 'last time',
     pick: 'A {value} chip', spot: '{spot}, {sum} on it', empty: '{spot}, empty',
     spin: 'SPIN', spinLabel: 'Spin the wheel for {bet}', placed: 'on the table', turn: 'DEAL', turnLabel: 'Deal for {bet}',
     ante: 'Ante {bet}, {all} for the whole hand',

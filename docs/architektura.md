@@ -44,6 +44,8 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
 - Przyciski to przezroczyste `<button>` nad płótnem. Scena woła `ui.button(...)` w każdej klatce i dostaje stan `{ hot, down }`,
   a wygląd rysuje sama. Dzięki temu działa klawiatura i czytnik ekranu. Wyjątek: linie między numerami w ruletce łapie płótno
   (`under` w `SpotTable`), bo przyciski zachodziłyby tam na siebie.
+- `hold: true` przy przycisku znaczy, że trzymany klawisz naciska go raz za razem. Mają to tylko główne przyciski stołów. Klawisz, który
+  zaczął od innego przycisku, trzeba najpierw puścić, więc Enter z sali nie rozda od razu przy stole.
 - Podświetlenie w sali to `warm`: każde miejsce rozgrzewa się pod myszą przez ułamek sekundy i tak samo stygnie, a rysunek stołu jest
   gotowy w dwóch wersjach, zwykłej i jaśniejszej.
 - Co Bolec powie, wybiera `coach.js` danej gry (temat i mina), a którą kwestię, `quip` w `js/i18n`: żadna nie wraca, póki nie padną

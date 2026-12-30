@@ -6,7 +6,7 @@ export const plTables = {
     presents: 'przedstawia', ready: '{name}, wrota otwarte',
     back: 'DO SALI', hallLabel: 'Wróć do sali',
     helped: ['Z BOLCEM', 'liczy procenty i podpowiada'], wild: ['NA ŻYWIOŁ', 'czysta gra, zero litości'],
-    undo: 'Cofnij ostatni żeton', wipe: 'Zdejmij wszystko ze stołu', twice: 'Podwój wszystko, co leży', repeat: 'Połóż to samo, co ostatnio',
+    undo: 'Cofnij ostatni żeton', wipe: 'Zdejmij wszystko ze stołu', twice: 'Podwój wszystko, co leży', repeat: 'Połóż to samo, co ostatnio', again: 'POWTÓRZ', before: 'ostatnio',
     pick: 'Żeton za {value}', spot: '{spot}, leży {sum}', empty: '{spot}, pusto',
     spin: 'KRĘCIMY', spinLabel: 'Zakręć kołem za {bet}', placed: 'na stole', turn: 'KARTY', turnLabel: 'Rozdaj za {bet}',
     ante: 'Ante {bet}, na całe rozdanie {all}',

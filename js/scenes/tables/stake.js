@@ -123,7 +123,7 @@ export class StakeTable extends Table {
       const { id, key, ramp, label, spoken, act, off = false } = second, box = [left, y, sumW, row], state = ui.button(id, box, spoken, act, { off: off || locked, keys: [key] });
       s.blit(button({ w: box[2], h: box[3], ramp, label, small: true, off: off || locked, ...state }), box[0], box[1]);
     }
-    const box = [left + all - dealW, y, dealW, row], state = ui.button('deal', box, t(this.go[1], { bet: seat.bet }), () => this.deal(), { off: locked, keys: [' ', 'enter'] });
-    s.blit(button({ w: box[2], h: box[3], ramp: 'g', label: t(this.go[0]), off: locked, best: !locked && !state.down && this.game.time % 2.6 < 0.16, ...state }), box[0], box[1]);
+    const box = [left + all - dealW, y, dealW, row], state = ui.button('deal', box, t(this.go[1], { bet: seat.bet }), () => this.deal(), { off: locked, keys: [' ', 'enter'], hold: true });
+    s.blit(button({ w: box[2], h: box[3], ramp: 'g', label: t(this.go[0]), hint: this.game.hover ? 'enter' : '', off: locked, best: !locked && !state.down && this.game.time % 2.6 < 0.16, ...state }), box[0], box[1]);
   }
 }

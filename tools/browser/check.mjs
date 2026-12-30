@@ -472,9 +472,32 @@ async function keyboard({ page, url, ok }) {
   await sleep(500);
   await page.key('Enter'); // karta stałego gościa, bo to już drugie siadanie
   await page.settled();
+  ok('2 to ruletka, a Enter przybija pieczątkę', await page.eval('dev.game.guest.ledger.visits') === 1);
+  await page.eval("dev.scene.put('red')");
+  await sleep(500);
+  await page.key('Enter');
+  await page.until('dev.scene.seat.session.count === 1');
+  await page.settled();
+  await sleep(500);
+  await page.key('Enter');
+  await sleep(300);
+  ok('Enter kładzie to samo, co ostatnio', await page.eval('dev.scene.seat.bets.red > 0 && dev.scene.seat.session.count === 1'));
+  await page.key('Enter');
+  await page.until('dev.scene.seat.session.count === 2');
+  ok('a następny Enter kręci kołem', true);
+  await page.settled();
+  await page.key('Escape');
+  await page.scene('summary');
   await page.key('Escape');
   await page.scene('hall');
-  ok('2 to ruletka, a Enter przybija pieczątkę', await page.eval('dev.game.guest.ledger.visits') === 1);
+  await page.eval("dev.game.go('bandit')");
+  await page.scene('bandit');
+  await sleep(700);
+  await page.hold('Enter', 9000);
+  const pulls = await page.eval('dev.scene.seat.session.count');
+  ok('trzymany Enter kręci bandytą raz za razem', pulls >= 3, `${pulls} razy w 9 s`);
+  await page.settled();
+  ok('a puszczony przestaje', await page.eval('dev.scene.seat.session.count') === pulls);
 }
 
 async function offline({ page, url, ok, port }) {

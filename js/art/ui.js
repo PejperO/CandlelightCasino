@@ -61,7 +61,10 @@ export function button({ w, h, ramp = 'r', label, sub = '', percent = null, best
         s.rect(px + 3, py + ph - 4, Math.max(1, Math.round(((pw - 6) * percent) / 100)), 2, best ? 'g3' : ramp === 'g' ? 'g2' : ramp + 3);
       }
     }
-    if (hint && !off) {
+    if (hint === 'enter') {
+      // strzałka z klawisza Enter
+      if (!off && (w - font.measure(label)) / 2 >= 13) { const ink = ramp === 'g' ? 'g1' : ramp + 4, y = top + 5; s.rect(12, y, 1, 4, ink).rect(6, y + 3, 7, 1, ink).rect(7, y + 2, 1, 3, ink).rect(8, y + 1, 1, 5, ink); }
+    } else if (hint && !off) {
       // litera skrótu w lewym rogu, a gdy zajmuje go napis, to przy tabliczce z szansą, w wierszu, w którym jest miejsce
       const x = percent === null ? 6 : w - box - 3 - tiny5.measure(hint) - 3, free = (used) => percent === null || 7 + used + 2 <= x;
       const y = free(font.measure(label)) ? top + 5 : sub && free(small7.measure(sub)) ? mid + 3 : -1;

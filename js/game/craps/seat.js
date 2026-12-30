@@ -71,7 +71,9 @@ export class CrapsSeat extends SpotSeat {
     return list;
   }
 
-  get repeats() { const sum = sumOf(this.usual); return sum > 0 && this.bare && sum <= this.spare; }
+  get encore() { return sumOf(this.usual); }
+
+  get repeats() { const sum = this.encore; return sum > 0 && this.bare && sum <= this.spare; }
 
   repeat() {
     if (!this.repeats) return [];

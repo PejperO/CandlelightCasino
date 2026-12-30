@@ -7,6 +7,8 @@
 const SLIP = 10;
 /** Tyle ms po dotknięciu przeglądarka potrafi dosłać kliknięcie za ten sam palec. Zwykle to chwila, ale gdy akurat budzi się dźwięk, nawet sekunda. */
 const ECHO = 3000;
+/** Klawisz trzymany dłużej niż HOLD ms naciska od nowa przyciski, które na to pozwalają, ale nie częściej niż co AGAIN ms. */
+const HOLD = 500, AGAIN = 220;
 
 export class Hotspots {
   /**
@@ -21,12 +23,18 @@ export class Hotspots {
     addEventListener('keydown', (event) => {
       // ą i inne litery z prawym Altem to zwykłe pisanie, a nie skrót przeglądarki
       const letter = event.key.length === 1 && event.key > '~';
-      if (event.repeat || (!letter && (event.ctrlKey || event.metaKey || event.altKey))) return;
+      if (!letter && (event.ctrlKey || event.metaKey || event.altKey)) return;
       const key = event.key.toLowerCase(), focused = root.contains(document.activeElement);
       // Enter i spacja na wybranym tabulatorem przycisku mają zadziałać na nim
       if (focused && (key === 'enter' || key === ' ')) return;
+      if (!event.repeat) this.held = { key, next: event.timeStamp + HOLD };
+      else if (this.held?.key !== key || event.timeStamp < this.held.next) return;
       for (const spot of this.spots.values()) {
         if (!spot.keys.includes(key) || spot.off) continue;
+        // klawisz, który zaczął od innego przycisku, na przykład w poprzednim pokoju, trzeba najpierw puścić
+        if (!spot.hold) this.held = null;
+        if (event.repeat && !spot.hold) return;
+        if (event.repeat) this.held.next = event.timeStamp + AGAIN;
         event.preventDefault();
         spot.flash = performance.now() + 110;
         this.press(spot);
@@ -41,8 +49,8 @@ export class Hotspots {
    */
   begin(gliding = false) { this.gliding = gliding; for (const spot of this.spots.values()) spot.used = false; }
 
-  /** href zamienia przycisk w odnośnik do innej strony. slide: leży na papierze, który można złapać i przesunąć także za ten przycisk. */
-  button(id, [x, y, w, h], label, action, { off = false, keys = [], href = '', slide = false } = {}) {
+  /** hold: trzymany klawisz naciska go raz za razem. href zamienia przycisk w odnośnik do innej strony. slide: leży na papierze, który można złapać i przesunąć także za ten przycisk. */
+  button(id, [x, y, w, h], label, action, { off = false, keys = [], href = '', slide = false, hold = false } = {}) {
     let spot = this.spots.get(id);
     if (slide && this.gliding) return spot && !off ? { hot: spot.hot, down: spot.down } : { hot: false, down: false };
     if (!spot) {
@@ -58,7 +66,7 @@ export class Hotspots {
     }
     if (spot.label !== label) { spot.label = label; spot.el.setAttribute('aria-label', label); }
     if (spot.off !== off) { spot.off = off; spot.el.disabled = off; if (off) spot.hot = spot.down = false; }
-    Object.assign(spot, { used: true, action, keys });
+    Object.assign(spot, { used: true, action, keys, hold });
     return { hot: !off && spot.hot, down: !off && (spot.down || spot.flash > performance.now()) };
   }
 

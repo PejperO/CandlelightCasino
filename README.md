@@ -65,7 +65,7 @@ remembers, your name included, stays in your browser.
 | --- | --- |
 | `1` to `7` | sit down to a game in the hall, `1` to `4` pick a chip at the table |
 | `8` | the bar |
-| `Space` or `Enter` | deal, spin, roll, pull the lever |
+| `Space` or `Enter` | deal, spin, roll, pull the lever; on an empty table, the same bets as last time; hold it to go again and again |
 | `W` | hints on or off |
 | `T` | the cheat sheet |
 | `Q` | leave the table and see the receipt |

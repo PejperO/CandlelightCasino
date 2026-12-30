@@ -2,14 +2,13 @@
 
 Ostatnia aktualizacja: 2026-12-30
 
-**Wersja 0.5.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+**Wersja 0.5.1 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 do grających: najpierw testy, potem push.
 
 ## Następny krok
 
 1. Uwagi autora po graniu na żywo. Zmiany dopisuj do `CHANGELOG.md`, a numer podnoś w `js/core/version.js`.
-2. Po kolei, każde osobnym pushem: klawiatura (Enter w kółko i powtórka zakładu), czas gry w bilansie, więcej
-   napojów i nowe ceny, zapis do pliku. O wszystkie prosił autor.
+2. Po kolei, każde osobnym pushem: czas gry w bilansie, więcej napojów i nowe ceny, zapis do pliku. O wszystkie prosił autor.
 
 ## Zrobione
 

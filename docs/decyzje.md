@@ -98,6 +98,12 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Zapis dalej leży pod kluczami `casino-*`.** Zmiana kluczy zabrałaby postęp, a gracz i tak ich nie widzi. Pamięć na pracę bez sieci
   nazywa się za to `candlelight`, żeby nie mieszała się z tą spod starego adresu.
 
+## 2026-12-30: klawiatura
+
+- **Trzymany Enter gra dalej, a przy pustym stole najpierw kładzie poprzedni zakład.** Autor chciał spamować Enter u bandyty i mieć
+  w ruletce skrót na powtórkę. Dwa kroki zamiast jednego, żeby przed zakręceniem było widać, co leży i za ile.
+- **Bez liter na małych ikonach** przy tacce. Na 19 pikselach zasłaniały rysunek, a powtórkę i tak robi teraz Enter.
+
 ## 2026-12-30: start
 
 - **Osobne repo i kopia silnika, a nie wspólna biblioteka.** BlackJack jest wydany i ma zostać, jaki jest. Kopia pozwala tu zmieniać

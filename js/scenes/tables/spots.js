@@ -91,6 +91,9 @@ export class SpotTable extends Table {
     audio.play('slide');
   }
 
+  /** Na suknie nic jeszcze nie leży, więc główny przycisk kładzie to samo, co ostatnio. Dopiero drugie naciśnięcie zaczyna grę. */
+  get encore() { return this.laying && !this.seat.armed && this.seat.repeats; }
+
   /** Powtarza ostatnie zakłady albo podwaja te, które leżą. */
   more() {
     if (!this.ready) return;
@@ -190,8 +193,9 @@ export class SpotTable extends Table {
     tool(0, 'undo', 'undo', t('ui.undo'), () => this.undo(), seat.steps.length > 0, ['u', 'backspace']);
     tool(1, 'wipe', 'clear', t('ui.wipe'), () => this.wipe(), loose, ['c']);
     tool(2, 'more', loose ? 'twice' : 'again', t(loose ? 'ui.twice' : 'ui.repeat'), () => this.more(), loose ? seat.doubles : seat.repeats, ['r']);
-    const gx = kx + 63 + 6, off = !open || !seat.armed, state = ui.button('deal', [gx, y, goW, at.row], t(this.go[1], { bet: seat.total }), () => this.deal(), { off, keys: [' ', 'enter'] });
-    s.blit(button({ w: goW, h: at.row, ramp: 'g', label: t(this.go[0]), sub: seat.total ? `${t('ui.placed')}: ${money(seat.total)}` : '', off, best: !off && !state.down && this.game.time % 2.6 < 0.16, ...state }), gx, y);
+    const gx = kx + 63 + 6, { encore } = this, off = !open || !(seat.armed || encore), hint = this.game.hover ? 'enter' : '';
+    const state = ui.button('deal', [gx, y, goW, at.row], encore ? t('ui.repeat') : t(this.go[1], { bet: seat.total }), () => (encore ? this.more() : this.deal()), { off, keys: [' ', 'enter'], hold: true });
+    s.blit(button({ w: goW, h: at.row, ramp: 'g', label: t(encore ? 'ui.again' : this.go[0]), hint, sub: encore ? `${t('ui.before')}: ${money(seat.encore)}` : seat.total ? `${t('ui.placed')}: ${money(seat.total)}` : '', off, best: !off && !state.down && this.game.time % 2.6 < 0.16, ...state }), gx, y);
   }
 
   /** Napisy na głównym przycisku. */

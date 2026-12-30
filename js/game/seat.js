@@ -195,8 +195,11 @@ export class SpotSeat extends Seat {
 
   clear() { this.bets = {}; this.steps = []; this.save(); }
 
+  /** Ile kosztuje powtórzenie ostatnich zakładów. */
+  get encore() { return Object.values(this.before).reduce((a, b) => a + b, 0); }
+
   /** Czy da się położyć to samo, co ostatnio: portfel na to pozwala, a na stole jest pusto. */
-  get repeats() { const sum = Object.values(this.before).reduce((a, b) => a + b, 0); return sum > 0 && sum <= this.balance && !this.total; }
+  get repeats() { const sum = this.encore; return sum > 0 && sum <= this.balance && !this.total; }
 
   /** Kładzie to samo, co ostatnio. */
   repeat() {

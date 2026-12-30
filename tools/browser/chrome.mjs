@@ -128,6 +128,14 @@ export class Chrome extends Page {
     await this.send('Input.dispatchKeyEvent', { type: 'keyUp', ...code });
   }
 
+  /** Klawisz trzymany przez tyle ms, z powtórkami tak często, jak wysyła je system. */
+  async hold(key, ms) {
+    const code = { key, windowsVirtualKeyCode: KEYS[key] || key.toUpperCase().charCodeAt(0), text: key === 'Enter' ? '\r' : key };
+    await this.send('Input.dispatchKeyEvent', { type: 'keyDown', ...code });
+    for (const end = Date.now() + ms; Date.now() < end; await sleep(40)) await this.send('Input.dispatchKeyEvent', { type: 'keyDown', autoRepeat: true, ...code });
+    await this.send('Input.dispatchKeyEvent', { type: 'keyUp', ...code });
+  }
+
   /** Chrome sterowany z zewnątrz nie ma przycisku Wstecz, więc cofa skrypt. */
   back() { return this.eval('history.back()'); }
 

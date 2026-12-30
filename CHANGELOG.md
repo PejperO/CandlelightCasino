@@ -3,6 +3,14 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.5.1 (30 December 2026)
+
+### Changed
+
+- **Keep `Enter` pressed** and the round goes again and again: the bandit pulls its own arm, and at the other tables the next hand is dealt.
+- **An empty table repeats itself.** In roulette, baccarat, craps and on the wheel, the big button now says REPEAT when there is nothing on
+  the table yet: the first `Enter` puts down the same chips as last time, the second one plays. A small arrow on the button shows the key.
+
 ## 0.5.0 (30 December 2026)
 
 ### Added
