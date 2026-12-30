@@ -126,6 +126,9 @@ export class Guest {
     return sum;
   }
 
+  /** Nagroda za wydarzenie. Zwraca, ile to monet. */
+  crown() { const sum = this.bar.crown(); this.gift(sum); return sum; }
+
   /** Zaległa zapłata za zlecenia z poprzednich dni. */
   arrears() {
     const { bar, ledger } = this, sum = bar.back();

@@ -34,6 +34,7 @@ import { GAMES } from '../game/ledger.js';
 import { FEE } from '../game/seat.js';
 import { hallQuip, money } from '../game/talk.js';
 import { find, language, t } from '../i18n/index.js';
+import { bunting } from '../art/pennants.js';
 import { DARKER, LIGHTER, SHIFT } from '../gfx/palette.js';
 import { Surface, dither } from '../gfx/surface.js';
 import { corner } from './corner.js';
@@ -122,11 +123,12 @@ export class Hall {
     this.clock.clear();
     this.joker.vanish();
     this.gather(true);
-    const toast = this.greet(quiet + 900);
+    // nowicjusz ma na początku dość wrażeń bez wydarzeń
+    const toast = this.greet(quiet + 900), gala = guest.played >= TICKET_EVERY && guest.bar.herald();
     this.veil = quiet / 1000; // tyle sekund ktoś jeszcze wchodzi przez wrota
     Object.assign(this, { watch: 14 + Math.random() * 14, peep: 0, side: 0, eyes: null, sink: null, whisper: '' });
     this.clock.wait(quiet + (first ? 500 : 350)).then(() => { this.joker.enter(); return this.clock.wait(420); })
-      .then(() => this.joker.quip({ ...hallQuip(guest, { first, held: house.held(), recent: house.recent, company: this.company.size, toast }), first }));
+      .then(() => this.joker.quip({ ...hallQuip(guest, { first, held: house.held(), recent: house.recent, company: this.company.size, toast, gala }), first }));
   }
 
   leave() { this.clock.clear(); this.joker.hush(); }
@@ -352,9 +354,15 @@ export class Hall {
     this.dealers[name].draw(s, cx, top, y + 2);
     this.put(s, name);
     if (name === 'roulette') this.drawRoulette(s, x + (w < SLIM ? 24 : 28), y + Math.round(DEPTH / 2) + 1, w < SLIM ? 16 : 20);
+    const half = Math.round(small7.measure(find(`hall.${name}`)[0]) / 2) + 7;
+    this.deck(s, name, cx - half - 29, y + 33, 30);
+    this.deck(s, name, cx + half - 1, y + 33, 30);
     // rozdanie, które ktoś zostawił w połowie, czeka na stole
     if (held) s.blit(waiting(Math.floor(time * 2) % 2), Math.round(cx + 24), top - 2 - Math.round(Math.abs(Math.sin(time * 3)) * 2));
   }
+
+  /** Chorągiewki przy stole, przy którym trwa wydarzenie. */
+  deck(s, name, x, y, w) { if (this.guest.bar.event?.game === name) s.blit(bunting(w), Math.round(x), Math.round(y), { map: this.dark ? SHIFT[-2] : null }); }
 
   /** Goście, których stopy są między tymi wysokościami. */
   drawPatrons(s, from, to) { this.company.draw(s, [from, to], { lamps: () => this.lamps, mix: this.mix, ambient: this.ambient + 0.12, dark: this.dark }); }
@@ -365,6 +373,7 @@ export class Hall {
     this.spot(ui, 'bandit', [x, y, w + 2, h], this.labelOf('bandit', false), () => game_(this, 'bandit'), keyOf('bandit'));
     robberArm(s, x, y, heat > 0.5 ? Math.max(0, Math.sin(time * 5)) : 0, false, map);
     this.put(s, 'bandit');
+    this.deck(s, 'bandit', x + 1, y + h - 13, w - 4);
     robberEyes(s, x, y, { wide: heat > 0.5, wink: time % 7 > 6.75 });
   }
 
@@ -375,6 +384,7 @@ export class Hall {
     drawStandWheel(s, ...wheel, this.spun, { time, map, lit: (warm.fortune || 0) > 0.5 });
     const bx = Math.min(right - board.w - 2, Math.round(x + w * 0.42)), by = this.at.h - board.h - 4 - Math.round(this.at.safe * 0.4);
     s.shadow(board, bx + 1, by + 2).blit(board, bx, by, { map });
+    this.deck(s, 'fortune', bx, by - 7, board.w - 2);
     if (held) s.blit(waiting(Math.floor(time * 2) % 2), x + 2, y + 2 - Math.round(Math.abs(Math.sin(time * 3)) * 2));
   }
 
@@ -391,6 +401,7 @@ export class Hall {
     this.spot(ui, 'craps', [x, y - 4, w, Math.min(h + 4, tables.roulette.top + 8 - y)], this.labelOf('craps', held), () => game_(this, 'craps'), keyOf('craps'));
     this.put(s, 'craps');
     s.shadow(board, Math.round(cx - board.w / 2) + 1, y + 21).blit(board, Math.round(cx - board.w / 2), y + 19, { map });
+    this.deck(s, 'craps', x, y + 32, w - 2);
     drawPair(s, cx, y + 6, time, heat, { map });
     if (held) s.blit(waiting(Math.floor(time * 2) % 2), x + w - 4, y - 8 - Math.round(Math.abs(Math.sin(time * 3)) * 2));
   }
@@ -407,8 +418,8 @@ export class Hall {
     this.barman.draw(s, x + Math.round(w * 0.55), y + 2, y + counter + 2);
     this.put(s, 'bar');
     const { bar } = this.guest;
-    // zapłata czeka albo nikt tu jeszcze nie zajrzał
-    if (bar.waiting || !this.guest.ledger.knocks) dot(s, x + w - 14, y + counter - 9 - Math.round(Math.abs(Math.sin(this.time * 3)) * 1.4));
+    // zapłata czeka, zaczęło się wydarzenie albo nikt tu jeszcze nie zajrzał
+    if (bar.waiting || (bar.event && !bar.gala.seen) || !this.guest.ledger.knocks) dot(s, x + w - 14, y + counter - 9 - Math.round(Math.abs(Math.sin(this.time * 3)) * 1.4));
   }
 
   drawHearth(s, ui) {
@@ -468,14 +479,14 @@ export class Hall {
   /** Tabliczka z nazwą i dopiskiem, nad tym, co jest pod myszą. */
   drawSign(s, name) {
     if (!this.game.hover || this.dark) return;
-    const { at, things } = this, spot = at.tables[name] ?? at.stands[name], seat = spot && this.game.seat(name), held = seat?.playing;
-    const [title, note] = find(`hall.${name}`), sub = held ? t('hall.held') : note.replace('{min}', seat && money(seat.min)).replace('{max}', seat && money(seat.max)).replace('{pool}', money(seat?.pool?.shown ?? 0));
+    const { at, things } = this, spot = at.tables[name] ?? at.stands[name], seat = spot && this.game.seat(name), held = seat?.playing, { event } = this.guest.bar;
+    const [title, note] = find(`hall.${name}`), sub = held ? t('hall.held') : event?.game === name ? t(event.ready ? 'gala.done' : 'gala.sign', event) : note.replace('{min}', seat && money(seat.min)).replace('{max}', seat && money(seat.max)).replace('{pool}', money(seat?.pool?.shown ?? 0));
     const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, [cx, bottom] = spot ? [spot.cx, spot.top + 1] : name === 'bar' ? [at.bar.x + at.bar.w / 2, at.bar.y + at.bar.counter + 34] : name === 'fire' ? [at.cx, at.hearth[1] + 6] : [things[name].x + things[name].art.w / 2, things[name].y - 5];
     const x = Math.round(Math.max(at.left + 3, Math.min(at.right - w - 3, cx - w / 2))), y = Math.max(3, Math.round(bottom - 28 + (1 - (this.warm[name] ?? 1)) * 5)), art = plaque(w, 28, { edge: 'g3' });
     s.shadow(art, x + 2, y + 3).blit(art, x, y);
     royal10.center(s, title, x + w / 2, y + 6, 'n0');
     royal10.center(s, title, x + w / 2, y + 5, 'g4');
-    small7.center(s, sub, x + w / 2, y + 17, held ? 'e5' : 'i2');
+    small7.center(s, sub, x + w / 2, y + 17, held || event?.game === name ? 'e5' : 'i2');
   }
 
   /* ---------- światło i mrok ---------- */

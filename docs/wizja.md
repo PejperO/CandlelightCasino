@@ -22,6 +22,9 @@ Bolec, blackjack działający tak samo, a do tego nowe gry w jednej sali.
 - **Ściąga jest dostępna zawsze**, przy każdym stole i w obu trybach.
 - **Bar z barmanem**: codzienne zlecenia, plotki i napoje, które na chwilę zmieniają zasady przy stole. Napoje to pomysł autora, który
   sam pytał, czy nie są za mocne. Granice, dzięki którym nie są, opisuje `decyzje.md`.
+- **Wydarzenia (2026-12-30):** autor chciał, żeby trwały kilka dni raz na tydzień albo znikały po wykonaniu, i zostawił wolną rękę. Jest
+  jedno i drugie.
+- **Sala jest pełna w sam raz.** Autor lubi ten przepych, ale więcej już nie: nowe rzeczy idą do nowych pomieszczeń.
 - **Monety, zdrapki, karta gościa, odznaki, sklepik, teczka i podsumowanie** przychodzą z BlackJacka. Co by tu pasowało słabo, robimy
   od nowa, ale tak, żeby pasowało do reszty.
 - **Sekret.** Jest i tutaj. Tyle wolno o nim napisać.

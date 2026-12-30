@@ -12,6 +12,7 @@ import { button } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { ease } from '../core/anim.js';
 import { DRINKS } from '../game/bar/drinks.js';
+import { GALA_PRIZE } from '../game/bar/galas.js';
 import { LIST } from '../game/bar/quests.js';
 import { PRIZES, TICKET_EVERY } from '../game/guest.js';
 import { welcome } from '../game/talk.js';
@@ -201,7 +202,7 @@ export class Table extends Felt {
   announce() {
     const { seat: { extra }, guest: { bar }, plates } = this;
     if (extra) plates.push({ art: notice(glass(extra.id), `glass-${extra.id}`, t('bar.title'), find(`bar.drinks.${extra.id}`)[0], extra.sum), extra });
-    for (const id of bar.news.splice(0)) plates.push({ art: notice(QUEST, 'quest', t('bar.ready'), t('bar.reward', { sum: LIST[id].prize })), quest: true });
+    for (const id of bar.news.splice(0)) plates.push({ art: notice(QUEST, 'quest', t(id === 'gala' ? 'gala.ready' : 'bar.ready'), t('bar.reward', { sum: id === 'gala' ? GALA_PRIZE : LIST[id].prize })), quest: true });
   }
 
   /** Od takiej wygranej jest co świętować. */

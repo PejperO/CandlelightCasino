@@ -52,6 +52,7 @@ It is play money only: coins cannot be bought and win nothing.
 - **Seasons and holidays** come to the castle: snow, rain, pumpkins, a tree by the fireplace.
 - **The bar** has three errands a day, a barman who knows every rumour in the castle, and drinks that bend luck for a few rounds.
   Each drink works once a day and one at a time, and the game shows every coin it adds or takes.
+- **Events** take over one table a week for three days, with a task, a prize and a pennant to collect.
 - **A secret.** There is one. That is all you get.
 
 When the coins run out, Bolec hands you a rescue card and you play on. There is no server either: everything the game

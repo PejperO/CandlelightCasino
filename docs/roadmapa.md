@@ -15,8 +15,6 @@ Każda rzecz osobno, dopiero gdy poprzednia dobrze działa. Pomysły, nie obietn
 - **Na co wydawać duże monety.** Rozbudowa zamku (nowe skrzydła, które widać w sali) i własna komnata z trofeami: medale na ścianie,
   kupione rzeczy na półkach, portret Bolca nad kominkiem. Autor chce tego, ale później. Na razie górną półką rządzą bardzo drogie
   rzeczy ze sklepiku.
-- **Wydarzenia wieczoru.** Autorowi się podobają, ale najpierw trzeba wymyślić, jak mają działać: czy z kalendarza (piątek z ruletką),
-  czy losowane codziennie, i czy zmieniają zasady, czy tylko wystrój i zlecenia barmana. Bez serwera wszystko musi wynikać z zegara.
 - **Wieża dla bogatych gości.** Piętro wyżej, po schodach: stoły ze stawkami ponad te z sali, miejsce na jeszcze jedną grę i bardziej
   królewski wystrój. W sali samej nic już nie przybywa, bo jest pełna w sam raz.
 - **Video poker.** Ma prawdziwe decyzje, więc Bolec miałby co podpowiadać. Czeka, aż będzie na niego miejsce. Sic bo i keno to czysty los,

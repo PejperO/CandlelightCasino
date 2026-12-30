@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PATRONS } from '../js/art/patrons.js';
 import { BLIND, DRINKS, HONEY } from '../js/game/bar/drinks.js';
+import { GALAS, GALA_PRIZE, THEMES, themeOf, weekOf } from '../js/game/bar/galas.js';
 import { LIST, daily } from '../js/game/bar/quests.js';
 import { capacity, crowd } from '../js/game/crowd.js';
 import { gameDay } from '../js/game/ledger.js';
@@ -140,4 +141,28 @@ test('w barze nic na siebie nie wchodzi na żadnym ekranie', () => {
     assert.ok(murmur.width >= 90 && murmur.x + murmur.width + 16 < host - 20, `${note}: dymek barmana`);
     assert.ok(icons, note);
   }
+});
+
+test('wydarzenie: rusza po wejściu do sali, liczy się przy swoim stole i daje proporzec', async () => {
+  for (const { gala: { list } } of Object.values(BOOKS)) assert.deepEqual(Object.keys(list).sort(), [...THEMES].sort());
+  assert.equal(new Set(Array.from({ length: 7 }, (_, i) => themeOf(weekOf(gameDay()) + i))).size, 7, 'siedem tygodni, siedem stołów');
+  const fresh = new Stage(HD, { played: 50, bar: bar() }), { guest: { bar: tab } } = fresh.game;
+  fresh.open('hall');
+  assert.ok(tab.event.left === 3 && !tab.herald(), 'jedno na tydzień');
+  tab.gala.from = '2020-01-01';
+  assert.ok(!tab.event && !tab.herald(), 'po trzech dniach koniec, a następne dopiero za tydzień');
+
+  const week = weekOf(gameDay()) + THEMES.length - (weekOf(gameDay()) % THEMES.length) - THEMES.length; // tydzień ruletki
+  const stage = await sit('roulette', [1], { bar: bar({ gala: { week, from: gameDay(), have: GALAS.roulette.goal - 1 } }) }), { guest } = stage.game;
+  await spin(stage, 'red');
+  assert.ok(guest.bar.event.ready);
+  const { balance } = guest;
+  stage.open('bar');
+  await stage.run(2, { draw: 6 });
+  stage.press('crown');
+  await stage.run(2, { draw: 6 });
+  assert.deepEqual([guest.balance - balance, guest.bar.flags, guest.bar.event], [GALA_PRIZE, ['roulette'], null]);
+  assert.ok(stage.scene.gala, 'proporzec widać od razu');
+  stage.press('turn');
+  assert.ok(!stage.scene.gala, 'a zlecenia są zaraz obok');
 });

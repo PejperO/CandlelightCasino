@@ -30,6 +30,14 @@ export const plBar = {
       trial: 'Koło: przeżyj jedną przygodę', turns: 'Koło: wygraj {n} razy',
     },
   },
+  /** Wydarzenia tygodnia, [nazwa, zadanie]. Klucze jak w game/bar/galas.js. */
+  gala: {
+    ready: 'WYDARZENIE ZALICZONE', done: 'ZADANIE WYKONANE!', sign: 'wydarzenie: {have} z {goal}', open: 'Pokaż wydarzenie', back: 'Wróć do zleceń', days: 'jeszcze {n} dni', last: 'ostatni dzień', over: 'Już po zabawie. W przyszłym tygodniu następna, przy innym stole.',
+    list: {
+      roulette: ['NOC ZŁOTEJ KULI', 'Ruletka: wygraj {n} razy'], craps: ['TURNIEJ NA BECZCE', 'Kości: traf punkt {n} razy, grając na linii'], blackjack: ['TURNIEJ RYCERSKI', 'Blackjack: wygraj {n} rozdań'],
+      fortune: ['WIELKI JARMARK', 'Koło: wygraj {n} razy'], holdem: ['NOC MUSZKIETERÓW', "Hold'em: wygraj {n} rozdań"], bandit: ['GORĄCZKA ZŁOTA', 'Bandyta: wygraj {n} razy'], baccarat: ['BAL U HRABIEGO', 'Bakarat: wygraj {n} rozdań'],
+    },
+  },
   badges: {
     bar: ['SWÓJ CZŁOWIEK', 'Wizyt w barze: {n}. Barman zna już twój krok.'],
     errand: ['ZŁOTA RĄCZKA', 'Zapłaconych zleceń: {n}. Barman poleca dalej.'],
@@ -48,6 +56,8 @@ export const plBar = {
       no: ['Dychy tam *nie ma*. Szkoda monet.', '{name}, *czysto pod spodem*. Odpuść polisę.'],
     },
     hall: {
+      gala: ['W zamku święto: {party}! *Zadanie wisi w barze.*', '{party}. Szukaj stołu *z chorągiewkami*.', '{name}, mamy {party}! *Tylko trzy dni.*'],
+      crown: ['{party} zaliczone! *Barman ma coś dla ciebie.*', '{name}, zadanie zrobione. *Biegiem po nagrodę!*'],
       guests: [
         'Dziś mamy *towarzystwo*. Nie karmić.', 'Goście jak goście. *Połowa liczy na cud*, reszta na mnie.', 'Ten w hełmie *przegrał łódź*. Wraca jutro po wiosła.', 'Ten z dziobem to *lekarz*. Nikt nie pytał, od czego.',
         'Czarodziej mówi, że zna wynik. *Zawsze po fakcie.*', '{name}, goście *już się oglądają*. Uśmiech!',
@@ -55,6 +65,7 @@ export const plBar = {
       cheers: ['Słychać? *To za ciebie piją!*', 'Cała sala *widziała tę wygraną*. Kufle w górę!', '{name}, *piją twoje zdrowie!* Nie za twoje, spokojnie.'],
     },
     bar: {
+      crown: ['*+{total}* i proporzec do kolekcji! *Cały zamek patrzy.*', '{name}, *+{total}* i proporzec! Chorągiewki wracają do kufra.'],
       first: ['Bar *otwarty!* Zlecenia na tablicy, plotki u barmana.', '{name}, bar *otwarty!* Klikaj barmana, on wie wszystko.'],
       hello: [
         'Co podać? *Ja nie nalewam*, ja doradzam.', 'Tablica świeża *co rano od piątej*.', 'Barman mało mówi, *ale dużo słyszy*.', 'Każdy napój *raz dziennie*. Regulamin zamku.',

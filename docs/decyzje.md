@@ -2,6 +2,17 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: wydarzenia
+
+- **Start przy pierwszym wejściu w tygodniu, a nie w piątek.** Kto gra tylko w środy, też ma je zobaczyć. Bez serwera i tak nikt nie porówna,
+  czy wszyscy mają je naraz.
+- **Trzy dni i koniec po wykonaniu.** Zadanie to mniej więcej jeden dłuższy wieczór przy jednym stole, więc zdąży i ktoś, kto gra po trochu.
+  Zrobione, a nieodebrane, czeka bez terminu.
+- **Nie zmienia szans ani zasad.** Od tego są napoje. 1500 monet tygodniowo to około 4% tego, co i tak się zarabia.
+- **W sali tylko sznurek chorągiewek przy jednym stole**, a zadanie na drugiej stronie tablicy w barze. Sala jest już pełna.
+- **Nowy gracz widzi je dopiero po pierwszej zdrapce**, bo na początku ma dość nowości.
+- Proporce mają kiedyś zawisnąć na ścianie trofeów.
+
 ## 2026-12-30: ustawienia
 
 - **Suwak umie tylko ściszać.** Dziesiątka to głośność zmierzona dla całej gry. Wyżej ogranicznik zacząłby zgniatać dźwięk.

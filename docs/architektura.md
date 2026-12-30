@@ -55,6 +55,8 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
   się od razu, a stół dogania go w `earned()`.
 - `Ledger` dostaje każde skończone rozdanie. Odznakę daje `earn(id)`: trafia do `news`, skąd ogłasza ją stół, i do `unseen`, od którego
   świeci kropka w sali. Dzień do pieczątek i ratunkowych zdrapek to `gameDay()`, od 5 rano. Daty odznak są zwykłe.
+- Wydarzenia: `game/bar/galas.js` to lista zadań w kolejności tygodni, a stan trzyma `Bar` (`gala`, `flags`). `herald()` woła sala przy wejściu,
+  `event` mówi, czy coś trwa, `crown()` oddaje nagrodę. Nowe wydarzenie to wiersz w liście, tekst w `gala.list` i kolor proporca.
 - Ustawienia: `core/prefs.js` trzyma je pod własnym kluczem, a panel `scenes/options.js` leży nad dowolną sceną. Pętla gry i `Stage` w testach
   rysują przez `options.over(scena, …)`: scena pod panelem rusza się dalej, ale jej przyciski dostają głuche `ui`. Ozdoby gasi `art/look.js`,
   więc rysunki dalej pytają tylko o `feast`.

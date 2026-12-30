@@ -2,6 +2,7 @@
 import { GAMES, gameDay } from '../ledger.js';
 import { secure } from '../deck.js';
 import { BLIND, DRINKS, MAGIC, MENU, aftertaste } from './drinks.js';
+import { GALAS, GALA_PRIZE, LASTS, THEMES, dayNumber, themeOf, weekOf } from './galas.js';
 import { LIST, advance, daily } from './quests.js';
 
 const names = (list, known) => [...new Set([list].flat().filter((id) => known.includes(id)))];
@@ -11,7 +12,7 @@ export class Bar {
   constructor(store) { this.store = store; this.load(); }
 
   load() {
-    const saved = this.store.get('bar') || {}, { drink } = saved;
+    const saved = this.store.get('bar') || {}, { drink, gala } = saved;
     this.day = typeof saved.day === 'string' ? saved.day : null;
     this.quests = [saved.quests].flat().filter((quest) => Object.hasOwn(LIST, quest?.id)).map(({ id, have, paid, seen }) => ({ id, have: Math.min(whole(have), LIST[id].goal), paid: Boolean(paid), seen: names(seen, GAMES) }));
     this.drunk = names(saved.drunk, MENU);
@@ -20,13 +21,16 @@ export class Bar {
     // debt: monety za zlecenia z poprzednich dni, po które nikt nie przyszedł, done: ile zleceń już zapłaconych, told: ile plotek opowiedzianych
     for (const name of ['debt', 'done', 'told']) this[name] = whole(saved[name]);
     this.cheers = typeof saved.cheers === 'string' ? saved.cheers : null;
+    // week: tydzień, z którego jest wydarzenie, from: kiedy ruszyło, have: ile już jest, seen: czy ktoś o nim czytał
+    this.gala = Number.isSafeInteger(gala?.week) && gala.week > 0 && Number.isFinite(dayNumber(gala.from)) ? { week: gala.week, from: gala.from, have: Math.min(whole(gala.have), GALAS[themeOf(gala.week)].goal), paid: Boolean(gala.paid), seen: Boolean(gala.seen) } : null;
+    this.flags = names(saved.flags, THEMES); // proporce po zaliczonych wydarzeniach
     this.news = []; // zlecenia, których stół jeszcze nie ogłosił
     this.wake();
   }
 
   save() {
-    const { day, quests, drunk, tried, drink, debt, done, told, cheers } = this;
-    this.store.set({ bar: { day, quests, drunk, tried, drink, debt, done, told, cheers } });
+    const { day, quests, drunk, tried, drink, debt, done, told, cheers, gala, flags } = this;
+    this.store.set({ bar: { day, quests, drunk, tried, drink, debt, done, told, cheers, gala, flags } });
   }
 
   /** Nowy dzień: świeże zlecenia i pełna karta napojów. Zrobione i nieodebrane czekają jako zaległa zapłata. */
@@ -34,6 +38,34 @@ export class Bar {
     if (this.day === day && this.quests.length === 3) return;
     for (const quest of this.quests) if (this.ready(quest)) { this.debt += LIST[quest.id].prize; this.done++; }
     Object.assign(this, { day, drunk: [], quests: daily(day).map((id) => ({ id, have: 0, paid: false, seen: [] })) });
+  }
+
+  /* ---------- wydarzenie ---------- */
+
+  /** Trwające wydarzenie: { game, goal, have, ready, left } albo null. Zrobione i nieodebrane czeka, choćby minął termin. */
+  get event() {
+    const { gala } = this;
+    if (!gala || gala.paid) return null;
+    const game = themeOf(gala.week), { goal } = GALAS[game], ready = gala.have >= goal, age = dayNumber(gameDay()) - dayNumber(gala.from), left = LASTS - age;
+    return ready || (age >= 0 && left > 0) ? { game, goal, have: gala.have, ready, left: Math.max(1, left) } : null;
+  }
+
+  /** Ktoś wszedł do sali. Zwraca, czy właśnie teraz zaczyna się nowe wydarzenie. */
+  herald(day = gameDay()) {
+    if (this.event || this.gala?.week === weekOf(day)) return false;
+    this.gala = { week: weekOf(day), from: day, have: 0, paid: false, seen: false };
+    this.save();
+    return true;
+  }
+
+  /** Oddaje zrobione wydarzenie. Zwraca, ile się za nie należy. */
+  crown() {
+    const { event } = this;
+    if (!event?.ready) return 0;
+    this.gala.paid = true;
+    if (!this.flags.includes(event.game)) this.flags.push(event.game);
+    this.save();
+    return GALA_PRIZE;
   }
 
   /* ---------- napoje ---------- */
@@ -82,12 +114,17 @@ export class Bar {
   ready({ id, have, paid }) { return !paid && have >= LIST[id].goal; }
 
   /** Ile zleceń czeka na zapłatę. */
-  get waiting() { return this.quests.filter((quest) => this.ready(quest)).length + (this.debt ? 1 : 0); }
+  get waiting() { return this.quests.filter((quest) => this.ready(quest)).length + (this.debt ? 1 : 0) + (this.event?.ready ? 1 : 0); }
 
   /** Dolicza rozdanie do wszystkich zleceń. */
   note(game, record) {
     this.wake();
     for (const quest of this.quests) if (advance(quest, game, record)) this.news.push(quest.id);
+    const { event } = this;
+    if (event?.game === game && !event.ready) {
+      this.gala.have = Math.min(event.goal, event.have + Number(GALAS[game].step(record)));
+      if (this.event.ready) this.news.push('gala');
+    }
     this.save();
   }
 

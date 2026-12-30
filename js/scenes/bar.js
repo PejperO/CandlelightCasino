@@ -11,9 +11,11 @@ import { illuminate, panel } from '../art/room.js';
 import { GARLAND } from '../art/seasons.js';
 import { feast } from '../art/look.js';
 import { CHECK, GLASS_H, LANTERN, WICK, glass, serving, slate, tavern } from '../art/tavern.js';
+import { pennant } from '../art/pennants.js';
 import { button } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { COVER, DRINKS, ECHO, HONEY, MENU } from '../game/bar/drinks.js';
+import { GALAS, GALA_PRIZE, THEMES, themeOf } from '../game/bar/galas.js';
 import { LIST } from '../game/bar/quests.js';
 import { RESERVE } from '../game/wardrobe.js';
 import { brief, money } from '../game/talk.js';
@@ -84,7 +86,9 @@ export class Bar extends Felt {
     bar.wake();
     bar.save();
     guest.ledger.knock();
-    Object.assign(this, { pick: bar.drink?.id ?? MENU.find((id) => !bar.refuse(id) && DRINKS[id].price && guest.affords(DRINKS[id].price)) ?? 'water', shown: guest.balance, served: null, guard: 0, busyHands: false });
+    Object.assign(this, { pick: bar.drink?.id ?? MENU.find((id) => !bar.refuse(id) && DRINKS[id].price && guest.affords(DRINKS[id].price)) ?? 'water', shown: guest.balance, served: null, guard: 0, busyHands: false, gala: false });
+    // świeże albo zrobione wydarzenie wita od progu
+    if (bar.event && (!bar.gala.seen || bar.event.ready)) this.turn(true);
     this.pop.jump(0);
     audio.scene('hall');
     clock.wait(450).then(() => { joker.enter(); return clock.wait(260); }).then(() => {
@@ -198,6 +202,26 @@ export class Bar extends Felt {
     this.pay(sum);
   }
 
+  /** Druga strona tablicy: wydarzenie zamiast zleceń. */
+  turn(gala = !this.gala) {
+    this.gala = gala;
+    if (gala && !this.bar.gala.seen) { this.bar.gala.seen = true; this.bar.save(); }
+  }
+
+  /** Nagroda za wydarzenie: monety i proporzec. */
+  crown() {
+    const { at: { board: [bx, by, bw, bh] } } = this, sum = this.guest.crown();
+    if (!sum) return;
+    this.game.buzz(25);
+    audio.play('stamp');
+    this.fx.sparks(bx + 6, by + HEAD, bw - 12, bh - HEAD - 6, 40, 0.4);
+    this.house.feel('smile', 2);
+    this.party(true);
+    audio.play('win', 4);
+    this.tell({ topic: 'bar.crown', mood: 'shock', params: { total: money(sum) } });
+    this.pay(sum);
+  }
+
   arrears() {
     const sum = this.guest.arrears();
     this.tell({ topic: 'bar.owed', mood: 'happy', params: { total: sum } });
@@ -248,9 +272,14 @@ export class Bar extends Felt {
 
   /** Zlecenia na dziś: treść, ile już jest, a gotowe zamieniają się w przycisk z zapłatą. */
   drawBoard(s, ui) {
-    const { at: { board: [x, y, w, h] }, bar, pitch, game: { time } } = this, rows = [0, 1, 2].map((i) => HEAD + i * pitch);
-    const art = slate(w, h, t('bar.board'), rows);
+    const { at: { board: [x, y, w, h] }, bar, pitch, game: { time } } = this, { event } = bar, gala = this.gala && bar.gala, rows = [0, 1, 2].map((i) => HEAD + i * pitch);
+    const art = slate(w, h, gala ? find(`gala.list.${themeOf(gala.week)}`)[0] : t('bar.board'), gala ? [HEAD] : rows);
     s.shadow(art, x + 2, y + 3).blit(art, x, y);
+    if (event || (bar.gala && bar.flags.length)) {
+      const { hot } = ui.button('turn', [x + 4, y + 2, w - 8, HEAD - 1], t(gala ? 'gala.back' : 'gala.open'), () => this.turn(), { keys: ['n'] }), news = (gala ? bar.quests.some((quest) => bar.ready(quest)) : event && (event.ready || !bar.gala.seen)) && time % 1 < 0.5, ink = hot || news ? 'g5' : 'g3';
+      for (const side of [0, 1]) for (let i = 0; i < 4; i++) s.rect(side ? x + w - 9 - i : x + 8 + i, y + 10 - i, 1, i * 2 + 1, ink);
+    }
+    if (gala) { this.drawGala(s, ui, gala, event); return; }
     bar.quests.forEach((quest, i) => {
       const { goal, prize, sum } = LIST[quest.id], top = y + rows[i], ready = bar.ready(quest), { paid } = quest, side = 38, room = w - 16 - side;
       const lines = small7.wrap(t(`bar.quests.${quest.id}`, { n: goal, sum }), room), first = top + Math.round((pitch - lines.length * 9) / 2) + 1, edge = x + w - 8;
@@ -267,6 +296,28 @@ export class Bar extends Felt {
         small7.draw(s, `+${prize}`, edge - small7.measure(`+${prize}`), mid + 1, ready ? 'g5' : 'g3');
       }
     });
+  }
+
+  /** Wydarzenie: zadanie, postęp, ile zostało czasu i proporce ze wszystkich poprzednich. */
+  drawGala(s, ui, { week }, event) {
+    const { at: { board: [x, y, w, h] }, bar, game: { time } } = this, game = themeOf(week), { goal } = GALAS[game], left = x + 9, right = x + w - 9, top = y + HEAD + 3;
+    const flags = y + h - 21, step = (w - 18) / THEMES.length, prize = `+${money(GALA_PRIZE)}`;
+    if (event?.ready) {
+      const box = [x + 5, y + HEAD + 1, w - 10, flags - y - HEAD - 5], state = ui.button('crown', box, t('bar.payLabel', { sum: GALA_PRIZE }), () => this.crown(), { keys: ['o'] }), on = time % 1.4 < 0.7;
+      s.panel(...box, state.hot || on ? 'g4' : 'g3', 1).panel(box[0] + 1, box[1] + 1, box[2] - 2, box[3] - 2, state.hot ? 'e2' : 'e1', 1);
+      small7.center(s, t('gala.done'), x + w / 2, box[1] + Math.round(box[3] / 2) - 10, 'g5');
+      small7.center(s, `${t('bar.pay')} ${prize}`, x + w / 2, box[1] + Math.round(box[3] / 2) + 2, 'e5');
+    } else {
+      small7.wrap(event ? fill(find(`gala.list.${game}`)[1], { n: goal }) : t('gala.over'), w - 18).forEach((line, i) => small7.draw(s, line, left, top + i * 9, event ? 'i3' : 'n5'));
+      if (event) {
+        const { have, left: days } = event, count = `${have}/${goal}`, track = w - 24 - small7.measure(count), line = flags - 23;
+        s.panel(left, line, track, 7, 'n0', 1).rect(left + 1, line + 1, track - 2, 5, 'n3').rect(left + 1, line + 1, Math.round(((track - 2) * have) / goal), 5, 'g3');
+        small7.draw(s, count, right - small7.measure(count), line, 'i3');
+        small7.draw(s, t(days > 1 ? 'gala.days' : 'gala.last', { n: days }), left, line + 10, 'i2');
+        small7.draw(s, prize, right - small7.measure(prize), line + 10, 'g4');
+      }
+    }
+    THEMES.forEach((name, i) => s.blit(pennant(name, bar.flags.includes(name), Boolean(event) && name === game), Math.round(x + 9 + step * (i + 0.5) - 4), flags));
   }
 
   /** Nazwa wybranego napoju i co robi, na froncie lady. */
@@ -292,7 +343,8 @@ export class Bar extends Felt {
   /** Dla czytnika ekranu. */
   get spoken() {
     const { pick, murmur, joker, bar } = this, [name, what] = find(`bar.drinks.${pick}`), list = bar.quests.map(({ id, have }) => `${t(`bar.quests.${id}`, { n: LIST[id].goal, sum: LIST[id].sum })} ${have}/${LIST[id].goal}`);
-    return [`${t('bar.title')}. ${name}: ${fill(what, SUMS)} ${t('bar.board')}: ${list.join('. ')}.`, (murmur.text ?? joker.text)?.replaceAll('*', '')].filter(Boolean).join(' ');
+    const { event } = bar, party = event ? ` ${find(`gala.list.${event.game}`)[0]}: ${fill(find(`gala.list.${event.game}`)[1], { n: event.goal })} ${event.have}/${event.goal}.` : '';
+    return [`${t('bar.title')}. ${name}: ${fill(what, SUMS)} ${t('bar.board')}: ${list.join('. ')}.${party}`, (murmur.text ?? joker.text)?.replaceAll('*', '')].filter(Boolean).join(' ');
   }
 
   tap(x, y) {

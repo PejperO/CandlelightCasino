@@ -28,6 +28,14 @@ export const enBar = {
       trial: 'Wheel: live through an adventure', turns: 'Wheel: win {n} times',
     },
   },
+  /** Events of the week, [name, task]. Keys as in game/bar/galas.js. */
+  gala: {
+    ready: 'EVENT COMPLETE', done: 'TASK COMPLETE!', sign: 'event: {have} of {goal}', open: 'Show the event', back: 'Back to the errands', days: '{n} days left', last: 'last day', over: 'The party is over. The next one comes next week, at another table.',
+    list: {
+      roulette: ['GOLDEN BALL NIGHT', 'Roulette: win {n} times'], craps: ['BARREL TOURNAMENT', 'Craps: make the point {n} times on the pass line'], blackjack: ['KNIGHTS\' TOURNEY', 'Blackjack: win {n} hands'],
+      fortune: ['THE GREAT FAIR', 'Wheel: win {n} times'], holdem: ['MUSKETEER NIGHT', "Hold'em: win {n} hands"], bandit: ['GOLD RUSH', 'Bandit: win {n} times'], baccarat: ['THE COUNT\'S BALL', 'Baccarat: win {n} hands'],
+    },
+  },
   badges: {
     bar: ['ONE OF US', 'Visits to the bar: {n}. The barman knows your step.'],
     errand: ['HANDY', 'Errands paid: {n}. The barman recommends you.'],
@@ -45,6 +53,8 @@ export const enBar = {
       no: ['*No ten* down there. Save your coins.', '{name}, *nothing under there*. Skip the insurance.'],
     },
     hall: {
+      gala: ['A feast in the castle: {party}! *The task hangs in the bar.*', '{party}. Look for the table *with the pennants*.', '{name}, it\'s {party}! *Three days only.*'],
+      crown: ['{party}: done! *The barman has something for you.*', '{name}, the task is done. *Run for your prize!*'],
       guests: [
         'We have *company* tonight. Do not feed them.', 'Guests are guests. *Half hope for a miracle*, half for me.', 'The one in the helmet *lost a boat*. Back tomorrow for the oars.', 'The one with the beak is a *doctor*. Nobody asked what kind.',
         'The wizard says he knows the result. *Always afterwards.*', '{name}, they are *already looking*. Smile!',
@@ -52,6 +62,7 @@ export const enBar = {
       cheers: ['Hear that? *They drink to you!*', 'The whole hall *saw that win*. Mugs up!', '{name}, *they drink to you!* Not on you, relax.'],
     },
     bar: {
+      crown: ['*+{total}* and a pennant for the collection! *The whole castle is looking.*', '{name}, *+{total}* and a pennant! The bunting goes back in the trunk.'],
       first: ['The bar is *open!* Errands on the board, gossip from him.', '{name}, the bar is *open!* Click him, he knows it all.'],
       hello: [
         'What will it be? *I don\'t pour*, I advise.', 'Fresh errands *every day from five*.', 'He says little *and hears a lot*.', 'Each drink *once a day*. House rules.',

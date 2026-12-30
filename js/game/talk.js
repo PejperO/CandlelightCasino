@@ -45,12 +45,14 @@ function moments(date = new Date()) {
 
 /**
  * Pierwsze słowa w sali. held: gra, w której czeka przerwane rozdanie, recent: ostatnie posiedzenie { count, net }, company: ilu gości
- * stoi w sali, toast: właśnie piją za gracza.
+ * stoi w sali, toast: właśnie piją za gracza, gala: właśnie zaczyna się wydarzenie.
  */
-export function hallQuip(guest, { first = false, held = null, recent = null, company = 0, toast = false, date, random = Math.random } = {}) {
+export function hallQuip(guest, { first = false, held = null, recent = null, company = 0, toast = false, gala = false, date, random = Math.random } = {}) {
   const { balance } = guest, today = occasion(date), now = moments(date);
   if (first) return { topic: 'hall.first', mood: 'wink' };
   if (held) return { topic: 'hall.resume', mood: 'smug' };
+  const { event } = guest.bar;
+  if (event && (gala || random() < 0.12)) return { topic: event.ready ? 'hall.crown' : 'hall.gala', mood: 'happy', params: { party: find(`gala.list.${event.game}`)[0] } };
   if (toast && random() < 0.6) return { topic: 'hall.cheers', mood: 'happy' };
   if (guest.ledger.unseen.some((id) => id !== EXTRA) && random() < 0.5) return { topic: 'hall.badge', mood: 'happy' };
   if (today && random() < 0.5) return { topic: `hall.days.${today}`, mood: 'happy' };

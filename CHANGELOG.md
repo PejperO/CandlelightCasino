@@ -3,6 +3,15 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.9.0 (30 December 2026)
+
+### Added
+
+- **Events.** Every week the castle throws one party, at a different table each time, from the Golden Ball Night to the Gold Rush. It starts
+  when you first walk into the hall that week, lasts three days and ends as soon as you finish its task. Look for the table with the
+  bunting, and find the task on the other side of the board in the bar. The prize is 1,500 coins and a pennant, seven to collect. The odds
+  stay as they are.
+
 ## 0.8.0 (30 December 2026)
 
 ### Added
