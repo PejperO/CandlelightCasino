@@ -3,6 +3,13 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.5.2 (30 December 2026)
+
+### Added
+
+- **Time played**, next to an hourglass under the stamp in the guest's file. It counts from this version on, and only while somebody is
+  really there: after two minutes without a touch, or with the page hidden, the hourglass stops.
+
 ## 0.5.1 (30 December 2026)
 
 ### Changed

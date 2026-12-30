@@ -944,7 +944,7 @@ export const en = {
   },
   folder: {
     openLabel: 'Guest book: badges and numbers', lockedLabel: 'Not earned yet',
-    naturals: 'blackjacks', best: 'biggest win', streak: 'longest streak', net: 'BALANCE', now: 'today',
+    naturals: 'blackjacks', best: 'biggest win', streak: 'longest streak', net: 'BALANCE', now: 'today', timeLabel: 'Time played',
     nameless: 'no name', nameLabel: 'Change your name',
     stamps: { in: 'Today\'s is in, next one from 5 am.', wait: 'Today\'s is waiting at the table.', full: 'Card full! A new one from 5 am.', none: 'Play once and your first stamp will be waiting at the table.' },
     badges: 'BADGES', earned: 'NEW BADGE', secret: ['???', 'A secret. That\'s all I can say.'],

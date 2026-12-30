@@ -2,6 +2,19 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: czas gry
+
+- **Klepsydra pod pieczęcią w księdze gości**, bo tak zaproponował autor, a miejsce akurat było wolne. Do dziesięciu godzin z minutami,
+  dalej same godziny.
+- **Liczy się od tej wersji.** Starszy zapis nie wie, ile kto grał, a zgadywanie z liczby rozdań byłoby zmyślaniem.
+- **Zostawiona gra się nie liczy**: po dwóch minutach bez dotknięcia klepsydra staje. Inaczej 100 godzin mógłby mieć ktoś, kto poszedł spać.
+
+## 2026-12-30: klawiatura
+
+- **Trzymany Enter gra dalej, a przy pustym stole najpierw kładzie poprzedni zakład.** Autor chciał spamować Enter u bandyty i mieć
+  w ruletce skrót na powtórkę. Dwa kroki zamiast jednego, żeby przed zakręceniem było widać, co leży i za ile.
+- **Bez liter na małych ikonach** przy tacce. Na 19 pikselach zasłaniały rysunek, a powtórkę i tak robi teraz Enter.
+
 ## 2026-12-30: goście
 
 - **Goście są tłem i niczym więcej.** Autor ostrzegł, że łatwo tu zapchać ekran. Dlatego stoją tylko przy rogach stołów, nie zasłaniają kart,
@@ -97,12 +110,6 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   i zapalają się, gdy tytuł usiądzie na swoim miejscu.
 - **Zapis dalej leży pod kluczami `casino-*`.** Zmiana kluczy zabrałaby postęp, a gracz i tak ich nie widzi. Pamięć na pracę bez sieci
   nazywa się za to `candlelight`, żeby nie mieszała się z tą spod starego adresu.
-
-## 2026-12-30: klawiatura
-
-- **Trzymany Enter gra dalej, a przy pustym stole najpierw kładzie poprzedni zakład.** Autor chciał spamować Enter u bandyty i mieć
-  w ruletce skrót na powtórkę. Dwa kroki zamiast jednego, żeby przed zakręceniem było widać, co leży i za ile.
-- **Bez liter na małych ikonach** przy tacce. Na 19 pikselach zasłaniały rysunek, a powtórkę i tak robi teraz Enter.
 
 ## 2026-12-30: start
 

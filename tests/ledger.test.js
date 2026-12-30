@@ -11,6 +11,7 @@ import { stacked as pack } from '../js/game/holdem/round.js';
 import { House } from '../js/game/house.js';
 import { ALL, BADGES, EXTRA, GOALS, Ledger } from '../js/game/ledger.js';
 import { SHELVES } from '../js/game/wardrobe.js';
+import { lasted } from '../js/game/talk.js';
 import { BOOKS, find } from '../js/i18n/index.js';
 import { DEVICES } from './devices.js';
 import { Stage } from './stage.js';
@@ -125,4 +126,20 @@ test('dziewięć pełnych rzędów odznak, każda z obrazkiem i opisem w obu ję
       }
     }
   }
+});
+
+test('czas gry: rośnie, zapisuje się co minutę i na wyjściu, a nie cofa zapisu z drugiej karty', () => {
+  const { guest: { store, ledger } } = open(), saved = () => new Ledger(new Store(store.storage)).time;
+  for (let i = 0; i < 59; i++) ledger.spend(1);
+  assert.equal(saved(), 0);
+  ledger.spend(1);
+  assert.equal(saved(), 60);
+  ledger.spend(25);
+  ledger.clockOut();
+  assert.equal(saved(), 85);
+  const other = new Store(store.storage);
+  other.set({ balance: 9999 });
+  ledger.spend(70);
+  assert.equal(new Store(store.storage).get('balance'), 9999);
+  assert.deepEqual([40, 1500, 12000, 36000, 4000000].map(lasted), ['0m', '25m', '3h 20m', '10h', '1 111h']);
 });

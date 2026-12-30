@@ -13,7 +13,7 @@ import { seal } from '../art/ticket.js';
 import { plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { VERSION } from '../core/version.js';
-import { brief, money, signed } from '../game/talk.js';
+import { brief, lasted, money, signed } from '../game/talk.js';
 import { ALL, BADGES, EXTRA, GAMES, GOALS, SAMPLE, gameDay } from '../game/ledger.js';
 import { PREMIUM, PRIZES } from '../game/guest.js';
 import { DEALER, SHEET, decode } from '../game/blackjack/strategy.js';
@@ -23,6 +23,17 @@ import { DARKER } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { Papers } from './papers.js';
 
+/** Klepsydra przy czasie gry. */
+const SAND = Surface.from(`
+nnnnnnn
+.n...n.
+.niiin.
+..nin..
+...n...
+..n.n..
+.n.i.n.
+.niiin.
+nnnnnnn`, { n: 'n2', i: 'g3' });
 const TAG = 7; // góra naklejki z imieniem
 const HEAD = 155; // tu kończy się karta z liczbami
 const ROW = 6; // tyle odznak w rzędzie
@@ -117,6 +128,10 @@ export class Folder extends Papers {
     s.rect(8, line, 111, 1, 'n3');
     small7.draw(s, t('folder.net'), 9, line + 5, 'n1');
     royal10.draw(s, sum, 118 - royal10.measure(sum), line + 3, net > 0 ? 'e3' : net < 0 ? 'r3' : 'n2');
+    // klepsydra pod pieczęcią: ile już trwa ta gra
+    const spent = lasted(ledger.time), wide = SAND.w + 4 + small7.measure(spent), left = Math.round(118 + (w - 118 - 8 - wide) / 2) + 2;
+    s.blit(SAND, left, line + 4);
+    small7.draw(s, spent, left + SAND.w + 4, line + 5, 'n2');
     curve(s, [...ledger.curve, net], 9, wave, w - 20, foot - 13 - wave);
     if (since) small7.draw(s, dayName(since), 9, foot - 10, 'i0');
     if (since) small7.draw(s, now, w - 11 - small7.measure(now), foot - 10, 'i0');
@@ -310,8 +325,8 @@ export class Folder extends Papers {
 
   /** Dla czytnika ekranu. */
   get spoken() {
-    const { ledger: { name, hands, earned, grade }, chosen, joker } = this;
-    return [`${this.title}. ${name ? `${name}. ` : ''}${t('summary.hands')}: ${hands}. ${find(`summary.ranks.${grade || 'none'}`)}. ${t('folder.badges')}: ${earned}/${ALL.length}. ${this.describe(chosen)}.`, joker.text?.replaceAll('*', '')].filter(Boolean).join(' ');
+    const { ledger: { name, hands, earned, grade, time }, chosen, joker } = this;
+    return [`${this.title}. ${name ? `${name}. ` : ''}${t('summary.hands')}: ${hands}. ${t('folder.timeLabel')}: ${lasted(time)}. ${find(`summary.ranks.${grade || 'none'}`)}. ${t('folder.badges')}: ${earned}/${ALL.length}. ${this.describe(chosen)}.`, joker.text?.replaceAll('*', '')].filter(Boolean).join(' ');
   }
 
   drawHead(s, x, y, clip, ui) {

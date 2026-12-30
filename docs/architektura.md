@@ -55,6 +55,8 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
   się od razu, a stół dogania go w `earned()`.
 - `Ledger` dostaje każde skończone rozdanie. Odznakę daje `earn(id)`: trafia do `news`, skąd ogłasza ją stół, i do `unseen`, od którego
   świeci kropka w sali. Dzień do pieczątek i ratunkowych zdrapek to `gameDay()`, od 5 rano. Daty odznak są zwykłe.
+- Czas gry liczy pętla w `main.js` i oddaje go `Ledger.spend()`. Do zapisu trafia co minutę i przy chowaniu strony, a gdy w drugiej karcie
+  zapisał coś ktoś inny, ustępuje.
 - Ozdoby: `Wardrobe` pamięta, co kupione, `art/styles.js` ma wzory, a `art/look.js` mówi, co widać teraz. Rysunki pytają o `look`
   w chwili malowania, więc wszystko, co trzymają na później, musi mieć wystrój w kluczu.
 - Pory roku i święta: `game/calendar.js` mówi, co jest dziś, a `feast` w `art/look.js` trzyma to dla rysunków. Ozdoby są w `art/seasons.js`,

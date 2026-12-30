@@ -93,4 +93,9 @@ export function brief(n) {
   return `${money(text.slice(0, cut))}${rest && t('units.point')}${rest}${units[step - 1]}`;
 }
 /** Zysk albo strata ze znakiem: "+1 250", "-50", "0". */
+/** Czas gry: 1500 sekund -> "25m", 12000 -> "3h 20m", a od dziesięciu godzin same godziny. */
+export function lasted(seconds) {
+  const minutes = Math.floor(seconds / 60), hours = Math.floor(minutes / 60);
+  return hours >= 10 ? `${money(hours)}h` : hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
+}
 export const signed = (n, spell = money) => (n > 0 ? `+${spell(n)}` : n < 0 ? `-${spell(-n)}` : '0');

@@ -59,8 +59,8 @@ const game = {
   },
 };
 const SHUT = 0.36;
-/** Po tylu ms bez dotknięcia gra zwalnia. */
-const ALONE = 30000;
+/** Po tylu ms bez dotknięcia gra zwalnia, a po tylu przestaje liczyć czas gry, bo pewnie nikogo przy niej nie ma. */
+const ALONE = 30000, GONE = 120000;
 const scenes = Object.fromEntries(Object.entries(SCENES).map(([key, make]) => [key, make(game)]));
 /** Sceny, w których widać portfel albo jego skutki, więc po powrocie z innej karty przeglądarki trzeba je postawić od nowa. */
 const LIVE = new Set([...TABLES, ...TABLES.map((table) => `deep-${table}`), 'crypt', 'summary', 'folder', 'shop', 'bar']);
@@ -159,6 +159,7 @@ function tick(now) {
   const dt = Math.min(0.05, rest / 1000), s = screen.surface;
   last = now;
   game.time += dt;
+  if (away < GONE && name !== 'gate') game.guest.ledger.spend(Math.min(1, rest / 1000));
   const closed = transition(dt);
   // scena docelowa jest znana, zanim zasunie się kurtyna, a im bliżej dotknięcia, tym pewniej przeglądarka uzna wpis za ruch gracza
   if (!back) trail.keep((STEPS[game.change?.next ?? name] || 0) + (current.covered ? 1 : 0), now);
@@ -215,7 +216,7 @@ addEventListener('wheel', ({ deltaY, ctrlKey }) => { if (!ctrlKey && !game.chang
 const SCROLL = { ArrowDown: 100, ArrowUp: -100, PageDown: 400, PageUp: -400, Home: -1e5, End: 1e5 };
 addEventListener('keydown', ({ key }) => { if (SCROLL[key] && !game.change) { touched = performance.now(); current.wheel?.(SCROLL[key]); } });
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
-document.addEventListener('visibilitychange', () => { comeBack(); if (document.hidden) audio.sleep(); else if (audio.ctx) audio.unlock(); });
+document.addEventListener('visibilitychange', () => { comeBack(); if (document.hidden) { game.guest.ledger.clockOut(); audio.sleep(); } else if (audio.ctx) audio.unlock(); });
 for (const type of ['focus', 'pageshow', 'storage']) addEventListener(type, comeBack);
 
 // sw.js daje znać, że w pamięci leży już nowa wersja

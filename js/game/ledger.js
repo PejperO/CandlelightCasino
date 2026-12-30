@@ -45,13 +45,15 @@ const FAIR = { mine: 4608 / 97032, house: 4608 / 97032, broken: null, zero: 1 / 
 const DISGRACE = { blackjack: RUDE, holdem: ROUGH };
 /** Najwyższy dług pola. Jeden błąd to dwa, dobry ruch spłaca jeden. */
 const DEBT = 3;
+/** Co tyle sekund czas gry trafia do zapisu. */
+const MINUTE = 60;
 /** Tyle punktów wykresu wystarczy na całe życie. Gdy się zapełni, zostaje co drugi. */
 const POINTS = 120;
 
 const COUNTS = [
   'hands', 'wins', 'pushes', 'losses', 'naturals', 'decisions', 'right', 'blunders', 'best', 'run', 'streak', 'clean', 'pets', 'knocks',
   'visits', 'falls', 'scratched', 'refused', 'doubled', 'colored', 'nearby', 'banked', 'paid',
-  'robbed', 'jousts', 'vaults', 'dragons', 'points', 'shadowed',
+  'robbed', 'jousts', 'vaults', 'dragons', 'points', 'shadowed', 'time',
 ];
 /** Najdłuższe imię w teczce. */
 export const LONGEST = 12;
@@ -76,6 +78,8 @@ const amount = (n) => (Number.isFinite(n) ? n : 0);
 export class Ledger {
   /** Runda po napoju, który zmienia szanse. Nie mówi nic o uczciwości stołu. */
   #tipsy = false;
+  /** Sekundy gry, których nie ma jeszcze w zapisie. */
+  #fresh = 0;
 
   constructor(store) { this.store = store; this.load(); }
 
@@ -111,6 +115,20 @@ export class Ledger {
     this.unseen.push(id);
     this.news.push(id);
     this.save();
+  }
+
+  /** Dolicza czas gry. Zapis idzie co minutę, bo przy każdej klatce to by była przesada. */
+  spend(seconds) {
+    this.time += seconds;
+    this.#fresh += seconds;
+    if (this.#fresh >= MINUTE) this.clockOut();
+  }
+
+  /** Zapisuje doliczony czas. Gdy w drugiej karcie zapisał coś ktoś inny, ustępuje, żeby nie cofnąć mu portfela. */
+  clockOut() {
+    this.time = Math.round(this.time);
+    if (this.#fresh && !this.store.stale) this.save();
+    this.#fresh = 0;
   }
 
   /** Ile jest już odznak. */

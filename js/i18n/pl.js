@@ -933,7 +933,7 @@ export const pl = {
   },
   folder: {
     openLabel: 'Księga gości: odznaki i liczby', lockedLabel: 'Jeszcze nie zdobyta',
-    naturals: 'blackjacki', best: 'największy zysk', streak: 'najdłuższa passa', net: 'BILANS', now: 'dziś',
+    naturals: 'blackjacki', best: 'największy zysk', streak: 'najdłuższa passa', net: 'BILANS', now: 'dziś', timeLabel: 'Czas gry',
     nameless: 'bez imienia', nameLabel: 'Zmień imię',
     /** Karta gościa w teczce: co z dzisiejszą pieczątką. */
     stamps: { in: 'Na dziś już jest, kolejna od 5:00.', wait: 'Dzisiejsza czeka przy stole.', full: 'Karta pełna! Nowa od 5:00.', none: 'Zagraj choć raz, a pierwsza pieczątka będzie czekać przy stole.' },
