@@ -8,8 +8,8 @@
 import { SOUNDS, rig } from '../js/core/audio.js';
 
 const RATE = 48000;
-const VALUES = { win: 1, count: 3, coin: 4, voice: 97, scratch: 30 };
-const PLACES = [['splash', 0], ['menu', 0], ['table', 0], ['table', 3], ['lesson', 0], ['summary', 0], ['dark', 0], ['cellar', 0], ['cellar', 3]];
+const VALUES = { win: 1, count: 3, coin: 4, voice: 97, scratch: 30, spin: 4, hop: 1 };
+const PLACES = [['gate', 0], ['hall', 0], ['table', 0], ['table', 3], ['lesson', 0], ['summary', 0], ['dark', 0], ['crypt', 0], ['crypt', 3]];
 
 function filter(x, [b0, b1, b2], [a1, a2]) {
   const y = new Float32Array(x.length);

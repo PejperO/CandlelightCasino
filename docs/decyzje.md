@@ -18,3 +18,13 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Jeden portfel i jeden licznik zdrapek dla wszystkich stołów.** Rozdanie to rozdanie, wszystko jedno gdzie.
 - **Zapis pod własnymi kluczami** (`casino-*`), bo na tej samej domenie leży zapis BlackJacka. Postęp stamtąd się nie przenosi: inna
   gra, inny początek.
+- **Dzień zaczyna się o 5 rano**, a nie o północy: pieczątki i ratunkowe zdrapki liczą późny wieczór do dnia poprzedniego. Przeniesione
+  z BlackJacka 1.5.1, bo tamten zmienił się w trakcie tej pracy.
+- **Karta gościa nie wchodzi na przerwane rozdanie.** Czeka, aż się skończy, i pojawia się przed następnym.
+- **Podpowiedzi przełącza klawisz W**, a nie P. P to split w blackjacku i jedno naciśnięcie robiło dwie rzeczy naraz.
+- **Krupierów poznaje się po nakryciu głowy.** Bez twarzy i bez głosu to jedyny sposób, żeby cztery cienie były czterema osobami.
+- **36 odznak, każda powiększa zdrapkę o 3%**, a nie o 5% jak w BlackJacku, gdzie jest ich 24. Pełna teczka daje prawie tyle samo, więc
+  sklepik kosztuje podobną liczbę wieczorów (`tools/economy.mjs`).
+- **Losowy gracz i test przycisków są rozbite na pliki.** Node puszcza pliki równolegle, więc całość trwa około 20 sekund.
+- **Linie między numerami w ruletce łapie płótno, a nie przyciski.** Pól jest ponad 150 i zachodziłyby na siebie. Z klawiatury da się
+  obstawić wszystkie numery i pola zewnętrzne.

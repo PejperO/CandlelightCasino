@@ -344,7 +344,7 @@ async function phone({ page, url, ok, shot }) {
   await page.press('deal');
   await page.press('stand');
   await page.settled();
-  ok('a dotknięcia trafiają', await page.eval(BALANCE) === 2220 + PRIZES[0]);
+  ok('a dotknięcia trafiają', await page.eval(BALANCE) === 2220);
   await shot('telefon pionowo');
   for (const game of ['roulette', 'baccarat', 'holdem', 'hall']) {
     await page.eval(`dev.go('${game}')`);

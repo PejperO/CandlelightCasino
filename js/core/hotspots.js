@@ -69,11 +69,11 @@ export class Hotspots {
     const { el } = spot;
     el.addEventListener('pointerup', (event) => {
       if (event.pointerType === 'mouse' || el.href || !spot.down || !this.over(spot, event)) return;
-      this.tapped = performance.now();
+      this.tapped = event.timeStamp; // czas stuknięcia, a nie chwili, w której zajęta strona się nim zajęła
       this.press(spot);
     });
     el.addEventListener('click', (event) => {
-      const echo = !el.href && performance.now() - this.tapped < ECHO; // ten palec już zadziałał
+      const echo = !el.href && event.timeStamp - this.tapped < ECHO; // ten palec już zadziałał
       if (event.detail && spot.slide && !this.over(spot, event)) event.preventDefault(); // papier pojechał za palcem, więc to nie stuknięcie
       else if (!echo) this.press(spot);
       // po kliknięciu fokus wraca do gry, żeby skróty z klawiatury działały dalej

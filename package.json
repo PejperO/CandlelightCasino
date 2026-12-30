@@ -1,7 +1,7 @@
 {
-  "name": "blackjack",
+  "name": "casino-the-game",
   "private": true,
-  "description": "Cosy pixel art blackjack with a joker who teaches basic strategy",
+  "description": "A cosy pixel art casino in an old castle: blackjack, roulette, baccarat and casino hold'em",
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",

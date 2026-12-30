@@ -18,23 +18,43 @@
 Osiem ramp, od najciemniejszego: `n` śliwkowa noc, `r` burgundowy aksamit, `g` złoto, `e` szmaragdowe sukno, `w` drewno,
 `i` kość słoniowa, `b` granat, `s` skóra.
 
-## Siatka i telefon
+## Siatka
 
-Piksel gry to całkowita liczba pikseli ekranu. Pion: co najmniej 180x276 pikseli gry, poziom co najmniej 384x212.
-Na prawie kwadratowym ekranie wygrywa ten układ, w którym piksel wychodzi większy.
-Niepełny piksel wystaje po równo z obu stron. Tło wchodzi pod notch i pasek domowy, przyciski nie (`safe`).
+Piksel gry to całkowita liczba pikseli ekranu. Układ jest zawsze poziomy: co najmniej 384x212 pikseli gry, najwyżej 620x288.
+Pełne HD to równo pięć razy 384x216 i to jest ekran, na którym wszystko ma wyglądać najlepiej. Niepełny piksel wystaje po równo
+z obu stron. Tło wchodzi pod notch, przyciski nie (`safe`).
 
-Układ stołu w pionie liczy `js/scenes/layout.js`: najpierw to, co musi się zmieścić, a reszta miejsca idzie na krupiera
-i oddech między kartami. Poniżej 318 px gry wysokości włącza się `tight`: niższe przyciski, suma ręki obok kart zamiast pod
-nimi. Karty zawsze na środku ekranu.
+Miejsca przy stole liczy `js/scenes/layout.js`. Blackjack ma stół na całą szerokość (`tableLayout`), a pozostałe gry oddają lewą
+stronę Bolcowi i tablicy (`wideLayout`).
+
+## Zamek
+
+- **Brama**: noc, księżyc, dwie baszty z pochodniami i złoty napis. Po kliknięciu wrota się otwierają, a kamera wjeżdża do środka,
+  gdzie widać już prawdziwą salę.
+- **Sala**: kamień w rampie `n`, belki w `w`, chorągwie z karcianymi znakami. Światło dają pochodnie, żyrandol i kominek. Po lewej
+  stoją bar i lada Bolca, po prawej cztery stoły na czerwonym dywanie.
+- **Podświetlenie pod myszą jest lekkie**: stół jaśnieje o jeden stopień rampy, dostaje złoty kontur i szyld z nazwą. Żadnych
+  poświat na pół ekranu.
+- Każdy stół w sali ma ten sam krój co stół z bliska: półkole blackjacka, prostokąt z kołem, owal bakarata i hold'ema. Sukno ze
+  sklepiku widać na wszystkich.
+- Kamień rysuje `stones` z `art/castle.js`. Nowe wnętrza bierz stamtąd, żeby cały zamek był z jednego kamieniołomu.
 
 ## Postacie
 
 - **Bolec**: rozczochrany blondyn w czapce z trzema rogami, ze złotą opaską i karem na policzku. Dzwonki bujają się na sprężynach. Miny:
-  idle, smug, happy, wink, shock, angry, sad, a ze środkowym palcem rude i cheeky. W pionie wychyla się z lewej, w menu z prawej.
+  idle, smug, happy, wink, shock, angry, sad, a ze środkowym palcem rude i cheeky. W sali stoi za ladą, przy stole wychyla się z lewej.
   Rysunek sięga dużo niżej niż krawędź, za którą stoi, żeby nigdzie nie było widać, gdzie się kończy.
-- **Krupier**: cień w cylindrze, widać tylko oczy. Nigdy nie mówi, czasem mruga.
-- **Talia**: kotka na szuflerze, z natury ruda. Śpi, tasuje, mruczy po dotknięciu.
+- **Krupierzy**: cienie, widać tylko oczy, a poznaje się ich po nakryciu głowy: cylinder przy blackjacku, hełm z pióropuszem przy
+  ruletce, granatowy kaptur przy bakaracie, kapelusz z piórem przy hold'emie. Nigdy nie mówią, czasem mrugają.
+- **Barman**: kaptur, wąsy i kufel, który wyciera od lat. Bar jest nieczynny i mówi o tym tabliczka.
+- **Talia**: kotka, z natury ruda. W sali śpi przed kominkiem, przy stole na szuflerze. Tasuje, mruczy po dotknięciu.
+
+## Nowe stoły
+
+- Pola do obstawiania to kontur w jaśniejszym tonie sukna i nazwa. Kolor mają tylko pola, które go znaczą: czerwone i czarne w ruletce,
+  granat gracza i burgund banku w bakaracie.
+- Żeton na polu jest mały i nosi kwotę. Pod myszą widać pusty złoty kwadrat tam, gdzie spadnie.
+- Procenty i szanse są w kolorze sukna albo kości, nigdy nie krzyczą głośniej niż karty.
 
 ## Ozdoby ze sklepiku
 
@@ -54,5 +74,5 @@ nimi. Karty zawsze na środku ekranu.
 | każde kliknięcie ma odpowiedź w obrazie i dźwięku | neonowych niebiesko-czerwonych paneli |
 | ze Scritchy Scratchy: zdrapywanie folii palcem, okruchy, odgłos | automatyzacji i kupowania ulepszeń |
 
-Nasza tożsamość: ciepła królewska komnata przy świecach, aksamit, stare złoto, żywe figury na kartach i Bolec, który
+Nasza tożsamość: ciepły stary zamek przy świecach, aksamit, stare złoto, żywe figury na kartach i Bolec, który
 wychyla się zza krawędzi ekranu.

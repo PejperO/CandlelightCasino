@@ -1,0 +1,117 @@
+# Architektura
+
+| Katalog | Co robi |
+| --- | --- |
+| `js/gfx/` | paleta i `Surface`, czyli obraz z indeksów palety, bez dostępu do strony |
+| `js/art/` | rysunki: czcionki, karty, figury, Bolec, krupierzy, żetony, przyciski, papiery, odznaki, logo; `art/hall/` to zamek z zewnątrz i sala, `art/tables/` to koło, sukna i tablice przy stołach |
+| `js/actors/` | rzeczy, które żyją: karta na sprężynach, Bolec, krupier, kotka, świece |
+| `js/core/` | ekran i skala, zegar i sprężyny, przyciski, Wstecz, dźwięk i muzyka, zapis, numer wersji |
+| `js/game/` | wspólne: gość i portfel (`guest.js`), miejsce przy stole (`seat.js`), całe kasyno z jednego zapisu (`house.js`), posiedzenie, teczka (`ledger.js`), szafa, zdrapki |
+| `js/game/<gra>/` | zasady, dokładne szanse, miejsce przy tym stole i `coach.js`, czyli co Bolec o tym myśli |
+| `js/i18n/` | wszystkie teksty po polsku i angielsku; kwestie nowych stołów w `*-tables.js` |
+| `js/scenes/` | brama, recepcja, sala, podsumowanie, teczka, sklepik; `scenes/tables/` to stoły i samouczek, `scenes/sheets/` to ściągi |
+| `js/main.js` | pętla, przejścia za kurtyną, wejście |
+| `js/dev.js` | skróty do testów, ładowane tylko na localhoście |
+| `sw.js` | praca bez internetu |
+| `icons/`, `images/` | ikony, obrazek do udostępniania, zrzuty i animacja, wszystko narysowane przez grę |
+| `tests/` | testy w Node; `stage.js` to scena bez przeglądarki, w której test klika przyciski jak gracz |
+| `tools/` | serwer, zapis do PNG i GIF, obrazki, lista modułów, ekonomia, głośność i `browser/`, czyli gra w prawdziwych przeglądarkach |
+
+## Jak to płynie
+
+`House` trzyma gościa (`Guest`: portfel, zdrapki, teczka, szafa) i po jednym `Seat` na stół. Portfel jest jeden, a każde miejsce
+pamięta własną stawkę, przełącznik podpowiedzi, przerwane rozdanie i posiedzenie. Wynik jest gotowy i zapisany od razu, a scena tylko
+go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
+
+| Klasa | Kto po niej dziedziczy |
+| --- | --- |
+| `Seat` (`game/seat.js`) | `BetSeat`: jedna stawka (blackjack, hold'em), `SpotSeat`: żetony na wielu polach, cofanie, powtórka, podwojenie (ruletka, bakarat) |
+| `Felt` (`scenes/felt.js`) | sala przy stole, karty, efekty; na nim `Table` i `Shop` |
+| `Table` (`scenes/table.js`) | przebieg gry, rada, ściąga, nagrody; po niej `StakeTable` (`tables/stake.js`) i `SpotTable` (`tables/spots.js`), a dalej konkretne stoły |
+| `Sheet` (`scenes/sheet.js`) | ściąga każdej gry w `scenes/sheets/` |
+| `Papers` (`scenes/papers.js`) | podsumowanie i teczka |
+
+- W blackjacku i hold'emie każde działanie `Round` zwraca listę zdarzeń (`card`, `turn`, `reveal`, `settle`), a stół pokazuje je po
+  kolei według `STEPS`. W ruletce i bakaracie nikt niczego po drodze nie wybiera, więc `seat.play()` daje cały wynik naraz.
+- Scena ma `enter(options)`, `leave()`, `resize(screen)`, `update(dt)`, `draw(surface, ui)`, `tap(x, y)` i `busy`, a gdy trzeba, też
+  `drag`, `drop`, `hover`, `wheel`, `rush` (dotknięcie w trakcie animacji), `covered` (czy coś leży na wierzchu), `fold` (chowa to)
+  i `exit` (Escape i Wstecz). Gdy `busy` jest fałszem, pętla zwalnia do 20 klatek.
+- `game.go('nazwa')` przechodzi za kurtyną, a `game.peek` i `game.step` bez niej: brama rysuje salę w otwartych drzwiach, zanim się
+  w niej stanie.
+- Przyciski to przezroczyste `<button>` nad płótnem. Scena woła `ui.button(...)` w każdej klatce i dostaje stan `{ hot, down }`,
+  a wygląd rysuje sama. Dzięki temu działa klawiatura i czytnik ekranu. Wyjątek: linie między numerami w ruletce łapie płótno
+  (`under` w `SpotTable`), bo przyciski zachodziłyby tam na siebie.
+- Podświetlenie w sali to `warm`: każde miejsce rozgrzewa się pod myszą przez ułamek sekundy i tak samo stygnie, a rysunek stołu jest
+  gotowy w dwóch wersjach, zwykłej i jaśniejszej.
+- Co Bolec powie, wybiera `coach.js` danej gry (temat i mina), a którą kwestię, `quip` w `js/i18n`: żadna nie wraca, póki nie padną
+  wszystkie z tematu, a imię pada najwyżej co trzeci raz.
+- Zdrapka, karta gościa i ściąga to nakładki należące do stołu. Dopóki leżą, stół rysuje się bez przycisków.
+- Monety spoza kart daje `Guest`: `claim` (zdrapki), `sign` (karta gościa), `premium` (odznaki), `gift` (cokolwiek). Portfel zapisuje
+  się od razu, a stół dogania go w `earned()`.
+- `Ledger` dostaje każde skończone rozdanie. Odznakę daje `earn(id)`: trafia do `news`, skąd ogłasza ją stół, i do `unseen`, od którego
+  świeci kropka w sali. Dzień do pieczątek i ratunkowych zdrapek to `gameDay()`, od 5 rano. Daty odznak są zwykłe.
+- Ozdoby: `Wardrobe` pamięta, co kupione, `art/styles.js` ma wzory, a `art/look.js` mówi, co widać teraz. Rysunki pytają o `look`
+  w chwili malowania, więc wszystko, co trzymają na później, musi mieć wystrój w kluczu.
+- Scenariusze to funkcje `async` czekające na `Clock`. `clock.clear()` porzuca je razem ze sceną.
+- `Screen` wybiera rozmiar piksela (`grid`) i przelicza dotknięcia na siatkę gry (`point`). Na telefonie trzymanym pionowo kładzie całą
+  grę na bok (`turn`), więc sceny o niczym nie wiedzą.
+- Na każdy krok do sali leży w historii przeglądarki jeden wpis i pilnuje ich `core/trail.js`: Wstecz cofa o krok, zamiast zamykać grę.
+- Zapis to jeden wpis `casino-save` w pamięci przeglądarki i tylko `core/store.js` go dotyka. Osobno leżą `casino-said` (co Bolec już
+  powiedział) i `casino-sound`. Wszystko, co wraca z zapisu, przechodzi kontrolę w `restore`, `Session` i `Round.from`.
+- Wyjątek w pętli albo w scenariuszu łapie `recover` w `main.js` i stawia scenę od nowa z zapisu, a gdy stół nie wstaje, wraca do sali.
+- `sw.js` czyta listę plików z `index.html`, w tym `modulepreload`. Nową wersję pobiera w całości kilka sekund po otwarciu gry
+  i podmienia komplet naraz, a strona wczytuje ją przy najbliższym powrocie do sali.
+
+## Dodawanie rzeczy
+
+**Nowy stół**, po kolei:
+
+1. `js/game/<gra>/`: zasady bez strony i losu z zewnątrz, dokładne szanse, `seat.js` na `BetSeat` albo `SpotSeat`, `coach.js`.
+2. Wpis w `SEATS` (`house.js`) i `GAMES` (`ledger.js`), a w `ledger.js` metoda o nazwie gry, która zwraca jej odznaki.
+3. `js/scenes/tables/<gra>.js` na `StakeTable` albo `SpotTable` i ściąga w `scenes/sheets/`.
+4. Wpis w `scenes/index.js`, w `STEPS` (`core/trail.js`) i w `RIG` (`dev.js`).
+5. Stół w sali: rysunek w `art/hall/tables.js`, miejsce w `scenes/hall.js`, krupier w `art/dealer.js`.
+6. Teksty w obu językach, zasady w `docs/gry.md`, test zasad i losowy gracz (`tests/random-<gra>.test.js`), runda w `check.mjs`.
+
+**Bar**: `scenes/hall.js` ma już miejsce, podświetlenie i odpowiedzi barmana. Otwarcie go to nowa scena i zmiana tego, co robi kliknięcie.
+
+- **Kwestia Bolca**: dopisz ją do tematu w obu językach. Testy pilnują kluczy, znaków i długości. `{name}` to imię w mianowniku, a każdy
+  temat ma mieć kwestie z imieniem i bez.
+- **Dźwięk**: funkcja w `SOUNDS` (`core/audio.js`), potem `audio.play('nazwa', wartość)` i pomiar w `tools/loudness.js`.
+- **Plik w `js/`**: po dodaniu albo usunięciu `node tools/modules.mjs`, bo z tej listy korzysta też praca bez sieci.
+- **Odznaka**: nazwa w `BADGES` i warunek w `ledger.js`, rysunek w `art/badges.js`, tekst w `badges`. Rzędy po sześć mają być pełne.
+  Potem `node tools/economy.mjs`, bo każda to monety.
+- **Rzecz do sklepiku**: wzór w `art/styles.js`, cena w `SHELVES` (`game/wardrobe.js`), nazwa w `shop.items` i kwestia w `say.shop`.
+
+## Wymuszanie sytuacji
+
+Na localhoście w konsoli jest `dev`, a to samo działa z adresu:
+
+- `dev.next('A♠ 10♥ K♦ 7♣')`: następne rozdanie z tych kart, w kolejności rozdawania. W ruletce `dev.next('17')` to numer.
+- `?go=roulette&hints=1&balance=1000&bet=50&played=20&tickets=1&lang=en&name=Ola`, a `go` to nazwa sceny z `scenes/index.js`.
+  Puste `&name=` to gość, który nie chciał się przedstawić.
+- `dev.go('summary', { name: 'holdem' })`, `dev.set({ balance: 5 })`, `dev.reset()`.
+- `dev.offline(true)` włącza na localhoście pracę bez sieci, a `dev.offline(false)` ją sprząta.
+
+Kolejność kart: blackjack gracz, krupier, gracz, krupier zakryta; bakarat gracz, bank, gracz, bank, potem trzecie; hold'em dwie gracza,
+dwie krupiera, trzy wspólne i dwie ostatnie.
+
+Bez przeglądarki: `node tools/look.mjs roulette --size 1920x1080 --hints --press red --press deal --wait 9 --scale 3 --out plik.png`.
+Opis wszystkich opcji jest na górze pliku.
+
+## Sprawdzanie
+
+| Polecenie | Co sprawdza |
+| --- | --- |
+| `node --test` | zasady, szanse, teksty, układ na ekranach z `tests/devices.js`, rozdania przy każdym stole i przejścia między scenami; około 20 sekund |
+| `node tools/browser/check.mjs` | to, czego Node nie zobaczy: mysz, klawiaturę, dotyk, dźwięk, Wstecz, awarie, nową wersję i pracę bez sieci w Chrome oraz w silniku Safari; około minuty |
+| `node tools/economy.mjs` | jak rośnie portfel przy każdym stole i po ilu dniach stać na sklepik; po zmianie nagród, cen albo zasad |
+| `tools/loudness.js` | głośność każdego dźwięku i muzyki; instrukcja w pliku |
+
+- Testy długie są rozbite na osobne pliki, bo Node puszcza pliki równolegle. Nowe długie dokładaj tak samo.
+- Losowy gracz podaje swoje ziarno. `SEED=123 node --test tests/random-holdem.test.js` powtarza tę samą partię, a `ROUNDS=300` gra dłużej.
+- `check.mjs` przyjmuje nazwę przeglądarki i sprawdzenia (`chrome roulette`), a z `--shots folder` zapisuje zrzuty.
+- Między stuknięciem a dołożeniem wpisu do historii test nie może nic czytać ze strony: w WebKit zaciera to ślad dotknięcia.
+- Wbudowana przeglądarka aplikacji Claude nie rejestruje `sw.js`. Pracę bez sieci sprawdza się w prawdziwym Chrome.
+- `tools/serve.mjs` podaje stronę bez `modulepreload`, żeby po zmianie w kodzie wystarczyło odświeżyć. `--live` zachowuje się jak
+  GitHub Pages.
