@@ -17,7 +17,7 @@ export class RouletteSheet extends Sheet {
   get size() { return [372, 196]; }
 
   mark(s, x, y) {
-    const head = find('sheet.roulette.head'), kinds = new Set(Object.keys(this.table.seat.bets).map((spot) => SPOTS[spot].kind)), left = x + 12, w = 176, columns = [118, 150, w];
+    const head = find('sheet.roulette.head'), kinds = new Set(Object.keys(this.table.seat.bets).map((spot) => SPOTS[spot].kind)), left = x + 12, w = 176, columns = [113, 150, w];
     let at = y + 28;
     row(s, head[0], left, at, w, columns.map((right, i) => [head[i + 1], right, 'g3']), { ink: 'g3' });
     s.rect(left, at + 9, w, 1, 'n3');

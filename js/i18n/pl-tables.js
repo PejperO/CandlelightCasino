@@ -62,7 +62,7 @@ export const plTables = {
     openLabel: 'Ściąga: zasady, wypłaty i szanse', lesson: 'SAMOUCZEK', lessonLabel: 'Samouczek blackjacka od zera',
     roulette: {
       title: 'ŚCIĄGA: RULETKA', head: ['zakład', 'pól', 'szansa', 'płaci'],
-      rows: { number: 'jeden numer', split: 'dwa sąsiednie', street: 'rząd trzech', corner: 'cztery w kwadracie', line: 'dwa rzędy', dozen: 'tuzin', column: 'kolumna', even: 'kolor, parzyste, połówki' },
+      rows: { number: 'jeden numer', split: 'dwa sąsiednie', street: 'rząd trzech', corner: 'cztery w kwadracie', line: 'dwa rzędy', dozen: 'tuzin', column: 'kolumna', even: 'kolor, parz., połówki' },
       where: 'Liczba na żetonie: tyle numerów obejmuje w tym miejscu.',
       how: 'JAK GRAĆ', notes: [
         'Wybierz żeton, a potem pole. Na linii między numerami leży zakład na dwa, a na skrzyżowaniu na cztery.',
