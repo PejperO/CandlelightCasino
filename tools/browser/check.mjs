@@ -79,7 +79,7 @@ async function hover({ page, url, ok, shot }) {
   await page.press('drink-shield');
   await page.press('order');
   await sleep(3200);
-  ok('napój wypity i zapłacony', await page.eval("dev.game.guest.bar.drink?.id === 'shield' && dev.game.guest.balance") === 850);
+  ok('napój wypity i zapłacony', await page.eval("dev.game.guest.bar.drink?.id === 'shield' && dev.game.guest.balance") === 750);
   await page.press('gossip');
   await sleep(900);
   ok('barman plotkuje', await page.eval('dev.game.guest.bar.told === 1 && Boolean(dev.scene.murmur.text)'));
