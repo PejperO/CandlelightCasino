@@ -194,14 +194,6 @@ export function altar(w = 96, h = 24) {
   return s;
 }
 
-/** Znak na posadzce: krąg z gwiazdą, w skrócie. */
-export function sigil(s, cx, cy, rx, ry) {
-  const at = (i, k = 1) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5; return [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]; };
-  for (let i = 0; i < 5; i++) s.line(...at(i), ...at(i + 2), 'r1');
-  for (const [k, c] of [[1.12, 'r1'], [1, 'r2']]) for (let a = 0; a < 360; a++) s.set(cx + Math.cos((a * Math.PI) / 180) * rx * k, cy + Math.sin((a * Math.PI) / 180) * ry * k, c);
-  return s;
-}
-
 /** Mgła przy podłodze: rastrowane kłęby, które powoli płyną. */
 export function mist(s, y0, t) {
   for (let y = y0; y < s.h; y++) {

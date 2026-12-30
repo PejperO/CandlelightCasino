@@ -41,6 +41,7 @@ export const en = {
     // the dealer never says more than one word
     hello: ['Finally.', 'Sit.', 'Welcome.'], out: ['Out.', 'Enough.', 'Farewell.'],
     short: ['Not enough.', 'You can\'t afford it.'], sit: 'Sit down: {game}, from {min}',
+    five: ['Patience.', 'Soon.', 'I heard.'], sigil: 'Touch the sign on the floor',
     thrown: 'You can\'t cover the bet. You land outside the door.',
   },
   voice: {

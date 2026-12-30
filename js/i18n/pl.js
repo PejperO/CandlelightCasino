@@ -41,6 +41,7 @@ export const pl = {
     // krupier nigdy nie mówi więcej niż jedno słowo
     hello: ['Nareszcie.', 'Siadaj.', 'Witaj.'], out: ['Precz.', 'Dość.', 'Żegnam.'],
     short: ['Za mało.', 'Nie stać cię.'], sit: 'Usiądź: {game}, od {min}',
+    five: ['Cierpliwości.', 'Wkrótce.', 'Słyszałem.'], sigil: 'Dotknij znaku na posadzce',
     thrown: 'Nie starcza na stawkę. Lądujesz za drzwiami.',
   },
   voice: {

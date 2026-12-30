@@ -79,3 +79,21 @@ test('kto przegra za dużo, wylatuje, a przerwane rozdanie czeka mimo pustego po
   await stage.until(() => stage.name === 'hall', 30);
   assert.equal(stage.game.guest.balance, 0);
 });
+
+test('znak na posadzce żyje sam z siebie, patrzy tam gdzie gracz, a piąte dotknięcie budzi ścianę', async () => {
+  const stage = await arrive({ balance: 5000 });
+  stage.game.go('crypt');
+  await stage.run(4, { draw: 12 });
+  const { scene } = stage, { sigil } = scene;
+  let swept = 0;
+  for (let i = 0; i < 24; i++) { await stage.run(0.5, { draw: 12 }); if (sigil.sweep) swept++; }
+  assert.ok(swept > 2);
+  stage.hot = 'deep-holdem';
+  await stage.run(1, { draw: 4 });
+  assert.ok(sigil.pull === 1 && sigil.side < 0 && sigil.side > -Math.PI / 2, 'w prawo i w górę');
+  for (let i = 1; i <= 5; i++) { stage.press('sigil'); assert.equal(sigil.flames, i); }
+  await stage.until(() => scene.whisper, 2);
+  assert.ok(scene.glare.all);
+  await stage.run(9, { draw: 12 });
+  assert.ok(!sigil.flames && !scene.whisper);
+});

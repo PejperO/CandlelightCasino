@@ -4,7 +4,8 @@
  */
 import { Candles } from '../actors/candles.js';
 import { DealerActor } from '../actors/dealer.js';
-import { COLD, EBONY, GLOOMY, altar, chain, drawHost, drawSkull, masonry, mist, niche, portal, sigil, watch } from '../art/crypt.js';
+import { Sigil } from '../actors/sigil.js';
+import { COLD, EBONY, GLOOMY, altar, chain, drawHost, drawSkull, masonry, mist, niche, portal, watch } from '../art/crypt.js';
 import { royal10, small7 } from '../art/font.js';
 import { flagstones, warmth } from '../art/hall/room.js';
 import { DEPTH, TABLE_H, drawWheel, gameTable } from '../art/hall/tables.js';
@@ -17,7 +18,7 @@ import { EXTRA, GAMES } from '../game/ledger.js';
 import { FEE } from '../game/seat.js';
 import { money } from '../game/talk.js';
 import { find, language, t } from '../i18n/index.js';
-import { DARKER, LIGHTER, swap } from '../gfx/palette.js';
+import { DARKER, LIGHTER, remap } from '../gfx/palette.js';
 import { Surface, dither } from '../gfx/surface.js';
 import { corner } from './corner.js';
 import { waiting } from './hall.js';
@@ -25,7 +26,7 @@ import { any } from './grim.js';
 
 const BACK = ['baccarat', 'holdem'], ORDER = [...BACK, 'blackjack', 'roulette'];
 /** Zasłony stołów w sali mają kolory chorągwi, a tu wszystkie są czarne i krwiste. */
-const SHROUD = GLOOMY.map((to, from) => swap({ b: 'n', g: 'r' })[from] === from ? to : from);
+const FADED = remap({ b1: 'n1', b2: 'n2', b3: 'n3', b4: 'n4' }), SHROUD = GLOOMY.map((to, from) => (FADED[from] === from ? to : FADED[from]));
 
 export function cryptLayout({ w, h, safe }) {
   const left = safe.left, right = w - safe.right, tall = h - 216, room = right - left - 8, cx = Math.round((left + right) / 2);
@@ -37,6 +38,7 @@ export function cryptLayout({ w, h, safe }) {
     w, h, left, right, floor, cx, hole: floor - 41,
     tables: Object.fromEntries(Object.entries(tables).map(([name, [x, y, wide]]) => [name, { x: Math.round(x - wide / 2), y, w: wide, cx: x, top: y - 37 }])),
     candles: ORDER.map((name) => { const [x, y, wide] = tables[name]; return [Math.round(x + (x < cx ? 0.36 : -0.36) * wide) - 4, y - 8]; }),
+    sigil: [cx, Math.round((rows[0] + TABLE_H + rows[1]) / 2) + 1, 47, Math.min(26, Math.round((rows[1] - rows[0] - TABLE_H) / 2) + 2)],
     altar: [cx - 48, floor - 12], leave: [cx - 33, h - 27 - Math.round(safe.bottom * 0.4), 66, 22], purse: [left + 4, safe.top + 4], icons: [right - 4, safe.top + 4],
   };
 }
@@ -46,6 +48,7 @@ export class Crypt {
     this.game = game;
     this.clock = new Clock();
     this.host = new DealerActor(drawHost);
+    this.sigil = new Sigil();
     this.candles = new Candles(ORDER.length, { single: true, map: COLD });
     this.warm = {};
     this.turn = 0;
@@ -62,7 +65,7 @@ export class Crypt {
   enter({ fall = false } = {}) {
     const { clock, candles, game: { house }, guest: { ledger, balance } } = this, known = ledger.badges[EXTRA], { name } = ledger;
     clock.clear();
-    Object.assign(this, { whisper: '', where: null, lit: !fall, awake: !fall, glare: { i: -1, left: 0 }, next: 4 });
+    Object.assign(this, { whisper: '', where: null, lit: !fall, awake: !fall, glare: { i: -1, left: 0 }, next: 4, glow: fall ? 0 : 1 });
     candles.lit.fill(fall ? 0 : 1);
     this.host.feel('calm', 0);
     audio.scene('crypt');
@@ -78,6 +81,8 @@ export class Crypt {
         await clock.wait(700);
         this.awake = true;
         audio.play('toll');
+        this.sigil.ignite();
+        this.glow = 1;
         await clock.wait(1100);
         for (const i of [2, 3, 0, 1]) { candles.lit[i] = 1; audio.play('match'); await clock.wait(240); }
         this.lit = true;
@@ -103,7 +108,7 @@ export class Crypt {
     masonry(s, 0, 0, w, at.floor);
     flagstones(s, at.floor, { seed: 13 });
     portal(s, at.cx, at.hole, 29);
-    sigil(s, at.cx, Math.round((at.floor + h) / 2) + 2, 40, 15);
+    this.sigil.resize(...at.sigil);
     // nisze z czaszkami po obu stronach, od portalu na zewnątrz
     this.skulls = [];
     const high = Math.max(27, at.hole - 30), rows = at.floor - high > 62 ? 2 : 1;
@@ -154,10 +159,13 @@ export class Crypt {
   /* ---------- klatka ---------- */
 
   update(dt) {
+    const { at } = this;
     this.time += dt;
     this.clock.update(dt);
     this.host.update(dt);
     this.candles.update(dt);
+    this.sigil.face(this.hot && at.tables[this.hot] ? [at.tables[this.hot].cx, at.tables[this.hot].y + 20] : null);
+    this.sigil.update(dt);
     this.turn += dt * (this.warm.roulette ? 1.2 : 0.2);
     this.blink = Math.max(0, this.blink - dt);
     for (const name of Object.keys(this.warm)) this.warm[name] = Math.max(0, Math.min(1, this.warm[name] + (this.hot === name ? dt : -dt) * 7));
@@ -169,7 +177,7 @@ export class Crypt {
     const { glare } = this;
     glare.left -= dt;
     this.next -= dt;
-    if (this.next < 0 && this.awake) { this.next = 3 + Math.random() * 6; Object.assign(glare, { i: Math.floor(Math.random() * this.skulls.length), left: 1.1 + Math.random(), jaw: false }); }
+    if (this.next < 0 && this.awake) { this.next = 3 + Math.random() * 6; Object.assign(glare, { i: Math.floor(Math.random() * this.skulls.length), left: 1.1 + Math.random(), jaw: false, all: false }); }
   }
 
   draw(s, ui) {
@@ -178,7 +186,8 @@ export class Crypt {
     ui.announce(this.whisper);
     this.hot = null;
     s.px.set(this.back.px);
-    if (glare.left > 0 && this.skulls[glare.i]) drawSkull(s, ...this.skulls[glare.i], time, glare.jaw && Math.floor(time * 14) % 2 ? 2 : 0);
+    if (glare.left > 0) for (const [i, spot] of this.skulls.entries()) if (glare.all || i === glare.i) drawSkull(s, ...spot, time, glare.jaw && Math.floor(time * 14 + i) % 2 ? 2 : 0);
+    this.drawSigil(s, ui);
     if (lit) warmth(s, at.cx, at.hole, 34, 34, 0.18 + Math.sin(time * 1.7) * 0.08);
     if (!where && awake) this.drawKeeper(s, at.cx, at.hole - 20, at.altar[1] + 3);
     this.put(s, 'altar');
@@ -189,6 +198,31 @@ export class Crypt {
     corner(s, ui, this.game, at.icons, {});
     if (this.whisper) drawWhisper(s, this.whisper, where ? at.tables[where].cx : at.cx, where ? at.tables[where].top + 40 : at.floor + 14);
     else if (this.hot && lit) this.drawSign(s, this.hot);
+  }
+
+  drawSigil(s, ui) {
+    const { sigil, at } = this, [cx, cy, rx, ry] = at.sigil;
+    if (!this.glow) return;
+    if (this.lit) {
+      const { hot } = ui.button('sigil', [cx - rx + 8, cy - ry + 2, rx * 2 - 16, Math.min(ry * 2 - 6, at.tables.blackjack.y - 9 - cy + ry - 2)], t('cellar.sigil'), () => this.touch());
+      if (hot && !this.near) sigil.shimmer('ring');
+      this.near = hot;
+    }
+    if (sigil.blaze > 0.05) warmth(s, cx, cy, rx * 1.3, ry * 1.6, sigil.blaze * 0.3);
+    sigil.draw(s, this.lit ? 1 : 0.8);
+  }
+
+  /** Każde dotknięcie znaku zapala jeden płomień. Przy piątym budzi się cała ściana. */
+  touch() {
+    const { sigil, clock } = this, full = sigil.light();
+    audio.play('match');
+    if (!full) return;
+    audio.play('toll');
+    this.game.shake(2, 0.35);
+    this.host.feel('wide', 1.4);
+    Object.assign(this.glare, { all: true, left: 1.8, jaw: true });
+    clock.clear();
+    (async () => { await clock.wait(250); audio.play('clack'); this.whisper = any(find('cellar.five')); await clock.wait(2300); this.whisper = ''; })();
   }
 
   /** Dopóki nie zapłonie portal, z gospodarza widać same oczy. */
@@ -225,6 +259,7 @@ export class Crypt {
       return;
     }
     audio.play('chip');
+    this.sigil.flare(0.8);
     this.game.go(`deep-${name}`);
   }
 
@@ -245,7 +280,7 @@ export class Crypt {
   tap(x, y) {
     const i = this.skulls.findIndex(([sx, sy]) => x > sx - 3 && x < sx + 22 && y > sy - 5 && y < sy + 18);
     if (i < 0) return;
-    Object.assign(this.glare, { i, left: 0.6, jaw: true });
+    Object.assign(this.glare, { i, left: 0.6, jaw: true, all: false });
     audio.play('clack');
   }
 }
