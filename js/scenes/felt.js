@@ -16,7 +16,7 @@ import { drawPurse } from '../art/purse.js';
 import { look } from '../art/look.js';
 import { chamber } from '../art/castle.js';
 import { weave } from '../art/luxury.js';
-import { illuminate, panel, table } from '../art/room.js';
+import { panel, shades, table } from '../art/room.js';
 import { CLOTHS } from '../art/styles.js';
 import { drawWhisper, plaque, tag } from '../art/ui.js';
 import { audio } from '../core/audio.js';
@@ -44,6 +44,12 @@ export const pile = () => ({ cards: [], closed: false, shown: '', result: '', to
 function score(cards, closed) {
   const { sum, soft } = total(cards);
   return soft && sum < 21 && cards.length > 1 && !closed ? `${sum - 10}/${sum}` : String(sum);
+}
+
+/** Te same sale z innym suknem. Każdy odcień farbuje się dopiero, gdy jest potrzebny, więc zmiana sukna nie zatrzymuje gry. */
+function dyed({ glow, ...rest }, cloth) {
+  const lazy = (rooms, beat) => { const out = {}; for (const [name, room] of Object.entries(rooms)) { let art; Object.defineProperty(out, name, { enumerable: true, get: () => (art ||= weave(room, cloth, CLOTHS[cloth], beat ? Number(name) : 0)) }); } return out; };
+  return Object.assign(lazy(rest, false), { glow: lazy(glow, true) });
 }
 
 export class Felt {
@@ -115,8 +121,7 @@ export class Felt {
 
   /** Sala z suknem ze sklepiku. Światło jest już namalowane, więc wystarczy podmienić kolory. */
   roomsWith(cloth) {
-    const turn = (it, beat = 0) => (Array.isArray(it) ? it.map(turn) : weave(it, cloth, CLOTHS[cloth], beat));
-    return this.chamber[cloth] ||= Object.fromEntries(Object.entries(this.chamber.emerald).map(([name, room]) => [name, turn(room)]));
+    return this.chamber[cloth] ||= CLOTHS[cloth] ? dyed(this.chamber.emerald, cloth) : this.chamber.emerald;
   }
 
   paint({ w, h }, at) {
@@ -127,12 +132,8 @@ export class Felt {
       ...at.candles.map(([x, y]) => ({ x: x + 14, y: y + 2, rx: 118, ry: 92, power: 0.8 })),
       { x: cx, y: mid, rx: w * 0.46, ry: (at.panelY - at.arcY) * 0.6, power: 0.64 },
     ];
-    const paint = (power, ambient) => {
-      const room = illuminate(raw.copy(), lights.map((light) => ({ ...light, power: light.power * power })), { ambient, clip: [0, 0, w, at.panelY] });
-      return panel(room, at.panelY, h - at.panelY);
-    };
     // płomienie drżą, więc sala ma trzy odcienie światła, a do tego mrok po przegranej i blask po wygranej
-    return { glow: [paint(0.94, 0.29), paint(1, 0.3), paint(1.05, 0.31)], gloom: paint(0.55, 0.2), bright: paint(1.25, 0.42) };
+    return shades(raw, lights, [[0.94, 0.29], [1, 0.3], [1.05, 0.31], [0.55, 0.2], [1.25, 0.42]], [0, 0, w, at.panelY], (room) => panel(room, at.panelY, h - at.panelY));
   }
 
   /** Górna krawędź kart na wystawie. */

@@ -11,7 +11,7 @@ import { CHEST, LACQUER, hoard, masonry } from '../../art/crypt.js';
 import { COIN } from '../../art/chips.js';
 import { small7 } from '../../art/font.js';
 import { flagstones } from '../../art/hall/room.js';
-import { illuminate, panel } from '../../art/room.js';
+import { panel, shades } from '../../art/room.js';
 import { POOL_H, POOL_W, banditEyes, bench, drawLever, drawPool, drawReel, drawSign, machine, machineLayout, signHeight } from '../../art/tables/bandit.js';
 import { audio } from '../../core/audio.js';
 import { Spring, ease } from '../../core/anim.js';
@@ -103,9 +103,8 @@ export class Bandit extends StakeTable {
       { x: sx + sw / 2, y: at.sign[1] + 60, rx: 78, ry: 88, power: 0.6 }, { x: w * 0.5, y: panelY, rx: w * 0.7, ry: 52, power: 0.66 },
     ];
     panel(desk, panelY, h - panelY);
-    const paint = (power, ambient) => illuminate(raw.copy(), lights.map((light) => ({ ...light, power: light.power * power })), { ambient, clip: [0, 0, w, panelY] }).blit(desk, 0, 0, { map: deep ? LACQUER : null });
-    return deep ? { glow: [paint(0.92, 0.22), paint(1, 0.24), paint(1.06, 0.26)], gloom: paint(0.45, 0.12), bright: paint(1.25, 0.42) }
-      : { glow: [paint(0.95, 0.3), paint(1, 0.31), paint(1.05, 0.32)], gloom: paint(0.6, 0.2), bright: paint(1.25, 0.44) };
+    const steps = deep ? [[0.92, 0.22], [1, 0.24], [1.06, 0.26], [0.45, 0.12], [1.25, 0.42]] : [[0.95, 0.3], [1, 0.31], [1.05, 0.32], [0.6, 0.2], [1.25, 0.44]];
+    return shades(raw, lights, steps, [0, 0, w, panelY], (room) => room.blit(desk, 0, 0, { map: deep ? LACQUER : null }));
   }
 
   reading() { return new BanditSheet(this); }

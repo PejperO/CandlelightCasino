@@ -3,6 +3,14 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 0.10.3 (30 December 2026)
+
+### Changed
+
+- Walking into a room no longer makes the game stutter: candlelight is worked out about five times faster, with exactly the same picture.
+- The fancy cloths are dyed only when they are needed.
+- When nothing moves, the game draws 30 frames a second instead of 60, which spares the battery. Any move of the mouse brings all of them back.
+
 ## 0.10.2 (30 December 2026)
 
 ### Fixed

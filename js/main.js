@@ -160,10 +160,11 @@ function tick(now) {
     if (!game.options.fold() && !current.fold?.()) current.exit?.();
   }
   // Gdy coś się rusza, gra bierze każdą klatkę, jaką daje ekran. Dawny próg 10 ms na monitorze 100 Hz gubił co szóstą, i to nierówno.
-  // W spokojnej chwili starcza około 60, a grze zostawionej samej sobie 20 na świece i oddech kotki, żeby oszczędzać baterię.
+  // W spokojnej chwili starcza 30, bo każda wysłana klatka kosztuje przeglądarkę kilka razy więcej niż samo rysowanie, a grze zostawionej
+  // samej sobie 20 na świece i oddech kotki. Ruch myszy albo klawisz od razu przywraca pełną płynność.
   const rest = now - last, away = now - touched, live = current.busy || game.change || game.quake || away < 900;
   // 30 klatek z ustawień: próg tuż poniżej 1/30 s, bo ekran 60 Hz podaje klatkę raz po 33,3, a raz po 33,2 ms
-  if (rest < Math.max(prefs.slow ? 31 : 0, live ? 3 : away < ALONE ? 11.5 : 48)) return;
+  if (rest < Math.max(prefs.slow ? 31 : 0, live ? 3 : away < ALONE ? 31 : 48)) return;
   const dt = Math.min(0.05, rest / 1000), s = screen.surface;
   last = now;
   game.time += dt;

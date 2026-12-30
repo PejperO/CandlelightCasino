@@ -2,6 +2,20 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30: płynność
+
+Autor zgłosił, że gra czasem przycina na laptopie przy ruchomych rewersach i drogich suknach. Zmierzone na Macu z M4, okno 1470x890 Retina:
+
+- **Same ozdoby nic nie ważą.** Klatka z najdroższym suknem i rewersem liczy się około 0,5 ms, najdłuższa 5 ms, a budżet to 16. Pół godziny przy stole
+  nie powiększa pamięci. Trwałego spadku klatek nie udało się odtworzyć ani w Chrome, ani w silniku Safari.
+- **Przycinało wejście do pokoju**, bo światło świec liczyło się pięć razy, po razie na każdy odcień sali. Teraz liczy się raz (`shades` w `art/room.js`),
+  a drogie sukno farbuje tylko ten odcień, który właśnie widać. Najdłuższa klatka przy wejściu: 37–80 ms przedtem, do 34 ms teraz, a na procesorze
+  spowolnionym sześć razy 120–166 i 77–95 ms. 825 porównanych obrazów sal nie różni się ani jednym pikselem.
+- **30 klatek w spokojnej chwili zamiast 60.** Przeglądarka płaci za wysłanie i powiększenie obrazu kilka razy więcej niż gra za jego narysowanie.
+  Przy stole, gdy nikt niczego nie rusza, schodzi około jednej czwartej pracy. Ruch myszy od razu wraca do pełnej płynności.
+- **Odrzucone, bo pomiar nic nie dał:** wysyłanie tylko zmienionego fragmentu, WebGL z paletą na karcie graficznej i płótno bez karty graficznej.
+- **Odrzucone: malowanie pokojów na zapas w sali.** Dziś praca wypada za zasuniętą kurtyną, a na zapas wypadłaby na oczach gracza.
+
 ## 2026-12-30: goście mówią
 
 - **Jedno zdanie po kliknięciu i koniec**, jak u postaci w dawnych grach. Imiona, historie i zadania odpadły: autor nie chce, żeby goście

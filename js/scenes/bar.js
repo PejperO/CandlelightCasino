@@ -7,7 +7,7 @@ import { change } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
 import { drawBarman } from '../art/hall/bar.js';
 import { drawFlame } from '../art/props.js';
-import { illuminate, panel } from '../art/room.js';
+import { panel, shades } from '../art/room.js';
 import { GARLAND } from '../art/seasons.js';
 import { feast } from '../art/look.js';
 import { CHECK, GLASS_H, LANTERN, WICK, glass, serving, slate, tavern } from '../art/tavern.js';
@@ -73,8 +73,7 @@ export class Bar extends Felt {
       { x: lx + WICK[0], y: ly + 34, rx: w * 0.36, ry: 104, power: 0.95 }, { x: host, y: bar.counter - 8, rx: 130, ry: 62, power: 0.72 },
       { x: joker[0], y: bar.counter - 6, rx: 100, ry: 74, power: 0.62 }, { x: bx + bw / 2, y: by + bh / 2, rx: bw * 0.8, ry: bh * 0.9, power: 0.6 }, { x: (bar.text[0] + bar.text[1]) / 2, y: panelY - 16, rx: w * 0.42, ry: 44, power: 0.6 },
     ];
-    const glow = (power, ambient) => panel(illuminate(raw.copy(), lights.map((light) => ({ ...light, power: light.power * power })), { ambient, clip: [0, 0, w, panelY] }), panelY, h - panelY);
-    return { glow: [glow(0.94, 0.27), glow(1, 0.28), glow(1.05, 0.29)], gloom: glow(0.6, 0.2), bright: glow(1.3, 0.42) };
+    return shades(raw, lights, [[0.94, 0.27], [1, 0.28], [1.05, 0.29], [0.6, 0.2], [1.3, 0.42]], [0, 0, w, panelY], (room) => panel(room, panelY, h - panelY));
   }
 
   enter() {

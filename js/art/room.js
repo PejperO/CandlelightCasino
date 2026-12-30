@@ -34,25 +34,58 @@ export function glow(s, cx, cy, rx, ry, { table = LIGHTER, soft = 0.5, strength 
   return s;
 }
 
+/** Podmiany kolorów od trzech stopni ciemniej do jednego jaśniej, jedna za drugą, żeby nie szukać ich dla każdego punktu osobno. */
+const STEPS = new Uint8Array(5 * 256);
+[-3, -2, -1, 0, 1].forEach((step, i) => SHIFT[step].forEach((to, from) => { STEPS[i * 256 + from] = to; }));
+
+/** Ile światła dociera do każdego punktu prostokąta [x0, y0, x1, y1]. Każde światło liczy się tylko tam, dokąd sięga. */
+function field(lights, [x0, y0, x1, y1], scale) {
+  const w = x1 - x0, out = new Float32Array(Math.max(0, w * (y1 - y0)));
+  for (const { x: lx, y: ly, rx, ry, power } of lights) {
+    const wide = rx * scale, high = ry * scale;
+    for (let y = Math.max(y0, Math.floor(ly - high)); y < Math.min(y1, ly + high); y++) {
+      const dy = (y - ly) / high, rest = 1 - dy * dy;
+      if (!(rest > 0)) continue;
+      const half = Math.sqrt(rest) * wide + 1, end = Math.min(x1, lx + half);
+      for (let x = Math.max(x0, Math.floor(lx - half)), at = (y - y0) * w + x - x0; x < end; x++, at++) {
+        const dx = (x - lx) / wide, d = dx * dx + dy * dy;
+        if (d < 1) out[at] += power * (1 - d) * (1 - d * 0.35);
+      }
+    }
+  }
+  return out;
+}
+
+/** Przyciemnia albo rozjaśnia rysunek według policzonego już światła. */
+function shade({ px, w }, light, [x0, y0, x1, y1], power, ambient) {
+  for (let y = y0, i = 0; y < y1; y++) {
+    for (let x = x0, at = y * w + x0; x < x1; x++, at++, i++) {
+      const level = Math.max(0, Math.min(4, (ambient + light[i] * power) * 3)), low = Math.floor(level);
+      px[at] = STEPS[Math.min(4, low + (dither(x, y, level - low) ? 1 : 0)) * 256 + px[at]];
+    }
+  }
+}
+
+const within = ({ w, h }, clip) => { const [x, y, cw, ch] = clip || [0, 0, w, h]; return [Math.max(0, Math.ceil(x)), Math.max(0, Math.ceil(y)), Math.min(w, Math.ceil(x + cw)), Math.min(h, Math.ceil(y + ch))]; };
+
 /**
  * Oświetlenie: im dalej od świec, tym niżej na rampie. Każde światło to { x, y, rx, ry, power }.
  * ambient: ile światła jest wszędzie. Skala: 1 to kolor namalowany, 0 to trzy stopnie ciemniej.
  */
 export function illuminate(s, lights, { ambient = 0.25, clip = null, scale = 1 } = {}) {
-  const [x0, y0, w, h] = clip || [0, 0, s.w, s.h];
-  for (let y = Math.max(0, y0); y < Math.min(s.h, y0 + h); y++) {
-    for (let x = Math.max(0, x0); x < Math.min(s.w, x0 + w); x++) {
-      let light = ambient;
-      for (const l of lights) {
-        const dx = (x - l.x) / (l.rx * scale), dy = (y - l.y) / (l.ry * scale), d = dx * dx + dy * dy;
-        if (d < 1) light += l.power * (1 - d) * (1 - d * 0.35);
-      }
-      const level = Math.max(-3, Math.min(1, -3 + light * 3)), low = Math.floor(level);
-      const shift = low + (dither(x, y, level - low) ? 1 : 0), at = y * s.w + x;
-      if (shift) s.px[at] = SHIFT[Math.min(1, shift)][s.px[at]];
-    }
-  }
+  const box = within(s, clip);
+  shade(s, field(lights, box, scale), box, 1, ambient);
   return s;
+}
+
+/**
+ * Sala w pięciu odcieniach: trzy na drżenie płomieni (glow), mrok po przegranej (gloom) i blask po wygranej (bright).
+ * steps: po kolei pary [siła świateł, ile światła jest wszędzie], finish: co dorysować na każdym. Samo światło liczy się raz.
+ */
+export function shades(s, lights, steps, clip, finish) {
+  const box = within(s, clip), light = field(lights, box, 1);
+  const [low, usual, high, gloom, bright] = steps.map(([power, ambient]) => { const out = s.copy(); shade(out, light, box, power, ambient); return finish(out); });
+  return { glow: [low, usual, high], gloom, bright };
 }
 
 const DAMASK = Surface.from(`
