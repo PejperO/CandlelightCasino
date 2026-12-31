@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { royal10, small7 } from '../js/art/font.js';
-import { reelOf } from '../js/art/story/credits.js';
+import { drawReel, reelOf } from '../js/art/story/credits.js';
 import { layoutSpeech } from '../js/art/ui.js';
 import { Store, memory } from '../js/core/store.js';
 import { START } from '../js/game/guest.js';
 import { BILL, COATS, Story, TOTAL } from '../js/game/story.js';
+import { Surface } from '../js/gfx/surface.js';
 import { BOOKS } from '../js/i18n/index.js';
 import { DEVICES } from './devices.js';
 import { Stage } from './stage.js';
@@ -122,6 +123,16 @@ test('zakończenie: ostrzeżenie zawsze wychodzi żartem, a na koniec zostaje je
   stage.press('choice-alive');
   await stage.until(() => { stage.scene.nudge?.(); return stage.name === 'hall'; }, 60);
   assert.equal(stage.game.guest.story.exits, 1);
+});
+
+test('świece na logo palą się też w napisach', () => {
+  const reel = reelOf(BOOKS.pl.credits), [{ art, wicks }] = reel.rows, [dark, lit, later] = [0, 1, 2].map(() => new Surface(384, 216));
+  dark.blit(art, 115, 96);
+  drawReel(lit, reel, 120, 0);
+  drawReel(later, reel, 120, 0.2);
+  assert.equal(wicks.length, 2);
+  for (const [x, y] of wicks) assert.ok(lit.get(115 + x, 96 + y - 3) !== dark.get(115 + x, 96 + y - 3), 'nad knotem widać płomień');
+  assert.notDeepEqual(lit.px, later.px, 'i ten płomień się rusza');
 });
 
 test('napisy mieszczą się na najwęższym ekranie i trwają mniej więcej dwie minuty', () => {

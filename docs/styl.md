@@ -6,6 +6,7 @@
 - Tylko kolory z `js/gfx/palette.js`. Cień to `DARKER`, światło to `LIGHTER`, przejścia to ditering.
 - **Światło z niczego nie bierze się samo.** Tło rysuje się w pełnym świetle, a potem `illuminate()` z `room.js` gasi salę
   i zostawia jasne plamy tam, gdzie stoją świece. Stół ma trzy odcienie migotania, mrok po przegranej i blask po wygranej.
+- Świeca na widoku się pali. Zgaszona musi coś znaczyć, na przykład to, że zdmuchnął ją gracz.
 - Mocne kolory tylko tam, gdzie ma iść wzrok: karty, żetony, przyciski, Bolec. Reszta tonie w śliwkowym mroku.
 - Uwaga na święta: czerwień, zieleń i złoto obok siebie wyglądają jak Boże Narodzenie. Sukno jest głębokie i chłodne,
   wygrana złota, przegrana burgundowa albo szara.

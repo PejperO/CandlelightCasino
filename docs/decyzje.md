@@ -2,6 +2,11 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31: świece w napisach (1.3.7)
+
+- **Zgaszone świece na logo w napisach końcowych to było przeoczenie, a nie znak.** Autor zapytał, czy to celowe. `houseLogo` oddaje sam rysunek i punkty `wicks`,
+  a płomienie dokłada ten, kto logo pokazuje, bo mają się ruszać. Brama to robiła, a napisy nie.
+
 ## 2026-12-31: z bliska to samo, co z daleka (1.3.6)
 
 - **Jedno miejsce w sekrecie po kliknięciu wyglądało inaczej niż z daleka**, a do tego nie słuchało zmian ze sklepiku. Autor zapytał, czy tak ma być.

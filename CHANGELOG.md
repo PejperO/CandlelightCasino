@@ -3,6 +3,12 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 1.3.7 (31 December 2026)
+
+### Fixed
+
+- The two candles on the logo burn in the credits too. They used to stand there unlit.
+
 ## 1.3.6 (31 December 2026)
 
 ### Fixed

@@ -2,6 +2,7 @@
 import { Surface } from '../../gfx/surface.js';
 import { royal10, small7 } from '../font.js';
 import { houseLogo } from '../logo.js';
+import { drawFlame } from '../props.js';
 
 /** Odstęp po każdym wpisie i po dopisku. */
 const REST = 25, PAUSE = 40;
@@ -13,8 +14,8 @@ const word = (font, text, ink) => { const s = new Surface(font.measure(text) + 2
 
 /** Lista wpisów -> { rows, height }: gotowe wiersze i to, jak wysoko sięgają. */
 export function reelOf(list) {
-  const { art } = houseLogo(), rows = [{ art, y: 4 }];
-  let y = art.h + 34;
+  const logo = houseLogo(), rows = [{ ...logo, y: 4 }];
+  let y = logo.art.h + 34;
   for (const [role, ...names] of list) {
     if (role) { rows.push({ art: word(small7, role, 'g4'), y }); y += 13; }
     for (const name of names) {
@@ -27,7 +28,12 @@ export function reelOf(list) {
   return { rows, height: y };
 }
 
-/** Rysuje te wiersze, które są teraz na ekranie. rise: ile pikseli napisy już przejechały. */
-export function drawReel(s, { rows }, rise, cx = s.w / 2) {
-  for (const { art, y } of rows) { const top = Math.round(s.h + y - 4 - rise); if (top > -art.h && top < s.h) s.blit(art, Math.round(cx - art.w / 2), top); }
+/** Rysuje te wiersze, które są teraz na ekranie. rise: ile pikseli napisy już przejechały, time: od niego ruszają się płomienie świec na logo. */
+export function drawReel(s, { rows }, rise, time, cx = s.w / 2) {
+  for (const { art, y, wicks = [] } of rows) {
+    const left = Math.round(cx - art.w / 2), top = Math.round(s.h + y - 4 - rise);
+    if (top <= -art.h || top >= s.h) continue;
+    s.blit(art, left, top);
+    wicks.forEach(([x, wy], i) => drawFlame(s, left + x, top + wy, time, i * 3));
+  }
 }

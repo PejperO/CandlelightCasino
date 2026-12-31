@@ -291,7 +291,7 @@ export class Epilogue extends Film {
 
   after(s) {
     const { w, h, rise, cast, tag, last, shut } = this, mid = Math.round(w / 2);
-    if (rise !== null) drawReel(s, this.reel, rise);
+    if (rise !== null) drawReel(s, this.reel, rise, this.game.time);
     if (cast) {
       const role = this.once(`role|${language()}`, () => small7Line(t('story.end.role'))), star = this.once(`star|${this.name}|${language()}`, () => gilded((this.name || t('story.end.you')).toUpperCase(), { scale: 2, depth: 3 })), y = Math.round(h * 0.42);
       s.blit(role, mid - role.w / 2, y - 16);
