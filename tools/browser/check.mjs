@@ -406,6 +406,16 @@ async function crypt({ page, url, ok, shot }) {
   await page.press('stand');
   await page.until("dev.scene.phase !== 'busy' || dev.now() === 'hall'", 20000);
   ok('przegrana schodzi z tego samego portfela', await page.eval(BALANCE) < 4000 && await page.eval("dev.game.seat('blackjack').session.count") === 0);
+  await page.eval("dev.set({ balance: 1000 }), dev.next('9♠ 9♥'), dev.go('deep-flames')");
+  await sleep(900);
+  await page.press('deal');
+  await page.until("dev.scene.phase === 'choose'");
+  await shot('przy znaku');
+  await page.press('up');
+  await page.until('dev.scene.paper?.age > 1', 12000);
+  await shot('umowa');
+  await page.press('sign');
+  ok('jest za co wyjść', await page.eval(BALANCE) === 10000);
 }
 
 /** Schody w sali, klucz, wieża i jedno rozdanie przy tamtejszym stole. */

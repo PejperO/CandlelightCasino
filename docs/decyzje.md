@@ -2,6 +2,14 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31: więcej w sekrecie (1.2.0)
+
+- **Sekret urósł o dwie rzeczy z listy autora.** Jakie, tego tu nie ma, tak samo jak w liście zmian. Powody i sens są w prywatnych notatkach.
+- **Żadnych nowych odznak.** Jest ich sześćdziesiąt, dziesięć pełnych rzędów, i tak zostaje. W teczce wszystko, czego nie ma w sali, pojawia się dopiero,
+  gdy ktoś już tego spróbował.
+- **Kosztowne wzory liczą siatkę raz.** Każdy piksel pytał o te same dziewięć pól dookoła, więc sukno malowało się 40 ms. Teraz 20, a obrazek jest co do
+  piksela ten sam.
+
 ## 2026-12-31: sukna na każde piętro (1.1.0)
 
 - **Kolekcje są osobne, a nie jedno sukno wszędzie.** Tak chciał autor: każde piętro wygląda po swojemu i można je urządzić bez ruszania reszty. Kto kupił sukno

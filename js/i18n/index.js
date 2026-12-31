@@ -2,6 +2,7 @@
 import { store } from '../core/store.js';
 import { en } from './en.js';
 import { enBar } from './en-bar.js';
+import { enCellar } from './en-cellar.js';
 import { enCraps } from './en-craps.js';
 import { enCredits } from './en-credits.js';
 import { enGuests } from './en-guests.js';
@@ -12,6 +13,7 @@ import { enTables } from './en-tables.js';
 import { enTower } from './en-tower.js';
 import { pl } from './pl.js';
 import { plBar } from './pl-bar.js';
+import { plCellar } from './pl-cellar.js';
 import { plCraps } from './pl-craps.js';
 import { plCredits } from './pl-credits.js';
 import { plGuests } from './pl-guests.js';
@@ -23,7 +25,7 @@ import { plTower } from './pl-tower.js';
 
 /** Składa książki w jedną. Lista kwestii z późniejszej zastępuje całą listę z wcześniejszej. */
 const merge = (base, more) => ({ ...base, ...Object.fromEntries(Object.entries(more).map(([key, value]) => [key, value && typeof value === 'object' && !Array.isArray(value) ? merge(base[key] || {}, value) : value])) });
-export const BOOKS = { pl: [plTables, plLuck, plBar, plCraps, plGuests, plTower, plOracle, plStory, plCredits].reduce(merge, pl), en: [enTables, enLuck, enBar, enCraps, enGuests, enTower, enOracle, enStory, enCredits].reduce(merge, en) };
+export const BOOKS = { pl: [plTables, plLuck, plBar, plCraps, plGuests, plTower, plOracle, plStory, plCellar, plCredits].reduce(merge, pl), en: [enTables, enLuck, enBar, enCraps, enGuests, enTower, enOracle, enStory, enCellar, enCredits].reduce(merge, en) };
 let lang = null;
 
 /** Wybrany język, a za pierwszym razem język przeglądarki. */

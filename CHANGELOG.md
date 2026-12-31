@@ -3,6 +3,16 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 1.2.0 (31 December 2026)
+
+### Added
+
+- Whoever knows the secret will find there is more to it now.
+
+### Changed
+
+- The heaviest table cloths are painted twice as fast.
+
 ## 1.1.0 (31 December 2026)
 
 ### Added

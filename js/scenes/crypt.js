@@ -49,12 +49,13 @@ export function cryptLayout({ w, h, safe }) {
     return { table: name, x, foot, flip: side > 0, way: by === null ? [[x, lane]] : [[by, foot], [by, lane]] };
   };
   const seats = [corner('blackjack', -1, 14, left - 4), corner('holdem', -1, 4), corner('roulette', 1, 14, right + 4), corner('baccarat', 1, 4)];
+  const middle = Math.round((rows[0] + TABLE_H + rows[1]) / 2) + 1, reach = Math.min(26, Math.round((rows[1] - rows[0] - TABLE_H) / 2) + 2);
   return {
     w, h, left, right, floor, cx, hole: floor - 41, seats,
-    stands: { bandit: { x: left + 5, y: rows[0] + 9 - ROBBER_H, w: ROBBER_W, h: ROBBER_H, cx: left + 21, top: rows[0] - 22 }, fortune: { x: right + 5 - r, y: wheel[1] - r, w: r, h: r * 2, cx: right - 20, top: rows[0] - 22, wheel }, craps: { x: cx - 48, y: floor - 12, w: 96, h: 24, cx, top: floor - 34 } },
+    stands: { bandit: { x: left + 5, y: rows[0] + 9 - ROBBER_H, w: ROBBER_W, h: ROBBER_H, cx: left + 21, top: rows[0] - 22 }, fortune: { x: right + 5 - r, y: wheel[1] - r, w: r, h: r * 2, cx: right - 20, top: rows[0] - 22, wheel }, craps: { x: cx - 48, y: floor - 12, w: 96, h: 24, cx, top: floor - 34 }, flames: { x: cx - 47, y: middle - reach, w: 94, h: reach * 2, cx, top: middle - reach - 30 } },
     tables: Object.fromEntries(Object.entries(tables).map(([name, [x, y, wide]]) => [name, { x: Math.round(x - wide / 2), y, w: wide, cx: x, top: y - 37 }])),
     candles: ORDER.map((name) => { const [x, y, wide] = tables[name]; return [Math.round(x + (x < cx ? 0.36 : -0.36) * wide) - 4, y - 8]; }),
-    sigil: [cx, Math.round((rows[0] + TABLE_H + rows[1]) / 2) + 1, 47, Math.min(26, Math.round((rows[1] - rows[0] - TABLE_H) / 2) + 2)],
+    sigil: [cx, middle, 47, reach],
     altar: [cx - 48, floor - 12], leave: [cx - 33, h - 27 - Math.round(safe.bottom * 0.4), 66, 22], purse: [left + 4, safe.top + 4], icons: [right - 4, safe.top + 4],
   };
 }
@@ -243,7 +244,10 @@ export class Crypt {
     const { sigil, at } = this, [cx, cy, rx, ry] = at.sigil;
     if (!this.glow) return;
     if (this.lit) {
-      const { hot } = ui.button('sigil', [cx - rx + 8, cy - ry + 2, rx * 2 - 16, Math.min(ry * 2 - 6, at.tables.blackjack.y - 9 - cy + ry - 2)], t('cellar.sigil'), () => this.touch());
+      const label = this.woken ? t('cellar.sit', { game: t('games.flames'), min: money(FEE) }) : t('cellar.sigil');
+      const { hot } = ui.button('sigil', [cx - rx + 8, cy - ry + 2, rx * 2 - 16, Math.min(ry * 2 - 6, at.tables.blackjack.y - 9 - cy + ry - 2)], label, () => this.touch());
+      if (hot && this.woken) this.hot = 'flames';
+      if (this.game.seat('flames', 'deep').playing) s.blit(waiting(Math.floor(this.time * 2) % 2), cx + 24, cy - ry - 6);
       if (hot && !this.near) sigil.shimmer('ring');
       this.near = hot;
     }
@@ -251,8 +255,12 @@ export class Crypt {
     sigil.draw(s, this.lit ? 1 : 0.8);
   }
 
-  /** Każde dotknięcie znaku zapala jeden płomień. Przy piątym budzi się cała ściana. */
+  /** Czy znak już się obudził. Od tej pory to stół jak każdy inny. */
+  get woken() { return this.guest.story.told.includes('sigil'); }
+
+  /** Każde dotknięcie znaku zapala jeden płomień. Przy piątym budzi się cała ściana, a potem można przy nim grać. */
   touch() {
+    if (this.woken) { this.sit('flames'); return; }
     const { sigil, clock } = this, full = sigil.light();
     audio.play('match');
     if (!full) return;
@@ -262,7 +270,7 @@ export class Crypt {
     this.company.cheer();
     Object.assign(this.glare, { all: true, left: 1.8, jaw: true });
     clock.clear();
-    (async () => { await clock.wait(250); audio.play('clack'); this.whisper = any(find('cellar.five')); await clock.wait(2300); this.whisper = ''; })();
+    (async () => { await clock.wait(250); audio.play('clack'); this.whisper = any(find('cellar.five')); await clock.wait(2300); this.whisper = ''; this.guest.story.once('sigil'); this.sit('flames'); })();
   }
 
   /** Dopóki nie zapłonie portal, z gospodarza widać same oczy. */
@@ -334,7 +342,7 @@ export class Crypt {
   drawSign(s, name) {
     if (!this.game.hover) return;
     const spot = this.at.tables[name] ?? this.at.stands[name], seat = this.game.seat(name, 'deep'), [title] = find(`hall.${name}`), sub = seat.playing ? t('hall.held') : t('cellar.from', { min: money(seat.entry) }), poor = seat.broke;
-    const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, x = Math.round(Math.max(3, Math.min(this.at.w - w - 3, (name === 'bandit' ? spot.x + spot.w + 12 : name === 'fortune' ? spot.x - w - 8 : spot.cx - w / 2)))), y = Math.max(26, Math.round((name === 'craps' ? spot.y + 50 : this.at.stands[name] ? spot.y + 42 : spot.top) - 20 + (1 - (this.warm[name] ?? 1)) * 5)), art = plaque(w, 28, { fill: 'n0', edge: 'r2' });
+    const w = Math.max(royal10.measure(title), small7.measure(sub)) + 18, x = Math.round(Math.max(3, Math.min(this.at.w - w - 3, (name === 'bandit' ? spot.x + spot.w + 12 : name === 'fortune' ? spot.x - w - 8 : spot.cx - w / 2)))), y = Math.max(26, Math.round((name === 'craps' ? spot.y + 50 : name === 'flames' ? spot.y - 6 : this.at.stands[name] ? spot.y + 42 : spot.top) - 20 + (1 - (this.warm[name] ?? 1)) * 5)), art = plaque(w, 28, { fill: 'n0', edge: 'r2' });
     s.shadow(art, x + 2, y + 3).blit(art, x, y);
     royal10.center(s, title, x + w / 2, y + 5, 'r4');
     small7.center(s, sub, x + w / 2, y + 17, poor ? 'n5' : 'i2');

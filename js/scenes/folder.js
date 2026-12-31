@@ -18,6 +18,7 @@ import { brief, lasted, money, signed } from '../game/talk.js';
 import { ALL, BADGES, EXTRA, GAMES, GOALS, PLAYED, SAMPLE, gameDay, neat, today } from '../game/ledger.js';
 import { PREMIUM, PRIZES, whole } from '../game/guest.js';
 import { DEALER, SHEET, decode } from '../game/blackjack/strategy.js';
+import { TOTAL } from '../game/story.js';
 import { BOOST } from '../game/ticket.js';
 import { dayName, fill, find, forgetLines, t } from '../i18n/index.js';
 import { DARKER } from '../gfx/palette.js';
@@ -227,13 +228,15 @@ export class Folder extends Papers {
 
   /** Ile rozdań i jaki bilans przy każdym stole. */
   tables(w) {
-    const { games } = this.ledger, list = PLAYED.filter((game) => GAMES.includes(game) || games[game].hands), s = new Surface(w, 21 + list.length * 12), right = w - 9, mid = right - 52;
+    const { games } = this.ledger, { sold } = this.game.guest, list = PLAYED.filter((game) => GAMES.includes(game) || games[game].hands), s = new Surface(w, 21 + (list.length + sold) * 12), right = w - 9, mid = right - 52;
     this.header(s, 'folder.tables');
     list.forEach((game, i) => {
       const { hands, net } = games[game], y = 21 + i * 12, text = hands ? signed(net, brief) : '-';
       entry(s, y, find(`games.${game}`), money(hands), hands ? 'n1' : 'i0', mid);
       small7.draw(s, text, right - small7.measure(text), y, net > 0 ? 'e3' : net < 0 ? 'r3' : 'i0');
     });
+    // jedna transakcja, która nie była grą
+    if (sold) { const y = 21 + list.length * 12, text = signed(TOTAL, brief); entry(s, y, t('cellar.soul.row'), '1', 'n1', mid); small7.draw(s, text, right - small7.measure(text), y, 'r3'); }
     return { art: s };
   }
 

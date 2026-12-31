@@ -10,6 +10,7 @@ import { stacked as shoe } from '../js/game/baccarat/round.js';
 import { staged as reels } from '../js/game/bandit/reels.js';
 import { staged as dice } from '../js/game/craps/dice.js';
 import { stackedDeck } from '../js/game/deck.js';
+import { staged as flames } from '../js/game/flames/flames.js';
 import { staged as wheel } from '../js/game/fortune/wheel.js';
 import { brief } from '../js/game/talk.js';
 import { staged } from '../js/game/oracle/draw.js';
@@ -36,7 +37,7 @@ Font.prototype.draw = function (target, text, ...rest) {
 };
 
 /** Ułożony wynik dla każdej gry: karty słowami, a w ruletce sam numer. */
-export const RIG = { blackjack: (text) => stackedDeck(text), roulette: Number, baccarat: (text) => shoe(text), holdem: (text) => pack(text), bandit: reels, fortune: wheel, craps: dice, oracle: staged };
+export const RIG = { blackjack: (text) => stackedDeck(text), roulette: Number, baccarat: (text) => shoe(text), holdem: (text) => pack(text), bandit: reels, fortune: wheel, craps: dice, oracle: staged, flames };
 
 export class Stage {
   /** date: dzień, na który stroi się sala; bez niego zwykły dzień jesieni, żeby testy szły tak samo cały rok. */

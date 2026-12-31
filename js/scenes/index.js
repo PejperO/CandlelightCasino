@@ -12,6 +12,7 @@ import { Baccarat } from './tables/baccarat.js';
 import { Bandit } from './tables/bandit.js';
 import { Blackjack } from './tables/blackjack.js';
 import { Craps } from './tables/craps.js';
+import { Flames } from './tables/flames.js';
 import { Fortune } from './tables/fortune.js';
 import { Holdem } from './tables/holdem.js';
 import { Lesson } from './tables/lesson.js';
@@ -37,7 +38,7 @@ export const SCENES = {
   bandit: (game) => new Bandit(game),
   fortune: (game) => new Fortune(game),
   craps: (game) => new Craps(game),
-  ...Object.fromEntries(Object.entries({ blackjack: Blackjack, roulette: Roulette, baccarat: Baccarat, holdem: Holdem, bandit: Bandit, fortune: Fortune, craps: Craps }).map(([name, Base]) => [`deep-${name}`, (game) => new (Grim(Base))(game)])),
+  ...Object.fromEntries(Object.entries({ blackjack: Blackjack, roulette: Roulette, baccarat: Baccarat, holdem: Holdem, bandit: Bandit, fortune: Fortune, craps: Craps, flames: Flames }).map(([name, Base]) => [`deep-${name}`, (game) => new (Grim(Base))(game)])),
   crypt: (game) => new Crypt(game),
   tower: (game) => new Tower(game),
   ...Object.fromEntries(Object.entries({ blackjack: Blackjack, roulette: Roulette, baccarat: Baccarat, holdem: Holdem, oracle: Oracle }).map(([name, Base]) => [`tower-${name}`, (game) => new (Royal(Base))(game)])),

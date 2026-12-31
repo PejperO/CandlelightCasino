@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { gameDay } from '../js/game/ledger.js';
 import { FEE } from '../js/game/seat.js';
+import { TOTAL } from '../js/game/story.js';
 import { DEVICES } from './devices.js';
 import { Stage, calm } from './stage.js';
 
@@ -76,11 +77,46 @@ test('kto przegra za dużo, wylatuje, a przerwane rozdanie czeka mimo pustego po
   stage.press('deep-blackjack');
   await stage.until(({ phase }) => phase === 'play');
   stage.press('hit');
+  await stage.until(({ paper }) => paper, 12);
+  await stage.run(1);
+  stage.press('refuse');
   await stage.until(() => stage.name === 'hall', 30);
   assert.equal(stage.game.guest.balance, 0);
 });
 
-test('znak na posadzce żyje sam z siebie, patrzy tam gdzie gracz, a piąte dotknięcie budzi ścianę', async () => {
+test('komu skończą się monety, ten może raz sprzedać duszę za cenę drzwi, a kto odmówi, wylatuje', async () => {
+  const lose = async (stage) => { stage.decks.push('10♠ 9♥ 6♦ 10♦ K♣'); if (stage.can('all')) stage.press('all'); stage.press('deal'); await stage.until(({ phase }) => phase === 'play'); stage.press('hit'); };
+  const stage = await arrive({ balance: 1234 }), { guest } = stage.game;
+  stage.game.go('deep-blackjack');
+  await stage.run(3);
+  await lose(stage);
+  await stage.until(({ paper }) => paper, 12);
+  await stage.run(1);
+  stage.press('sign');
+  assert.deepEqual([guest.balance, guest.sold], [TOTAL, true], 'monety są w portfelu, zanim ktoś zacznie drapać');
+  await stage.run(3, { draw: 12 });
+  stage.press('auto');
+  await stage.until(({ paper }) => paper.complete);
+  await stage.run(0.6);
+  stage.press('take');
+  await stage.until(calm);
+  assert.equal(stage.scene.shown, TOTAL);
+  await lose(stage);
+  await stage.until(() => stage.name === 'hall', 30);
+  assert.ok(guest.sold && !guest.balance, 'drugiej duszy nikt nie ma');
+
+  const proud = await arrive({ balance: FEE });
+  proud.game.go('deep-blackjack');
+  await proud.run(3);
+  await lose(proud);
+  await proud.until(({ paper }) => paper, 12);
+  await proud.run(1);
+  proud.press('refuse');
+  await proud.until(() => proud.name === 'hall', 12);
+  assert.deepEqual([proud.game.guest.balance, proud.game.guest.sold], [0, false]);
+});
+
+test('znak na posadzce żyje sam z siebie, patrzy tam gdzie gracz, a piąte dotknięcie budzi ścianę i otwiera grę', async () => {
   const stage = await arrive({ balance: 5000 });
   stage.game.go('crypt');
   await stage.run(4, { draw: 12 });
@@ -94,6 +130,10 @@ test('znak na posadzce żyje sam z siebie, patrzy tam gdzie gracz, a piąte dotk
   for (let i = 1; i <= 5; i++) { stage.press('sigil'); assert.equal(sigil.flames, i); }
   await stage.until(() => scene.whisper, 2);
   assert.ok(scene.glare.all);
-  await stage.run(9, { draw: 12 });
-  assert.ok(!sigil.flames && !scene.whisper);
+  await stage.until(() => stage.name === 'deep-flames', 4);
+  assert.equal(stage.game.guest.ledger.games.flames.hands, 0, 'w teczce pojawi się dopiero po pierwszej grze');
+  stage.press('exit');
+  await stage.run(3, { draw: 12 });
+  stage.press('sigil');
+  assert.equal(stage.name, 'deep-flames', 'potem wystarczy raz');
 });

@@ -67,8 +67,8 @@ export function hallQuip(guest, { first = false, held = null, recent = null, com
 }
 
 /** Coś, co w tej grze zdarzyło się pierwszy raz i Bolec wspomina o tym raz na zawsze: klucz w story.once albo null. */
-export function milestone({ balance, played, ledger, story }) {
-  const now = { crypt: ledger.badges[EXTRA], tower: story.told.includes('tower'), broke: ledger.fallen > 0, rich: !story.free && balance >= TOTAL, hundred: played >= 100, week: ledger.visits >= GOALS.guest };
+export function milestone({ balance, played, sold, ledger, story }) {
+  const now = { cold: sold, crypt: ledger.badges[EXTRA], tower: story.told.includes('tower'), broke: ledger.fallen > 0, rich: !story.free && balance >= TOTAL, hundred: played >= 100, week: ledger.visits >= GOALS.guest };
   return Object.keys(now).find((id) => now[id] && story.once(`bolec-${id}`)) ?? null;
 }
 

@@ -38,9 +38,12 @@ export class Slip {
     this.panel(s, ui);
   }
 
+  /** Ile miejsca mają razem dwa przyciski. */
+  get reach() { return 220; }
+
   /** Najwyżej dwa przyciski: { id, ramp, label, act, keys }. */
   panel(s, ui) {
-    const { at, rooms } = this.table, list = this.buttons, gap = 4, all = list.length > 1 ? 220 : 168, w = Math.floor((all - gap * (list.length - 1)) / list.length);
+    const { at, rooms } = this.table, list = this.buttons, gap = 4, all = list.length > 1 ? this.reach : 168, w = Math.floor((all - gap * (list.length - 1)) / list.length);
     s.blit(rooms.glow[1].crop(0, at.panelY, s.w, s.h - at.panelY), 0, at.panelY);
     list.forEach(({ id, ramp, label, act, keys = [' ', 'enter'] }, i) => {
       const box = [Math.round(at.cx - all / 2) + i * (w + gap), at.panelY + 12, w, 31];

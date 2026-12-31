@@ -20,6 +20,7 @@ import { find, t } from '../i18n/index.js';
 import { C } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { dyed } from './felt.js';
+import { Pact } from './pact.js';
 
 const nothing = () => {};
 /** Puste miejsce po Bolcu. */
@@ -57,16 +58,16 @@ export const Grim = (Base) => class extends Base {
 
   /* ---------- sala ---------- */
 
-  /** Zbój ma własną salę, na każdym piętrze, a pozostałe stoły malują się z suknem, które teraz tu leży. */
+  /** Zbój ma własną salę, na każdym piętrze, a pozostałe stoły malują się z suknem, które teraz tu leży. Znak nie zniesie na swoim żadnego wzoru. */
   build(screen, at) { return this.name === 'bandit' ? super.paint(screen, at) : {}; }
 
   get rooms() {
-    const { screen, at, chamber } = this, id = look.vault;
+    const { screen, at, chamber, pattern: id } = this;
     if (this.name === 'bandit') return chamber;
     return chamber[id] ||= id === 'gloom' ? this.paint(screen, at, gloomy(VAULTS.gloom)) : dyed(this.paint(screen, at, EBONY), id);
   }
 
-  get pattern() { return this.name === 'bandit' ? 'gloom' : look.vault; }
+  get pattern() { return ['bandit', 'flames'].includes(this.name) ? 'gloom' : look.vault; }
 
   get cloth() { return LINES[this.pattern]; }
 
@@ -169,18 +170,43 @@ export const Grim = (Base) => class extends Base {
 
   rescue() { this.evict(); }
 
+  /** Kto nie ma już czym grać, ma jeszcze jedną rzecz na sprzedaż. Zwraca, czy doszło do umowy. */
+  async tempt() {
+    const { clock, house, guest } = this;
+    house.feel('smile', 60);
+    house.look(0, 1);
+    house.lean(2);
+    this.whisper = t('cellar.soul.wait');
+    this.voice = t('cellar.soul.voice');
+    audio.play('toll');
+    await clock.wait(1500);
+    this.whisper = '';
+    const signed = await new Promise((done) => { this.lay(new Pact(this, done)); });
+    this.paper = null;
+    if (!signed) return false;
+    house.feel('smile', 2.4);
+    house.lean(0);
+    this.whisper = t('cellar.soul.exact');
+    clock.wait(2000).then(() => { this.whisper = ''; });
+    this.barred = false;
+    this.seat.fit();
+    this.earned(guest.balance - this.shown, null);
+    return true;
+  }
+
   /** Krótkie słowo, gasną świece, łapią za kołnierz i trzaskają drzwi. Podsumowania nie ma. */
   async evict() {
     if (this.barred) return;
     this.barred = true;
-    const { clock, house, candles, game } = this, out = { grab: 0, away: 0, shut: 0 };
+    const { clock, house, candles, game, guest } = this, out = { grab: 0, away: 0, shut: 0 };
     this.open('busy');
     await clock.wait(900);
+    if (!guest.sold && guest.balance < FEE && await this.tempt()) return;
     this.out = out;
     house.feel('sharp', 60);
     house.look(0, 1);
     house.lean(3);
-    this.whisper = any(find('cellar.out'));
+    this.whisper = any(find(guest.sold ? 'cellar.soul.empty' : 'cellar.out'));
     this.voice = t('cellar.thrown');
     audio.play('toll');
     await clock.wait(1100);

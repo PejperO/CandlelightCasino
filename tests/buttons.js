@@ -24,7 +24,7 @@ function check(stage, note) {
   for (const [i, { id, box: a }] of list.entries()) for (const { id: other, box: b } of list.slice(i + 1)) assert.ok(/^patron-/.test(id + other) || /^patron-/.test(other) || a[0] >= b[0] + b[2] || b[0] >= a[0] + a[2] || a[1] >= b[1] + b[3] || b[1] >= a[1] + a[3], `${note}: ${id} [${a}] nachodzi na ${other} [${b}]`);
 }
 
-const HANDS = { 'tower-oracle': ['K♠ 7♦ K♥ 3♣ 9♠ K♦ 2♥ 2♣'], blackjack: ['10♠ A♥ 9♦ 7♣', '8♠ 6♥ 8♦ 10♦'], roulette: [17], baccarat: ['2♠ 7♥ 3♦ K♣ 4♥'], holdem: ['A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠'], bandit: ['crown'], fortune: ['joust'], craps: ['5-3'] };
+const HANDS = { 'deep-flames': ['5♠ 9♥ 2♦'], 'tower-oracle': ['K♠ 7♦ K♥ 3♣ 9♠ K♦ 2♥ 2♣'], blackjack: ['10♠ A♥ 9♦ 7♣', '8♠ 6♥ 8♦ 10♦'], roulette: [17], baccarat: ['2♠ 7♥ 3♦ K♣ 4♥'], holdem: ['A♠ A♥ K♦ K♣ 2♠ 7♥ 9♦ J♣ 4♠'], bandit: ['crown'], fortune: ['joust'], craps: ['5-3'] };
 /** Zakład, z którym da się nacisnąć główny przycisk. */
 const BETS = { roulette: ['red', 'n17'], baccarat: ['player'], fortune: ['n5', 'joust'], craps: ['pass', 'field'] };
 const rest = async (stage) => { await stage.until(({ phase }) => phase === 'bet', 40); await stage.run(3); };
@@ -34,7 +34,7 @@ export const buttons = (devices) => devices.forEach((device) => {
   const [name] = device;
   test(`przyciski: ${name}`, async () => {
     const lang = DEVICES.indexOf(device) % 2 ? 'en' : 'pl', bar = { day: gameDay(), quests: [{ id: 'wins', have: 8 }, { id: 'inner', have: 0 }, { id: 'dozen', have: 2 }], drink: { id: 'dragon', left: 5 } }, save = { bar, device, lang, balance: 123450, tickets: 120, hints: true, key: true };
-    for (const game of [...GAMES, 'tower-oracle']) {
+    for (const game of [...GAMES, 'tower-oracle', 'deep-flames']) {
       const note = `${name}, ${game}`, table = await sit(game, HANDS[game], save);
       check(table, `${note}, stawka`);
       for (const spot of BETS[game] || []) table.press(spot);
@@ -46,7 +46,7 @@ export const buttons = (devices) => devices.forEach((device) => {
       table.press('sheet-close');
       await table.run(1);
       table.press('deal');
-      if (['blackjack', 'holdem', 'fortune', 'craps', 'tower-oracle'].includes(game)) await table.until(({ phase }) => phase !== 'busy');
+      if (['blackjack', 'holdem', 'fortune', 'craps', 'tower-oracle', 'deep-flames'].includes(game)) await table.until(({ phase }) => phase !== 'busy');
       check(table, `${note}, gra`);
       if (game === 'blackjack') {
         await play(table, 'decline');
@@ -60,8 +60,10 @@ export const buttons = (devices) => devices.forEach((device) => {
       if (game === 'tower-oracle') { table.press('card-0'); table.press('draw'); }
       if (game === 'fortune') await play(table, 'side-1');
       if (game === 'craps') { table.decks.push('6-1'); table.press('odds'); table.press('n10'); await table.run(1); check(table, `${note}, punkt`); table.press('deal'); }
+      if (game === 'deep-flames') { await play(table, 'up'); check(table, `${note}, płomień`); table.press('take'); }
       await rest(table);
       check(table, `${note}, po rozdaniu`);
+      if (game === 'deep-flames') continue; // tam nikt niczego nie podsumowuje
       table.open('summary', { name: game.replace('tower-', ''), floor: game.startsWith('tower-') ? 'tower' : '' });
       await table.run(3.5);
       check(table, `${note}, podsumowanie`);

@@ -5,8 +5,8 @@
 import { Bar } from './bar/bar.js';
 import { DRINKS, MAGIC } from './bar/drinks.js';
 import { EXTRA, GOALS, Ledger, gameDay } from './ledger.js';
-import { Story } from './story.js';
-import { ticket } from './ticket.js';
+import { Story, TOTAL } from './story.js';
+import { SOUL, ticket } from './ticket.js';
 import { RESERVE, SHELVES, Wardrobe } from './wardrobe.js';
 
 /** Tyle monet dostaje się na wejściu. */
@@ -46,6 +46,7 @@ export class Guest {
     this.played = whole(store.get('played'), 0);
     this.tickets = whole(store.get('tickets'), 0);
     this.key = store.get('key') === true;
+    this.sold = store.get('sold') === true; // dusza, raz na zawsze
     this.ledger.load();
     this.wardrobe.load();
     this.bar.load();
@@ -66,12 +67,15 @@ export class Guest {
     return true;
   }
 
+  /** Sprzedaje duszę. Drobne zostają u kupca, więc w portfelu jest dokładnie tyle, ile kosztują drzwi. */
+  sell() { this.sold = true; this.balance = TOTAL; this.save(); }
+
   /** Czyta zapis jeszcze raz, bo mogła go zmienić druga karta z grą. */
   reload() { this.store.read(); this.load(); }
 
   save() {
-    const { balance, played, tickets, key } = this;
-    this.store.set({ balance, played, tickets, key });
+    const { balance, played, tickets, key, sold } = this;
+    this.store.set({ balance, played, tickets, key, sold });
   }
 
   /** Skończone rozdanie przy dowolnym stole przybliża do zdrapki. */
@@ -171,6 +175,7 @@ export class Guest {
 
   /** Zdrapka z zapasu ('bonus') albo ratunkowa ('rescue'). Zapisana od razu, więc po wyjściu i powrocie to dalej ta sama. */
   scratch(kind) {
+    if (kind === 'soul') return SOUL;
     const saved = this.store.get('scratch');
     if (saved?.kind === kind && saved.fields?.length === 3 && saved.total > 0) return saved;
     const { fallen, earned } = this.ledger, fresh = ticket(kind, { fallen, badges: earned });

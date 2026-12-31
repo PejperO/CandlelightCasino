@@ -161,11 +161,14 @@ const LILY = Surface.from(`
 ...##.#.##...
 ..##..#..##..
 ......#......`, { '#': 'n0' });
+/** Liczy się raz dla każdego pola siatki, bo pytają o nie wszystkie piksele dookoła. */
+const once = (make) => { const known = new Map(); return (i, j) => { const key = i * 4096 + j; if (!known.has(key)) known.set(key, make(i, j)); return known.get(key); }; };
+const lump = once((i, j) => [i + speck(i, j, 21), j + speck(i, j, 22)]);
 /** Pęknięcia w zwęglonym blacie: jak daleko do granicy między dwiema bryłami. */
 const crack = (x, y, size) => {
   const i = Math.floor(x / size), j = Math.floor(y / size);
   let near = 99, next = 99;
-  for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const d = Math.hypot(x - (i + a + speck(i + a, j + b, 21)) * size, (y - (j + b + speck(i + a, j + b, 22)) * size) * 1.3); if (d < near) { next = near; near = d; } else if (d < next) next = d; }
+  for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const [px, py] = lump(i + a, j + b), dx = x - px * size, dy = (y - py * size) * 1.3, d = Math.sqrt(dx * dx + dy * dy); if (d < near) { next = near; near = d; } else if (d < next) next = d; }
   return next - near;
 };
 /** Pajęczyna: szprychy i zwisające między nimi nitki. Zwraca 0, 1 (nitka) albo 2 (kropla rosy). */
@@ -176,6 +179,8 @@ const web = (x, y, reach) => {
   if (r * (1 - side) * (part / 2) < 0.62) return on ? 2 : 1;
   return on ? 1 : 0;
 };
+/** Gdzie w tym polu wisi pajęczyna: [x, y, zasięg] albo nic. */
+const nest = once((c, d) => (speck(c, d, 51) > 0.22 ? [(c + 0.25 + speck(c, d, 52) * 0.5) * 92, (d + 0.25 + speck(c, d, 53) * 0.5) * 62, 20 + speck(c, d, 54) * 26] : null));
 const DAWN = [['n0', 'n0', 'b0', 'b1', 'b2', 'b3'], ['n0', 'n0', 'n1', 'n2', 'n3', 'n4'], ['n0', 'r0', 'r0', 'r1', 'r2', 'r3'], ['r0', 'r0', 'r1', 'r2', 'r3', 'g3']];
 const GOLD = ['g0', 'g0', 'g1', 'g2', 'g3', 'g4'], WINE = ['r0', 'r1', 'r2', 'r3', 'r4', 'r5'];
 
@@ -229,7 +234,7 @@ export const WEAVES = {
   webs(x, y, level) {
     const i = Math.floor(x / 92), j = Math.floor(y / 62);
     let best = 0;
-    for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const c = i + a, d = j + b; if (speck(c, d, 51) > 0.22) best = Math.max(best, web(x - (c + 0.25 + speck(c, d, 52) * 0.5) * 92, y - (d + 0.25 + speck(c, d, 53) * 0.5) * 62, 20 + speck(c, d, 54) * 26)); }
+    for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const spot = nest(i + a, j + b); if (spot && Math.abs(x - spot[0]) <= spot[2] && Math.abs(y - spot[1]) <= spot[2]) best = Math.max(best, web(x - spot[0], y - spot[1], spot[2])); }
     return best ? ['n0', 'n2', 'n3', 'n4', 'n5', best > 1 ? 'i3' : 'i1'][Math.min(5, level + best - 1)] : null;
   },
   /** Zwęglony blat, który pod spodem jeszcze się żarzy. */

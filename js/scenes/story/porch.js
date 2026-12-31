@@ -88,6 +88,7 @@ export class Doorway extends Film {
     await this.wait(1100);
     this.to('paper', 0, 380);
     await this.wait(500);
+    if (guest.sold) await this.line('door.cold', 'idle');
     await this.line('door.paid', 'sad');
     return true;
   }

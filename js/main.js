@@ -11,7 +11,7 @@ import { store } from './core/store.js';
 import { STEPS, Trail } from './core/trail.js';
 import { files } from './core/files.js';
 import { TICKET_EVERY } from './game/guest.js';
-import { House, LOFTY } from './game/house.js';
+import { DEEP, House, LOFTY } from './game/house.js';
 import { address, language, setLanguage } from './i18n/index.js';
 import { SCENES, TABLES } from './scenes/index.js';
 import { Options } from './scenes/options.js';
@@ -78,7 +78,7 @@ const SHUT = 0.36, MELT = 0.7;
 const GONE = 120000;
 const scenes = Object.fromEntries(Object.entries(SCENES).map(([key, make]) => [key, make(game)]));
 /** Sceny, w których widać portfel albo jego skutki, więc po powrocie z innej karty przeglądarki trzeba je postawić od nowa. */
-const LIVE = new Set([...TABLES, ...TABLES.map((table) => `deep-${table}`), ...LOFTY.map((table) => `tower-${table}`), 'tower', 'crypt', 'summary', 'folder', 'shop', 'bar']);
+const LIVE = new Set([...TABLES, ...DEEP.map((table) => `deep-${table}`), ...LOFTY.map((table) => `tower-${table}`), 'tower', 'crypt', 'summary', 'folder', 'shop', 'bar']);
 
 /** Tu nie wczytuje się nowa wersja, bo przepadłoby to, co ma się stać zaraz po przyjściu do sali. */
 const FILMS = new Set(['gate', 'hello', 'prologue', 'porch', 'epilogue']);

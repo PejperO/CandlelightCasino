@@ -10,7 +10,7 @@ const ROUNDS = Number(process.env.ROUNDS) || 30;
 /** Każde uruchomienie gra inaczej, a SEED=liczba powtarza to, które się wywróciło. */
 const SEED = Number(process.env.SEED) || Math.ceil(Math.random() * 1e9);
 const pick = (list) => list[Math.floor(Math.random() * list.length)], chance = (p) => Math.random() < p;
-const MOVES = ['hit', 'stand', 'stand', 'double', 'split', 'split', 'fold', 'call', 'call', 'side-0', 'side-1', 'chest-0', 'chest-4', 'more', 'more', 'leave', 'card-0', 'card-1', 'card-2', 'card-3', 'card-4', 'draw', 'follow'];
+const MOVES = ['hit', 'stand', 'stand', 'double', 'split', 'split', 'fold', 'call', 'call', 'side-0', 'side-1', 'chest-0', 'chest-4', 'more', 'more', 'leave', 'card-0', 'card-1', 'card-2', 'card-3', 'card-4', 'draw', 'follow', 'up', 'up', 'down', 'down', 'take'];
 const POINT = ['odds', 'field', 'n4', 'n6', 'n8', 'n9', 'undo', 'wipe', 'more', 'chip-50'];
 const CHIPS = ['chip-10', 'chip-50', 'chip-100', 'chip-500', 'chip-1000', 'bet-clear', 'undo', 'wipe', 'more', 'more'];
 

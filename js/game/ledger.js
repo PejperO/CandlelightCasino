@@ -12,8 +12,8 @@ import { DISGRACE as BLIND } from './oracle/draw.js';
 import { rate } from './session.js';
 
 export const GAMES = ['blackjack', 'roulette', 'baccarat', 'holdem', 'bandit', 'fortune', 'craps'];
-/** Gry z sali i ta jedna, którą mają tylko na wieży. */
-export const PLAYED = [...GAMES, 'oracle'];
+/** Gry z sali i te, których w niej nie ma. */
+export const PLAYED = [...GAMES, 'oracle', 'flames'];
 /** Odznaki w kolejności z teczki, po sześć w rzędzie: sala, blackjack, dalej blackjack i głowa, ruletka,
  * bakarat z hold'emem, bandyta z kołem fortuny, kości, bar i to, co kosztuje, wieża, wytrwałość. */
 export const BADGES = [
@@ -268,6 +268,9 @@ export class Ledger {
     this.foreseen = grade === 'good' ? this.foreseen + 1 : 0;
     return { quads: kind >= 7, phoenix: !kept && net > 0, seer: this.foreseen >= GOALS.seer };
   }
+
+  /** Bez odznak. */
+  flames() { return {}; }
 
   /* ---------- reszta teczki ---------- */
 

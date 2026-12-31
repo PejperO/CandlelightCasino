@@ -7,6 +7,7 @@ import { gilded } from '../art/logo.js';
 import { foil, paper } from '../art/ticket.js';
 import { audio } from '../core/audio.js';
 import { TICKET_EVERY } from '../game/guest.js';
+import { money } from '../game/talk.js';
 import { t } from '../i18n/index.js';
 import { Slip } from './slip.js';
 
@@ -105,30 +106,38 @@ export class Scratch extends Slip {
 
   get buttons() {
     if (!this.complete) return [{ id: 'auto', ramp: 'n', label: t('ticket.auto'), act: () => this.hurry() }];
-    const take = { id: 'take', ramp: 'g', label: t('ticket.take', { total: this.ticket.total }), act: () => { this.taken = 'take'; } };
+    const take = { id: 'take', ramp: 'g', label: t('ticket.take', { total: money(this.ticket.total) }), act: () => { this.taken = 'take'; } };
     return this.left ? [take, { id: 'next', ramp: 'r', label: t('ticket.next'), act: () => { this.taken = 'next'; }, keys: ['z'] }] : [take];
   }
 
+  get note() { const { left, ticket: { extra } } = this; return left ? t('ticket.left', { n: left }) : extra ? t('ticket.extra', { extra }) : t(`ticket.${this.kind}`, { n: TICKET_EVERY }); }
+
+  /** Karta pod folią. */
+  back(x, y, s) { const base = paper(this.w, this.h, t('ticket.title'), this.note, this.fields); s.shadow(base, x + 3, y + 5).blit(base, x, y); }
+
+  cover(w, h, seed) { return foil(w, h, seed); }
+
+  hint(s, x, y) { smallHint(s, t(this.table.game.hover ? 'ticket.mouse' : 'ticket.hint'), x, y); }
+
   paint(s, x, y) {
-    const { table, left, ticket: { fields, total, extra } } = this, sub = left ? t('ticket.left', { n: left }) : extra ? t('ticket.extra', { extra }) : t(`ticket.${this.kind}`, { n: TICKET_EVERY });
-    const base = paper(this.w, this.h, t('ticket.title'), sub, this.fields);
-    s.shadow(base, x + 3, y + 5).blit(base, x, y);
+    const { ticket: { fields, total } } = this;
+    this.back(x, y, s);
     this.fields.forEach(([fx, fy, w, h], i) => {
       const text = i < 2 ? String(fields[i]) : `×${fields[i]}`, mid = x + fx + w / 2, top = y + fy + Math.round((h - 10) / 2);
       royal10.center(s, text, mid, top + 1, 'i1');
       royal10.center(s, text, mid, top, i < 2 ? 'n2' : 'r3');
       if (this.open[i]) { if (this.flash[i]) s.rect(x + fx, y + fy, w, h, 'i4'); return; }
-      const cover = foil(w, h, i * 3), mask = this.masks[i];
+      const cover = this.cover(w, h, i * 3), mask = this.masks[i];
       for (let j = 0, n = 0; j < h; j++) for (let k = 0; k < w; k++, n++) if (mask[n]) s.set(x + fx + k, y + fy + j, cover.px[n]);
     });
     const mid = x + this.w / 2;
     if (this.result) {
-      const grow = Math.min(1, this.result * 5), sum = gilded(String(total), { scale: 2, depth: 3 });
+      const grow = Math.min(1, this.result * 5), sum = gilded(money(total), { scale: 2, depth: 3 });
       s.blit(sum, mid - sum.w / 2, y + this.sumY - 8 - Math.round((1 - grow) * 14));
     } else {
       const [a, b] = this.fields;
       royal10.center(s, '+', x + (a[0] + a[2] + b[0]) / 2, y + a[1] + a[3] / 2 - 5, 'g5');
-      if (this.age % 1.6 < 1.1) smallHint(s, t(table.game.hover ? 'ticket.mouse' : 'ticket.hint'), mid, y + this.sumY);
+      if (this.age % 1.6 < 1.1) this.hint(s, mid, y + this.sumY);
     }
   }
 }

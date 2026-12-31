@@ -15,6 +15,8 @@ const RESCUE = {
  */
 const COINS = [[60, 34], [80, 28], [100, 20], [150, 12], [300, 6]];
 const TIMES = [[2, 50], [3, 30], [5, 15], [10, 5]];
+/** Jedyna zdrapka, za którą się płaci, i jedyna, która zawsze daje tyle samo. */
+export const SOUL = { kind: 'soul', fields: [666, 334, 10], total: 10000, extra: 0 };
 /** O tyle każda odznaka z teczki powiększa zwykłą zdrapkę. */
 export const BOOST = 0.03;
 

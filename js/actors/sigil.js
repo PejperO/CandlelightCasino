@@ -12,7 +12,8 @@ const corner = (i) => -Math.PI / 2 + (i * TAU) / TIPS;
 const tail = (u, head, long) => { const behind = head - u; return behind < 0 || behind > long ? 0 : 1 - behind / long; };
 
 export class Sigil {
-  constructor() { Object.assign(this, { time: 0, power: 1, drawn: 1, pull: 0, side: 0, goal: null, blaze: 0, flames: 0, sweep: null, next: 2.5, sparks: [], tips: [] }); }
+  /** tall: większe płomienie, na stół, który widać z bliska. */
+  constructor({ tall = false } = {}) { Object.assign(this, { tall, time: 0, power: 1, drawn: 1, pull: 0, side: 0, goal: null, blaze: 0, flames: 0, sweep: null, next: 2.5, sparks: [], tips: [] }); }
 
   resize(cx, cy, rx, ry) {
     const marks = new Map(), at = (a, k = 1) => [Math.round(cx + Math.cos(a) * rx * k), Math.round(cy + Math.sin(a) * ry * k)];
@@ -50,6 +51,18 @@ export class Sigil {
     return this.flames === TIPS;
   }
 
+  /** Tyle płomieni pali się, dopóki ktoś tego nie zmieni. */
+  hold(n) { this.flames = n; this.left = Infinity; }
+
+  /** Dopalają się jeszcze przez chwilę. */
+  fade() { this.left = 1.6; }
+
+  /** Gaśnie ostatni, a zostaje po nim dym. */
+  snuff() {
+    const [x, y] = this.tips[--this.flames];
+    for (let i = 0; i < 7; i++) this.sparks.push({ x: x + Math.random() * 4 - 2, y: y - 3, vx: (Math.random() - 0.5) * 10, vy: -10 - Math.random() * 16, life: 0.6 + Math.random() * 0.7, smoke: true });
+  }
+
   throw(n) { for (let i = 0; i < n; i++) { const { x, y } = this.marks[Math.floor(Math.random() * this.marks.length)]; this.sparks.push({ x, y, vx: (Math.random() - 0.5) * 8, vy: -8 - Math.random() * 22, life: 0.7 + Math.random() * 0.9 }); } }
 
   update(dt) {
@@ -81,7 +94,7 @@ export class Sigil {
       const hot = Math.max(0, Math.min(HEAT.length - 1, this.heat(mark) * power + (drawn < 1 ? tail(mark.u, drawn, 0.2) * 4 : 0))), low = Math.floor(hot), color = HEAT[low + (dither(mark.x, mark.y, hot - low) ? 1 : 0)];
       if (color) s.set(mark.x, mark.y, color);
     }
-    for (const { x, y, life } of this.sparks) s.set(Math.round(x), Math.round(y), life > 0.9 ? 'g5' : life > 0.45 ? 'r5' : 'r3');
-    for (let i = 0; i < flames; i++) drawFlame(s, tips[i][0], tips[i][1], time, i * 2, false, COLD);
+    for (const { x, y, life, smoke } of this.sparks) s.set(Math.round(x), Math.round(y), smoke ? (life > 0.6 ? 'n5' : 'n3') : life > 0.9 ? 'g5' : life > 0.45 ? 'r5' : 'r3');
+    for (let i = 0; i < flames; i++) drawFlame(s, tips[i][0], tips[i][1], time, i * 2, this.tall, COLD);
   }
 }
