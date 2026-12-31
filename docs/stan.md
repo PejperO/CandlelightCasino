@@ -20,6 +20,31 @@ Autor uznał grę za gotową na 1.0.0, gdy dostała początek i koniec. Dwie rze
 - [ ] gra nie przycina u autora; przyczyna znaleziona w 0.13.1 (monitor 120 Hz i skaczący rytm klatek), czeka na jego potwierdzenie
 - [ ] klucz za 30 000 wypada w dobrym momencie; autor musi jeszcze trochę pograć
 
+## Przegląd całości po 1.0.0
+
+Autor ocenił zakończenie na 11/10, ale miał poczucie, że czegoś jeszcze brakuje. Cała gra została przejrzana od bramy do napisów, bez zmian w kodzie.
+Wniosek: nie brakuje gry ani pomieszczenia, tylko spoiwa. **To są propozycje, czekają na decyzję autora:**
+
+- [ ] **Środek historii.** Jest początek i koniec, a pomiędzy nimi nic się nie posuwa: prawie wszystkie kwestie losują się z puli. Wystarczy kilka jednorazowych zdań
+      Bolca przy progach, które i tak już są (pierwsze bankructwo, pierwsza wizyta na wieży, pierwsze 10 000), bez nowych scen i rysunków.
+- [ ] **Echo po zakończeniu.** Dziś odnosi się do niego tylko Bolec, jednym zdaniem. Po jednym mogliby dostać barman, wyrocznia i ktoś z gości.
+- [ ] **Stary zapis nie widzi wstępu.** Wstęp gra się tylko komuś bez imienia, więc kto grał przed 0.15.0, trafia prosto do sali, a zakończenie odwołuje się do wstępu.
+      Tak samo ma ktoś, kto wstęp pominął. Można go zaproponować przy pierwszym podejściu do drzwi.
+- [ ] **Śnieg za drzwiami w lipcu.** Okna, brama i kwestie Bolca idą za kalendarzem, a za drzwiami jest zawsze zima. Wystarczy jedno zdanie, które robi z tego tajemnicę.
+- [ ] O drzwiach mówi tylko tabliczka pod myszą, a o cenie nikt, dopóki ktoś w nie nie kliknie.
+- [ ] Opis repo na GitHubie wymienia cztery gry, a jest ich osiem.
+
+Kolejność ma znaczenie: zakończenie działa na człowieka raz, więc spoiwo lepiej dołożyć przed testerami niż po nich.
+
+**O co pytać testerów**, zanim powie się im cokolwiek o grze:
+
+1. Kiedy pierwszy raz udało się zauważyć drzwi i co miało za nimi być?
+2. Czy wstęp obejrzany do końca, czy pominięty?
+3. O czym było zakończenie, własnymi słowami? Czy napisy się dłużyły i w którym miejscu padło POMIŃ?
+4. Która gra wciągnęła, a do której nie chce się wracać?
+5. Gdzie było nudno, a gdzie niejasno? Czy wieża była warta swojej ceny?
+6. Komputer, przeglądarka i ekran. Czy coś przycinało?
+
 ## Zrobione
 
 - [x] silnik, styl i Bolec przeniesione z BlackJacka, układ poziomy, dzień od 5 rano

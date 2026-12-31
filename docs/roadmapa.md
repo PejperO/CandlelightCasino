@@ -34,4 +34,6 @@ Co będzie trzeba zrobić:
 - okno z wyborem skali, wyjście z gry z sali, zapis na dysku z kopią zapasową,
 - przeniesienie zapisu ze strony do aplikacji (plik `.candle` z księgi gości już to umie),
 - osiągnięcia Steama podpięte pod `ledger.earn`, sterowanie padem, ikony i podpisane instalatory,
-- decyzja autora: cena, licencja i czy strona zostaje jako darmowa wersja.
+- decyzja autora: cena, licencja i czy strona zostaje jako darmowa wersja,
+- ocena wiekowa. Od 2020 PEGI daje 18 grom, które uczą hazardu albo go upiększają, także bez prawdziwych pieniędzy, a tu Bolec uczy blackjacka i kości.
+  Balatro w 2025 wywalczyło obniżkę, ale nie jest kasynem. Zasady mają się zmienić, więc przed wydaniem trzeba sprawdzić aktualne, razem z niemieckim USK i ankietą Steama.
