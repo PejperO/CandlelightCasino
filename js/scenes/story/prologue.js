@@ -5,7 +5,7 @@
 import { catOf } from '../../actors/cat.js';
 import { recede } from '../../art/crypt.js';
 import { drawLeaves, enliven, facade, leaf } from '../../art/hall/facade.js';
-import { chamber, descend, drawCandles } from '../../art/story/chamber.js';
+import { chamber, descend, drawCandles, drawSteam } from '../../art/story/chamber.js';
 import { drawHood, hood, snowfall, veil } from '../../art/story/veil.js';
 import { audio } from '../../core/audio.js';
 import { ease } from '../../core/anim.js';
@@ -109,6 +109,7 @@ export class Prologue extends Film {
     if (this.shot !== 'drawBed') { this.cutTo('drawBed'); this.dark = 0; this.joker.show.jump(1); await this.wait(350); }
     await this.line('bed.fool', 'idle');
     await this.line('bed.coat', 'wink');
+    await this.line('bed.soup', 'smug');
     await this.line('bed.down', 'happy');
     this.joker.hush();
     await this.to('dark', 1, 450);
@@ -155,6 +156,7 @@ export class Prologue extends Film {
     const { w, h, game: { time }, cat } = this, { art, front, at } = this.once('bed', () => chamber(w, h, 'bed'));
     s.px.set(art.px);
     drawCandles(s, at.flames, time);
+    drawSteam(s, at.bowl, time);
     this.joker.draw(s, at.cx - 70, at.foot - 26, [0, 60], { clip: [0, 0, w, at.foot + 6] });
     s.blit(front, 0, 0);
     s.blit(catOf(cat ? 3 : Math.sin(time * 1.9) > 0 ? 1 : 0), at.cx + 42, at.top - 4);

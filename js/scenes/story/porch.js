@@ -34,7 +34,8 @@ export class Doorway extends Film {
     this.dark = 0;
     await this.wait(420);
     await this.line(story.free ? `door.again.${(story.exits - 1) % 3}` : 'door.first', story.free ? 'wink' : 'smug');
-    if (await this.choose([{ id: 'stay', label: 'door.stay', ramp: 'e' }, { id: 'leave', label: 'door.leave' }]) === 'stay') return this.stay();
+    // za pierwszym razem o wyjście pytała już tabliczka w sali, więc tu wystarczy klamka
+    if (await this.choose([...(story.free ? [{ id: 'stay', label: 'door.stay', ramp: 'e' }] : []), { id: 'leave', label: story.free ? 'door.leave' : 'door.handle' }]) === 'stay') return this.stay();
     if (story.free) await this.line('door.free', 'idle');
     else if (!await this.settle()) return this.stay();
     return this.depart();
@@ -56,7 +57,7 @@ export class Doorway extends Film {
     await this.line('door.bill', 'smug');
     this.to('paper', 1, 320, ease.out);
     await this.wait(260);
-    for (let i = 1; i <= BILL.length; i++) { audio.play('tick'); await this.to('bills', i, 190); await this.wait(170); }
+    for (let i = 1; i <= BILL.length; i++) { audio.play('tick'); await this.to('bills', i, 190); await this.wait(170); if (BILL[i - 1][0] === 'bed') await this.line('door.broth', 'wink'); }
     await this.wait(200);
     audio.play('stamp');
     await this.to('bills', BILL.length + 1, 200);

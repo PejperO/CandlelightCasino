@@ -9,7 +9,7 @@ export const plGuests = {
           'Raz wygrałem kozę. *Dobra była koza.*', 'Ktoś tu pachnie *wygraną*. Albo serem.', 'Nie tak blisko, *płoszysz szczęście*.', 'Postawiłem na czerwone. *W blackjacku.* Długa historia.', 'Kotka usiadła mi na żetonach. *Uznałem to za znak.*',
           'Jeszcze jedna runda i idę. *Mówię to od zimy.*', '{name}? *Słyszało się* to i owo.', 'Patrzysz na koło? *Ono też patrzy.*', 'Barman mówi, że mam dość. *Zmieniam barmana.*', 'Ten smok na kole to *mój dawny sąsiad*.',
           'Koń czeka przed bramą. *Oby nadal mój.*', 'Zbój przy barze oddał mi raz wszystko. *Potem zabrał.*', 'Dziś *twoja noc*, {name}. Moja była rok temu.', 'Nie pytaj, ile przegrałem. *Mam jeszcze jeden but.*', 'Te świece *nigdy się nie kończą*. Kto za to płaci?',
-          'Bolec wisi mi *trzy monety i przeprosiny*.', 'Gram ostrożnie. *Dlatego stoję.*', 'Gdy wygrasz, *udawaj zdziwienie*. Tak wypada.', 'Cicho, {name}, *liczę karty*. Doszedłem do dwóch.',
+          'Bolec wisi mi *trzy monety i przeprosiny*.', 'Gram ostrożnie. *Dlatego stoję.*', 'Gdy wygrasz, *udawaj zdziwienie*. Tak wypada.', 'Cicho, {name}, *liczę karty*. Doszedłem do dwóch.', 'Pachnie rosołem. *Od zimy.*',
         ],
         cheers: ['Twoje zdrowie! *I twojego portfela.*', 'To piwo smakuje *jak wygrana*.', 'Kto stawia kolejkę, *ten nie stoi sam*.', '{name}! *Cała sala* zna już to imię.'],
         wizard: ['Przewidziałem wszystko. *Oprócz wyniku.*', 'Gwiazdy mówią: dobierz. *Gwiazdy nie płacą.*', 'Zamieniłem krupiera w żabę. *Rozdawała lepiej.*', '{name}... to imię *świeciło mi w kuli*.'],
@@ -22,7 +22,7 @@ export const plGuests = {
       crypt: {
         any: [
           'Który mamy rok?', 'Jeszcze jedno rozdanie.', 'Wyjście? Jakie wyjście?', 'Tu się nie przegrywa. Tu się zostaje.', 'Pożycz żebro.', 'Też miałem kiedyś twarz.', 'Zimno? Przejdzie.', 'Świeca zgaśnie, gra zostanie.', 'Postawiłem duszę. Był remis.', 'On ma czas. My też.',
-          'Od trzystu lat idzie mi karta.', '{name}... czekamy.', 'Miejsce obok jest wolne, {name}.',
+          'Od trzystu lat idzie mi karta.', '{name}... czekamy.', 'Miejsce obok jest wolne, {name}.', 'Rosół? Też czekam.',
         ],
         wizard: ['Tego nie przewidziałem.', 'Gwiazdy tu nie sięgają.', '{name}, w kuli było ciemno.'],
         viking: ['Walhalla miała wyglądać inaczej.', 'Topór poszedł pierwszy.', '{name}, wiosłuj, póki pora.'],

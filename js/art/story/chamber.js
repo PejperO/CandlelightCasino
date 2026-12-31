@@ -60,7 +60,10 @@ export function chamber(w, h, from) {
   back.rect(win[0] - 3, win[1] + pane[1], pane[0] + 6, 5, 'n0').rect(win[0] - 2, win[1] + pane[1], pane[0] + 4, 3, 'n5').rect(win[0] - 2, win[1] + pane[1], pane[0] + 4, 1, 'i4');
   // stolik ze świecami przy łóżku
   const table = [Math.round(lying ? w * 0.86 : w * 0.8), Math.round(h * (lying ? 0.6 : 0.5))], wax = [table[0] - 14, table[1] - 17];
-  back.rect(table[0] - 21, table[1], 43, 5, 'n0').rect(table[0] - 20, table[1] + 1, 41, 3, 'w3').rect(table[0] - 20, table[1] + 1, 41, 1, 'w5').rect(table[0] - 17, table[1] + 5, 35, h, 'n0').rect(table[0] - 16, table[1] + 5, 33, h, 'w2').rect(table[0] - 12, table[1] + 10, 25, 14, 'w1').frame(table[0] - 12, table[1] + 10, 25, 14, 'n0').rect(table[0] - 1, table[1] + 16, 3, 3, 'g3');
+  back.rect(table[0] - 21, table[1], 70, 5, 'n0').rect(table[0] - 20, table[1] + 1, 68, 3, 'w3').rect(table[0] - 20, table[1] + 1, 68, 1, 'w5').rect(table[0] - 17, table[1] + 5, 62, h, 'n0').rect(table[0] - 16, table[1] + 5, 60, h, 'w2');
+  for (const x of [table[0] - 12, table[0] + 15]) back.rect(x, table[1] + 10, 25, 14, 'w1').frame(x, table[1] + 10, 25, 14, 'n0').rect(x + 11, table[1] + 16, 3, 3, 'g3');
+  const bowl = [table[0] + 31, table[1] + 1];
+  back.blit(BOWL, bowl[0] - 12, bowl[1] - BOWL.h);
   back.blit(CANDLES, ...wax);
   if (lying) {
     board(front, cx, foot, Math.round(w * 0.3), top + 12);
@@ -79,7 +82,31 @@ export function chamber(w, h, from) {
   const flames = WICKS.map(([x, y]) => [wax[0] + x, wax[1] + y]), lamps = [{ x: flames[0][0], y: flames[0][1], rx: w * 0.62, ry: h * 0.95, power: 0.95 }, { x: win[0] + 20, y: win[1] + 60, rx: 90, ry: 90, power: 0.3 }];
   illuminate(back, lamps, { ambient: 0.16 });
   illuminate(front, lamps, { ambient: 0.22 });
-  return { art: back, front, glass, at: { cx, foot, top, window: [...win, ...pane], flames, table, pillow: [cx, Math.round(h * 0.5)] } };
+  return { art: back, front, glass, at: { cx, foot, top, window: [...win, ...pane], flames, table, bowl, pillow: [cx, Math.round(h * 0.5)] } };
+}
+
+/** Miska rosołu z łyżką. Paruje, dopóki ktoś na nią patrzy. */
+const BOWL = Surface.from(`
+.................kk....
+................kIik...
+....kkkkkkkkkkkkIik....
+..kkGGgGGGGGGGGIikkk...
+.kIGGYGGrRGGeGGikGGik..
+.kiIIGGGGGGGGGGGGIIik..
+.kbiiIIIIIIIIIIIIiibk..
+..kbbbbbbbbbbbbbbbbk...
+..kiiIIIIIIIIIIiiidk...
+...kdiiIIIIIIiiiddk....
+....kkddiiiiiddkkk.....
+......kkkkkkkkkk.......
+`.trim().split('\n'), { k: 'n0', I: 'i4', i: 'i3', d: 'i1', G: 'g4', Y: 'g5', g: 'g3', r: 'r4', R: 'r5', e: 'e4', b: 'b3' });
+
+/** Para nad miską: trzy smużki, które wiją się i rzedną. */
+export function drawSteam(s, [x, y], time) {
+  for (let i = 0; i < 3; i++) for (let k = 0; k < 17; k++) {
+    const up = k + ((time * 9 + i * 5) % 3), thin = 1 - k / 17, sway = Math.sin(time * 1.6 + k * 0.42 + i * 2.1) * (1 + k * 0.13), px = Math.round(x - 6 + i * 5 + sway), py = Math.round(y - 11 - up);
+    if (dither(px, py + Math.floor(time * 7), thin * 0.85)) s.set(px, py, k < 6 ? 'i3' : 'n5');
+  }
 }
 
 /** Płomienie na stoliku i ciepło dookoła nich. */

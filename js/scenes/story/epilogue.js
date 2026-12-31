@@ -8,7 +8,7 @@ import { small7 } from '../../art/font.js';
 import { drawLeaves, enliven } from '../../art/hall/facade.js';
 import { gilded } from '../../art/logo.js';
 import { TAG, nametag } from '../../art/nametag.js';
-import { chamber, drawCandles, drawSleeper } from '../../art/story/chamber.js';
+import { chamber, drawCandles, drawSleeper, drawSteam } from '../../art/story/chamber.js';
 import { shade, wanderer } from '../../art/story/coat.js';
 import { drawReel, reelOf } from '../../art/story/credits.js';
 import { Ruin } from '../../art/story/ruin.js';
@@ -278,6 +278,7 @@ export class Epilogue extends Film {
     const { w, h, game: { time }, eyes } = this, { art, front, at } = this.once('bedside', () => chamber(w, h, 'floor')), [px, py] = at.pillow;
     s.px.set(art.px);
     drawCandles(s, at.flames, time);
+    drawSteam(s, at.bowl, time);
     s.blit(front, 0, 0);
     drawSleeper(s, px, py - 4, eyes, Math.sin(time * 1.7) * 0.8);
     s.blit(catOf(eyes > 0.4 ? 3 : Math.sin(time * 1.9) > 0 ? 1 : 0), px - Math.round(w * 0.17), at.top + 14);

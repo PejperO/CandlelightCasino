@@ -105,7 +105,7 @@ export const plBar = {
         'Gorących numerów nie ma. *Kulka nie pamięta.* Ja pamiętam.', 'Pióro na kapeluszu? *Z pawia, który blefował.*', 'Ten w kapturze liczy do dziewięciu. *Dalej nie musi.*',
         "Krupier od hold'ema bez pary czwórek *nawet nie wstaje*.", 'Na grzańcu siedział tu król. *Prawdziwy.* Nie dopłacił.', 'Woda ze studni *zmywa każdy napój*. I niektóre wspomnienia.',
         'Zorza za kotarą u Bolca *rusza się*. Sprawdzałem na trzeźwo.', 'Pas to też ruch. *Najtańszy, jaki mamy.*', 'Najlepszy gość tej sali *wstał od stołu*. Raz. Wspominamy go.',
-        'Dama od koła *ograła smoka w kości*. Stąd ten welon.', 'Pytał o ciebie ktoś, {name}. *Nie z tego piętra.*', 'Twoje krzesło, {name}, *jest zawsze ciepłe*. Nie wiem od kogo.',
+        'Dama od koła *ograła smoka w kości*. Stąd ten welon.', 'Rosół? *Jutro będzie.*', 'Pytał o ciebie ktoś, {name}. *Nie z tego piętra.*', 'Twoje krzesło, {name}, *jest zawsze ciepłe*. Nie wiem od kogo.',
       ],
     },
     /** Kieliszek na stole: przypomnienie, co działa i jak długo. */

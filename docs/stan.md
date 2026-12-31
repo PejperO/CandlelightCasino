@@ -2,7 +2,7 @@
 
 Ostatnia aktualizacja: 2026-12-31
 
-**Wersja 1.0.1 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+**Wersja 1.0.2 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 do grających: najpierw testy, potem push.
 
 ## Następny krok
@@ -31,19 +31,18 @@ Przyjęte:
 - [x] wstęp oglądany jeszcze raz też pyta o imię, z obecnym już wpisanym, bo i tak wolno je zmienić w każdej chwili
 - [x] otwarte ustawienia zatrzymują scenkę: dziś film leci pod panelem dalej
 - [x] przełącznik języka w ustawieniach, więc także przy stole; na ekranie zostaje tylko przy pierwszym wejściu
-- [ ] 5-6 jednorazowych zdań Bolca przy progach, które już są (pierwsze bankructwo, pierwsza wizyta na wieży, pierwsze 10 000)
-- [ ] po zakończeniu odzywa się nie tylko Bolec, ale też barman i wyrocznia
-- [ ] jedno zdanie o tym, czemu za drzwiami jest śnieg także w lipcu
-- [ ] tabliczka przed pierwszym wyjściem, jak przy kluczu do wieży: to koniec historii, na pewno? Ma mówić wprost, że nic nie przepada
+- [x] sześć jednorazowych zdań Bolca przy progach, które już są (pierwsze bankructwo, pierwsza wizyta na wieży, pierwsze 10 000, setna runda)
+- [x] po zakończeniu odzywa się nie tylko Bolec, ale też inni, każdy raz
+- [x] jedno zdanie o tym, czemu za drzwiami jest śnieg także w lipcu
+- [x] tabliczka przed pierwszym wyjściem, jak przy kluczu do wieży: to koniec historii, na pewno? Ma mówić wprost, że nic nie przepada
 
 Odrzucone: proponowanie wstępu komuś ze starym zapisem. Poza testerami nikt jeszcze nie grał, a oni już wiedzą.
 
-Do ustalenia z autorem:
-
-- **Sukno na każdym piętrze osobno.** Dziś kupione widać tylko w sali, więc 65 000 idzie na stoły, przy których gra się o drobne. Autor woli, żeby każde piętro miało własną
-  kolekcję. Przy okazji to nowy cel na duże monety. Odznaka za wykupioną zwykłą półkę nie może się od tego cofnąć.
-- **Rosół.** Bolec ciągle o nim mówi, a nikt go nigdy nie je. To był przypadek. Propozycja: zrobić z tego regułę, a nie jedenasty napój.
-- **Pierwsze wejście na wieżę** jako krótka scenka, z rysunków, które już są.
+- [x] rosół: miska przy łóżku i kilka kwestii w całej grze, w których nikt go nigdy nie je. To reguła, a nie zasada gry: nie zmienia szans i nikt jej nie wyjaśnia.
+  Nie dokładać więcej takich kwestii, bo działa dlatego, że jest ich mało
+- [ ] sukno osobno na każde piętro: autor woli, żeby każde miało własną kolekcję, a duże monety zyskują nowy cel. Odznaka za wykupioną zwykłą półkę nie może się
+  od tego cofnąć
+- [ ] trzy krótkie scenki w środku historii, każda raz, z rysunków, które już są; pierwsza przy wejściu na wieżę
 
 Kolejność ma znaczenie: zakończenie działa na człowieka raz, więc to wszystko lepiej dołożyć przed testerami niż po nich.
 

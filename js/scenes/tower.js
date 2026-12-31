@@ -66,7 +66,9 @@ export class Tower {
     this.candles.lit.fill(1);
     this.gather(true);
     audio.scene('tower');
-    clock.wait(700).then(() => this.murmur('tower.hello'));
+    const { story } = this.guest;
+    story.once('tower');
+    clock.wait(700).then(() => { if (story.echo('oracle')) this.utter(t('story.echo.oracle')); else this.murmur('tower.hello'); });
   }
 
   leave() { this.clock.clear(); this.company.hush(); }
@@ -79,8 +81,10 @@ export class Tower {
   gather(now = false) { this.census = 20; this.company.invite(crowd(NOBLES, Math.min(this.at.w >= 460 ? 5 : 4, capacity(new Date().getHours(), 1)), { salt: 80 }), now); }
 
   /** Wyrocznia mówi szeptem i jednym zdaniem. sum: ile trzeba mieć, żeby usiąść. */
-  murmur(topic, sum = 0) {
-    this.whisper = any(find(topic)).replace('{sum}', money(sum));
+  murmur(topic, sum = 0) { this.utter(any(find(topic)).replace('{sum}', money(sum))); }
+
+  utter(words) {
+    this.whisper = words;
     this.dealers.oracle.feel('wide', 0.8);
     this.clock.wait(2500).then(() => { this.whisper = ''; });
   }

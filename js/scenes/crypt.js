@@ -78,7 +78,7 @@ export class Crypt {
 
   /** fall: ktoś dopiero spadł przez palenisko, więc światła zapalają się na jego oczach. */
   enter({ fall = false } = {}) {
-    const { clock, candles, game: { house }, guest: { ledger, balance } } = this, known = ledger.badges[EXTRA], { name } = ledger;
+    const { clock, candles, game: { house }, guest: { ledger, balance, story } } = this, known = ledger.badges[EXTRA], { name } = ledger;
     clock.clear();
     Object.assign(this, { whisper: '', where: null, lit: !fall, awake: !fall, glare: { i: -1, left: 0 }, next: 4, glow: fall ? 0 : 1 });
     candles.lit.fill(fall ? 0 : 1);
@@ -106,7 +106,7 @@ export class Crypt {
         await clock.wait(500);
       } else await clock.wait(600);
       // za pierwszym razem zna imię, którego nikt mu nie podał
-      this.whisper = fall ? (name && (!known || Math.random() < 0.3) ? `${name}.` : any(find('cellar.hello'))) : any(find('cellar.pick'));
+      this.whisper = story.echo('devil') ? t('story.echo.devil') : fall ? (name && (!known || Math.random() < 0.3) ? `${name}.` : any(find('cellar.hello'))) : any(find('cellar.pick'));
       await clock.wait(2300);
       this.whisper = '';
     })();

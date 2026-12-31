@@ -11,12 +11,23 @@ export class Story {
   constructor(store) { this.store = store; this.load(); }
 
   load() {
-    const { exits = 0, known = false } = this.store.get('story') || {};
-    // exits: ile razy ktoś obejrzał zakończenie, known: Bolec już się do tego odniósł
-    Object.assign(this, { exits: Math.max(0, Math.floor(exits) || 0), known: Boolean(known) });
+    const { exits = 0, known = false, told } = this.store.get('story') || {};
+    // exits: ile razy ktoś obejrzał zakończenie, known: Bolec już się do tego odniósł, told: co padło albo stało się raz i więcej się nie powtórzy
+    Object.assign(this, { exits: Math.max(0, Math.floor(exits) || 0), known: Boolean(known), told: Array.isArray(told) ? told.filter((id) => typeof id === 'string') : [] });
   }
 
-  save() { const { exits, known } = this; this.store.set({ story: { exits, known } }); }
+  save() { const { exits, known, told } = this; this.store.set({ story: { exits, known, told } }); }
+
+  /** Czy to się właśnie dzieje pierwszy raz. Od tej chwili już nie. */
+  once(id) {
+    if (this.told.includes(id)) return false;
+    this.told.push(id);
+    this.save();
+    return true;
+  }
+
+  /** Ktoś inny też zauważył powrót zza drzwi. Każdy mówi o tym raz. */
+  echo(who) { return this.free && this.once(`echo-${who}`); }
 
   /** Rachunek płaci się raz. */
   get free() { return this.exits > 0; }

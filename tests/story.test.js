@@ -64,6 +64,17 @@ test('rachunek: pozycje dają dziesięć tysięcy, a płaszczy nie przybywa bez 
   assert.deepEqual([again.free, again.coats, again.recall(), again.recall()], [true, COATS.most, true, false], 'Bolec mówi o tym raz');
 });
 
+test('to, co zdarza się raz, zostaje w zapisie: kwestie Bolca i echa zza drzwi', async () => {
+  const stage = new Stage(HD, { seen: true, balance: 12000, played: 100, ledger: { name: 'Ola' } }), heard = [], { once, echo } = BOOKS.pl.story;
+  for (let i = 0; i < 3; i++) { stage.reload('hall'); await stage.run(1.5); heard.push(stage.scene.joker.text); }
+  assert.deepEqual(heard.slice(0, 2), [once.rich, once.hundred]);
+  assert.ok(!Object.values(once).includes(heard[2]), 'potem zwykłe powitania');
+  stage.game.guest.story.end();
+  const said = async () => { stage.reload('bar'); await stage.run(1); stage.press('gossip'); await stage.run(0.2); return stage.scene.murmur.text; };
+  assert.equal(await said(), echo.barman);
+  assert.notEqual(await said(), echo.barman);
+});
+
 test('drzwi: rachunek płaci się raz, a po powrocie w portfelu jest tyle, ile było', async () => {
   for (const device of [HD, PHONE]) {
     const stage = new Stage(device, { seen: true, balance: 9000, ledger: { name: 'Ola' } }), { guest } = stage.game;
@@ -71,6 +82,10 @@ test('drzwi: rachunek płaci się raz, a po powrocie w portfelu jest tyle, ile b
     stage.start('hall');
     await stage.run(1);
     stage.press('exit');
+    stage.press('exit-stay');
+    assert.ok(stage.name === 'hall' && stage.can('bar'), 'tabliczkę można odłożyć');
+    stage.press('exit');
+    stage.press('exit-go');
     await stage.until(() => stage.name === 'porch');
     await go('choice-leave');
     await stage.until(() => stage.scene.next && stage.scene.bills > BILL.length, 40);
@@ -80,6 +95,7 @@ test('drzwi: rachunek płaci się raz, a po powrocie w portfelu jest tyle, ile b
 
     guest.gift(3500);
     stage.press('exit');
+    stage.press('exit-go');
     await go('choice-leave');
     await go('choice-pay');
     await stage.until(() => { stage.scene.nudge?.(); return stage.name === 'epilogue'; }, 60);
@@ -93,7 +109,7 @@ test('drzwi: rachunek płaci się raz, a po powrocie w portfelu jest tyle, ile b
     stage.press('exit');
     await go('choice-leave');
     await stage.until(() => { stage.scene.nudge?.(); return stage.name === 'epilogue'; }, 60);
-    assert.equal(guest.story.exits, 1, 'drugi raz bez rachunku');
+    assert.equal(guest.story.exits, 1, 'drugi raz bez rachunku i bez tabliczki');
   }
 });
 

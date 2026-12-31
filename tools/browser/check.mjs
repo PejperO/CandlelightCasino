@@ -458,6 +458,9 @@ async function outside({ page, url, ok, shot }) {
   await page.open(`${url}?go=hall&lang=pl&balance=12000&name=Ola`);
   await sleep(900);
   await page.press('exit');
+  await sleep(300);
+  await shot('tabliczka');
+  await page.press('exit-go');
   await page.scene('porch');
   await nudge('Boolean(dev.scene.choice)');
   await sleep(500);

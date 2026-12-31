@@ -17,5 +17,5 @@ export function bill(title, rows, shown, sum, paid) {
     royal10.draw(s, text, BILL_W - 11 - royal10.measure(text), y + 6, 'r3');
   }
   if (paid) s.blit(stamp('B'), BILL_W - 76, 30);
-  return s.crop(0, all - long, BILL_W, long);
+  return s.crop(0, 0, BILL_W, long); // papier wysuwa się w dół, więc widać wszystko, co już policzone
 }

@@ -2,6 +2,17 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31: przegląd po 1.0.0 i 1.0.x
+
+Autor przeszedł całość i zatwierdził listę poprawek (`stan.md`). Zasady, które z niej zostają:
+
+- **Język jest w ustawieniach**, a na ekranie tylko przy pierwszym wejściu. Po zmianie sceny malują się od nowa, a kto akurat coś mówił, mówi to w nowym języku
+  albo milknie (`translated()` w scenie). Dzięki temu działa także w środku rozdania.
+- **Pod otwartymi ustawieniami film stoi, a sala żyje dalej.** Film ma `film: true`, a pętla pyta o to `options.holds()`.
+- **O to samo nie pyta się dwa razy.** Tabliczka przed pierwszym wyjściem przejęła pytanie, które zadawał Bolec za drzwiami, więc tam została sama klamka.
+- **To, co zdarza się raz, zapisuje jedno miejsce**: `story.once(id)`. Kwestie przy progach, echa po zakończeniu i scenki korzystają z tego samego.
+- **Rosół jest regułą, a nie mechaniką.** Pomysł, żeby dawał szczęście, przepadł: wtedy ktoś by go wreszcie zjadł. Kwestii o nim ma być mało i nikt go nie tłumaczy.
+
 ## 2026-12-31: 1.0.0
 
 Autor zdecydował, że gra jest gotowa, gdy ma początek i koniec, i że to ostatni element. Od teraz idą poprawki, a nie nowe rzeczy, chyba że sam o coś poprosi.
@@ -17,7 +28,7 @@ Tu są tylko zasady, które za nim stoją:
 - **Pominąć da się wszystko, ale rozdziałami.** Kto pomija napisy, i tak widzi to, co jest zaraz po nich.
 - **Bez odznaki.** Mamy ich 60, równo dziesięć rzędów, a nowa zdradzałaby, że jest czego szukać.
 - To, czego po każdym wyjściu przybywa, ma granicę. Ktoś może obejrzeć zakończenie tysiąc razy.
-- Napisy podpisuje imię i nazwisko autora, a nie nazwa firmy. Testerzy pojawią się z nazwiska, jeśli się zgodzą: wystarczy dopisać ich w `i18n/pl-credits.js` i `en-credits.js`.
+- Producentem w napisach jest firma, czyli PejperO, a producentem wykonawczym autor z imienia i nazwiska. Testerzy pojawią się z nazwiska, jeśli się zgodzą: wystarczy dopisać ich w `i18n/pl-credits.js` i `en-credits.js`.
 
 ## 2026-12-31: wstęp
 

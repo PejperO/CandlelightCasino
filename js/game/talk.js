@@ -4,7 +4,8 @@
  */
 import { find, t } from '../i18n/index.js';
 import { almanac } from './calendar.js';
-import { EXTRA } from './ledger.js';
+import { EXTRA, GOALS } from './ledger.js';
+import { TOTAL } from './story.js';
 
 export const percent = (p) => Math.round(p * 100);
 export const oneOf = (list, random = Math.random) => list[Math.floor(random() * list.length)];
@@ -63,6 +64,12 @@ export function hallQuip(guest, { first = false, held = null, recent = null, com
   if (company > 1 && random() < 0.15) return { topic: 'hall.guests', mood: 'wink' };
   const topic = now.length && random() < 0.5 ? oneOf(now, random) : random() < 0.2 ? `seasons.${almanac(date).season}` : 'any';
   return { topic: `hall.${topic}`, mood: oneOf(['wink', 'happy', 'smug'], random) };
+}
+
+/** Coś, co w tej grze zdarzyło się pierwszy raz i Bolec wspomina o tym raz na zawsze: klucz w story.once albo null. */
+export function milestone({ balance, played, ledger, story }) {
+  const now = { crypt: ledger.badges[EXTRA], tower: story.told.includes('tower'), broke: ledger.fallen > 0, rich: !story.free && balance >= TOTAL, hundred: played >= 100, week: ledger.visits >= GOALS.guest };
+  return Object.keys(now).find((id) => now[id] && story.once(`bolec-${id}`)) ?? null;
 }
 
 /** Pierwsze słowa przy stole. first: gracz siada do tej gry pierwszy raz w życiu, więc słyszy, o co w niej chodzi. */

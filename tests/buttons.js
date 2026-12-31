@@ -80,6 +80,7 @@ export const buttons = (devices) => devices.forEach((device) => {
       check(stage, `${name}, ${scene}`);
       if (scene === 'prologue') { await stage.until(() => { stage.scene.nudge(); return stage.scene.choice; }, 40); await stage.run(0.6); check(stage, `${name}, wstęp`); }
       const choice = async (note) => { await stage.until(() => { stage.scene.nudge(); return stage.scene.choice; }, 40); await stage.run(0.6); check(stage, `${name}, ${note}`); };
+      if (scene === 'hall') { stage.press('exit'); await stage.run(0.5); check(stage, `${name}, tabliczka przy drzwiach`); stage.press('exit-stay'); }
       if (scene === 'porch') { await choice('drzwi'); stage.press('choice-leave'); await choice('rachunek'); }
       if (scene === 'epilogue') await choice('zakończenie');
       if (scene === 'shop') for (const slot of ['back', 'coat', 'suit', 'cloth']) { stage.press(`tab-${slot}`); await stage.run(0.3); check(stage, `${name}, sklepik, ${slot}`); }

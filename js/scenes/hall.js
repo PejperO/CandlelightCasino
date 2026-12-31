@@ -35,14 +35,14 @@ import { capacity, crowd } from '../game/crowd.js';
 import { TICKET_EVERY } from '../game/guest.js';
 import { GAMES } from '../game/ledger.js';
 import { FEE } from '../game/seat.js';
-import { hallQuip, money } from '../game/talk.js';
+import { hallQuip, milestone, money } from '../game/talk.js';
 import { find, language, t } from '../i18n/index.js';
 import { bunting } from '../art/pennants.js';
 import { stairway } from '../art/stairs.js';
 import { DARKER, LIGHTER, SHIFT } from '../gfx/palette.js';
 import { Surface, dither } from '../gfx/surface.js';
 import { corner } from './corner.js';
-import { Offer } from './offer.js';
+import { exitSign, keySign } from './offer.js';
 
 const SITE = 'https://pejpero.com';
 const MUTE = { button: () => ({ hot: false, down: false }), announce() {} };
@@ -139,7 +139,7 @@ export class Hall {
     Object.assign(this, { watch: 14 + Math.random() * 14, peep: 0, side: 0, eyes: null, sink: null, whisper: '', sack: null, purse: fresh ? 0 : null });
     this.clock.wait(quiet + (first ? 500 : 350)).then(() => { this.joker.enter(); return this.clock.wait(420); })
       .then(() => (fresh ? this.endow() : null))
-      .then(() => (this.recall() ? null : this.joker.quip({ ...hallQuip(guest, { first, held: house.held(), recent: house.recent, company: this.company.size, toast, gala }), first })));
+      .then(() => (this.recall() || this.reminisce(first || house.held()) ? null : this.joker.quip({ ...hallQuip(guest, { first, held: house.held(), recent: house.recent, company: this.company.size, toast, gala }), first })));
   }
 
   leave() { this.clock.clear(); this.joker.hush(); this.company.hush(); this.offer = null; }
@@ -150,6 +150,13 @@ export class Hall {
     if (!guest.story.recall()) return false;
     this.joker.say(guest.ledger.name ? `${guest.ledger.name}... ${t('story.back')}` : t('story.faceless'), 'wink');
     return true;
+  }
+
+  /** To, co Bolec mówi raz w życiu: pierwsze bankructwo, pierwsze dziesięć tysięcy i tak dalej. Nie wtedy, gdy ma coś pilniejszego. */
+  reminisce(busy) {
+    const id = busy ? null : milestone(this.guest);
+    if (id) this.joker.say(t(`story.once.${id}`), { broke: 'sad', rich: 'shock' }[id] ?? 'wink');
+    return Boolean(id);
   }
 
   /** Worek na ladę, a z niego monety, jedna po drugiej, do pustego portfela. W zapisie leżą tam od początku, więc nic nie zginie. */
@@ -416,7 +423,7 @@ export class Hall {
     if (guest.key) { audio.play('chip'); this.game.go('tower'); return; }
     audio.play('peek');
     joker.hush();
-    this.offer = new Offer(guest, {
+    this.offer = keySign(guest, {
       close: () => { this.fold(); if (!guest.worthy) { joker.enter(); joker.quip({ topic: 'tower.want', mood: 'wink' }); } },
       buy: () => {
         if (!guest.unlock()) return;
@@ -430,6 +437,15 @@ export class Hall {
         clock.wait(3400).then(() => this.game.go('tower'));
       },
     });
+  }
+
+  /** Drzwi na dwór. Dopóki ktoś nie widział zakończenia, tabliczka uprzedza, co za nimi jest. */
+  depart() {
+    const leave = () => { this.fold(); this.game.go('porch'); };
+    audio.play('creak');
+    if (this.guest.story.free) { leave(); return; }
+    this.joker.hush();
+    this.offer = exitSign({ close: () => this.fold(), leave });
   }
 
   get covered() { return Boolean(this.offer); }
@@ -471,7 +487,7 @@ export class Hall {
   /** Drzwi na dwór na lewej krawędzi. Zimne światło spod nich widać nawet wtedy, gdy w sali zgaszą wszystko. */
   drawExit(s, ui) {
     const { at: { left, exit: { top, y, h }, counter }, time } = this, bottom = Math.min(y + h, counter - BOOK.h - 4);
-    this.spot(ui, 'exit', [left, top, 34, bottom - top], t('hall.exitLabel'), () => { audio.play('creak'); this.game.go('porch'); }, ['0']);
+    this.spot(ui, 'exit', [left, top, 34, bottom - top], t('hall.exitLabel'), () => this.depart(), ['0']);
     this.put(s, 'exit');
     if (this.game.calm) return;
     for (let i = 0; i < 5; i++) { const u = (time * 0.16 + i * 0.21) % 1; s.set(left + 8 + u * (34 + i * 9) + Math.sin(time * 1.3 + i) * 3, y + h * (0.24 + (i % 3) * 0.12 + u * 0.55), u > 0.7 ? 'b4' : 'i4'); }

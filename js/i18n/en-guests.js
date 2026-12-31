@@ -9,7 +9,7 @@ export const enGuests = {
           'I won a goat once. *Good goat.*', 'Something here smells of *winning*. Or cheese.', 'Not so close, *you\'ll scare the luck*.', 'I bet on red. *At blackjack.* Long story.', 'The cat sat on my chips. *I took it as a sign.*',
           'One more round and I\'m off. *Been saying it since winter.*', '{name}? *One hears* things.', 'Looking at the wheel? *It looks back.*', 'The barman says I\'ve had enough. *I need a new barman.*', 'The dragon on the wheel is *my old neighbour*.',
           'My horse waits at the gate. *Hopefully still mine.*', 'The bandit once gave me everything. *Then took it back.*', 'Tonight is *your night*, {name}. Mine was last year.', 'Don\'t ask how much I lost. *I still have one boot.*', 'These candles *never burn out*. Who pays for that?',
-          'Bolec owes me *three coins and an apology*.', 'I play it safe. *That\'s why I\'m standing.*', 'When you win, *look surprised*. It\'s polite.', 'Hush, {name}, *I\'m counting cards*. Got to two.',
+          'Bolec owes me *three coins and an apology*.', 'I play it safe. *That\'s why I\'m standing.*', 'When you win, *look surprised*. It\'s polite.', 'Hush, {name}, *I\'m counting cards*. Got to two.', 'Smells of broth. *Since winter.*',
         ],
         cheers: ['Your health! *And your wallet\'s.*', 'This beer tastes *like winning*.', 'Buy a round *and you never stand alone*.', '{name}! *The whole hall* knows that name now.'],
         wizard: ['I foresaw everything. *Except the result.*', 'The stars say hit. *The stars don\'t pay.*', 'I turned a dealer into a frog. *It dealt better.*', '{name}... that name *glowed in my orb*.'],
@@ -22,7 +22,7 @@ export const enGuests = {
       crypt: {
         any: [
           'What year is it?', 'Just one more hand.', 'The way out? What way out?', 'Nobody loses here. They stay.', 'Lend me a rib.', 'I had a face once.', 'Cold? It passes.', 'The candle dies, the game goes on.', 'I bet my soul. It was a push.', 'He has time. So do we.',
-          'Three hundred years on a hot streak.', '{name}... we\'re waiting.', 'The next seat is free, {name}.',
+          'Three hundred years on a hot streak.', '{name}... we\'re waiting.', 'The next seat is free, {name}.', 'The broth? Still waiting.',
         ],
         wizard: ['I did not foresee this.', 'The stars don\'t reach down here.', '{name}, the orb was dark.'],
         viking: ['Valhalla was meant to look different.', 'The axe went first.', '{name}, row while you can.'],

@@ -3,6 +3,18 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 1.0.2 (31 December 2026)
+
+### Added
+
+- A sign at the way out tells you, before you go, that the story ends there and that your coins and badges stay.
+- Bolec now marks a few firsts, each of them once in a lifetime. After the ending, he is no longer the only one who notices.
+- Something warm next to the bed.
+
+### Changed
+
+- The door outside no longer asks the same question twice.
+
 ## 1.0.1 (31 December 2026)
 
 ### Changed

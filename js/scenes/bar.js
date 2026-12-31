@@ -113,7 +113,7 @@ export class Bar extends Felt {
     this.house.look(-0.6, 1);
     this.house.lean(2);
     this.clock.wait(500).then(() => this.house.lean(0));
-    this.murmur.say(quip('bar.gossip', { pool }));
+    this.murmur.say(guest.story.echo('barman') ? t('story.echo.barman') : quip('bar.gossip', { pool }));
     guest.hear();
   }
 

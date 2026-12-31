@@ -93,6 +93,7 @@ export const enBar = {
       short: ['A few *coins short*. Water is free.', '{name}, *not enough for that*. Errands pay.'],
       poke: ['He hates being *poked*. So do I.', '{name}, *hands to yourself*.'],
       gossip: [
+        'The broth? *Tomorrow.*',
         'The bandit holds *{pool}* coins today. You did not hear it from me.', 'The roulette knight *never lifts his helmet*. Says it is his hair.', 'A baccarat tie pays 8 to 1. *It paid for the new roof.*',
         'Banker wins more than player. *By a hair, every night.*', 'Whoever takes insurance *pays for my holiday*.', 'They once found *sixteen zeros* under the wheel. Nobody owned up.',
         'The cat knows every card. *Stroke her, she still won\'t tell.*', 'The dragon on the wheel sleeps lightly. *The third sack is greed.*', 'Bolec says he was always here. *His tab dates from Wednesday.*',

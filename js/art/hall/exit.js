@@ -27,3 +27,21 @@ export function exitDoor(h, coats, off = 0) {
   for (let x = 0; x < w + 9; x++) { const high = 2.4 + Math.sin(x * 0.7) - Math.max(0, x - w) * 0.24; for (let y = 0; y < high; y++) art.set(x, tall + 1 - y, y > high - 1.7 ? 'i4' : 'b4'); }
   return { art, beam };
 }
+
+/** Uchylone drzwi na tabliczkę, 26x44: łuk z kamienia, a w szparze noc i śnieg. */
+let small = null;
+export function exitArt() {
+  if (small) return small;
+  const s = new Surface(26, 44), arch = (x, y, k) => y > 13 || ((x - 12.5) / (12.5 - k)) ** 2 + ((y - 13) / (13 - k)) ** 2 <= 1;
+  for (let y = 0; y < 44; y++) for (let x = 0; x < 26; x++) {
+    if (!arch(x, y, 0)) continue;
+    const rim = x < 4 || x > 21 || !arch(x, y, 4);
+    if (rim) { s.set(x, y, (x + Math.floor(y / 6) * 3) % 7 && y % 6 ? (x < 13 ? 'n4' : 'n3') : 'n2'); continue; }
+    // w szparze po prawej granat z płatkami, a dalej skrzydło z desek
+    const leafX = x - 4, open = 11 + Math.round(y * 0.04);
+    if (leafX < open) s.set(x, y, leafX === open - 1 ? 'b4' : leafX % 4 === 3 ? 'w0' : leafX % 4 ? 'w2' : 'w3');
+    else s.set(x, y, y > 39 - (x - 15) * 0.4 ? 'i4' : (x * 7 + y * 5) % 23 === 0 ? 'i4' : y > 26 ? 'b2' : 'b1');
+  }
+  s.rect(4, 14, 9, 2, 'n1').rect(4, 32, 9, 2, 'n1').rect(12, 24, 2, 3, 'g4');
+  return (small = s.outlined('g2'));
+}
