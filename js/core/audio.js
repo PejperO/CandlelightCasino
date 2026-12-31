@@ -280,9 +280,10 @@ export const SOUNDS = {
   knock(a, step = 1) { const gain = 1 / (1 + step * 0.35); a.tone(rand(820, 1050), { to: 480, type: 'triangle', decay: 0.05, gain: 0.24 * gain }); a.tone(210, { to: 100, type: 'sine', decay: 0.05, gain: 0.3 * gain }); a.hiss(2400, { q: 2, decay: 0.016, gain: 0.26 * gain }); },
   /** Ręka bandyty w dół: zapadka po zapadce, a na końcu sprężyna. */
   lever(a) {
-    for (let i = 0; i < 7; i++) { a.hiss(2100 - i * 90, { at: i * 0.034, q: 3, decay: 0.014, gain: 0.2 }); a.tone(420 - i * 28, { to: 300 - i * 20, at: i * 0.034, decay: 0.02, gain: 0.08 }); }
-    a.tone(150, { to: 62, type: 'sine', at: 0.25, decay: 0.14, gain: 0.4 });
-    a.tone(300, { to: 640, type: 'triangle', at: 0.3, decay: 0.2, gain: 0.05 });
+    // zapadki najpierw idą wolno, a pod koniec coraz szybciej, tak jak sama dźwignia
+    for (let i = 0; i < 7; i++) { const at = 0.29 * (i / 6.5) ** 0.55; a.hiss(2100 - i * 90, { at, q: 3, decay: 0.014, gain: 0.2 }); a.tone(420 - i * 28, { to: 300 - i * 20, at, decay: 0.02, gain: 0.08 }); }
+    a.tone(150, { to: 62, type: 'sine', at: 0.3, decay: 0.14, gain: 0.4 });
+    a.tone(300, { to: 640, type: 'triangle', at: 0.38, decay: 0.2, gain: 0.05 });
   },
   /** Bębny w ruchu: drewniany terkot. value: ile sekund. */
   reels(a, long = 1.5) {

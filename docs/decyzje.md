@@ -2,6 +2,14 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31: dźwignia bandyty (1.3.2)
+
+- **Czerwona kula zamiast żelaznej rękawicy.** Autorowi nie pasowała ręka przy grze, a miniaturka w sali tak. Teraz obie są takie same: stalowy drążek,
+  złoty kołnierz i czerwona kula, a w barku mosiężna tarcza ze szczeliną.
+- **Dźwignia idzie w stronę gracza**, więc w połowie drogi kula rośnie i zasłania tarczę. Przedtem ręka robiła się wtedy cienka jak nitka.
+- **Ruch ma opór, zapadkę, chwilę na dole i odbicie.** Równe tempo wyglądało jak wskazówka zegara. Dźwięk zapadek jest dopasowany do tego samego czasu,
+  więc `PULL` w scenie i `lever` w `js/core/audio.js` zmieniaj razem.
+
 ## 2026-12-31: krótki opis na portfolio
 
 - **Portfolio mówi tylko, że gra jest i czym jest**: dwa krótkie akapity bez listy cech. Tak chce autor. Kogo to zaciekawi, ten ma link do gry i README.

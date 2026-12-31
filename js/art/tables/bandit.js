@@ -3,7 +3,7 @@
  * Pod zamkiem stoi drugi, taki sam, tylko że z niego zostały już same kości.
  */
 import { brief, money } from '../../game/talk.js';
-import { C, remap } from '../../gfx/palette.js';
+import { C, DARKER, remap } from '../../gfx/palette.js';
 import { Surface, dither } from '../../gfx/surface.js';
 import { gloomy } from '../crypt.js';
 import { VAULTS } from '../styles.js';
@@ -92,9 +92,13 @@ export function machine(high, deep = false) {
   s.blit(hood, 0, 0);
   // pusty rękaw po lewej, zawiązany na supeł
   s.poly([[3, 62], [15, 58], [18, 76], [14, 94], [6, 96], [2, 80]], 'e2').poly([[4, 64], [11, 60], [12, 78], [8, 92], [5, 86]], 'e3').ellipse(10, 98, 6, 4.5, 'e1').ellipse(9.5, 97.4, 4.6, 3, 'e4').ellipse(10, 98, 1.6, 1.2, 'e2').poly([[6, 101], [10, 101], [6, 110], [2, 108]], 'e2').poly([[10, 101], [14, 101], [18, 108], [13, 111]], 'e3');
-  // naramiennik po prawej, z osią dźwigni
+  // po prawej naramiennik kościotrupa albo mosiężna tarcza ze szczeliną, w której chodzi dźwignia
   const [ax, ay] = at.pivot;
-  s.ellipse(ax - 4, ay - 4, 13, 12, 'n0').ellipse(ax - 4, ay - 4, 12, 11, 'n3').ellipse(ax - 6, ay - 6, 9, 7.5, 'n4').ellipse(ax - 8, ay - 8, 4, 3, 'n5').ellipse(ax - 3, ay - 2, 4.4, 4.4, 'n0').ellipse(ax - 3, ay - 2, 3.4, 3.4, 'g2').ellipse(ax - 3.6, ay - 2.6, 2, 2, 'g4');
+  if (!deep) {
+    s.ellipse(ax - 1, ay, 11, 13, 'n0').ellipse(ax - 1, ay, 10, 12, 'g1').ellipse(ax - 1.6, ay - 0.8, 9.2, 11, 'g2').ellipse(ax - 2, ay - 1.4, 8, 9.6, 'g3').ellipse(ax - 1, ay, 7, 9, 'g1').ellipse(ax - 1, ay, 6, 8, 'n3').ellipse(ax - 2, ay - 2, 4, 5, 'n4');
+    for (const [dx, dy] of [[-9, 0], [7, 0], [-1, -11], [-1, 11]]) s.rect(ax + dx, ay + dy, 2, 2, 'g5').set(ax + dx + 1, ay + dy + 1, 'g1');
+    s.panel(ax - 3, ay - 8, 7, 17, 'n0', 2).rect(ax - 2, ay + 7, 5, 1, 'n2');
+  } else s.ellipse(ax - 4, ay - 4, 13, 12, 'n0').ellipse(ax - 4, ay - 4, 12, 11, 'n3').ellipse(ax - 6, ay - 6, 9, 7.5, 'n4').ellipse(ax - 8, ay - 8, 4, 3, 'n5').ellipse(ax - 3, ay - 2, 4.4, 4.4, 'n0').ellipse(ax - 3, ay - 2, 3.4, 3.4, 'g2').ellipse(ax - 3.6, ay - 2.6, 2, 2, 'g4');
   const out = s.outlined('n0').crop(1, 1, MACHINE_W, high), art = deep ? out.recolored(DEEP) : out;
   if (deep) art.blit(hood.recolored(SHROUD).crop(0, 0, MACHINE_W, 60), 0, 0);
   const made = { ...at, art };
@@ -102,19 +106,6 @@ export function machine(high, deep = false) {
   return made;
 }
 
-/** Rękawica na końcu ręki, zaciśnięta. */
-const FIST = Surface.from(`
-...kkkkkk....
-..kooookok...
-.koIooMkokk..
-.kooMkokokMk.
-kooMkooMkMmk.
-koMMMMMMMMmk.
-kMMMMMMMMMmk.
-kkMMMMMMMmkk.
-kYkkkkkkkkGk.
-kWYYYYYYYGGk.
-.kkkkkkkkkk..`, { k: 'n0', o: 'n5', I: 'i3', M: 'n4', m: 'n3', Y: 'g3', W: 'g4', G: 'g1' });
 const BONY = Surface.from(`
 ..kk.kk.kk...
 .kIkkIkkIkkk.
@@ -128,18 +119,36 @@ const BONY = Surface.from(`
 ...kLkkLk....
 ...kkkkkk....`, { k: 'n0', I: 'i2', L: 'i3' });
 
-/** Ręka: (x, y) to oś w barku, pull: od 0, gdy sterczy w górę, do 1, gdy ktoś ściągnął ją na dół. */
-export function drawLever(s, x, y, pull, deep = false) {
-  const turn = pull * 2.3, long = 40, hx = x + 7 + Math.sin(turn) * 7, hy = y - Math.cos(turn) * long, thick = 3 + Math.sin(turn) * 1.4, art = deep ? BONY : FIST;
-  const n = Math.max(8, Math.ceil(Math.abs(hy - y)));
-  const bone = (k) => (k < 0.12 || (k > 0.42 && k < 0.56) || k > 0.9 ? thick : thick - 1.6);
-  for (const [grow, ink] of [[1, 0], [0, 1]]) for (let i = 0; i <= n; i++) {
-    const k = i / n, px = x + (hx - x) * k, py = y + (hy - y) * k, half = (deep ? bone(k) : thick) + grow;
-    for (let d = -half; d <= half; d++) s.set(Math.round(px + d), Math.round(py), !ink ? 'n0' : deep ? (d < -0.5 ? 'i3' : d < 1.5 ? 'i2' : 'i1') : d < -1.4 ? 'n5' : d < 1.2 ? 'n4' : 'n3');
+/** Ile radianów robi dźwignia od góry do samego dołu i jak daleko stoi ten, kto na nią patrzy. */
+const SWING = 2.5, LONG = 41, AWAY = 132;
+
+/**
+ * Ręka: (x, y) to oś w barku, pull: od 0, gdy sterczy w górę, do 1, gdy ktoś ściągnął ją na dół. Idzie w stronę gracza, więc w połowie
+ * drogi jest najkrótsza i najbliżej. hot: ktoś trzyma na niej mysz. Pod zamkiem zostały z niej same kości.
+ */
+export function drawLever(s, x, y, pull, { deep = false, hot = false } = {}) {
+  if (deep) { drawBones(s, x, y, pull); return; }
+  const turn = pull * SWING, near = 1 / (1 - (Math.sin(turn) * LONG) / AWAY), hx = x + 4 + Math.sin(turn) * 5, hy = y - Math.cos(turn) * LONG * near, r = 6.6 * near, n = Math.max(6, Math.ceil(Math.abs(hy - y)));
+  // cień idzie za kulą i odsuwa się od niej, gdy jest bliżej gracza
+  const away = 2 + near * 2;
+  for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j < r * r) { const px = Math.round(hx + away + i), py = Math.round(hy + away + j); if (dither(px, py, 0.7)) s.set(px, py, DARKER[s.get(px, py)]); }
+  // drążek: im bliżej, tym grubszy, a pod samą kulą złoty kołnierz
+  for (const grow of [1, 0]) for (let i = 0; i <= n; i++) {
+    const k = i / n, half = 1.9 + (near - 1) * 3 * k + (k > 0.72 && k < 0.9 ? 1 : 0) + grow, px = Math.round(x + (hx - x) * k), py = Math.round(y + (hy - y) * k), gold = k > 0.74 && k < 0.88;
+    for (let j = -Math.floor(half); j <= half; j++) for (let d = -Math.floor(half); d <= half; d++) if (d * d + j * j <= half * half + 0.5) s.set(px + d, py + j, grow ? 'n0' : gold ? (d < 0 ? 'g4' : d < 2 ? 'g3' : 'g1') : d < -1 ? 'n5' : d < 1 ? 'i2' : d < 2 ? 'n5' : 'n3');
   }
-  if (!deep) for (const k of [0.3, 0.62]) { const px = Math.round(x + (hx - x) * k), py = Math.round(y + (hy - y) * k); s.rect(px - 4, py - 1, 9, 3, 'n0').rect(px - 3, py, 7, 1, 'g3'); }
-  s.blit(art, Math.round(hx - 6), Math.round(hy - 7), { flipY: turn > Math.PI / 2 + 0.2 });
-  return [hx, hy];
+  s.ellipse(hx, hy, r + 1.2, r + 1.2, hot ? 'g4' : 'n0').ellipse(hx, hy, r, r, 'r1').ellipse(hx - 0.6, hy - 0.8, r - 0.9, r - 1, 'r2').ellipse(hx - 1.1, hy - 1.4, r - 2, r - 2.2, 'r3');
+  s.ellipse(hx - r * 0.34, hy - r * 0.4, r * 0.42, r * 0.36, 'r4').rect(Math.round(hx - r * 0.5), Math.round(hy - r * 0.55), 2, 2, 'r5').set(Math.round(hx - r * 0.5), Math.round(hy - r * 0.55), 'i4');
+}
+
+function drawBones(s, x, y, pull) {
+  const turn = pull * 2.3, long = 40, hx = x + 7 + Math.sin(turn) * 7, hy = y - Math.cos(turn) * long, thick = 3 + Math.sin(turn) * 1.4, n = Math.max(8, Math.ceil(Math.abs(hy - y)));
+  const bone = (k) => (k < 0.12 || (k > 0.42 && k < 0.56) || k > 0.9 ? thick : thick - 1.6), flat = 1 - Math.min(1, Math.abs(hy - y) / long); // w połowie drogi leży prawie poziomo
+  for (const [grow, ink] of [[1, 0], [0, 1]]) for (let i = 0; i <= n; i++) {
+    const k = i / n, px = x + (hx - x) * k, py = y + (hy - y) * k, half = bone(k) + grow, tall = Math.round(half * flat * 0.7);
+    for (let j = -tall; j <= tall; j++) for (let d = -half; d <= half; d++) s.set(Math.round(px + d), Math.round(py + j), !ink ? 'n0' : d < -0.5 ? 'i3' : d < 1.5 ? 'i2' : 'i1');
+  }
+  s.blit(BONY, Math.round(hx - 6), Math.round(hy - 7), { flipY: turn > Math.PI / 2 + 0.2 });
 }
 
 const EDGES = [[0, 'i0'], [1, 'i1'], [2, 'i1'], [3, 'i2'], [4, 'i2']];

@@ -3,6 +3,13 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 1.3.2 (31 December 2026)
+
+### Changed
+
+- The one-armed bandit has a proper lever now: a steel rod with a red ball in a brass plate, the same one you can see from the hall.
+- Pulling it feels heavier. It resists, snaps down, stays there for a moment and springs back.
+
 ## 1.3.1 (31 December 2026)
 
 ### Fixed

@@ -29,6 +29,8 @@ import { StakeTable } from './stake.js';
 const SPEED = 30, STOPS = [0.8, 1.15, 1.5];
 /** O tyle dłużej hamuje ostatni bęben, gdy dwa cenne znaki już stoją na linii. */
 const TEASE = 1.5;
+/** Ile milisekund dźwignia idzie w dół i ile zostaje na samym dole. Do tego jest dopasowany dźwięk `lever`. */
+const PULL = 300, HOLD = 70;
 /** Od tylu stawek wygrana to już napad, a od tylu jest co świętować. */
 const LOOT = 20, NICE = 5;
 const ROWS = Object.entries(PAYS);
@@ -71,7 +73,7 @@ export class Bandit extends StakeTable {
     const made = machineLayout(high), move = ([x, y, ...rest]) => [mx + x, my + y, ...rest], reels = made.reels.map(move), sx = at.right - wide - Math.round(spare * 0.2), tall = Math.max(0, h - 216);
     const mid = reels[1][0] + Math.floor(reels[1][2] / 2), centre = reels[0][1] + Math.floor(reels[0][3] / 2), seat = at.panelY - 21 - Math.round(tall * 0.06);
     return {
-      ...at, machine: [mx, my, high], reels, cell: made.cell, plate: move(made.plate), coins: move(made.tray), pivot: move(made.pivot), arm: [mx + made.pivot[0] - 9, my + 24, 34, 60],
+      ...at, machine: [mx, my, high], reels, cell: made.cell, plate: move(made.plate), coins: move(made.tray), pivot: move(made.pivot), arm: [mx + made.pivot[0] - 11, my + 24, 34, 64],
       host: mx + made.eyes[0] + 9, dealerTop: my + made.eyes[1] - 20, arcY: my + 46, mid, dealerY: centre - CARD_H / 2, playerY: centre - CARD_H / 2,
       floorY: at.panelY - 27 - Math.round(tall * 0.12), sign: [sx, 28 + safe.top + Math.round(tall * 0.24), wide], bench: [sx, seat, wide], shuffler: [sx + 3, seat], stack: [sx + wide - 40, seat - 7],
       pool: [at.left - 2 - POOL_W, 27 + safe.top + Math.round(tall * 0.3)], candles: [[at.left - 34, 10 + safe.top + Math.round(tall * 0.3)]],
@@ -134,9 +136,10 @@ export class Bandit extends StakeTable {
     this.house.look(1, 1);
     chips.forEach((chip, i) => clock.wait(i * 35).then(() => this.toss(chip, [x + 11, y - i * 4], [plate[0] + plate[2] - 6, plate[1] + 4], 230)));
     this.pot = this.staked = 0;
-    await clock.run(250, (u) => { this.pull = u; }, ease.inOut);
+    // najpierw stawia opór, potem puszcza zapadka, a po puszczeniu odskakuje i jeszcze chwilę drga
+    await clock.run(PULL, (u) => { this.pull = 0.16 * u + 0.84 * u ** 2.6; }, ease.linear);
     this.game.shake(1, 0.12);
-    clock.run(520, (u) => { this.pull = 1 - u; }, ease.back);
+    clock.wait(HOLD).then(() => clock.run(760, (u) => { const swing = (1 - u) * Math.exp(-4.2 * u) * Math.cos(u * 14); this.pull = swing < 0 ? swing * 0.3 : swing; }, ease.linear));
     this.house.look(0, 1);
     audio.play('reels', STOPS[2] + (slow ? TEASE * 0.6 : 0));
     await Promise.all(STOPS.map((seconds, i) => this.roll(i, stops[i], seconds + (slow && i === 2 ? TEASE : 0), slow && i === 2)));
@@ -269,7 +272,7 @@ export class Bandit extends StakeTable {
     for (let i = 0; i < this.spill; i++) s.blit(COIN[(i * 3) % 4], tx + 4 + ((i * 17) % (tw - 14)), ty + 3 - Math.floor(i / 6) * 2);
     this.drawPlate(s, plate);
     drawPool(s, ...at.pool, t('bandit.pool'), this.potted, { time, up: this.bump.value, party: this.raid, hot: this.eyed, deep, map: map && !this.raid ? map : null });
-    drawLever(s, ...pivot, this.pull + this.tipped * 0.07, deep);
+    drawLever(s, ...pivot, this.pull + this.tipped * 0.09, { deep, hot: this.lure });
     drawSign(s, sx, sy, sw, t('bandit.sign', { bet: brief(this.seat.bet) }), this.signs, { deep, time, map, lit: new Set(shining.map(({ symbol, count }) => (count === 2 ? ROWS.length : ROWS.findIndex(([id]) => id === symbol)))) });
   }
 
