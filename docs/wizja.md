@@ -32,6 +32,9 @@ Bolec, blackjack działający tak samo, a do tego nowe gry w jednej sali.
 - **Początek i koniec (2026-12-31).** Wstęp wyjaśnia, skąd gracz wziął się w zamku, a za drzwiami na lewej krawędzi sali czeka zakończenie z długimi napisami,
   jak w dużych filmach, tylko z tymi samymi nazwiskami. Wszystko z pierwszej osoby: gracza nigdy nie widać. Scenki mają wyglądać jak reszta gry, dać się pominąć
   i niczego nie zabierać. O czym jest zakończenie, repo nie mówi.
+- **Środek (2026-12-31).** Między początkiem a końcem są trzy krótkie scenki, każda raz. Nikt ich nie tłumaczy.
+- **Każde piętro ma własne sukna (2026-12-31)**, kupowane i kładzione osobno.
+- **Ustawienia mieszczą wszystko, co się ustawia**, także język, a otwarte zatrzymują film. Producentem w napisach jest firma, czyli PejperO.
 - **Sekret.** Jest i tutaj. Tyle wolno o nim napisać.
 
 ## Dla kogo i na czym

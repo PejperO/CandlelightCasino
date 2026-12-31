@@ -6,7 +6,7 @@ every odd in the house, sits next to you, does the maths and trash-talks you eit
 
 ### [▶ Play it at pejpero.com/CandlelightCasino](https://pejpero.com/CandlelightCasino)
 
-Finished: version 1.0.0, with a beginning, an ending and a lot of blackjack in between.
+Finished: it has a beginning, a middle, an ending and a lot of blackjack in between.
 
 Free, with no ads, no accounts and nothing to install. Made for a computer with a mouse. It runs on a phone too, held on its
 side, but that is a courtesy: the phone has [its own game](https://github.com/PejperO/BlackJack).
@@ -44,7 +44,7 @@ It is play money only: coins cannot be bought and win nothing.
 
 You do not just open the casino, you turn up at its gate. A short intro shows how, and it can be skipped at any moment. There is an ending too, behind
 the door that stands ajar in the hall. Bolec would rather you did not use it, and that is all this page will say about it. Your coins, badges and
-everything else are safe, and the game goes on after the credits.
+everything else are safe, and the game goes on after the credits. If something odd happens on the way there, you probably did see it.
 
 ## Something to come back for
 
@@ -55,7 +55,7 @@ everything else are safe, and the game goes on after the credits.
   cards a little bigger.
 - **The guest card** gets a stamp and some coins when you first sit down each day. A break costs nothing.
 - **A receipt** after every sitting: how it went, how much of it was luck, and a grade where there was anything to decide.
-- **Bolec's shop** sells table cloths, card backs, cat coats and new outfits, and keeps a very expensive shelf behind a curtain. They change the look and never the odds.
+- **Bolec's shop** sells table cloths, card backs, cat coats and new outfits, and keeps a very expensive shelf behind a curtain. Every floor of the castle keeps its own cloths. They change the look and never the odds.
 - **Bolec** has over a thousand lines in each language and remembers which ones you have heard.
 - **Guests** come and go by the clock, bet, wander from table to table and cheer when you come back with a big win.
 - **Seasons and holidays** come to the castle: snow, rain, pumpkins, a tree by the fireplace.

@@ -101,7 +101,8 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
 - Rysunki są w `art/story/`, a kwestie w `story` (`i18n/*-story.js`): tu nic się nie losuje, każda ma swoje miejsce.
 - Do następnej sceny idzie się przez `game.cut()`: bez kurtyny, a stary obraz rozsypuje się punkt po punkcie.
 - Nowa scenka musi trafić do `FILMS` w `main.js`, żeby nowa wersja gry nie wczytała się w połowie filmu.
-- Stan historii to `guest.story` (`game/story.js`).
+- Stan historii to `guest.story` (`game/story.js`). `story.once(id)` pilnuje tego, co ma się zdarzyć raz: oddaje prawdę tylko za pierwszym razem i od razu
+  to zapisuje. Krótkie widoki ze środka historii są w `scenes/story/glimpse.js` i same wiedzą, dokąd potem iść.
 
 **Bar** to `scenes/bar.js`, a jego stan i reguły są w `game/bar/` i u gościa (`guest.bar`).
 

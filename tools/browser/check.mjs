@@ -83,7 +83,8 @@ async function visit({ page, url, ok, shot }) {
 /** Ustawienia: suwak łapany myszą, 30 klatek i pełny ekran. */
 async function options({ page, url, ok, shot }) {
   await page.load(`${url}?go=hall&name=Ola&lang=pl`);
-  await sleep(1200);
+  await page.ready();
+  await sleep(900);
   const prefs = (name) => page.eval(`import('/js/core/prefs.js').then(({ prefs }) => prefs.${name})`);
   const rate = () => page.eval(`new Promise((done) => { const from = performance.now(), seen = new Set(); const look = () => { seen.add(dev.game.time); if (performance.now() - from < 1500) requestAnimationFrame(look); else done(seen.size / 1.5); }; look(); })`);
   await page.press('options');
@@ -579,6 +580,7 @@ async function keyboard({ page, url, ok }) {
   await page.key('Enter');
   await page.scene('hall');
   ok('imię z prawdziwej klawiatury', await page.eval('dev.game.guest.ledger.name') === 'Gala');
+  await page.until("dev.ui.spots.get('blackjack')?.off === false");
   await page.key('1');
   await page.scene('blackjack');
   await page.eval("dev.next('10♠ 9♥ 7♦ 10♦ 4♣')");

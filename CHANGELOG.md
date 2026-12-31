@@ -3,6 +3,12 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 1.3.1 (31 December 2026)
+
+### Fixed
+
+- A stray light among the trees outside the tower window is gone. Nobody lives out there.
+
 ## 1.3.0 (31 December 2026)
 
 ### Added

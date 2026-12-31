@@ -61,7 +61,7 @@ export function lookout(w, h) {
   const mid = Math.round(w / 2), half = Math.round(Math.min(118, w * 0.27)), top = Math.round(h * 0.07), sill = Math.round(h * 0.84), arch = Math.round(half * 1.15), far = Math.round(h * 0.37);
   const art = new Surface(w, h), rnd = random(12), view = new Surface(w, h);
   // za szybą: niebo, ściana lasu i podwórze, na które patrzy się z góry
-  view.blit(heavens(w, far + 40, { seed: 9, moon: [mid - Math.round(half * 0.26), Math.round(far * 0.62), 8] }), 0, 0);
+  view.blit(heavens(w, far + 64, { seed: 9, moon: [mid - Math.round(half * 0.26), Math.round(far * 0.62), 8] }), 0, 0);
   for (let y = far; y < h; y++) for (let x = 0; x < w; x++) { const v = (y - far) / (h - far), wave = Math.sin(x * 0.045 + y * 0.08) * 0.35 + Math.sin(x * 0.11 - y * 0.05) * 0.2, tone = 1.35 + v * 1.5 + wave; view.set(x, y, ['b1', 'b2', 'b3', 'b4'][Math.max(0, Math.min(3, Math.floor(tone) + (dither(x, y, tone % 1) ? 1 : 0)))]); }
   const way = (u) => [Math.round(mid + half * (0.56 - u * 0.34) + Math.sin(u * 7) * half * 0.07), Math.round(far + 6 + (sill - far - 4) * u)], gap = way(0)[0];
   for (let row = 0; row < 3; row++) for (let x = mid - half - 20; x < mid + half + 20; x += 8 + Math.floor(rnd() * 11)) { const tall = 15 + row * 5 + Math.floor(rnd() * rnd() * 22), tree = fir(Math.round(tall * 0.58), tall, 3 + Math.floor(rnd() * 4)), foot = far + 3 + row * 4 + Math.floor(rnd() * 4); if (row && Math.abs(x + tree.w / 2 - gap) < 9 + row * 5) continue; view.blit(tree, x, foot - tall, { map: row < 1 ? NIGHT : DUSK }); }
