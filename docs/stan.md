@@ -23,18 +23,29 @@ Autor uznał grę za gotową na 1.0.0, gdy dostała początek i koniec. Dwie rze
 ## Przegląd całości po 1.0.0
 
 Autor ocenił zakończenie na 11/10, ale miał poczucie, że czegoś jeszcze brakuje. Cała gra została przejrzana od bramy do napisów, bez zmian w kodzie.
-Wniosek: nie brakuje gry ani pomieszczenia, tylko spoiwa. **To są propozycje, czekają na decyzję autora:**
+Wniosek: nie brakuje gry ani pomieszczenia, tylko spoiwa. Autor odpowiedział na propozycje, ale **kodu jeszcze nie ruszamy, dopóki nie da zgody**.
 
-- [ ] **Środek historii.** Jest początek i koniec, a pomiędzy nimi nic się nie posuwa: prawie wszystkie kwestie losują się z puli. Wystarczy kilka jednorazowych zdań
-      Bolca przy progach, które i tak już są (pierwsze bankructwo, pierwsza wizyta na wieży, pierwsze 10 000), bez nowych scen i rysunków.
-- [ ] **Echo po zakończeniu.** Dziś odnosi się do niego tylko Bolec, jednym zdaniem. Po jednym mogliby dostać barman, wyrocznia i ktoś z gości.
-- [ ] **Stary zapis nie widzi wstępu.** Wstęp gra się tylko komuś bez imienia, więc kto grał przed 0.15.0, trafia prosto do sali, a zakończenie odwołuje się do wstępu.
-      Tak samo ma ktoś, kto wstęp pominął. Można go zaproponować przy pierwszym podejściu do drzwi.
-- [ ] **Śnieg za drzwiami w lipcu.** Okna, brama i kwestie Bolca idą za kalendarzem, a za drzwiami jest zawsze zima. Wystarczy jedno zdanie, które robi z tego tajemnicę.
-- [ ] O drzwiach mówi tylko tabliczka pod myszą, a o cenie nikt, dopóki ktoś w nie nie kliknie.
-- [ ] Opis repo na GitHubie wymienia cztery gry, a jest ich osiem.
+Przyjęte:
 
-Kolejność ma znaczenie: zakończenie działa na człowieka raz, więc spoiwo lepiej dołożyć przed testerami niż po nich.
+- [ ] producentem w napisach ma być firma, czyli PejperO, a nie imię i nazwisko
+- [ ] wstęp oglądany jeszcze raz też pyta o imię, z obecnym już wpisanym, bo i tak wolno je zmienić w każdej chwili
+- [ ] otwarte ustawienia zatrzymują scenkę: dziś film leci pod panelem dalej
+- [ ] przełącznik języka w ustawieniach, więc także przy stole; na ekranie zostaje tylko przy pierwszym wejściu
+- [ ] 5-6 jednorazowych zdań Bolca przy progach, które już są (pierwsze bankructwo, pierwsza wizyta na wieży, pierwsze 10 000)
+- [ ] po zakończeniu odzywa się nie tylko Bolec, ale też barman i wyrocznia
+- [ ] jedno zdanie o tym, czemu za drzwiami jest śnieg także w lipcu
+- [ ] tabliczka przed pierwszym wyjściem, jak przy kluczu do wieży: to koniec historii, na pewno? Ma mówić wprost, że nic nie przepada
+
+Odrzucone: proponowanie wstępu komuś ze starym zapisem. Poza testerami nikt jeszcze nie grał, a oni już wiedzą.
+
+Do ustalenia z autorem:
+
+- **Sukno na każdym piętrze osobno.** Dziś kupione widać tylko w sali, więc 65 000 idzie na stoły, przy których gra się o drobne. Autor woli, żeby każde piętro miało własną
+  kolekcję. Przy okazji to nowy cel na duże monety. Odznaka za wykupioną zwykłą półkę nie może się od tego cofnąć.
+- **Rosół.** Bolec ciągle o nim mówi, a nikt go nigdy nie je. To był przypadek. Propozycja: zrobić z tego regułę, a nie jedenasty napój.
+- **Pierwsze wejście na wieżę** jako krótka scenka, z rysunków, które już są.
+
+Kolejność ma znaczenie: zakończenie działa na człowieka raz, więc to wszystko lepiej dołożyć przed testerami niż po nich.
 
 **O co pytać testerów**, zanim powie się im cokolwiek o grze:
 
