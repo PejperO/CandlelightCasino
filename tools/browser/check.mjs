@@ -69,9 +69,11 @@ async function visit({ page, url, ok, shot }) {
   await sleep(1600);
   await shot('sala');
   ok('dźwięk rusza po pierwszym kliknięciu', await page.eval("import('/js/core/audio.js').then(({ audio }) => audio.ctx?.state)") === 'running');
+  await page.press('options');
   await page.press('language');
   ok('język angielski', await page.eval('document.documentElement.lang') === 'en');
   await page.press('language');
+  await page.press('option-done');
   for (const mode of ['off', 'all']) {
     await page.eval("dispatchEvent(new KeyboardEvent('keydown', { key: 'm' }))"); // tak samo w obu przeglądarkach
     ok(`klawisz M, dźwięk: ${mode}`, await page.eval("import('/js/core/audio.js').then(({ audio }) => audio.mode)") === mode);

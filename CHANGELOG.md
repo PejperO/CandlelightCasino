@@ -3,6 +3,18 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 1.0.1 (31 December 2026)
+
+### Changed
+
+- The language switch moved to the settings, so it now works at every table, in the bar and in the middle of a hand. It stays on the screen only while a new guest
+  walks in for the first time.
+- Watching the intro again asks for your name again. Keep it or change it.
+
+### Fixed
+
+- Open settings now pause the intro and the ending instead of letting them run underneath.
+
 ## 1.0.0 (31 December 2026)
 
 The castle is finished: a way in, eight games, a bar, a tower, a secret and a way out.

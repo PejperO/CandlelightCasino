@@ -119,6 +119,8 @@ export class Crypt {
 
   exit() { this.game.go('hall'); }
 
+  translated() { this.whisper = ''; this.company.hush(); }
+
   /* ---------- malowanie ---------- */
 
   resize(screen) {

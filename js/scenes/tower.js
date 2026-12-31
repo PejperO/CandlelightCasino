@@ -73,6 +73,8 @@ export class Tower {
 
   exit() { this.game.go('hall'); }
 
+  translated() { this.whisper = ''; this.company.hush(); }
+
   /** Dwór przychodzi po zmroku, tak jak wszyscy, ale nigdy nie jest tu pusto. */
   gather(now = false) { this.census = 20; this.company.invite(crowd(NOBLES, Math.min(this.at.w >= 460 ? 5 : 4, capacity(new Date().getHours(), 1)), { salt: 80 }), now); }
 

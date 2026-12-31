@@ -1,6 +1,5 @@
 /* Ikony w prawym górnym rogu: ustawienia, wyjście, ściąga, podpowiedzi i język. Wspólne dla wszystkich scen. */
-import { small7 } from '../art/font.js';
-import { hintSwitch, iconButton, plaque } from '../art/ui.js';
+import { hintSwitch, iconButton, tongues } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { language, setLanguage, t } from '../i18n/index.js';
 
@@ -9,7 +8,8 @@ const reach = (x, top, w, last = false) => [x - 1, top - 4, w + (last ? 5 : 2), 
 
 /**
  * [right, top]: prawy górny róg na ikony. exit: co zrobić po wyjściu, exitLabel: jego opis, sheet: otwiera ściągę, fresh: ściągi nikt
- * jeszcze nie widział, toggle: włącza i wyłącza podpowiedzi, a hints mówi, czy są włączone, onLanguage: co po zmianie języka, typing: litery służą teraz do pisania, więc nie są skrótami.
+ * jeszcze nie widział, toggle: włącza i wyłącza podpowiedzi, a hints mówi, czy są włączone, onLanguage: co po zmianie języka
+ * (tylko przy pierwszym wejściu, bo potem język jest w ustawieniach), typing: litery służą teraz do pisania, więc nie są skrótami.
  */
 export function corner(s, ui, game, [right, top], { exit = null, exitLabel = t('ui.hallLabel'), sheet = null, fresh = false, toggle = null, hints = false, onLanguage = null, typing = false } = {}) {
   const keys = (letter) => ({ keys: typing ? [] : [letter] });
@@ -35,8 +35,6 @@ export function corner(s, ui, game, [right, top], { exit = null, exitLabel = t('
   if (onLanguage) {
     x -= 37;
     const now = language(), state = ui.button('language', reach(x, top, 35), t('ui.language'), () => { setLanguage(now === 'pl' ? 'en' : 'pl'); onLanguage(); }, keys('l'));
-    s.blit(plaque(35, 19, { edge: state.hot ? 'g4' : 'g2' }), x, top);
-    s.panel(x + (now === 'pl' ? 3 : 17), top + 3, 15, 13, 'r2', 1);
-    for (const [i, code] of ['pl', 'en'].entries()) small7.center(s, code.toUpperCase(), x + 10.5 + i * 14, top + 6, now === code ? 'g5' : 'n5');
+    s.blit(tongues(now, state), x, top);
   }
 }

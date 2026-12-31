@@ -1,7 +1,7 @@
 /* English texts. Same keys as pl.js, checked by tests. *Stars* highlight words in the bubble. */
 export const en = {
   options: {
-    title: 'SETTINGS', mute: 'press M to mute everything', done: 'DONE', music: 'Music', effects: 'Sounds', full: 'Full screen', slow: 'Battery saver, 30 fps', festive: 'Holiday decorations',
+    title: 'SETTINGS', mute: 'press M to mute everything', done: 'DONE', music: 'Music', effects: 'Sounds', full: 'Full screen', slow: 'Battery saver, 30 fps', festive: 'Holiday decorations', language: 'Language',
     openLabel: 'Settings', musicLabel: 'Music', effectsLabel: 'Sounds', fullLabel: 'Full screen', slowLabel: 'At most 30 frames a second, saves the battery',
     festiveLabel: 'Holiday decorations', onLabel: 'on', offLabel: 'off', lessLabel: '{what}, now {level} of 10. Quieter', moreLabel: '{what}, now {level} of 10. Louder',
   },
@@ -36,7 +36,7 @@ export const en = {
     goal: ['21'], done: ['READY!'], 
   },
   units: { point: '.', steps: ['M', 'B', 'T'] },
-  hello: { title: 'RECEPTION', head: 'HELLO', sub: 'my name is', done: 'DONE', skip: 'NO NAME', erase: 'Delete a letter', back: 'Back to the book, no changes' },
+  hello: { title: 'RECEPTION', head: 'HELLO', sub: 'my name is', done: 'DONE', skip: 'NO NAME', erase: 'Delete a letter', back: 'Back to the book, no changes', keep: 'Go on, no changes' },
   cellar: {
     title: 'THE VAULT', from: 'bets from {min}', free: 'no upper limit', all: 'ALL IN', allLabel: 'Bet everything: {sum}',
     // the dealer never says more than one word

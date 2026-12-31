@@ -16,15 +16,16 @@ import { Film } from './film.js';
 const TURN = 6.2, DOWN = 6400;
 
 export class Prologue extends Film {
-  get languages() { return true; }
+  get languages() { return !this.replay; }
 
-  /** part: 'gate' od początku albo 'talk', gdy imię już padło. replay: ktoś ogląda jeszcze raz, więc nikt nie pyta o imię ani nie daje worka. */
+  /** part: 'gate' od początku albo 'talk', gdy imię już padło. replay: ktoś ogląda jeszcze raz, więc imię może zmienić albo zostawić, a worka już nie dostanie. */
   async play({ part = 'gate', replay = false } = {}) {
     Object.assign(this, { walk: 0, steps: 0, angle: 0, light: 0, cat: 0, replay });
     if (part === 'gate') {
       await this.collapse();
       await this.wake();
-      if (!replay) { this.game.cut('hello', { bed: true }); return; }
+      this.game.cut('hello', { bed: true, replay });
+      return;
     }
     await this.talk();
     await this.stairs();
@@ -99,7 +100,6 @@ export class Prologue extends Film {
     if (first === 'where') await this.line('bed.here', 'smug');
     await this.line('bed.me', 'wink');
     if (first === 'who') await this.line('bed.here', 'smug');
-    if (this.replay) await this.line('bed.name', 'idle'); // za pierwszym razem pyta o to recepcja
   }
 
   async talk() {

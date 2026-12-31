@@ -222,16 +222,19 @@ test('samouczek: karty w talii pasują do tego, co mówi Bolec, i można go prze
   }
 });
 
-test('język: przełącznik w sali działa od razu', async () => {
+test('język: przełącznik w ustawieniach działa od razu', async () => {
   const stage = new Stage(HD, { lang: 'pl' });
   stage.start('hall');
   await stage.run(1);
+  stage.press('options');
   stage.press('language');
   assert.equal(language(), 'en');
+  stage.press('option-done');
   stage.draw();
   assert.match(stage.spots.get('roulette').label, new RegExp(BOOKS.en.games.roulette, 'i'));
   await stage.run(0.3);
   assert.ok(BOOKS.en.say.hall.english.includes(stage.scene.joker.text), 'Bolec przechodzi na angielski');
+  stage.press('options');
   stage.press('language');
   assert.equal(language(), 'pl');
 });

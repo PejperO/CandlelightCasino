@@ -23,6 +23,9 @@ export class Film {
     this.me = new JokerActor(); // własne kwestie gracza: sam dymek i głos
   }
 
+  /** Pod otwartymi ustawieniami scenka stoi. */
+  get film() { return true; }
+
   /** Scenka zawsze trwa, także wtedy, gdy nikt niczego nie dotyka. */
   get busy() { return true; }
 
@@ -76,7 +79,7 @@ export class Film {
   }
 
   /** Ta sama kwestia jeszcze raz, po zmianie języka. */
-  again() { if (this.who?.speech) { const [key, mood, params] = this.said; this.who.say(t(`story.${key}`, params), mood); this.who.typed = this.who.length; } }
+  translated() { if (this.who?.speech) { const [key, mood, params] = this.said; this.who.say(t(`story.${key}`, params), mood); this.who.typed = this.who.length; } }
 
   /** Wybór: lista { id, label, ramp }. Oddaje id tego, co ktoś kliknął. */
   choose(list) { return new Promise((done) => { this.choice = { list, age: 0, done: (id) => { this.choice = null; done(id); } }; }); }
@@ -173,7 +176,7 @@ export class Film {
   /** Ustawienia i pomijanie, w tym samym rogu co wszędzie. */
   controls(s, ui) {
     const [right, top] = this.icons, label = t('story.skip'), w = small7.measure(label) + 14, x = right - 19 - w - 3 - (this.languages ? 37 : 0);
-    corner(s, ui, this.game, this.icons, { typing: true, onLanguage: this.languages ? () => this.again() : null });
+    corner(s, ui, this.game, this.icons, { typing: true, onLanguage: this.languages ? () => this.translated() : null });
     const { hot } = ui.button('skip', [x - 1, top - 4, w + 2, 25], t('story.skipLabel'), () => this.skip(), { keys: ['escape'] });
     s.blit(plaque(w, 19, { edge: hot ? 'g4' : 'g2' }), x, top);
     small7.draw(s, label, x + 7, top + 6, hot ? 'g5' : 'i2');

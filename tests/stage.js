@@ -125,7 +125,7 @@ export class Stage {
   async run(seconds, { fps = 60, draw = 0 } = {}) {
     for (let i = 0; i < seconds * fps; i++) {
       this.game.time += 1 / fps;
-      this.scene.update(1 / fps);
+      if (!this.game.options.holds(this.scene)) this.scene.update(1 / fps);
       if (draw && i % draw === 0) this.draw();
       await new Promise(setImmediate);
     }

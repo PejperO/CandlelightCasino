@@ -156,6 +156,9 @@ export class Table extends Felt {
     else this.speak({ topic: on ? 'hints.on' : 'hints.off', mood: on ? 'happy' : 'wink' });
   }
 
+  /** Rada wraca w nowym języku, a reszta milknie. */
+  translated() { this.joker.hush(); this.quiet(); if (this.hints && this.deciding) this.advise(); }
+
   /** Czy gra czeka teraz na ruch, przy którym jest co podpowiedzieć. */
   get deciding() { return this.phase !== 'bet' && this.phase !== 'busy'; }
 

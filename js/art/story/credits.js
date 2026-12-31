@@ -7,7 +7,7 @@ import { houseLogo } from '../logo.js';
 const REST = 25, PAUSE = 40;
 
 /** Kto tu się naprawdę napracował, tego widać z daleka. Reszta mówi zwykłym pismem. */
-const STARS = /Polecki|Claude$|Zygfryd|Siegfried/, WIDEST = 235;
+const STARS = /Polecki|PejperO|Claude$|Zygfryd|Siegfried/, WIDEST = 235;
 
 const word = (font, text, ink) => { const s = new Surface(font.measure(text) + 2, 16); font.draw(s, text, 1, 4, ink); return s.outlined('n0'); };
 

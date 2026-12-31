@@ -234,6 +234,15 @@ export function switcher(on, { down = false, hot = false } = {}) {
   });
 }
 
+/** Przełącznik języka, 35x19. now: 'pl' albo 'en'. */
+export function tongues(now, { hot = false } = {}) {
+  return cached(`l|${now}|${hot}`, () => {
+    const s = plaque(35, 19, { edge: hot ? 'g4' : 'g2' }).copy().panel(now === 'pl' ? 3 : 17, 3, 15, 13, 'r2', 1);
+    for (const [i, code] of ['pl', 'en'].entries()) small7.center(s, code.toUpperCase(), 10.5 + i * 14, 6, now === code ? 'g5' : 'n5');
+    return s;
+  });
+}
+
 /** Ikony kafelków, 24x24. */
 const TILE_ICONS = {
   fire: icon(`

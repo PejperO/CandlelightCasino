@@ -190,7 +190,7 @@ function tick(now) {
   if (!back) trail.keep((STEPS[game.change?.next ?? name] || 0) + (name === 'summary' && current.floor && !game.change ? 1 : 0) + (current.covered || game.options.open ? 1 : 0), now);
   prepare(current);
   ui.enabled = !game.change;
-  current.update(dt);
+  if (!game.options.holds(current)) current.update(dt);
   ui.begin(Boolean(current.moving));
   game.options.over(current, s, ui);
   ui.end();

@@ -40,9 +40,9 @@ export class Hello {
   /** Ktoś przyszedł z innej sceny i tam wróci, więc Wstecz ma o krok więcej. */
   get covered() { return Boolean(this.back); }
 
-  /** back: scena, z której ktoś przyszedł zmienić imię, bed: trwa wstęp, brief: ktoś go pominął. */
-  enter({ back = '', bed = false, brief = false } = {}) {
-    Object.assign(this, { back, bed, brief, name: this.game.guest.ledger.name || '', sealed: 0, done: false });
+  /** back: scena, z której ktoś przyszedł zmienić imię, bed: trwa wstęp, brief: ktoś go pominął, replay: ktoś ogląda go jeszcze raz i imię już ma. */
+  enter({ back = '', bed = false, brief = false, replay = false } = {}) {
+    Object.assign(this, { back, bed, brief, replay, name: this.game.guest.ledger.name || '', sealed: 0, done: false });
     audio.scene(bed ? 'chamber' : 'hall');
     this.clock.clear();
     this.candles.light();
@@ -59,20 +59,25 @@ export class Hello {
     this.joker.quip({ topic: `hello.${back ? 'change' : store.get('seen') ? 'late' : 'ask'}`, mood: 'wink' });
   }
 
+  /** Imię już jest, więc wyjście niczego nie zmienia. */
+  get known() { return Boolean(this.back || this.replay); }
+
   /** Bez imienia albo bez zmian, prosto tam, dokąd gracz szedł. Co już przybite pieczątką, to zostaje. */
   exit() {
-    if (!this.back && !this.done) this.save('');
+    if (!this.known && !this.done) this.save('');
     this.go();
   }
 
   go() {
-    const { bed, brief, game } = this;
+    const { bed, brief, replay, game } = this;
     if (!bed) game.go(this.back || 'hall');
     else if (brief) game.cut('hall', { fresh: true });
-    else game.cut('prologue', { part: 'talk' });
+    else game.cut('prologue', { part: 'talk', replay });
   }
 
   save(name) { this.game.guest.ledger.rename(name); address(name); }
+
+  translated() { this.layout(); if (!this.done) this.ask(); }
 
   /* ---------- pisanie ---------- */
 
@@ -155,11 +160,11 @@ export class Hello {
   }
 
   draw(s, ui) {
-    const { at, name, done, back, game: { time } } = this;
+    const { at, name, done, back, known, game: { time } } = this;
     s.px.set(this.backdrop.px);
     if (!this.bed) { royal10.draw(s, t('hello.title'), at.title[0], at.title[1] + 1, 'n0'); royal10.draw(s, t('hello.title'), at.title[0], at.title[1], 'g4'); }
     this.candles.draw(s, at.candles);
-    corner(s, ui, this.game, at.icons, { ...(back ? { exit: () => this.exit(), exitLabel: t('hello.back') } : {}), onLanguage: () => { this.layout(); if (!done) this.ask(); }, typing: true });
+    corner(s, ui, this.game, at.icons, { ...(known ? { exit: () => this.exit(), exitLabel: t(back ? 'hello.back' : 'hello.keep') } : { onLanguage: () => this.translated() }), typing: true });
     this.drawTag(s, !done && time % 1 < 0.6);
     for (const [letter, [x, y, w, h]] of at.keys) {
       const erase = !letter, state = ui.button(`key-${letter || 'erase'}`, [x, y, w, h], erase ? t('hello.erase') : letter.toUpperCase(), () => (erase ? this.erase() : this.type(letter)), { keys: [letter || 'backspace'] });
@@ -181,9 +186,9 @@ export class Hello {
   }
 
   drawFoot(s, ui) {
-    const { name, done, back, at: { foot: [x, y, w] } } = this, skip = Math.round((w - 3) * 0.42);
+    const { name, done, known, at: { foot: [x, y, w] } } = this, skip = Math.round((w - 3) * 0.42);
     const list = [
-      { id: 'skip', left: x, wide: skip, ramp: 'n', label: t('hello.skip'), act: () => this.finish(''), off: done, keys: back ? [] : ['escape'] },
+      { id: 'skip', left: x, wide: skip, ramp: 'n', label: t('hello.skip'), act: () => this.finish(''), off: done, keys: known ? [] : ['escape'] },
       { id: 'done', left: x + skip + 3, wide: w - skip - 3, ramp: 'g', label: t('hello.done'), act: () => this.finish(name), off: done || !name, keys: ['enter'] },
     ];
     for (const { id, left, wide, ramp, label, act, off, keys } of list) {

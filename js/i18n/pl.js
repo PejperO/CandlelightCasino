@@ -1,7 +1,7 @@
 /* Polskie teksty. *Gwiazdki* wyróżniają słowa w dymku. Formy bez rodzaju: nie wiemy, kto gra. */
 export const pl = {
   options: {
-    title: 'USTAWIENIA', mute: 'klawisz M wycisza wszystko', done: 'GOTOWE', music: 'Muzyka', effects: 'Dźwięki', full: 'Pełny ekran', slow: 'Oszczędne 30 klatek', festive: 'Ozdoby na święta',
+    title: 'USTAWIENIA', mute: 'klawisz M wycisza wszystko', done: 'GOTOWE', music: 'Muzyka', effects: 'Dźwięki', full: 'Pełny ekran', slow: 'Oszczędne 30 klatek', festive: 'Ozdoby na święta', language: 'Język',
     openLabel: 'Ustawienia', musicLabel: 'Muzyka', effectsLabel: 'Dźwięki', fullLabel: 'Pełny ekran', slowLabel: 'Najwyżej 30 klatek na sekundę, oszczędza baterię',
     festiveLabel: 'Ozdoby na święta', onLabel: 'włączone', offLabel: 'wyłączone', lessLabel: '{what}, teraz {level} z 10. Ciszej', moreLabel: '{what}, teraz {level} z 10. Głośniej',
   },
@@ -36,7 +36,7 @@ export const pl = {
     goal: ['21'], done: ['GOTOWE!'], 
   },
   units: { point: ',', steps: ['M', 'MLD', 'BLN'] },
-  hello: { title: 'RECEPCJA', head: 'CZEŚĆ', sub: 'mam na imię', done: 'GOTOWE', skip: 'BEZ IMIENIA', erase: 'Skasuj literę', back: 'Wróć do księgi bez zmian' },
+  hello: { title: 'RECEPCJA', head: 'CZEŚĆ', sub: 'mam na imię', done: 'GOTOWE', skip: 'BEZ IMIENIA', erase: 'Skasuj literę', back: 'Wróć do księgi bez zmian', keep: 'Dalej bez zmian' },
   cellar: {
     title: 'SKARBIEC', from: 'stawki od {min}', free: 'bez górnej granicy', all: 'WSZYSTKO', allLabel: 'Postaw wszystko: {sum}',
     // krupier nigdy nie mówi więcej niż jedno słowo

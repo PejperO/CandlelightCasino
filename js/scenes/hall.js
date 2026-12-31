@@ -394,7 +394,7 @@ export class Hall {
     const up = Math.min(40, Math.round(this.veil * 90)); // portfel i ikony zjeżdżają z góry
     drawPurse(s, at.purse[0], at.purse[1] - up, this.purse ?? this.guest.balance, { part: (this.guest.played % TICKET_EVERY) / TICKET_EVERY });
     if (this.sack) this.drawEndow(s);
-    corner(s, ui, game, [at.icons[0], at.icons[1] - up], { onLanguage: () => this.joker.quip({ topic: 'hall.english', mood: 'wink' }) });
+    corner(s, ui, game, [at.icons[0], at.icons[1] - up]);
     this.joker.drawSpeech(s, at.bubble, at.joker[1] - 40);
     if (this.joker.speech && this.joker.talking) this.company.hush(); // dwa dymki naraz to już tłok
     this.company.drawSpeech(s, at.left + 3, at.right - 3);
@@ -598,6 +598,8 @@ export class Hall {
     royal10.center(s, title, x + w / 2, y + 5, 'g4');
     small7.center(s, sub, x + w / 2, y + 17, held || event?.game === name ? 'e5' : 'i2');
   }
+
+  translated() { this.joker.enter(); this.joker.quip({ topic: 'hall.english', mood: 'wink' }); }
 
   /* ---------- światło i mrok ---------- */
 

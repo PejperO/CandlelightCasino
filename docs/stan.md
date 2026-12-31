@@ -2,7 +2,7 @@
 
 Ostatnia aktualizacja: 2026-12-31
 
-**Wersja 1.0.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+**Wersja 1.0.1 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 do grających: najpierw testy, potem push.
 
 ## Następny krok
@@ -23,14 +23,14 @@ Autor uznał grę za gotową na 1.0.0, gdy dostała początek i koniec. Dwie rze
 ## Przegląd całości po 1.0.0
 
 Autor ocenił zakończenie na 11/10, ale miał poczucie, że czegoś jeszcze brakuje. Cała gra została przejrzana od bramy do napisów, bez zmian w kodzie.
-Wniosek: nie brakuje gry ani pomieszczenia, tylko spoiwa. Autor odpowiedział na propozycje, ale **kodu jeszcze nie ruszamy, dopóki nie da zgody**.
+Wniosek: nie brakuje gry ani pomieszczenia, tylko spoiwa. Autor zatwierdził wszystko, co niżej (2026-12-31). Każda paczka idzie na żywo osobno.
 
 Przyjęte:
 
-- [ ] producentem w napisach ma być firma, czyli PejperO, a nie imię i nazwisko
-- [ ] wstęp oglądany jeszcze raz też pyta o imię, z obecnym już wpisanym, bo i tak wolno je zmienić w każdej chwili
-- [ ] otwarte ustawienia zatrzymują scenkę: dziś film leci pod panelem dalej
-- [ ] przełącznik języka w ustawieniach, więc także przy stole; na ekranie zostaje tylko przy pierwszym wejściu
+- [x] producentem w napisach ma być firma, czyli PejperO, a nie imię i nazwisko
+- [x] wstęp oglądany jeszcze raz też pyta o imię, z obecnym już wpisanym, bo i tak wolno je zmienić w każdej chwili
+- [x] otwarte ustawienia zatrzymują scenkę: dziś film leci pod panelem dalej
+- [x] przełącznik języka w ustawieniach, więc także przy stole; na ekranie zostaje tylko przy pierwszym wejściu
 - [ ] 5-6 jednorazowych zdań Bolca przy progach, które już są (pierwsze bankructwo, pierwsza wizyta na wieży, pierwsze 10 000)
 - [ ] po zakończeniu odzywa się nie tylko Bolec, ale też barman i wyrocznia
 - [ ] jedno zdanie o tym, czemu za drzwiami jest śnieg także w lipcu

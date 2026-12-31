@@ -14,7 +14,7 @@ import { Stage } from './stage.js';
 const HD = DEVICES[0], PHONE = DEVICES[13];
 const walk = (node, path = '') => (typeof node === 'string' ? [[path, node]] : Object.entries(node).flatMap(([key, next]) => walk(next, `${path}.${key}`)));
 
-test('wstęp: można go pominąć, a worek i tak czeka; z księgi ogląda się go jeszcze raz bez worka', async () => {
+test('wstęp: można go pominąć, a worek i tak czeka; z księgi ogląda się go jeszcze raz bez worka i można zmienić imię', async () => {
   for (const device of [HD, PHONE]) {
     const stage = new Stage(device, { met: [] }), { guest } = stage.game;
     stage.start('gate');
@@ -31,8 +31,17 @@ test('wstęp: można go pominąć, a worek i tak czeka; z księgi ogląda się g
     stage.start('folder');
     stage.game.go('prologue', { replay: true });
     await stage.until(() => stage.can('choice-where'), 40);
+    stage.press('options');
+    const { time } = stage.scene;
+    await stage.run(1);
+    assert.equal(stage.scene.time, time, 'pod ustawieniami film stoi');
+    stage.press('option-done');
     stage.press('choice-where');
+    await stage.until(() => stage.name === 'hello', 60);
+    for (const letter of 'ola') stage.press(`key-${letter}`);
+    stage.press('done');
     await stage.until(() => stage.name === 'hall', 60);
+    assert.equal(guest.ledger.name, 'Ola');
     assert.ok(stage.shows('1 000'), 'drugiego worka nie ma');
   }
 });

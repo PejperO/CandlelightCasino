@@ -1,11 +1,11 @@
-/* Ustawienia: panel nad dowolną sceną, także w środku rozdania. Scena pod spodem żyje dalej, tylko jej przyciski milczą. */
+/* Ustawienia: panel nad dowolną sceną, także w środku rozdania. Scena pod spodem żyje dalej, tylko jej przyciski milczą, a film staje. */
 import { decorate } from '../art/look.js';
 import { small7 } from '../art/font.js';
-import { button, iconButton, plaque, switcher } from '../art/ui.js';
+import { button, iconButton, plaque, switcher, tongues } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { LOUD, prefs } from '../core/prefs.js';
 import { DARKER } from '../gfx/palette.js';
-import { t } from '../i18n/index.js';
+import { language, setLanguage, t } from '../i18n/index.js';
 
 const W = 214, ROW = 23, TRACK = 80;
 const DEAF = { button: () => ({ hot: false, down: false }), announce() {} };
@@ -17,7 +17,7 @@ const full = {
 };
 
 export class Options {
-  /** repaint: co zrobić, gdy zmieniły się ozdoby, a sceny mają je już namalowane. */
+  /** repaint: co zrobić, gdy zmieniły się ozdoby albo język, a sceny mają je już namalowane. */
   constructor(repaint) { Object.assign(this, { repaint, open: false, held: null, tracks: {} }); }
 
   show() { this.open = true; this.held = null; }
@@ -25,14 +25,18 @@ export class Options {
   /** Zamyka panel. Fałsz: nie był otwarty. */
   fold() { const { open } = this; this.open = false; this.held = null; return open; }
 
+  /** Scenka czeka, aż panel się zamknie, bo inaczej uciekłaby spod niego. */
+  holds(scene) { return this.open && Boolean(scene.film); }
+
   /** Rysuje scenę, a na niej panel, jeśli jest otwarty. */
   over(scene, s, ui) {
+    this.scene = scene;
     scene.draw(s, this.open ? DEAF : ui);
     if (this.open) this.draw(s, ui, scene.game.hover);
   }
 
   get rows() {
-    return [['music'], ['effects'], ...(full.can ? [['full', full.on, () => full.toggle(), 'f']] : []),
+    return [['language', language(), () => this.translate(), 'l'], ['music'], ['effects'], ...(full.can ? [['full', full.on, () => full.toggle(), 'f']] : []),
       ['slow', prefs.slow, () => { prefs.slow = !prefs.slow; }],
       ['festive', prefs.festive, () => { prefs.festive = !prefs.festive; decorate(); this.repaint(); }]];
   }
@@ -48,12 +52,21 @@ export class Options {
       const top = y + 26 + i * ROW;
       if (!press) { this.slider(s, ui, name, x, top); return; }
       small7.draw(s, t(`options.${name}`), x + 12, top + 6, 'i3');
+      if (name === 'language') { s.blit(tongues(on, ui.button('language', [x + 6, top, W - 12, ROW - 1], t('ui.language'), press, { keys: [key] })), x + W - 47, top + 1); return; }
       const label = `${t(`options.${name}Label`)}: ${t(on ? 'options.onLabel' : 'options.offLabel')}`;
       s.blit(switcher(on, ui.button(`option-${name}`, [x + 6, top, W - 12, ROW - 1], label, press, { keys: key ? [key] : [] })), x + W - 38, top + 2);
     });
     if (typed) small7.center(s, t('options.mute'), x + W / 2, y + h - 40, 'n5');
     const [bx, by] = [x + W / 2 - 40, y + h - 28];
     s.blit(button({ w: 80, h: 22, label: t('options.done'), small: true, ...ui.button('option-done', [bx, by, 80, 22], t('options.done'), () => this.fold(), { keys: ['escape', 'enter', ','] }) }), bx, by);
+  }
+
+  /** Drugi język, od razu wszędzie. Kto akurat coś mówił, mówi to jeszcze raz albo milknie. */
+  translate() {
+    const { scene } = this;
+    setLanguage(language() === 'pl' ? 'en' : 'pl');
+    this.repaint();
+    if (scene.translated) scene.translated(); else scene.joker?.hush();
   }
 
   /** Głośność: minus, dziesięć kresek do złapania myszą i plus. */
