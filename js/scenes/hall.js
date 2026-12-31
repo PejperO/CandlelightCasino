@@ -24,6 +24,8 @@ import { PATRONS } from '../art/patrons.js';
 import { feast, look } from '../art/look.js';
 import { drawFlame } from '../art/props.js';
 import { recede, watch } from '../art/crypt.js';
+import { snowfall } from '../art/story/veil.js';
+import { wreck } from '../art/story/wreck.js';
 import { drawPurse } from '../art/purse.js';
 import { illuminate } from '../art/room.js';
 import { GARLAND, PUMPKIN, bulbs, drawBulbs, spruce } from '../art/seasons.js';
@@ -97,6 +99,8 @@ const PEEP = 2.6;
 const CHEER = 500;
 /** Tyle trwa skok w palenisko. */
 const SINK = 1.15;
+/** Kiedy w czasie pierwszego upadku mignie to, co stoi tu naprawdę, i ile razy wolniej płynie wtedy czas. */
+const FLASH = [0.36, 0.46], SLOW = 4.6;
 
 export class Hall {
   constructor(game) {
@@ -136,7 +140,7 @@ export class Hall {
     // nowicjusz ma na początku dość wrażeń bez wydarzeń
     const toast = this.greet(quiet + 900), gala = guest.played >= TICKET_EVERY && guest.bar.herald();
     this.veil = quiet / 1000; // tyle sekund ktoś jeszcze wchodzi przez wrota
-    Object.assign(this, { watch: 14 + Math.random() * 14, peep: 0, side: 0, eyes: null, sink: null, whisper: '', sack: null, purse: fresh ? 0 : null });
+    Object.assign(this, { watch: 14 + Math.random() * 14, peep: 0, side: 0, eyes: null, sink: null, omen: null, whisper: '', sack: null, purse: fresh ? 0 : null });
     this.clock.wait(quiet + (first ? 500 : 350)).then(() => { this.joker.enter(); return this.clock.wait(420); })
       .then(() => (fresh ? this.endow() : null))
       .then(() => (this.recall() || this.reminisce(first || house.held()) ? null : this.joker.quip({ ...hallQuip(guest, { first, held: house.held(), recent: house.recent, company: this.company.size, toast, gala }), first })));
@@ -420,7 +424,7 @@ export class Hall {
 
   climb() {
     const { guest, joker, clock } = this;
-    if (guest.key) { audio.play('chip'); this.game.go('tower'); return; }
+    if (guest.key) { audio.play('chip'); this.ascend(); return; }
     audio.play('peek');
     joker.hush();
     this.offer = keySign(guest, {
@@ -434,10 +438,13 @@ export class Hall {
         clock.clear();
         joker.enter();
         joker.quip({ topic: 'tower.key', mood: 'shock' });
-        clock.wait(3400).then(() => this.game.go('tower'));
+        clock.wait(3400).then(() => this.ascend());
       },
     });
   }
+
+  /** Na wieżę. Za pierwszym razem idzie się tam po stopniach, obok okna. */
+  ascend() { if (this.guest.story.once('climb')) this.game.go('glimpse', { part: 'climb' }); else this.game.go('tower'); }
 
   /** Drzwi na dwór. Dopóki ktoś nie widział zakończenia, tabliczka uprzedza, co za nimi jest. */
   depart() {
@@ -649,7 +656,9 @@ export class Hall {
   /** Ktoś zagląda przez okno, a gdy w sali jest całkiem ciemno, patrzy z paleniska. */
   haunt(dt) {
     if (this.sink !== null) {
-      this.sink += dt;
+      const before = this.flash;
+      this.sink += this.flash ? dt / SLOW : dt;
+      if (this.flash && !before) { audio.cut(); audio.play('wind', 1); } else if (before && !this.flash) { audio.scene('crypt'); audio.play('rush'); this.omen = null; }
       if (this.sink > SINK) { this.sink = -Infinity; this.game.peek('crypt', { fall: true }); this.game.step('crypt'); }
       return;
     }
@@ -679,6 +688,7 @@ export class Hall {
     if (!eyes || this.sink !== null) return this.sink !== null;
     if (guest.balance >= FEE || house.held('deep')) {
       this.sink = 0;
+      this.omen = guest.story.once('fall') ? this.wreck() : null;
       clock.clear();
       this.joker.leave();
       audio.scene('crypt');
@@ -693,10 +703,19 @@ export class Hall {
     return true;
   }
 
+  get flash() { return Boolean(this.omen) && this.sink > FLASH[0] && this.sink < FLASH[1]; }
+
+  /** Ta sama sala, tylko dużo później. */
+  wreck() {
+    const { things, raw, at } = this;
+    return wreck({ wall: raw, floor: at.floor, standing: ['shelves', 'bar', 'tower', 'exit'].map((name) => things[name]), tables: [...BACK_ROW, 'craps', ...TABLES.filter((name) => !BACK_ROW.includes(name))].map((name) => things[name]) });
+  }
+
   /** Skok w palenisko: sala rośnie i ciemnieje, aż zostanie sama czerń. */
   drawSink(s) {
     const u = Math.min(1, Math.max(0, this.sink === -Infinity ? 1 : this.sink / SINK)), dark = Math.max(0, (u - 0.45) / 0.45);
-    recede(s, s.copy(), Math.exp(u * u * 2.6), this.at.cx, this.at.fire[1] - 12);
+    recede(s, this.flash ? this.omen : s.copy(), Math.exp(u * u * 2.6), this.at.cx, this.at.fire[1] - 12);
+    if (this.flash) { if (!this.game.calm) snowfall(s, this.time, { dense: 2, wind: 30, speed: 40 }); return; }
     for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (dither(x, y, dark)) s.set(x, y, 'n0');
   }
 

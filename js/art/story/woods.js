@@ -4,7 +4,7 @@ import { Surface, dither } from '../../gfx/surface.js';
 import { glow, illuminate, random } from '../room.js';
 
 /** Świerk bez ozdób, z czapami śniegu na gałęziach. */
-function fir(w, h, seed) {
+export function fir(w, h, seed) {
   const s = new Surface(w, h), rnd = random(seed), mid = (w - 1) / 2, foot = Math.round(h * 0.93), tiers = Math.max(3, Math.round(h / 15)), deep = foot / tiers, trunk = Math.max(1, Math.round(w / 14));
   s.rect(mid - trunk, foot - 2, trunk * 2 + 1, h, 'w1').rect(mid - trunk, foot - 2, trunk, h, 'w2');
   for (let y = 0; y < foot; y++) {

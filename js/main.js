@@ -81,7 +81,7 @@ const scenes = Object.fromEntries(Object.entries(SCENES).map(([key, make]) => [k
 const LIVE = new Set([...TABLES, ...DEEP.map((table) => `deep-${table}`), ...LOFTY.map((table) => `tower-${table}`), 'tower', 'crypt', 'summary', 'folder', 'shop', 'bar']);
 
 /** Tu nie wczytuje się nowa wersja, bo przepadłoby to, co ma się stać zaraz po przyjściu do sali. */
-const FILMS = new Set(['gate', 'hello', 'prologue', 'porch', 'epilogue']);
+const FILMS = new Set(['gate', 'hello', 'prologue', 'glimpse', 'porch', 'epilogue']);
 
 /** Tło sceny maluje się dopiero, gdy jest potrzebne, zwykle za zasuniętą kurtyną, więc tego nie widać. */
 function prepare(scene) {

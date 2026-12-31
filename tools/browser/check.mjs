@@ -427,6 +427,10 @@ async function tower({ page, url, ok, shot }) {
   await shot('klucz');
   await page.press('offer-buy');
   ok('klucz kosztuje raz i zostaje w zapisie', await page.eval(BALANCE) === 10000 && await page.eval('dev.game.guest.key'));
+  await page.scene('glimpse');
+  await page.until("dev.scene.shot === 'drawWindow' && dev.scene.dark === 0 && dev.scene.u > 0.4", 15000);
+  await shot('po drodze na wieżę');
+  await page.press('skip');
   await page.scene('tower');
   await sleep(3600);
   await shot('na wieży');

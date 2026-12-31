@@ -76,7 +76,7 @@ export const buttons = (devices) => devices.forEach((device) => {
     stage.press('auto');
     await stage.until(({ paper }) => paper.complete);
     check(stage, `${name}, zdrapka i zapas`);
-    for (const [scene, options] of [['gate'], ['hello'], ['hello', { back: 'folder' }], ['hall'], ['folder'], ['shop'], ['bar'], ['crypt'], ['lesson'], ['prologue'], ['hello', { bed: true }], ['porch'], ['epilogue', { part: 4 }]]) {
+    for (const [scene, options] of [['gate'], ['hello'], ['hello', { back: 'folder' }], ['hall'], ['folder'], ['shop'], ['bar'], ['crypt'], ['lesson'], ['prologue'], ['glimpse', { part: 'climb' }], ['glimpse', { part: 'sigil' }], ['hello', { bed: true }], ['porch'], ['epilogue', { part: 4 }]]) {
       stage.open(scene, options);
       await stage.run(scene === 'gate' ? 3 : 1.6);
       check(stage, `${name}, ${scene}`);

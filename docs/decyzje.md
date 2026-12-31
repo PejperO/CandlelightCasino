@@ -2,6 +2,14 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31: środek historii (1.3.0)
+
+- **Trzy scenki po kilka sekund, każda raz w życiu zapisu** (`story.once`). Historia miała początek i koniec, a między nimi nic, co by o niej przypominało.
+- **Nikt ich nie tłumaczy i tak ma zostać.** Sens mają dopiero dla kogoś, kto widział zakończenie. Bolec o nich nie mówi, w teczce ich nie widać i nie ma
+  za nie odznaki, bo wtedy byłyby zadaniem do odhaczenia.
+- **Stoją tam, gdzie gracz i tak czeka**: zamiast kurtyny między dwoma miejscami. Dzięki temu nie przerywają gry, a POMIŃ prowadzi prosto do celu.
+- **Zapis sprzed 1.3.0 też je zobaczy**, bo pamięta się każdą osobno, a nie po tym, czy ktoś ma już klucz.
+
 ## 2026-12-31: więcej w sekrecie (1.2.0)
 
 - **Sekret urósł o dwie rzeczy z listy autora.** Jakie, tego tu nie ma, tak samo jak w liście zmian. Powody i sens są w prywatnych notatkach.

@@ -35,6 +35,21 @@ test('wpuszcza tylko tego, kogo stać', async () => {
   }
 });
 
+test('za pierwszym razem coś mignie po drodze w dół, a potem już nie', async () => {
+  const stage = await arrive(), falls = [];
+  for (let i = 0; i < 2; i++) {
+    stage.reload('hall');
+    await stage.run(2);
+    darken(stage);
+    await stage.run(4, { draw: 12 });
+    stage.press('fire');
+    let seen = 0;
+    await stage.until(() => { seen += Number(stage.scene.flash || 0); return stage.name === 'crypt'; }, 8);
+    falls.push(seen > 0);
+  }
+  assert.deepEqual(falls, [true, false]);
+});
+
 test('każdy stół gra, wygrana i przegrana idą do tego samego portfela, a wyjście prowadzi z powrotem', async () => {
   const stage = await arrive({ balance: 50000 }), { guest } = stage.game;
   stage.game.go('crypt');
@@ -128,9 +143,9 @@ test('znak na posadzce żyje sam z siebie, patrzy tam gdzie gracz, a piąte dotk
   await stage.run(1, { draw: 4 });
   assert.ok(sigil.pull === 1 && sigil.side < 0 && sigil.side > -Math.PI / 2, 'w prawo i w górę');
   for (let i = 1; i <= 5; i++) { stage.press('sigil'); assert.equal(sigil.flames, i); }
-  await stage.until(() => scene.whisper, 2);
   assert.ok(scene.glare.all);
-  await stage.until(() => stage.name === 'deep-flames', 4);
+  await stage.until(() => stage.name === 'glimpse', 4);
+  await stage.until(() => stage.name === 'deep-flames', 40);
   assert.equal(stage.game.guest.ledger.games.flames.hands, 0, 'w teczce pojawi się dopiero po pierwszej grze');
   stage.press('exit');
   await stage.run(3, { draw: 12 });

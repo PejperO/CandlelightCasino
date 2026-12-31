@@ -139,9 +139,10 @@ const tones = (tone) => { const v = Math.max(-2, Math.min(1, tone)), low = Math.
 /**
  * Zejście kręconymi schodami, widziane oczami schodzącego. angle: ile radianów już za nami, bob: kołysanie kroku.
  * Każda kolumna ekranu to jeden promień: idzie po stopniach aż do słupa albo do muru, a to, co bliżej, zasłania to, co dalej.
+ * up: to samo, tylko w górę, więc każdy następny stopień jest wyżej, a nie niżej.
  */
-export function descend(s, angle, bob, time) {
-  const { w, h } = s, wide = Math.min(1.75, 1.05 + w / h * 0.3), ex = Math.cos(angle) * 1.06, ey = Math.sin(angle) * 1.06, look = angle + Math.PI / 2 + 0.66, step = Math.PI / 8, drop = 0.16, eye = 0.86, zoom = h * 0.5, horizon = h * 0.3 + bob;
+export function descend(s, angle, bob, time, up = false) {
+  const { w, h } = s, wide = Math.min(1.75, 1.05 + w / h * 0.3), ex = Math.cos(angle) * 1.06, ey = Math.sin(angle) * 1.06, look = angle + Math.PI / 2 + 0.66, step = Math.PI / 8, drop = up ? -0.16 : 0.16, eye = 0.86, zoom = h * 0.5, horizon = h * (up ? 0.56 : 0.3) + bob;
   const torch = (Math.PI * 2) / 2.5, here = -(angle / step) * drop, fires = [], glow = (a) => Math.abs((((a % torch) + torch) % torch) - torch / 2) / (torch / 2);
   for (let x = 0; x < w; x++) {
     const ray = look - (x / w - 0.5) * wide, dx = Math.cos(ray), dy = Math.sin(ray), straight = Math.cos(ray - look);

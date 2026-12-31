@@ -26,7 +26,12 @@ test('klucz kupuje się raz, a na dole zostaje na grę', async () => {
   rich.press('tower');
   rich.press('offer-buy');
   assert.deepEqual([rich.game.guest.balance, rich.game.guest.key, rich.game.guest.unlock()], [12000, true, false]);
-  await rich.until(() => rich.name === 'tower', 6);
+  await rich.until(() => rich.name === 'glimpse', 6);
+  await rich.until(() => rich.name === 'tower', 40);
+  rich.press('exit');
+  await rich.run(1);
+  rich.press('tower');
+  assert.equal(rich.name, 'tower', 'po schodach idzie się raz');
 });
 
 test('na wieży stawki zaczynają się tam, gdzie kończą się w sali, a zapis jest osobny', () => {

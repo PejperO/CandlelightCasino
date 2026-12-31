@@ -21,6 +21,7 @@ import { Oracle } from './tables/oracle.js';
 import { Royal } from './royal.js';
 import { Tower } from './tower.js';
 import { Epilogue } from './story/epilogue.js';
+import { Glimpse } from './story/glimpse.js';
 import { Doorway } from './story/porch.js';
 import { Prologue } from './story/prologue.js';
 
@@ -48,6 +49,7 @@ export const SCENES = {
   shop: (game) => new Shop(game),
   bar: (game) => new Bar(game),
   prologue: (game) => new Prologue(game),
+  glimpse: (game) => new Glimpse(game),
   porch: (game) => new Doorway(game),
   epilogue: (game) => new Epilogue(game),
 };

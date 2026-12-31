@@ -258,7 +258,7 @@ export class Crypt {
   /** Czy znak już się obudził. Od tej pory to stół jak każdy inny. */
   get woken() { return this.guest.story.told.includes('sigil'); }
 
-  /** Każde dotknięcie znaku zapala jeden płomień. Przy piątym budzi się cała ściana, a potem można przy nim grać. */
+  /** Każde dotknięcie znaku zapala jeden płomień. Przy piątym budzi się cała ściana, w ogniu coś widać, a potem można przy nim grać. */
   touch() {
     if (this.woken) { this.sit('flames'); return; }
     const { sigil, clock } = this, full = sigil.light();
@@ -270,7 +270,8 @@ export class Crypt {
     this.company.cheer();
     Object.assign(this.glare, { all: true, left: 1.8, jaw: true });
     clock.clear();
-    (async () => { await clock.wait(250); audio.play('clack'); this.whisper = any(find('cellar.five')); await clock.wait(2300); this.whisper = ''; this.guest.story.once('sigil'); this.sit('flames'); })();
+    clock.wait(250).then(() => audio.play('clack'));
+    clock.wait(1500).then(() => { this.guest.story.once('sigil'); this.game.cut('glimpse', { part: 'sigil' }); });
   }
 
   /** Dopóki nie zapłonie portal, z gospodarza widać same oczy. */

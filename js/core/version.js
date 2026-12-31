@@ -1,2 +1,2 @@
 /* Numer wersji. Widać go w teczce, a opis zmian jest w CHANGELOG.md. */
-export const VERSION = '1.2.0';
+export const VERSION = '1.3.0';
