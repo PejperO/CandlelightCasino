@@ -2,6 +2,11 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31: krótki opis na portfolio
+
+- **Portfolio mówi tylko, że gra jest i czym jest**: dwa krótkie akapity bez listy cech. Tak chce autor. Kogo to zaciekawi, ten ma link do gry i README.
+  Nowa funkcja w grze nie jest powodem, żeby zmieniać portfolio.
+
 ## 2026-12-31: środek historii (1.3.0)
 
 - **Trzy scenki po kilka sekund, każda raz w życiu zapisu** (`story.once`). Historia miała początek i koniec, a między nimi nic, co by o niej przypominało.
