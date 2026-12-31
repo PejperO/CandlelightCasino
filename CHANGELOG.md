@@ -3,6 +3,12 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 1.3.6 (31 December 2026)
+
+### Fixed
+
+- Part of the secret did not look the same up close as it does from across the room. Now it does. What it is stays a secret.
+
 ## 1.3.5 (31 December 2026)
 
 ### Changed

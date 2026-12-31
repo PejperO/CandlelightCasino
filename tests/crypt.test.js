@@ -142,6 +142,9 @@ test('znak na posadzce żyje sam z siebie, patrzy tam gdzie gracz, a piąte dotk
   stage.hot = 'deep-holdem';
   await stage.run(1, { draw: 4 });
   assert.ok(sigil.pull === 1 && sigil.side < 0 && sigil.side > -Math.PI / 2, 'w prawo i w górę');
+  assert.equal(scene.where, 'holdem', 'gospodarz staje za stołem, na który się patrzy');
+  stage.hot = 'sigil';
+  scene.near = false;
   const cards = () => scene.cards.shown.filter((share) => share > 0.5).length;
   assert.equal(cards(), 1, 'nad uśpionym znakiem wisi jedna karta');
   for (let i = 1; i <= 5; i++) { stage.press('sigil'); assert.equal(sigil.flames, i); }

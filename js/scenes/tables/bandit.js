@@ -80,6 +80,8 @@ export class Bandit extends StakeTable {
     };
   }
 
+  get tableless() { return true; }
+
   /** Ta sala nie ma sukna, więc sklepik niczego tu nie przefarbuje. */
   get rooms() { return this.deep ? this.chamber : this.chamber.emerald; }
 

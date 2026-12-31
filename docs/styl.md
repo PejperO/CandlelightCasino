@@ -38,7 +38,7 @@ stronę Bolcowi i tablicy (`wideLayout`).
 - **Podświetlenie pod myszą jest lekkie**: stół jaśnieje o jeden stopień rampy, dostaje złoty kontur i szyld z nazwą. Żadnych
   poświat na pół ekranu.
 - Każdy stół w sali ma ten sam krój co stół z bliska: półkole blackjacka, prostokąt z kołem, owal bakarata i hold'ema. Sukno ze
-  sklepiku widać na wszystkich.
+  sklepiku widać na wszystkich. To, co w sali nie jest stołem, nie jest nim też z bliska: po kliknięciu widać dokładnie to, w co się kliknęło.
 - Kamień rysuje `stones` z `art/castle.js`. Nowe wnętrza bierz stamtąd, żeby cały zamek był z jednego kamieniołomu.
 
 ## Postacie

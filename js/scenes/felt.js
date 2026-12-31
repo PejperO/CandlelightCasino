@@ -136,6 +136,9 @@ export class Felt {
     return shades(raw, lights, [[0.94, 0.29], [1, 0.3], [1.05, 0.31], [0.55, 0.2], [1.25, 0.42]], [0, 0, w, at.panelY], (room) => panel(room, at.panelY, h - at.panelY));
   }
 
+  /** Gdzie w poziomie siedzi krupier: na środku ekranu, o ile gra nie sadza go gdzie indziej. */
+  get host() { return this.at.host ?? this.at.cx; }
+
   /** Górna krawędź kart na wystawie. */
   get middle() { const { at } = this; return Math.round((at.dealerY + at.playerY) / 2); }
 
@@ -169,12 +172,12 @@ export class Felt {
     const actor = new CardActor(card, ...this.at.spawn);
     hand.cards.push(actor);
     this.arrange();
-    this.house.look((actor.x.target - this.at.cx) / 50, 1);
+    this.house.look((actor.x.target - this.host) / 50, 1);
     audio.play('slide');
     actor.bump(120);
     this.clock.wait(240).then(async () => {
       audio.play('land');
-      this.fx.puff(actor.x.target, actor.y.target + CARD_H - 2, CARD_W);
+      this.dust(actor);
       if (hidden) return;
       if (slow) {
         audio.play('tension');
@@ -186,6 +189,9 @@ export class Felt {
     });
     await this.clock.wait(slow ? 1180 : hidden ? 140 : 190); // następna karta rusza, zanim ta się odwróci
   }
+
+  /** Karta siada na suknie i wzbija trochę kurzu. */
+  dust({ x, y }) { this.fx.puff(x.target, y.target + CARD_H - 2, CARD_W); }
 
   async reveal(hand, actor, ms = 200) {
     audio.play('flip');
@@ -339,7 +345,7 @@ export class Felt {
   drawRoom(s) {
     const { at } = this;
     this.drawFloor(s, [1, 0, 1, 2, 1, 1, 2, 0][Math.floor(this.game.time * 7) % 8]);
-    this.house.draw(s, at.host ?? at.cx, at.dealerTop, at.arcY - 1);
+    this.house.draw(s, this.host, at.dealerTop, at.arcY - 1);
     this.skits.draw(s, 0);
     this.candles.draw(s, at.candles);
     this.skits.draw(s, 1);
@@ -427,7 +433,7 @@ export class Felt {
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) royal10.center(s, text, x + dx, y - up + dy, 'n0');
       royal10.center(s, text, x, y - up, 'g4');
     }
-    if (this.whisper) drawWhisper(s, this.whisper, at.host ?? at.cx, Math.max(at.arcY - 15, at.dealerTop + 25));
+    if (this.whisper) drawWhisper(s, this.whisper, this.host, Math.max(at.arcY - 15, at.dealerTop + 25));
     this.drawSpeech(s);
     if (this.banner) {
       const { lines, age, look, hold, top } = this.banner;
@@ -452,7 +458,7 @@ export class Felt {
       audio.play(this.candles.toggle(candle) ? 'match' : 'puff');
       return 'candle';
     }
-    if (this.house.hit(at.host ?? at.cx, at.dealerTop, at.arcY, x, y)) { this.house.feel('wide', 1.2); return 'dealer'; }
+    if (this.house.hit(this.host, at.dealerTop, at.arcY, x, y)) { this.house.feel('wide', 1.2); return 'dealer'; }
     return null;
   }
 }

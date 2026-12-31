@@ -12,7 +12,7 @@ const corner = (i) => -Math.PI / 2 + (i * TAU) / TIPS;
 const tail = (u, head, long) => { const behind = head - u; return behind < 0 || behind > long ? 0 : 1 - behind / long; };
 
 export class Sigil {
-  /** tall: większe płomienie, na stół, który widać z bliska. */
+  /** tall: większe płomienie, tam, gdzie znak widać z bliska. */
   constructor({ tall = false } = {}) { Object.assign(this, { tall, time: 0, power: 1, drawn: 1, pull: 0, side: 0, goal: null, blaze: 0, flames: 0, sweep: null, next: 2.5, sparks: [], tips: [] }); }
 
   resize(cx, cy, rx, ry) {

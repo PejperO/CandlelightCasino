@@ -58,16 +58,16 @@ export const Grim = (Base) => class extends Base {
 
   /* ---------- sala ---------- */
 
-  /** Zbój ma własną salę, na każdym piętrze, a pozostałe stoły malują się z suknem, które teraz tu leży. Znak nie zniesie na swoim żadnego wzoru. */
-  build(screen, at) { return this.name === 'bandit' ? super.paint(screen, at) : {}; }
+  /** Gra bez stołu maluje swoje miejsce sama, a stoły malują się z suknem, które teraz na nich leży. */
+  build(screen, at) { return this.tableless ? super.paint(screen, at) : {}; }
 
   get rooms() {
     const { screen, at, chamber, pattern: id } = this;
-    if (this.name === 'bandit') return chamber;
+    if (this.tableless) return chamber;
     return chamber[id] ||= id === 'gloom' ? this.paint(screen, at, gloomy(VAULTS.gloom)) : dyed(this.paint(screen, at, EBONY), id);
   }
 
-  get pattern() { return ['bandit', 'flames'].includes(this.name) ? 'gloom' : look.vault; }
+  get pattern() { return this.tableless ? 'gloom' : look.vault; }
 
   get cloth() { return LINES[this.pattern]; }
 

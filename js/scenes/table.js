@@ -481,6 +481,9 @@ export class Table extends Felt {
   /** Podmiana kolorów sukna albo null, gdy leży zwykłe, zielone. */
   get cloth() { return dye(); }
 
+  /** Czy gra się tu bez stołu: bandyta stoi pod ścianą, a znak leży na posadzce. Sukna ze sklepiku nie mają tam czego przykryć. */
+  get tableless() { return false; }
+
   /** Które sukno leży na tym stole. */
   get pattern() { return look.cloth; }
 

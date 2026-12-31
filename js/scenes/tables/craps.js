@@ -177,7 +177,7 @@ export class Craps extends SpotTable {
 
   /** Krupier zgarnia to, co przepadło, i wypłaca to, co wygrało. Reszta żetonów leży dalej, a po rundzie wraca do portfela. */
   async gather({ bets, lost, won, back, pay, over, net }, big = false) {
-    const goal = [this.at.host ?? this.at.cx, this.at.arcY + 6], { clock } = this;
+    const goal = [this.host, this.at.arcY + 6], { clock } = this;
     await clock.wait(200);
     await Promise.all(lost.map(async (spot, i) => {
       await clock.wait(i * 45);

@@ -206,7 +206,8 @@ export class Crypt {
     this.blink = Math.max(0, this.blink - dt);
     for (const name of Object.keys(this.warm)) this.warm[name] = Math.max(0, Math.min(1, this.warm[name] + (this.hot === name ? dt : -dt) * 7));
     // gospodarz przenosi się w mgnieniu oka
-    const goal = this.hot === 'craps' ? null : ORDER.includes(this.hot) ? this.hot : this.where; // sarkofag to jego własny stół
+    // sarkofag to jego własny stół, a znak leży tuż przed nim
+    const goal = ['craps', 'flames'].includes(this.hot) ? null : ORDER.includes(this.hot) ? this.hot : this.where;
     if (goal !== this.where && !this.blink) { this.blink = 0.16; this.goal = goal; }
     if (this.blink && this.blink < 0.08 && this.goal !== undefined) { this.where = this.goal; this.goal = undefined; this.host.look(0, 1); }
     // co jakiś czas któraś z czaszek otwiera oczy

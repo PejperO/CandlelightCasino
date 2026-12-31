@@ -37,6 +37,12 @@ test('pięć trafień: nagroda rośnie, przerwane rozdanie wraca, a w teczce zos
   assert.equal(guest.played, 0, 'nie liczy się do zdrapek');
 });
 
+test('gra się na posadzce, a nie przy stole, więc sukno ze sklepiku niczego tu nie zmienia', async () => {
+  // po kolei, bo wystrój jest jeden na całą grę
+  const room = async (game, vault) => (await sit(game, [], { balance: 200000, wardrobe: { owned: ['vault.runes'], worn: { vault } } })).scene.rooms.glow[1].px;
+  for (const [game, same] of [['deep-flames', true], ['deep-bandit', true], ['deep-blackjack', false]]) assert.equal(Buffer.compare(await room(game, 'gloom'), await room(game, 'runes')) === 0, same, game);
+});
+
 test('zabrana nagroda jest nagrodą, a pudło zabiera wszystko', async () => {
   const stage = await sit('deep-flames', ['5♠ 9♥', '5♠ 9♥ 2♦'], { balance: 20000 }), { guest } = stage.game;
   await play(stage, 'deal', 'up', 'take');

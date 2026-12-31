@@ -95,7 +95,7 @@ export class Pact extends Scratch {
     const u = this.signed / FLIGHT;
     if (!u || u >= 1) return;
     // dusza: jasny ognik, który wymyka się od strony gracza i ginie w oczach gospodarza
-    const { at } = this.table, to = [at.host ?? at.cx, at.dealerTop + 21], from = [at.cx, at.panelY + 6], k = ease.inOut(u);
+    const { at, host } = this.table, to = [host, at.dealerTop + 21], from = [at.cx, at.panelY + 6], k = ease.inOut(u);
     for (let i = 0; i < 26; i++) {
       const v = Math.max(0, k - i * 0.012), px = from[0] + (to[0] - from[0]) * v + Math.sin(v * 9 + i * 0.15) * 26 * (1 - v), py = from[1] + (to[1] - from[1]) * v, r = Math.max(0, 4.4 - i * 0.18) * (1 - v * 0.45);
       s.ellipse(Math.round(px), Math.round(py), r, r, i < 3 ? 'i4' : i < 10 ? 'b4' : i < 18 ? 'b3' : 'b2');

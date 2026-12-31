@@ -88,7 +88,7 @@ export class StakeTable extends Table {
       const chips = this.heap.slice(0, 5);
       await this.clock.wait(260);
       this.pot = 0;
-      await Promise.all(chips.map(async (chip, i) => { await this.clock.wait(i * 45); await this.toss(chip, [x + 11, y - i * 4], [this.at.cx, this.at.arcY + 4], 260); }));
+      await Promise.all(chips.map(async (chip, i) => { await this.clock.wait(i * 45); await this.toss(chip, [x + 11, y - i * 4], [this.host, this.at.arcY + 4], 260); }));
     } else {
       await this.clock.wait(big ? 620 : 260);
       await this.payout(pay, big ? 16 : net > 0 ? 9 : 4);

@@ -2,6 +2,13 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31: z bliska to samo, co z daleka (1.3.6)
+
+- **Jedno miejsce w sekrecie po kliknięciu wyglądało inaczej niż z daleka**, a do tego nie słuchało zmian ze sklepiku. Autor zapytał, czy tak ma być.
+  Nie miało, to był błąd. Zasada na przyszłość: po kliknięciu widać z bliska dokładnie to, w co się kliknęło, z tymi samymi rzeczami dookoła.
+- **Gra bez stołu nie ma sukna, więc sklepik nie ma tam czego przefarbować** (`tableless` w `scenes/table.js`). Bandyta działał tak od początku, ale po nazwie
+  wpisanej w kod. Teraz gra sama o sobie mówi, że nie ma stołu.
+
 ## 2026-12-31: krótki adres
 
 - **`pejpero.com/casino` mieszka w portfolio, nie w tym repo**, tak samo jak `/bj` BlackJacka. W repo PejperO.github.io jest `public/casino.html`

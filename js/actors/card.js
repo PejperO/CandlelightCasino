@@ -31,6 +31,7 @@ export class CardActor {
     this.y = new Spring(y, { stiffness: 150, damping: 17 });
     this.hop = new Spring(0, { stiffness: 320, damping: 13 }); // uniesienie nad stół
     this.raise = new Spring(0, { stiffness: 170, damping: 16 }); // uniesienie na dłużej: aktywna ręka, zaglądanie pod kartę
+    this.sway = 0.9; // o ile pikseli kołysze się w spokojnej chwili
     this.turn = 0; // 0 rewers, 1 awers
     this.flash = 0;
     this.dim = false;
@@ -72,7 +73,7 @@ export class CardActor {
 
   draw(s, time) {
     const lift = Math.max(-2, this.hop.value) + this.raise.value, still = !this.x.moving && !this.y.moving;
-    const float = still ? Math.sin(time * 1.6 + this.phase) * 0.9 : 0;
+    const float = still ? Math.sin(time * 1.6 + this.phase) * this.sway : 0;
     const x = this.x.value, y = this.y.value - lift + float;
     const skew = Math.max(-8, Math.min(8, this.x.speed * 0.016));
     const open = Math.abs(Math.cos(this.turn * Math.PI));

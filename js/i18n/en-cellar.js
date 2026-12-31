@@ -12,7 +12,7 @@ export const enCellar = {
   },
   flames: {
     print: ['FIVE', 'FLAMES'], tie: 'an equal card puts them all out', table: 'the prize', rows: { 1: '1 flame', 2: '2 flames', 3: '3 flames', 4: '4 flames', 5: '5 flames' },
-    up: 'HIGHER', down: 'LOWER', take: 'TAKE IT', view: '{card} on the table. Higher pays {up}, lower {down}. The prize is {pot}.',
+    up: 'HIGHER', down: 'LOWER', take: 'TAKE IT', view: '{card} above the sign. Higher pays {up}, lower {down}. The prize is {pot}.',
     more: ['More?', 'More?', 'Again?'], out: ['Gone.', 'Dark.'], five: ['Your day.', 'Five.'],
   },
   sheet: {

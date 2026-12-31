@@ -1,17 +1,21 @@
 /*
- * Pięć płomieni, na znaku z posadzki. Na środku leży karta, obok niej ląduje następna, a pokonana płonie i zapala jeden z końców gwiazdy.
- * Stosik rośnie razem z nagrodą. Faza poza wspólnymi: choose (gra czeka na odpowiedź).
+ * Pięć płomieni, na posadzce, dokładnie tam, gdzie leży znak. Nad jego środkiem wisi karta, obok niej zatrzymuje się następna, a pokonana płonie
+ * i zapala jeden z końców gwiazdy. Stosik rośnie razem z nagrodą. Faza poza wspólnymi: choose (gra czeka na odpowiedź).
  */
 import { Napper } from '../../actors/cat.js';
 import { Sigil } from '../../actors/sigil.js';
 import { CARD_H, CARD_W } from '../../art/cards.js';
+import { LACQUER, altar, chain, drawSkull, masonry, niche, portal } from '../../art/crypt.js';
 import { royal10, small7 } from '../../art/font.js';
+import { panel, shades } from '../../art/room.js';
+import { carve, hoverShade, paving } from '../../art/tables/flames.js';
 import { drawLadder, ladderHeight } from '../../art/tables/ladder.js';
 import { drawAsh } from '../../art/tables/oracle.js';
 import { audio } from '../../core/audio.js';
 import { spell } from '../../game/deck.js';
 import { TIPS } from '../../game/flames/flames.js';
 import { brief, money, oneOf, signed } from '../../game/talk.js';
+import { Surface } from '../../gfx/surface.js';
 import { find, t } from '../../i18n/index.js';
 import { LOOKS } from '../felt.js';
 import { wideLayout } from '../layout.js';
@@ -33,23 +37,50 @@ export class Flames extends StakeTable {
   clean() { super.clean(); this.ash = null; this.sigil?.hold(0); }
 
   layout(screen) {
-    const at = wideLayout(screen), { w, safe } = screen, { left, right, mid, top, panelY, side } = at, ry = Math.floor((panelY - top) / 2 / RIM) - 5, rx = Math.min(Math.round(ry * 2.1), Math.floor((right - left) / 2 / RIM) - 2), cy = Math.round((top + panelY) / 2) + 2;
-    const playerY = Math.round(cy - CARD_H / 2) - 2, host = Math.min(mid, w - safe.right - 162), tall = ladderHeight(TIPS);
+    const at = wideLayout(screen), { left, right, mid, top, arcY, panelY, side } = at, back = arcY + 24, ry = Math.floor((panelY - 5 - back) / 2 / RIM), rx = Math.min(Math.round(ry * 2.1), Math.floor((right - left) / 2 / RIM) - 2), cy = Math.round((back + panelY - 5) / 2);
+    const playerY = Math.round(cy - CARD_H / 2) - 5, tall = ladderHeight(TIPS), floorY = arcY + 10;
     return {
-      ...at, host, playerY, dealerY: playerY - 40, sign: [mid, cy, rx, ry], stack: [right - 30, panelY - 30], shuffler: [host - 82, at.arcY + 5], candles: [[Math.round(w * 0.25) - 6, at.arcY - 4], at.candles[1]],
-      ladder: [side[0], Math.round((top + panelY - tall - 24) / 2), side[1] - side[0], tall],
+      ...at, host: mid, floorY, playerY, dealerY: playerY - 40, sign: [mid, cy, rx, ry], stack: [right - 30, panelY - 30], altar: [mid - 48, arcY - 1], shuffler: [mid - 21, arcY + 21],
+      candles: [[mid - 78, floorY - 12], [mid + 50, floorY - 12]], ladder: [side[0], Math.round((top + panelY - tall - 24) / 2), side[1] - side[0], tall],
     };
   }
 
-  resize(screen) { super.resize(screen); this.sigil.resize(...this.at.sign); }
+  /* ---------- miejsce ---------- */
 
-  /** Jedna karta leży na środku, a dwie obok siebie. */
+  get tableless() { return true; }
+
+  /** Posadzka z bliska. Za znakiem stoi ten sam sarkofag, portal i mur, które widać z daleka. */
+  paint({ w, h }, { host, floorY, panelY, dealerTop, sign, altar: [ax, ay], candles, hud, icons }) {
+    const raw = new Surface(w, h), desk = new Surface(w, h), [cx, cy, rx, ry] = sign, hole = dealerTop + 20;
+    masonry(raw, 0, 0, w, floorY);
+    for (const [dx, long] of [[-46, 8], [46, 8], [-83, 5], [-121, 9]]) chain(raw, host + dx, long);
+    // nisze tylko tam, gdzie nie zasłaniają ich świece, portfel ani ikony
+    for (const side of [-1, 1]) for (let at = 103; at < w; at += 37) { const x = host + side * at - 13; if (x > hud[0] + 92 && x + 27 < icons[0] - 64) drawSkull(niche(raw, x, floorY - 29), x + 4, floorY - 22); }
+    portal(raw, host, hole, 29);
+    paving(raw, floorY, panelY, sign);
+    this.sigil.resize(...sign);
+    carve(raw, this.sigil.marks);
+    const slab = altar(96, 24, { bare: true });
+    raw.shadow(slab, ax + 2, ay + 3).blit(slab, ax, ay);
+    this.gold = [];
+    const lights = [
+      ...candles.map(([x, y]) => ({ x: x + 14, y: y + 6, rx: 104, ry: 82, power: 0.8 })), { x: cx, y: cy, rx: rx * 1.5, ry: ry * 1.5, power: 0.74 },
+      { x: host, y: hole, rx: 62, ry: 56, power: 0.95 }, { x: w * 0.06, y: cy, rx: 96, ry: 90, power: 0.5 },
+    ];
+    panel(desk, panelY, h - panelY);
+    return shades(raw, lights, [[0.9, 0.16], [1, 0.18], [1.08, 0.2], [0.42, 0.1], [1.3, 0.36]], [0, 0, w, panelY], (room) => room.blit(desk, 0, 0, { map: LACQUER }));
+  }
+
+  /** Jedna karta wisi nad środkiem znaku, a dwie obok siebie. */
   arrange(now = false) {
     if (!this.at) return;
     const { mid, playerY } = this.at, [hand] = this.hands, n = hand.cards.length, width = n > 1 ? CARD_W * 2 + 6 : CARD_W, x = Math.round(mid - width / 2);
     Object.assign(hand, { x, y: playerY, width, shownWidth: width });
-    hand.cards.forEach((card, i) => { card.moveTo(x + i * (CARD_W + 6), playerY); if (now) card.settle(); });
+    hand.cards.forEach((card, i) => { card.sway = 2; card.moveTo(x + i * (CARD_W + 6), playerY); if (now) card.settle(); });
   }
+
+  /** Karta zatrzymuje się w powietrzu, więc nie ma z czego wzbić kurzu. */
+  dust() {}
 
   value() { return ''; }
 
@@ -136,6 +167,12 @@ export class Flames extends StakeTable {
 
   /* ---------- klatka ---------- */
 
+  /** Napis wykuty w kamieniu. Bruzda dookoła liter oddziela je od linii znaku. */
+  sew(s, font, text, x, y, ink = 'r4') {
+    for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) font.center(s, text, x + a, y + b, 'n0');
+    font.center(s, text, x, y, ink);
+  }
+
   /** Znak żyje cały czas. */
   get busy() { return true; }
 
@@ -154,7 +191,13 @@ export class Flames extends StakeTable {
     if (!hand.cards.length && !this.gone.length) find('flames.print').forEach((line, i) => this.sew(s, royal10, line, at.mid, at.sign[1] - 13 + i * 15, 'g2'));
   }
 
-  drawCards(s) { super.drawCards(s); const { ash } = this; if (ash) drawAsh(s, ash.card, ash.x, ash.y, ash.at, this.game.time); }
+  drawCards(s) {
+    for (const card of [...this.hands[0].cards, ...this.gone]) hoverShade(s, card.x.value + CARD_W / 2, card.y.value + CARD_H + 7, 3 + (CARD_W / 2) * Math.abs(Math.cos(card.turn * Math.PI)));
+    if (this.ash) hoverShade(s, this.ash.x + CARD_W / 2, this.ash.y + CARD_H + 7, 3 + CARD_W / 2);
+    super.drawCards(s);
+    const { ash } = this;
+    if (ash) drawAsh(s, ash.card, ash.x, ash.y, ash.at, this.game.time);
+  }
 
   drawPanel(s, ui) { if (this.phase === 'bet') this.drawBets(s, ui); else this.drawChoice(s, ui); }
 

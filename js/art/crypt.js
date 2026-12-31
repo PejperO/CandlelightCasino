@@ -181,14 +181,13 @@ export function chain(s, x, long) {
   return s.panel(x - 3, long, 7, 7, 'n0', 2).panel(x - 2, long + 1, 5, 5, 'n4', 1).rect(x - 1, long + 2, 3, 3, 'n0');
 }
 
-/** Kamienny sarkofag, za którym stoi gospodarz. */
-export function altar(w = 96, h = 24) {
+/** Kamienny sarkofag, za którym stoi gospodarz. bare: bez czaszki, tam, gdzie jest na nim prawdziwa, która żyje. */
+export function altar(w = 96, h = 24, { bare = false } = {}) {
   const s = new Surface(w, h);
   s.rect(0, 0, w, 7, 'n0').rect(1, 1, w - 2, 5, 'n4').rect(1, 1, w - 2, 1, 'n5').rect(1, 5, w - 2, 1, 'n2');
   s.rect(5, 7, w - 10, h - 9, 'n0').rect(6, 7, w - 12, h - 10, 'n3').rect(6, 7, w - 12, 2, 'n1').rect(2, h - 3, w - 4, 3, 'n0').rect(3, h - 3, w - 6, 2, 'n4');
-  for (let x = 12; x < w - 14; x += 14) if (Math.abs(x + 6 - w / 2) > 12) s.rect(x, 10, 9, h - 15, 'n1').rect(x + 1, 11, 8, h - 16, 'n2').rect(x + 4, 12, 1, h - 18, 'n4').rect(x + 2, 13, 5, 1, 'n4');
-  s.blit(SKULL.crop(0, 0, 19, 13), w / 2 - 10, 8);
-  return s;
+  for (let i = 12; i + 9 < w / 2 - 11; i += 14) for (const x of [i, w - 9 - i]) s.rect(x, 10, 9, h - 15, 'n1').rect(x + 1, 11, 8, h - 16, 'n2').rect(x + 4, 12, 1, h - 18, 'n4').rect(x + 2, 13, 5, 1, 'n4');
+  return bare ? s : s.blit(SKULL.crop(0, 0, 19, 13), w / 2 - 10, 8);
 }
 
 /** Mgła przy podłodze: rastrowane kłęby, które powoli płyną. */

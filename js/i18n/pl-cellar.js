@@ -12,7 +12,7 @@ export const plCellar = {
   },
   flames: {
     print: ['PIĘĆ', 'PŁOMIENI'], tie: 'równa karta gasi wszystko', table: 'nagroda', rows: { 1: '1 płomień', 2: '2 płomienie', 3: '3 płomienie', 4: '4 płomienie', 5: '5 płomieni' },
-    up: 'WYŻEJ', down: 'NIŻEJ', take: 'BIORĘ', view: 'Na stole {card}. Wyżej płaci {up}, niżej {down}. Do zabrania {pot}.',
+    up: 'WYŻEJ', down: 'NIŻEJ', take: 'BIORĘ', view: 'Nad znakiem {card}. Wyżej płaci {up}, niżej {down}. Do zabrania {pot}.',
     more: ['Jeszcze?', 'Jeszcze?', 'Dalej?'], out: ['Zgasło.', 'Ciemno.'], five: ['Dziś ty.', 'Pięć.'],
   },
   sheet: {

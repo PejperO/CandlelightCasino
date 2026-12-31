@@ -92,6 +92,8 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
 3. `js/scenes/tables/<gra>.js` na `StakeTable` albo `SpotTable` i ściąga w `scenes/sheets/`.
 4. Wpis w `scenes/index.js`, w `STEPS` (`core/trail.js`) i w `RIG` (`dev.js` i `tests/stage.js`), herb w `CRESTS` (`summary.js`) i wiersz w `ROWS` (`rows.js`).
 5. Stół w sali: rysunek w `art/hall/tables.js` (to, co stołem nie jest, w `art/hall/stands.js`), miejsce w `scenes/hall.js`, krupier w `art/dealer.js`.
+   Gra bez stołu (bandyta) ma `tableless`: maluje swoje miejsce sama w `paint` i nie słucha sukien ze sklepiku. Krupier siedzi na środku ekranu,
+   chyba że układ poda `host`.
 6. Teksty w obu językach, zasady w `docs/gry.md`, test zasad i losowy gracz (`tests/random-<gra>.test.js`), runda w `check.mjs`.
 
 **Scenka** to klasa na `Film` (`scenes/story/film.js`), a jej scenariusz to jedna funkcja `play()`:
