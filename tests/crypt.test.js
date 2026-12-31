@@ -142,6 +142,8 @@ test('znak na posadzce żyje sam z siebie, patrzy tam gdzie gracz, a piąte dotk
   stage.hot = 'deep-holdem';
   await stage.run(1, { draw: 4 });
   assert.ok(sigil.pull === 1 && sigil.side < 0 && sigil.side > -Math.PI / 2, 'w prawo i w górę');
+  const cards = () => scene.cards.shown.filter((share) => share > 0.5).length;
+  assert.equal(cards(), 1, 'nad uśpionym znakiem wisi jedna karta');
   for (let i = 1; i <= 5; i++) { stage.press('sigil'); assert.equal(sigil.flames, i); }
   assert.ok(scene.glare.all);
   await stage.until(() => stage.name === 'glimpse', 4);
@@ -149,6 +151,7 @@ test('znak na posadzce żyje sam z siebie, patrzy tam gdzie gracz, a piąte dotk
   assert.equal(stage.game.guest.ledger.games.flames.hands, 0, 'w teczce pojawi się dopiero po pierwszej grze');
   stage.press('exit');
   await stage.run(3, { draw: 12 });
+  assert.equal(stage.scene.cards.shown.filter((share) => share === 1).length, 5, 'a nad obudzonym krąży pięć');
   stage.press('sigil');
   assert.equal(stage.name, 'deep-flames', 'potem wystarczy raz');
 });

@@ -2,6 +2,11 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31: sekret, który łatwiej zauważyć (1.3.3)
+
+- **Jedno miejsce w sekrecie zdradzało się dopiero pod myszą**, a na telefonie wcale, i autor uznał, że to za mało. Teraz widać je z daleka.
+  Zasada na przyszłość: wszystko, co da się kliknąć, ma wyglądać na klikalne bez najeżdżania. Podpowiedź pod myszą to tylko dodatek.
+
 ## 2026-12-31: dźwignia bandyty (1.3.2)
 
 - **Czerwona kula zamiast żelaznej rękawicy.** Autorowi nie pasowała ręka przy grze, a miniaturka w sali tak. Teraz obie są takie same: stalowy drążek,
