@@ -20,7 +20,7 @@ Każda rzecz osobno, dopiero gdy poprzednia dobrze działa. Pomysły, nie obietn
 
 ## 3. Komputer, w pełni offline
 
-Cel: osobna aplikacja na Windows, macOS i Linuksa, bez internetu, może na Steamie.
+Cel: osobna aplikacja na Windows, macOS i Linuksa, bez internetu, na Steamie. Zaczynamy, gdy testerzy i recenzent dadzą zielone światło.
 
 Co już dziś robimy z myślą o tym:
 
@@ -37,3 +37,20 @@ Co będzie trzeba zrobić:
 - decyzja autora: cena, licencja i czy strona zostaje jako darmowa wersja,
 - ocena wiekowa. Od 2020 PEGI daje 18 grom, które uczą hazardu albo go upiększają, także bez prawdziwych pieniędzy, a tu Bolec uczy blackjacka i kości.
   Balatro w 2025 wywalczyło obniżkę, ale nie jest kasynem. Zasady mają się zmienić, więc przed wydaniem trzeba sprawdzić aktualne, razem z niemieckim USK i ankietą Steama.
+
+## 4. Sklepy: koszty i warunki
+
+Sprawdzone 2026-12-31 w regulaminach sklepów. Przed wydaniem sprawdź jeszcze raz, bo to się zmienia.
+
+| Gdzie | Opłata | Co trzeba wiedzieć |
+| --- | --- | --- |
+| Steam | 100 USD za grę, do odzyskania po 1000 USD przychodu, potem 30% od sprzedaży | strona „wkrótce” musi wisieć co najmniej 2 tygodnie |
+| itch.io | 0, a prowizję ustala twórca, także 0% | dobre miejsce na darmową wersję albo demo |
+| Google Play | 25 USD raz | nowe konto prywatne: test zamknięty z co najmniej 12 osobami przez 14 dni bez przerwy |
+| App Store | 99 USD rocznie | symulowanego hazardu nie przyjmują od osób prywatnych, trzeba spółki; w praktyce odpada |
+| Epic | 100 USD za grę | dopiero gdyby Steam się przyjął |
+
+- **Mac poza App Store** też wymaga konta Apple za 99 USD rocznie, bo bez podpisu system ostrzega przed grą. Dlatego najpierw Windows.
+- **Wiek:** PEGI wprost daje 18 symulacji gier, które normalnie są w kasynie. Zakładamy 18 wszędzie. Bez ankiety Steama gry nie widać w Niemczech.
+- **Google Play** zakazuje symulowanego hazardu aplikacjom z reklamami prawdziwego hazardu. My reklam nie mamy i nigdzie nie odsyłamy do prawdziwych kasyn.
+- **Ankieta Steama pyta o treści zrobione z pomocą AI**, które widzi gracz (rysunki, dźwięk, teksty). Wypełniamy ją zgodnie z prawdą.

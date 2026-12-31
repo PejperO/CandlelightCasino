@@ -12,8 +12,9 @@ Gra jest skończona. Zostają poprawki po uwagach autora i graczy.
 0. Testerzy i recenzent autora grają od 2026-12-31. Do ich uwag nie dokładamy nowej treści, bo wtedy każdy ocenia inną grę. Pytania do nich są niżej.
    Tester może dostać zapis z pełnym portfelem. Takie pliki robi się poza repo i tu ich nie ma, a gra poznaje je po znaku (`Guest.tester`).
 1. Uwagi autora po graniu na żywo. Zmiany dopisuj do `CHANGELOG.md`, a numer podnoś w `js/core/version.js`.
-2. Testerzy alfa i beta w napisach końcowych: autor musi ich zapytać o zgodę na nazwisko. Miejsce czeka w `js/i18n/pl-credits.js` i `en-credits.js`.
-3. Następny duży krok to aplikacja na komputer, gdy autor o nią poprosi: `roadmapa.md`, punkt 3.
+2. Testerzy alfa i beta w napisach końcowych: autor zapytał ich razem z zapisem, czy chcą tam być i pod jaką nazwą. Czekamy na odpowiedzi i wpisujemy
+   dokładnie to, co podadzą. Do tego czasu imion nie ma nigdzie w repo. Miejsce czeka w `js/i18n/pl-credits.js` i `en-credits.js`.
+3. Następny duży krok to wersja na Steama. Ruszamy, gdy testerzy i recenzent dadzą zielone światło, a potem może Google Play: `roadmapa.md`, punkty 3 i 4.
 
 ## Po 1.0.0
 

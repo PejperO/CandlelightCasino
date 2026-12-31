@@ -2,6 +2,13 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31: co po testach
+
+- **Testerzy sami decydują, czy są w napisach i pod jaką nazwą.** Pytanie poszło do nich razem z zapisem. Wpisujemy dokładnie to, co odpowiedzą.
+- **Steam dopiero po zielonym świetle od wszystkich testerów i recenzenta.** Przy okazji może wersja na Google Play.
+- **iOS raczej nie.** Autor nie był przekonany, a sprawdzenie zasad to potwierdziło: Apple nie przyjmuje symulowanego hazardu od osób prywatnych,
+  a konto kosztuje co roku. Koszty i warunki sklepów są w `roadmapa.md`, punkt 4.
+
 ## 2026-12-31: znak na zapisie testera (1.3.4)
 
 - **Tester nie musi grać tygodnia, żeby zobaczyć wieżę**, więc dostaje zapis z pełnym portfelem. Autor chciał, żeby było widać, że to postęp z zapisu
