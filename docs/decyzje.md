@@ -2,6 +2,16 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2027-01-01: nic nie wisi w powietrzu (1.3.9)
+
+- **Głowa na poduszce lewitowała, a autor zobaczył to na zrzucie, który miał pokazać, że już jest dobrze.** Była zamkniętą kulą rysowaną na wierzchu, jej wysokość
+  liczyła się osobno od kołdry, więc na wyższych ekranach zostawała między nimi szpara, a przy oddechu podskakiwała cała. Teraz ma ramiona, leży pod kołdrą,
+  jej miejsce wynika z brzegu kołdry, a oddycha kołdra (`chest` w `art/story/chamber.js`).
+- **Rzeczy, które się stykają, liczą swoje miejsce jedna od drugiej**, a nie każda osobno od wysokości ekranu. Inaczej na którymś ekranie się rozjadą.
+- **Pokój pokazany z drugiej strony odbija się w całości.** Okno i kotka były odbite, a szafka ze świecami stała w obu ujęciach po prawej. Teraz odbija się
+  wszystko, razem ze stroną światła, a kołdra jest jasna od strony świec (`sun` w `quilt`). Wcześniej zawsze była jasna od lewej.
+- Odrzucone: okno po przeciwnej stronie niż szafka. Kadr byłby bardziej wyważony, ale trudniej poznać, że to ten sam pokój.
+
 ## 2027-01-01: poduszka, którą widać od razu (1.3.8)
 
 - **Autor musiał zapytać, co to za kształt**, a to była poduszka narysowana jako gładka elipsa, do tego wisząca nad kołdrą. Teraz ma rogi, szew i dołek od głowy,

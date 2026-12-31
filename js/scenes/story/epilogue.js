@@ -275,13 +275,14 @@ export class Epilogue extends Film {
   }
 
   drawBedside(s) {
-    const { w, h, game: { time }, eyes } = this, { art, front, at } = this.once('bedside', () => chamber(w, h, 'floor')), [px, py] = at.pillow;
+    const { w, h, game: { time }, eyes } = this, { art, front, chest, at } = this.once('bedside', () => chamber(w, h, 'floor'));
     s.px.set(art.px);
     drawCandles(s, at.flames, time);
     drawSteam(s, at.bowl, time);
-    s.blit(front, 0, 0);
-    drawSleeper(s, px, py - 4, eyes, Math.sin(time * 1.7) * 0.8);
-    s.blit(catOf(eyes > 0.4 ? 3 : Math.sin(time * 1.9) > 0 ? 1 : 0), px - Math.round(Math.min(78, w * 0.17)), at.top + 14);
+    drawSleeper(s, at.head, eyes);
+    s.blit(Math.sin(time * 1.7) > 0 ? chest : front, 0, 0); // oddycha kołdra, a głowa leży
+    const cat = catOf(eyes > 0.4 ? 3 : Math.sin(time * 1.9) > 0 ? 1 : 0), x = at.cx - Math.round(Math.min(78, w * 0.17)), y = at.top + 14;
+    s.shadow(cat, x + 1, y + 2).blit(cat, x, y);
   }
 
   over(s) {

@@ -3,6 +3,15 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 1.3.9 (1 January 2027)
+
+### Fixed
+
+- In the same story scene the head rests in the pillow instead of hovering over it, with the quilt up to the chin. It is the quilt that breathes now, not the head.
+- The cat casts a shadow on the quilt.
+- A room that the films show from two sides is a true mirror image now. The nightstand used to stay on the right in both.
+- The quilt catches the light on the side where the candles are.
+
 ## 1.3.8 (1 January 2027)
 
 ### Fixed

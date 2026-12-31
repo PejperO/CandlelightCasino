@@ -126,12 +126,14 @@ test('zakończenie: ostrzeżenie zawsze wychodzi żartem, a na koniec zostaje je
   assert.equal(stage.game.guest.story.exits, 1);
 });
 
-test('łóżko nie prześwituje: poduszka wchodzi pod kołdrę, a kołdra nie ma dziur', () => {
-  for (const [w, h] of [[384, 216], [480, 288], [620, 255]]) {
-    const { front, at: { cx } } = chamber(w, h, 'floor');
-    for (let x = cx - 60; x <= cx + 60; x++) { // dalej, pod uszami poduszki, widać wezgłowie
-      const column = Array.from({ length: h }, (_, y) => front.get(x, y) > 0);
-      assert.ok(column.slice(column.indexOf(true)).every(Boolean), `${w}x${h}, kolumna ${x - cx}`);
+test('w łóżku nic nie wisi: broda jest pod kołdrą, oczy nad nią, a kołdra nie ma dziur. Szafka z obu stron łóżka stoi tam, gdzie powinna', () => {
+  for (const [, wide, high, dpr] of DEVICES) {
+    const { w, h } = new Stage(['', wide, high, dpr]).screen, { front, chest, at: { head: [cx, y], bowl } } = chamber(w, h, 'floor');
+    assert.ok(bowl[0] < cx && chamber(w, h, 'bed').at.bowl[0] > cx, `${w}x${h}, miska po złej stronie`);
+    for (const cover of [front, chest]) for (let x = cx - 80; x <= cx + 80; x++) {
+      const column = Array.from({ length: h }, (_, i) => cover.get(x, i) > 0), edge = column.indexOf(true);
+      assert.ok(column.slice(edge).every(Boolean), `${w}x${h}, dziura w kolumnie ${x - cx}`);
+      if (x === cx) assert.ok(edge > y + 8 && edge < y + 17, `${w}x${h}, kołdra ${edge - y} pod środkiem głowy`);
     }
   }
 });

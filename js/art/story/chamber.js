@@ -18,16 +18,16 @@ function beams(s, h) {
 const PATCH = [['r1', 'r2', 'r3'], ['b1', 'b2', 'b3'], ['w1', 'w2', 'w3'], ['r0', 'r1', 'r2'], ['e1', 'e2', 'e3'], ['n1', 'n2', 'n3']];
 /**
  * Kołdra z łat, w skrócie: u góry wąska, na dole szeroka. lump(x, y): o ile coś pod nią wystaje.
- * top: gdzie się zaczyna, [near, far]: połowa szerokości na dole i u góry.
+ * top: gdzie się zaczyna, [near, far]: połowa szerokości na dole i u góry. sun: z której strony stoją świece, -1 z lewej, 1 z prawej.
  */
-function quilt(s, cx, top, bottom, far, near, lump) {
+function quilt(s, cx, top, bottom, far, near, sun, lump) {
   const rnd = random(9), tone = Array.from({ length: 200 }, () => Math.floor(rnd() * PATCH.length));
   for (let y = top; y < bottom; y++) {
     const u = (y - top) / (bottom - top), half = far + (near - far) * u ** 0.8, deep = 1 / (1.5 - u * 1.1);
     for (let x = Math.max(0, Math.round(cx - half)); x < Math.min(s.w, cx + half); x++) {
       const lift = lump(x, y), v = deep * 7 + lift * 0.02, side = ((x - cx) / half) * 5, col = Math.floor(side + 50), row = Math.floor(v), fx = side + 50 - col, fy = v - row;
       const [dark, mid, light] = PATCH[tone[(row * 11 + col * 5) % tone.length]], edge = Math.abs((x - cx) / half) > 0.97;
-      const slope = lump(x + 2, y + 1) - lump(x - 2, y - 1) + Math.sin(x * 0.13 + y * 0.09) * 0.5;
+      const slope = lump(x - 2 * sun, y + 1) - lump(x + 2 * sun, y - 1) + Math.sin(x * 0.13 + y * 0.09) * 0.5;
       const seam = fx < 0.05 || fy < 0.07;
       const ink = edge ? 'n0' : seam ? (Math.floor(x + y) % 3 ? 'i1' : dark) : slope > 0.9 ? light : slope < -0.9 ? dark : dither(x, y, 0.2 + slope * 0.4) ? light : mid, at = Math.round(y - lift);
       s.set(x, at, ink).set(x, at + 1, ink); // drugi punkt łata dziury tam, gdzie kołdra się wznosi
@@ -57,7 +57,7 @@ const soften = (points) => points.flatMap(([x, y], i) => { const [a, b] = points
 
 /**
  * Poduszka oparta o wezgłowie. head: wysokość głowy, która robi w niej dołek. Najpierw liczy się, jak wysoko stoi puch w każdym punkcie,
- * a potem, ile światła łapie: świece są z prawej, trochę wyżej.
+ * a potem, ile światła łapie: świece są z lewej, trochę wyżej.
  */
 function pillow(s, cx, top, bottom, half, head) {
   const { w } = s, k = half / 74, side = (m) => CASE.map(([x, y]) => [cx + m * x * k, top + y]), shape = new Surface(w, bottom + 60).poly(soften(soften([...side(1), ...side(-1).reverse()])), 'n1');
@@ -69,10 +69,13 @@ function pillow(s, cx, top, bottom, half, head) {
   for (let y = top - 6; y < bottom; y++) for (let x = cx - half - 3; x <= cx + half + 3; x++) {
     const d = far[y * w + x];
     if (!d) continue;
-    const dx = (puff(x + 1, y) - puff(x - 1, y)) / 2, dy = (puff(x, y + 1) - puff(x, y - 1)) / 2, lit = (0.72 - 0.5 * dx + 0.48 * dy) / Math.hypot(dx, dy, 1) - ((y - top) / (bottom - top)) * 0.12, tone = lit > 0.84 ? 4 : lit > 0.6 ? 3 : lit > 0.38 ? 2 : 1;
+    const dx = (puff(x + 1, y) - puff(x - 1, y)) / 2, dy = (puff(x, y + 1) - puff(x, y - 1)) / 2, lit = (0.72 + 0.5 * dx + 0.48 * dy) / Math.hypot(dx, dy, 1) - ((y - top) / (bottom - top)) * 0.12, tone = lit > 0.84 ? 4 : lit > 0.6 ? 3 : lit > 0.38 ? 2 : 1;
     // szew poszewki: przerywana nitka wzdłuż krótkich boków
     const hem = Math.floor(Math.abs(x - cx) - half * 0.83 + 2.6 * ((y - top - 24) / 24) ** 2);
     s.set(x, y, d < 1.4 ? 'n0' : !hem && y % 4 && d > 4 ? `i${tone - 2 > 0 ? tone - 2 : 0}` : `i${tone}`);
+    // głowa rzuca cień w prawo, a tuż przy niej jest najciemniej
+    const shade = 1.9 - 1.25 * Math.hypot((x - cx - 4) / 22, (y - head - 3) / 21);
+    if (d >= 1.4 && dither(x, y, shade)) s.set(x, y, DARKER[s.get(x, y)]);
   }
   for (const [x0, y0, x1, y1] of CREASES) for (let i = 0, n = Math.abs(x1 - x0); i <= n; i++) {
     const x = Math.round(cx + x0 + ((x1 - x0) * i) / n), y = Math.round(head + y0 + (y1 - y0) * (i / n) ** 1.5);
@@ -80,41 +83,47 @@ function pillow(s, cx, top, bottom, half, head) {
   }
 }
 
+/** O ile kołdra wybrzusza się nad śpiącym po wydechu. */
+const REST = 15;
+
 /**
- * from: 'bed' (leżysz, w nogach stanie Bolec) albo 'floor' (stoisz, a na poduszce ktoś leży). Zwraca { art, front, at }:
- * front to łóżko do narysowania na tym, kto za nim stoi, a at mówi, gdzie co jest.
+ * from: 'bed' (leżysz, w nogach stanie Bolec) albo 'floor' (stoisz, a na poduszce ktoś leży). Zwraca { art, front, chest, at }:
+ * front to łóżko do narysowania na tym, kto za nim stoi albo pod nim leży, chest to ta sama kołdra w chwili wdechu, a at mówi, gdzie co jest.
  */
 export function chamber(w, h, from) {
-  const lying = from === 'bed', back = new Surface(w, h), front = new Surface(w, h), cx = Math.round(w * (lying ? 0.5 : 0.5));
-  const floor = Math.round(h * 0.62), foot = Math.round(h * (lying ? 0.58 : 0.33)), top = Math.round(h * (lying ? 0.7 : 0.6));
+  const lying = from === 'bed', [back, soft, front, chest] = [0, 1, 2, 3].map(() => new Surface(w, h)), cx = Math.round(w / 2), head = [cx, 0], half = Math.round(Math.min(92, w * 0.23));
+  const foot = Math.round(h * (lying ? 0.58 : 0.33)), top = Math.round(h * (lying ? 0.7 : 0.6));
+  // szafka stoi po prawej ręce leżącego, więc od nóg łóżka widać ją po lewej, jak w lustrze: świece są zawsze bliżej łóżka niż miska
+  const table = [lying ? Math.round(w * 0.86) - 21 : Math.max(27, cx - half - 99), Math.round(h * (lying ? 0.6 : 0.55))], place = (x, wide = 1) => table[0] + (lying ? x : 70 - x - wide);
   stones(back, 0, 0, w, h, { seed: lying ? 15 : 27, tone: 3, block: [27, 14] });
   beams(back, 13);
-  const pane = [38, 64], win = [Math.round(lying ? w * 0.74 : w * 0.13), 24], { art: glazed, glass } = gothic(...pane, { seed: 5, moon: [27, 36, 5], snow: true });
+  const pane = [38, 64], win = [lying ? Math.round(w * 0.74) : table[0] + 16, 24], { art: glazed, glass } = gothic(...pane, { seed: 5, moon: [27, 36, 5], snow: true });
   back.blit(glazed, ...win);
   back.rect(win[0] - 3, win[1] + pane[1], pane[0] + 6, 5, 'n0').rect(win[0] - 2, win[1] + pane[1], pane[0] + 4, 3, 'n5').rect(win[0] - 2, win[1] + pane[1], pane[0] + 4, 1, 'i4');
-  // stolik ze świecami przy łóżku
-  const table = [Math.round(lying ? w * 0.86 : w * 0.8), Math.round(h * (lying ? 0.6 : 0.5))], wax = [table[0] - 14, table[1] - 17];
-  back.rect(table[0] - 21, table[1], 70, 5, 'n0').rect(table[0] - 20, table[1] + 1, 68, 3, 'w3').rect(table[0] - 20, table[1] + 1, 68, 1, 'w5').rect(table[0] - 17, table[1] + 5, 62, h, 'n0').rect(table[0] - 16, table[1] + 5, 60, h, 'w2');
-  for (const x of [table[0] - 12, table[0] + 15]) back.rect(x, table[1] + 10, 25, 14, 'w1').frame(x, table[1] + 10, 25, 14, 'n0').rect(x + 11, table[1] + 16, 3, 3, 'g3');
-  const bowl = [table[0] + 31, table[1] + 1];
-  back.blit(BOWL, bowl[0] - 12, bowl[1] - BOWL.h);
-  back.blit(CANDLES, ...wax);
+  back.rect(table[0], table[1], 70, 5, 'n0').rect(table[0] + 1, table[1] + 1, 68, 3, 'w3').rect(table[0] + 1, table[1] + 1, 68, 1, 'w5').rect(table[0] + 4, table[1] + 5, 62, h, 'n0').rect(table[0] + 5, table[1] + 5, 60, h, 'w2');
+  for (const x of [table[0] + 9, table[0] + 36]) back.rect(x, table[1] + 10, 25, 14, 'w1').frame(x, table[1] + 10, 25, 14, 'n0').rect(x + 11, table[1] + 16, 3, 3, 'g3');
+  const bowl = [place(52), table[1] + 1], wax = [place(7, CANDLES.w), table[1] - 17];
+  back.blit(BOWL, place(40, BOWL.w), bowl[1] - BOWL.h, { flipX: !lying }).blit(CANDLES, ...wax, { flipX: !lying });
   if (lying) {
     board(front, cx, foot, Math.round(w * 0.3), top + 12);
-    quilt(front, cx, top, h + 8, w * 0.27, w * 0.62, (x, y) => (hump(x, cx - 27, 15, 13) + hump(x, cx + 24, 14, 11)) * Math.max(0, 1 - (y - top) / (h * 0.34)));
+    quilt(front, cx, top, h + 8, w * 0.27, w * 0.62, 1, (x, y) => (hump(x, cx - 27, 15, 13) + hump(x, cx + 24, 14, 11)) * Math.max(0, 1 - (y - top) / (h * 0.34)));
     // brzeg prześcieradła tuż pod brodą
     for (let x = 0; x < w; x++) { const y = h - 9 + Math.round(Math.sin(x * 0.05) * 2 + Math.abs(x - cx) * 0.03); front.rect(x, y, 1, h - y, 'i2').set(x, y, 'i4').set(x, y + 1, 'i3').set(x, y - 1, 'n0'); }
   } else {
-    const half = Math.round(Math.min(92, w * 0.23));
+    const brim = (x, rise = REST) => Math.round(top + 7 - hump(x, cx, half * 0.52, rise));
+    head[1] = brim(cx) - 14; // broda i ramiona są pod kołdrą
     board(back, cx, foot, half, h);
-    pillow(front, cx, Math.round(h * 0.5) - 28, top + 14, Math.round(half * 0.78), Math.round(h * 0.5) - 3);
-    quilt(front, cx, top + 6, h + 26, half * 0.98, half * 1.6, (x, y) => hump(x, cx, half * 0.52, 15) * Math.max(0, 1 - (y - top) / (h * 0.8)));
-    for (let x = Math.round(cx - half * 0.98); x < cx + half * 0.98; x++) { const y = Math.round(top + 7 - hump(x, cx, half * 0.52, 15)); for (let i = 2; i < 6; i++) if (dither(x, y - i, 1.3 - i * 0.22)) front.set(x, y - i, DARKER[front.get(x, y - i)]); front.rect(x, y - 1, 1, 1, 'n0').rect(x, y, 1, 7, 'i2').set(x, y, 'i4').set(x, y + 1, 'i3').set(x, y + 7, 'i0'); }
+    pillow(soft, cx, head[1] - 30, top + 14, Math.round(half * 0.78), head[1]);
+    for (let x = cx - half; x < cx + half; x++) for (let i = 2; i < 6; i++) if (dither(x, brim(x) - i, 1.3 - i * 0.22)) soft.set(x, brim(x) - i, DARKER[soft.get(x, brim(x) - i)]);
+    for (const [cover, rise] of [[front, REST], [chest, REST + 1.4]]) {
+      quilt(cover, cx, top + 6, h + 26, half * 0.98, half * 1.6, -1, (x, y) => hump(x, cx, half * 0.52, rise) * Math.max(0, 1 - (y - top) / (h * 0.8)));
+      for (let x = Math.round(cx - half * 0.98); x < cx + half * 0.98; x++) { const y = brim(x, rise); cover.rect(x, y - 1, 1, 1, 'n0').rect(x, y, 1, 7, 'i2').set(x, y, 'i4').set(x, y + 1, 'i3').set(x, y + 7, 'i0'); }
+    }
   }
-  const flames = WICKS.map(([x, y]) => [wax[0] + x, wax[1] + y]), lamps = [{ x: flames[0][0], y: flames[0][1], rx: w * 0.62, ry: h * 0.95, power: 0.95 }, { x: win[0] + 20, y: win[1] + 60, rx: 90, ry: 90, power: 0.3 }];
+  const flames = WICKS.map(([x, y]) => [place(7 + x), wax[1] + y]), lamps = [{ x: flames[0][0], y: flames[0][1], rx: w * 0.62, ry: h * 0.95, power: 0.95 }, { x: win[0] + 20, y: win[1] + 60, rx: 90, ry: 90, power: 0.3 }];
   illuminate(back, lamps, { ambient: 0.16 });
-  illuminate(front, lamps, { ambient: 0.22 });
-  return { art: back, front, glass, at: { cx, foot, top, window: [...win, ...pane], flames, table, bowl, pillow: [cx, Math.round(h * 0.5)] } };
+  for (const cloth of [soft, front, chest]) illuminate(cloth, lamps, { ambient: 0.22 });
+  return { art: back.blit(soft, 0, 0), front, chest, glass, at: { cx, foot, top, window: [...win, ...pane], flames, table, bowl, head } };
 }
 
 /** Miska rosołu z łyżką. Paruje, dopóki ktoś na nią patrzy. */
@@ -147,13 +156,22 @@ export function drawCandles(s, flames, time) {
   warmth(s, flames[0][0], flames[0][1] - 3, 34 + Math.floor(time * 7) % 3, 27, 0.28);
 }
 
-/** Głowa w kapturze na poduszce. eyes: od 0 (śpi) do 1 (patrzy). To ktoś, kogo gra nigdy nie pokazuje, więc twarz jest w cieniu. */
-export function drawSleeper(s, x, y, eyes, breath = 0) {
-  const dy = Math.round(breath);
-  s.ellipse(x, y + dy, 17, 18, 'n0').ellipse(x, y + dy, 15.6, 16.6, 'n3').ellipse(x - 2, y - 2 + dy, 12.6, 13, 'n4').ellipse(x, y + 3 + dy, 11.4, 12.6, 'n0').ellipse(x, y + 4 + dy, 10, 11, 'n1');
-  for (let a = -2.6; a < -0.5; a += 0.09) s.set(Math.round(x + Math.cos(a) * 14.4), Math.round(y + Math.sin(a) * 15.4) + dy, 'n5');
+/** Kaptur, który na ramionach przechodzi w płaszcz. Środek głowy wypada w [36, 21]. Ma dwa tony, bo światło pada z lewej, i jasny brzeg od tej strony. */
+const HOOD = (() => {
+  const s = new Surface(74, 48), side = (m, d) => [[0, -20], [7, -19], [13, -14], [16.5, -6], [17.5, 2], [17.5, 8], [20, 12], [27, 15], [33, 20], [35, 30]].map(([x, y]) => [36 + m * (x - d), 21 + y + d]), shape = (d, c) => new Surface(74, 48).poly(soften(soften([...side(1, d), ...side(-1, d).reverse()])), c);
+  s.blit(shape(0, 'n0'), 0, 0).blit(shape(1.3, 'n3'), 0, 0);
+  for (let y = 0; y < 48; y++) for (let x = 0; x < 74; x++) if (s.get(x, y) === C.n3 && (36 - x) * 0.55 - (y - 21) * 0.35 > 1.5 - (y > 31 ? 3 : 0)) s.set(x, y, 'n4');
+  for (let y = 1; y < 38; y++) for (let x = 1; x < 35; x++) if (s.get(x, y) === C.n4 && s.get(x - 1, y) === C.n0) s.set(x, y, 'n5');
+  // fałdy, które schodzą od twarzy na ramiona
+  s.line(24, 33, 15, 39, 'n2').line(48, 33, 57, 39, 'n1');
+  return s.ellipse(36, 24, 11.4, 12.8, 'n0').ellipse(36, 25, 10, 11.2, 'n1');
+})();
+
+/** Śpiący w kapturze. Rysuje się go przed kołdrą, bo broda i ramiona są pod nią. eyes: od 0 (śpi) do 1 (patrzy). Gra nigdy go nie pokazuje, więc twarz jest w cieniu. */
+export function drawSleeper(s, [x, y], eyes) {
+  s.blit(HOOD, x - 36, y - 21);
   for (const side of [-1, 1]) {
-    const ex = x + side * 5 - (side > 0 ? 2 : 1), ey = y + 3 + dy;
+    const ex = x + side * 5 - (side > 0 ? 2 : 1), ey = y + 3;
     if (eyes < 0.25) s.rect(ex, ey + 1, 4, 1, 'i0').set(side < 0 ? ex : ex + 3, ey, 'i0');
     else s.rect(ex, ey + (eyes < 0.7 ? 1 : 0), 4, eyes < 0.7 ? 1 : 3, 'i3').rect(ex + 1, ey + 1, 2, 1, 'i4');
   }

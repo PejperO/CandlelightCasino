@@ -159,7 +159,8 @@ export class Prologue extends Film {
     drawSteam(s, at.bowl, time);
     this.joker.draw(s, at.cx - 70, at.foot - 26, [0, 60], { clip: [0, 0, w, at.foot + 6] });
     s.blit(front, 0, 0);
-    s.blit(catOf(cat ? 3 : Math.sin(time * 1.9) > 0 ? 1 : 0), at.cx + 42, at.top - 4);
+    const purr = catOf(cat ? 3 : Math.sin(time * 1.9) > 0 ? 1 : 0);
+    s.shadow(purr, at.cx + 43, at.top - 2).blit(purr, at.cx + 42, at.top - 4);
   }
 
   drawStairs(s) {

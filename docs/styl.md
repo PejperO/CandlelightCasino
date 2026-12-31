@@ -12,6 +12,8 @@
   wygrana złota, przegrana burgundowa albo szara.
 - Kontury w `n0`, nie w czerni.
 - Zwykły przedmiot poznaje się po szczegółach: rogach, szwach, zagnieceniach i po tym, na czym leży. Gładka elipsa nie jest poduszką.
+- Co na czymś leży, to rzuca na to cień, a coś innego trochę je zasłania. Inaczej wisi w powietrzu.
+- To samo miejsce widziane z drugiej strony odbija się całe: rzeczy, okno i strona, z której pada światło.
 - **Postacie są płaskie, jak figury na kartach.** Materiał ma dwa tony, stronę światła i stronę cienia, z twardą granicą między
   nimi. Żadnego cieniowania na okrągło i połysków wzdłuż krawędzi: wygląda to jak udawanie realizmu, a nie jak pixel art.
 
