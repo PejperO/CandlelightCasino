@@ -169,7 +169,7 @@ export class Tower {
     crowd(front, Infinity);
     this.company.spots(ui, at);
     this.drawLeave(s, ui);
-    drawPurse(s, ...at.purse, guest.balance, { part: (guest.played % TICKET_EVERY) / TICKET_EVERY });
+    drawPurse(s, ...at.purse, guest.balance, { part: (guest.played % TICKET_EVERY) / TICKET_EVERY, silver: Boolean(guest.tester) });
     corner(s, ui, game, at.icons, {});
     this.company.drawSpeech(s, at.left + 3, at.right - 3);
     if (this.whisper) drawWhisper(s, this.whisper, at.cx, at.floor + 12);

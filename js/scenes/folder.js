@@ -6,7 +6,7 @@ import { medal } from '../art/badges.js';
 import { COIN } from '../art/chips.js';
 import { royal10, small7, tiny5 } from '../art/font.js';
 import { sticker } from '../art/nametag.js';
-import { INFO, curve, entry, score, strip } from '../art/receipt.js';
+import { INFO, curve, entry, proof, score, strip } from '../art/receipt.js';
 import { field, rowName } from '../art/sheet.js';
 import { pip } from '../art/suits.js';
 import { seal } from '../art/ticket.js';
@@ -82,7 +82,7 @@ export class Folder extends Papers {
     this.joker.enter();
     await this.clock.wait(260);
     const fresh = this.fresh.some((id) => id !== EXTRA);
-    this.joker.quip({ topic: `folder.${fresh ? 'fresh' : this.ledger.hands ? 'hello' : 'empty'}`, mood: fresh ? 'happy' : 'wink' });
+    this.joker.quip({ topic: `folder.${fresh ? 'fresh' : this.game.guest.tester && Math.random() < 0.5 ? 'tester' : this.ledger.hands ? 'hello' : 'empty'}`, mood: fresh ? 'happy' : 'wink' });
   }
 
   explain() { this.joker.enter(); this.joker.quip({ topic: 'folder.hello', mood: 'smug' }); }
@@ -135,6 +135,9 @@ export class Folder extends Papers {
     s.blit(SAND, left, line + 4);
     small7.draw(s, spent, left + SAND.w + 4, line + 5, 'n2');
     curve(s, [...ledger.curve, net], 9, wave, w - 20, foot - 13 - wave);
+    // na wykresie, bo tam niczego nie zasłania, a widać ją na każdym zrzucie księgi
+    const { tester } = this.game.guest;
+    if (tester) { const art = proof(tester); s.blit(art, Math.round((w - art.w) / 2), foot - 11 - art.h); }
     if (since) small7.draw(s, dayName(since), 9, foot - 10, 'i0');
     if (since) small7.draw(s, now, w - 11 - small7.measure(now), foot - 10, 'i0');
     return s;
@@ -299,7 +302,7 @@ export class Folder extends Papers {
   /** Zapisuje całą grę w zapieczętowanym pliku. */
   store() {
     const { guest, files } = this.game, plain = guest.ledger.name?.toLowerCase().replaceAll('ł', 'l').normalize('NFD').replace(/[^a-z]/g, '');
-    files.save(`${['candlelight', plain, today()].filter(Boolean).join('-')}.candle`, lock(guest.pack()));
+    files.save(`${['candlelight', guest.tester && `tester${guest.tester}`, plain, today()].filter(Boolean).join('-')}.candle`, lock(guest.pack()));
     audio.play('stamp');
     this.say('kept', 'happy');
   }

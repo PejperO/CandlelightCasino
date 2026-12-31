@@ -64,7 +64,8 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
   więc rysunki dalej pytają tylko o `feast`.
 - Zapis w pliku: `core/vault.js` szyfruje i pieczętuje, `core/files.js` rozmawia z przeglądarką (jako `game.files`, więc w testach da się
   go podmienić), a `Guest.pack`, `weigh` i `unpack` decydują, co wychodzi i co wolno wczytać. Pliki leżą u ludzi na dyskach, więc sposobu
-  szyfrowania nie wolno już zmienić. Nowy musi mieć inny nagłówek, a stary ma się dalej otwierać.
+  szyfrowania nie wolno już zmienić. Nowy musi mieć inny nagłówek, a stary ma się dalej otwierać. Zapis testera poznaje się po `Guest.tester`,
+  a jego srebrny portfel i pieczątkę rysują `drawPurse` i `proof`.
 - Czas gry liczy pętla w `main.js` i oddaje go `Ledger.spend()`. Do zapisu trafia co minutę i przy chowaniu strony, a gdy w drugiej karcie
   zapisał coś ktoś inny, ustępuje.
 - Ozdoby: `Wardrobe` pamięta, co kupione, `art/styles.js` ma wzory, a `art/look.js` mówi, co widać teraz. Rysunki pytają o `look`

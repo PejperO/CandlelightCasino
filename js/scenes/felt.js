@@ -378,7 +378,7 @@ export class Felt {
   }
 
   /** Portfel w lewym górnym rogu. part: jaka część drogi do następnej zdrapki już za nami. */
-  drawWallet(s, amount, part = null) { drawPurse(s, ...this.at.hud, amount, { part, time: this.game.time, pop: this.pop }); }
+  drawWallet(s, amount, part = null) { drawPurse(s, ...this.at.hud, amount, { part, time: this.game.time, pop: this.pop, silver: Boolean(this.game.guest.tester) }); }
 
   /** Stosik żetonów z kwotą. Gdy coś dojdzie, górny żeton przysiada, a tabliczka podskakuje. */
   drawPot(s) { this.drawHeap(s, this.at.stack, this); }

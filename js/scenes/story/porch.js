@@ -163,7 +163,7 @@ export class Doorway extends Film {
       ui.button(`coat-${i}`, [x + (i ? 1 : 0), y, last ? 27 : i ? 17 : 18, 58], t(i ? 'story.door.oldLabel' : 'story.door.mineLabel'), () => { this.who = joker; this.said = [i > 1 ? 'door.more' : i ? 'door.old' : 'door.mine', i ? 'wink' : 'idle']; joker.say(t(`story.${this.said[0]}`), this.said[1]); });
     });
     const px = safe.left + 4, py = safe.top + 4;
-    if (!this.hooded) drawPurse(s, px, py, this.shown);
+    if (!this.hooded) drawPurse(s, px, py, this.shown, { silver: Boolean(this.game.guest.tester) });
     if (flying) for (let i = 0; i < 9; i++) { const u = (time * 1.5 + i / 9) % 1; s.blit(COIN[Math.floor(time * 14 + i) % 4], px + 6 + (w / 2 + 30 - px) * u, py + 6 + (h - 60 - py) * u * u - Math.sin(u * Math.PI) * 18); }
   }
 

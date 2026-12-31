@@ -184,3 +184,18 @@ test('plik przenosi grę do innej przeglądarki, a starszego nie da się wczyta�
   assert.deepEqual([away.game.guest.balance, away.game.guest.ledger.name, away.game.guest.ledger.time, away.visited.at(-1)[0]], [7000, 'Łucja', 7200, 'hall']);
   assert.equal(new Store(away.store.storage).get('balance'), 7000);
 });
+
+test('zapis testera zostaje zapisem testera, choćby zmienić imię i zapisać go od nowa', async () => {
+  const stage = new Stage(undefined, { played: 50, ledger: { name: 'Tester', hands: 50 }, mark: 'tester-3-abc' }), { guest } = stage.game;
+  guest.ledger.rename('Ola');
+  stage.open('folder');
+  await stage.run(3, { draw: 6 });
+  stage.scene.store();
+  const [name, bytes] = stage.saved, other = open();
+  assert.match(name, /^candlelight-tester3-ola-/);
+  assert.equal(other.guest.tester, null, 'zwykła gra nie ma znaku');
+  other.guest.unpack(unseal(bytes));
+  assert.equal(other.guest.tester, '3');
+  other.guest.forget();
+  assert.equal(other.guest.tester, null, 'gra od zera to już własna gra');
+});

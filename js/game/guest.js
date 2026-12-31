@@ -54,6 +54,12 @@ export class Guest {
     this.shopped();
   }
 
+  /**
+   * Numer egzemplarza, gdy ta gra zaczęła się od zapisu przygotowanego dla testera, inaczej null. Siedzi w znaku zapisu, więc idzie za grą
+   * do każdego następnego pliku i znika dopiero razem z nią. Nic nie blokuje, tylko widać, że te monety nie są wygrane.
+   */
+  get tester() { return /^tester-(\d+)-/.exec(this.store.get('mark'))?.[1] ?? null; }
+
   /** Czy starczy na klucz do wieży, a po zakupie zostanie za co tam zagrać. */
   get worthy() { return !this.key && this.balance >= KEY.price + KEY.reserve; }
 

@@ -240,7 +240,7 @@ export class Crypt {
     if (lit) this.company.spots(ui, at);
     this.company.drawSpeech(s, at.left + 3, at.right - 3);
     this.drawLeave(s, ui);
-    drawPurse(s, ...at.purse, this.guest.balance, {});
+    drawPurse(s, ...at.purse, this.guest.balance, { silver: Boolean(this.guest.tester) });
     corner(s, ui, this.game, at.icons, {});
     if (this.whisper) drawWhisper(s, this.whisper, where ? at.tables[where].cx : at.cx, where ? at.tables[where].top + 40 : at.floor + 14);
     else if (this.hot && lit) this.drawSign(s, this.hot);

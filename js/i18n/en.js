@@ -868,6 +868,10 @@ export const en = {
         'A new badge! *Look at it shine.*', 'Something new in here. *Follow the sparks.*', 'A fresh badge! *Still warm.*',
         '{name}, *a new badge!* Let me polish it.',
       ],
+      tester: [
+        'Silver coins, so they come *from the testers\' tab*. They jingle all the same.', 'The stamp says *TESTER*. These coins are a gift, *the rest is up to the game*.',
+        '{name}, the coins are *on trial*. Break whatever you can.',
+      ],
       empty: [
         'Empty as a wallet on Monday. *Go play something.*', 'A clean record. *We\'ll soon fix that.*', 'A blank page. *Let\'s write it in cards.*',
         '{name}, all we have is *a name*. Go play something.',

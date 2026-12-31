@@ -1,4 +1,5 @@
 /* Paragon z kasyna: papier, pieczątka z oceną, miniaturowe karty i wykres monet. */
+import { C } from '../gfx/palette.js';
 import { Surface, dither } from '../gfx/surface.js';
 import { royal10, small7 } from './font.js';
 import { scale3x } from './logo.js';
@@ -102,6 +103,18 @@ export function stamp(letter, ink = 'r3', soft = 'r4') {
     return round(scale3x(flat), letter.charCodeAt(0), ink, soft);
   });
 }
+
+/** Pieczątka na grę, która zaczęła się od zapisu dla testera. copy: numer egzemplarza. Słowo jest takie samo w obu językach. */
+export const proof = (copy) => cached(`proof|${copy}`, () => {
+  const text = `TESTER ${copy}`, w = royal10.measure(text) + 10, s = new Surface(w + 4, 24), rnd = random(5);
+  s.panel(2, 4, w, 16, 'b3', 2);
+  for (let i = 0; i < 26; i++) s.set(rnd() * s.w, 4 + rnd() * 16, 0);
+  // środek ma kolor papieru, żeby wykres pod spodem nie zjadł liter
+  s.panel(3, 5, w - 2, 14, 'i3', 1);
+  royal10.draw(s, text, 7, 7, 'b3');
+  for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (s.get(x, y) === C.b3 && dither(x + 1, y, (x - 50) / 110)) s.set(x, y, 'b4');
+  return s.rotated(-4);
+});
 
 /** Pieczątka ze znakiem stołu. mark(crest, size, inks): jak go narysować. */
 export const seal = (crest, ink, soft, mark) => cached(`seal|${crest}|${ink}`, () => round(mark(crest, 25, { ink: 1, light: 1, dark: 1 }), crest.length * 7, ink, soft));

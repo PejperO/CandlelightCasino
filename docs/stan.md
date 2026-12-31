@@ -2,7 +2,7 @@
 
 Ostatnia aktualizacja: 2026-12-31
 
-**Wersja 1.3.3 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+**Wersja 1.3.4 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 do grających: najpierw testy, potem push.
 
 ## Następny krok
@@ -10,6 +10,7 @@ do grających: najpierw testy, potem push.
 Gra jest skończona. Zostają poprawki po uwagach autora i graczy.
 
 0. Testerzy i recenzent autora grają od 2026-12-31. Do ich uwag nie dokładamy nowej treści, bo wtedy każdy ocenia inną grę. Pytania do nich są niżej.
+   Tester może dostać zapis z pełnym portfelem. Takie pliki robi się poza repo i tu ich nie ma, a gra poznaje je po znaku (`Guest.tester`).
 1. Uwagi autora po graniu na żywo. Zmiany dopisuj do `CHANGELOG.md`, a numer podnoś w `js/core/version.js`.
 2. Testerzy alfa i beta w napisach końcowych: autor musi ich zapytać o zgodę na nazwisko. Miejsce czeka w `js/i18n/pl-credits.js` i `en-credits.js`.
 3. Następny duży krok to aplikacja na komputer, gdy autor o nią poprosi: `roadmapa.md`, punkt 3.

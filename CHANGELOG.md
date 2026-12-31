@@ -3,6 +3,13 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 1.3.4 (31 December 2026)
+
+### Added
+
+- A game that started from a tester's save says so: the coins in the purse are silver, and the guest book and every receipt carry a numbered stamp.
+  Nothing is blocked, and starting over clears it.
+
 ## 1.3.3 (31 December 2026)
 
 ### Changed

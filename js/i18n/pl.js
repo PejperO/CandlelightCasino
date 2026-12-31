@@ -858,6 +858,10 @@ export const pl = {
         'Nowa odznaka! *Błyszczy, aż miło.*', 'Doszło coś nowego. *Patrz, gdzie iskrzy.*', 'Świeża odznaka! *Jeszcze ciepła.*',
         '{name}, *nowa odznaka!* Zaraz ją wypoleruję.',
       ],
+      tester: [
+        'Srebrne monety, czyli *z kasy dla testerów*. Brzęczą tak samo.', 'Pieczątka mówi *TESTER*. Te monety to prezent, *reszta to już gra*.',
+        '{name}, monety są *na próbę*. Psuj, co się da.',
+      ],
       empty: [
         'Pusto jak w portfelu po weekendzie. *Zagraj coś.*', 'Czysta kartoteka. *Zaraz to zmienimy.*', 'Biała kartka. *Zapiszmy ją kartami.*',
         '{name}, na razie mamy tylko *imię*. Zagraj coś.',

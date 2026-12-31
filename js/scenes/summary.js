@@ -4,7 +4,7 @@
  */
 import { royal10, small7 } from '../art/font.js';
 import { crestMark } from '../art/castle.js';
-import { INFO, curve, entry, letterhead, score, seal, strip } from '../art/receipt.js';
+import { INFO, curve, entry, letterhead, proof, score, seal, strip } from '../art/receipt.js';
 import { plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { money, signed, summaryQuip } from '../game/talk.js';
@@ -131,6 +131,8 @@ export class Summary extends Papers {
       small7.draw(p, t('summary.result').toUpperCase(), 9, 90, 'n1');
       royal10.draw(p, text, 118 - royal10.measure(text), 88, ink);
       curve(p, session.curve, 9, 106, w - 20, 26, Math.min(1, (age - this.drawn) * 1.6));
+      const { tester } = this.game.guest;
+      if (tester) { const art = proof(tester); p.blit(art, Math.round((w - art.w) / 2), 119 - Math.round(art.h / 2)); }
     }
     s.shadow(p, x + 3, y + 3, { clip }).blit(p, x, y, { clip });
     const mid = x + 118 + Math.round((w - 170) / 2);

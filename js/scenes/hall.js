@@ -403,7 +403,7 @@ export class Hall {
     this.drawLamp(s);
     this.fx.draw(s);
     const up = Math.min(40, Math.round(this.veil * 90)); // portfel i ikony zjeżdżają z góry
-    drawPurse(s, at.purse[0], at.purse[1] - up, this.purse ?? this.guest.balance, { part: (this.guest.played % TICKET_EVERY) / TICKET_EVERY });
+    drawPurse(s, at.purse[0], at.purse[1] - up, this.purse ?? this.guest.balance, { part: (this.guest.played % TICKET_EVERY) / TICKET_EVERY, silver: Boolean(this.guest.tester) });
     if (this.sack) this.drawEndow(s);
     corner(s, ui, game, [at.icons[0], at.icons[1] - up]);
     this.joker.drawSpeech(s, at.bubble, at.joker[1] - 40);

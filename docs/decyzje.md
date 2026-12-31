@@ -2,6 +2,17 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31: znak na zapisie testera (1.3.4)
+
+- **Tester nie musi grać tygodnia, żeby zobaczyć wieżę**, więc dostaje zapis z pełnym portfelem. Autor chciał, żeby było widać, że to postęp z zapisu
+  dla testera, a nie własny, gdyby plik trafił dalej. Miało to być symboliczne i nie przeszkadzać w grze.
+- **Srebrne monety w portfelu i pieczątka z numerem w księdze gości i na rachunku.** Portfel widać na każdym zrzucie, a księgą i rachunkiem ludzie się
+  chwalą. Nic nie jest zablokowane. Numer mówi, czyj egzemplarz wyciekł, więc każdy tester powinien dostać własny.
+- **Znak siedzi w znaku zapisu** (`mark`: `tester-<numer>-<losowe>`), więc przechodzi do każdego kolejnego pliku. Zmiana imienia go nie rusza, a znika
+  dopiero z całą grą, po „Zacznij od zera”.
+- **To nie jest zabezpieczenie przed kimś, kto umie programować.** Kod jest jawny, tak samo jak przy pieczęci na pliku.
+- **Plików testerów ani skryptu, który je robi, nie ma w repo**, bo każdy by je stąd wyciągnął.
+
 ## 2026-12-31: sekret, który łatwiej zauważyć (1.3.3)
 
 - **Jedno miejsce w sekrecie zdradzało się dopiero pod myszą**, a na telefonie wcale, i autor uznał, że to za mało. Teraz widać je z daleka.
