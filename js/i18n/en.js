@@ -781,6 +781,8 @@ export const en = {
           'The cloth is *half the mood*. The other half is me.', 'This is where the *tablecloth* gets changed. Sorry, felt.',
           '{name}, *which colour* is lucky today?',
         ],
+        loft: ['Felts *for the tower*. I carry them up those stairs myself.', 'They have *delicate elbows* up there.', '{name}, *the court is watching*. Pick something worthy.'],
+        vault: ['I *didn\'t order* these. They were here this morning.', 'No idea how this *got in here*. It\'s cold.', '{name}, this shelf *isn\'t mine*.'],
         back: [
           'Card backs. *Same honest deck underneath.*', 'The back of the card. The front *is off limits*.', '{name}, this is where cards change *their backs*.',
         ],
@@ -796,6 +798,18 @@ export const en = {
         damask: ['Damask. *Woven by hand, billed separately.*', 'Damask, {name}. *Even the dust is noble.*'],
         brocade: ['Gold brocade. *Every thread costs more than me.*', 'Gold brocade, {name}. *Elbows off.*'],
         cosmos: ['The Milky Way. *Chips in space.*', 'The Milky Way, {name}. *Home is the third on the left.*'],
+      },
+      loft: {
+        royal: ['Royal navy. *It was here before the king.*', 'Royal navy, {name}. *Goes with any crown.*'],
+        lilies: ['Golden lilies. *Water with champagne only.*', 'Golden lilies, {name}. *They smell of treasury.*'],
+        marble: ['Black marble. *Eight carried it up, six came down.*', 'Black marble, {name}. *Set your glass down gently.*'],
+        dawn: ['Dawn above the clouds. *The only one you\'ll see here.*', 'Dawn, {name}. *Pretty. I wonder what a real one looks like.*'],
+      },
+      vault: {
+        gloom: ['A shroud. *Someone returned it. I didn\'t ask who.*', 'A shroud, {name}. *Let\'s put it back where it was.*'],
+        webs: ['Cobweb. *I haven\'t seen the spider. That\'s worse.*', 'Cobweb, {name}. *Don\'t blow on it, it\'ll be back.*'],
+        embers: ['Embers. *They burn, but they don\'t warm.*', 'Embers, {name}. *Drinks to the side, please.*'],
+        runes: ['The circle. *It called me by my name once.*', 'The circle, {name}. *Don\'t step inside.*'],
       },
       back: {
         velvet: ['Velvet. *Soft as my jokes.*', 'Velvet, {name}. *Go on, stroke a card.*'],
@@ -938,11 +952,13 @@ export const en = {
   },
   shop: {
     title: 'Bolec\'s shop', openLabel: 'Bolec\'s shop: decorations for coins from the game', priceLabel: '{name}, {price} coins',
-    kinds: { cloth: 'table felt', back: 'card back', coat: 'cat\'s coat', suit: 'Bolec\'s outfit' },
+    kinds: { cloth: 'table felt', loft: 'felt for the tower', vault: 'felt from who knows where', back: 'card back', coat: 'cat\'s coat', suit: 'Bolec\'s outfit' },
     used: 'in use', tried: 'just trying', owned: 'yours', fine: 'Top shelf: the very expensive things', plain: 'Ordinary shelf',
     buy: 'BUY FOR {price}', short: '{left} SHORT', keep: 'KEEP {n} TO PLAY',
     items: {
       cloth: { emerald: 'EMERALD', burgundy: 'BURGUNDY', leather: 'SADDLE', navy: 'NAVY', plum: 'PLUM', damask: 'DAMASK', brocade: 'GOLD BROCADE', cosmos: 'MILKY WAY' },
+      loft: { royal: 'ROYAL NAVY', lilies: 'GOLDEN LILIES', marble: 'BLACK MARBLE', dawn: 'DAWN ABOVE CLOUDS' },
+      vault: { gloom: 'SHROUD', webs: 'COBWEB', embers: 'EMBERS', runes: 'CIRCLE' },
       back: { velvet: 'VELVET', navy: 'INK', paws: 'PAWS', harlequin: 'HARLEQUIN', stars: 'NIGHT SKY', peacock: 'PEACOCK', stained: 'STAINED GLASS', lake: 'FULL MOON', aurora: 'AURORA' },
       coat: { ginger: 'GINGER', black: 'BLACK', patches: 'CALICO', siamese: 'SIAMESE', queen: 'QUEEN', ghost: 'GHOST', galaxy: 'GALAXY' },
       suit: { classic: 'CLASSIC', forest: 'FORESTER', ember: 'EMBER', royal: 'TYCOON', domino: 'DOMINO', sun: 'SUN KING', cosmos: 'CONSTELLATION' },

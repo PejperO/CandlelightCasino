@@ -5,8 +5,11 @@
 import { DealerActor } from '../actors/dealer.js';
 import { dealerOf } from '../art/dealer.js';
 import { panel, shades, table } from '../art/room.js';
-import { ROYAL, arcade, clouds, drape, heavens } from '../art/tower.js';
+import { look } from '../art/look.js';
+import { INKS, LINES, LOFTS } from '../art/styles.js';
+import { arcade, clouds, drape, heavens } from '../art/tower.js';
 import { Surface } from '../gfx/surface.js';
+import { dyed } from './felt.js';
 
 /** Kto prowadzi który stół. Dwór ma własnych ludzi. */
 export const HEADS = { blackjack: 'circlet', roulette: 'turban', baccarat: 'tricorne', holdem: 'chaperon', oracle: 'veil' };
@@ -23,22 +26,26 @@ export const Royal = (Base) => class extends Base {
 
   /* ---------- sala ---------- */
 
-  build(screen, at) { return this.paint(screen, at); }
+  /** Komnata maluje się z suknem, które teraz tu leży. */
+  build() { return {}; }
 
-  get rooms() { return this.chamber; }
+  get rooms() { const { screen, at, chamber } = this, id = look.loft; return chamber[id] ||= id === 'royal' ? this.paint(screen, at, LOFTS.royal) : dyed(this.paint(screen, at), id); }
 
-  get cloth() { return ROYAL; }
+  get pattern() { return look.loft; }
+
+  get cloth() { return LINES[look.loft]; }
 
   /** Złota nić na granacie. */
-  get ink() { return 'g2'; }
+  get ink() { return INKS[look.loft]; }
 
-  paint({ w, h }, at) {
+  /** cloth: kolor sukna pod światło, a bez niego zostaje zwykłe, gotowe do farbowania. */
+  paint({ w, h }, at, cloth = null) {
     const { cx, arcY, sag, seam, panelY } = at, base = arcY + sag + 12, raw = new Surface(w, h), top = new Surface(w, h);
     raw.blit(heavens(w, base, { moon: [Math.round(w * 0.71), Math.round(base * 0.36), 9] }), 0, 0);
     raw.blit(clouds(w, 26, { seed: 4, far: true }), 0, base - 42).blit(clouds(w, 24, { seed: 9 }), 0, base - 31);
     raw.blit(arcade(w, base, { cx: at.host ?? cx, gap: 40, sill: 10 + Math.round(sag * 0.5) }).art, 0, 0).blit(drape(w), 0, -4);
     table(top, { arcY, sag, seam, bottom: panelY });
-    raw.blit(top, 0, 0, { map: ROYAL });
+    raw.blit(top, 0, 0, { map: cloth });
     const lights = [
       ...at.candles.map(([x, y]) => ({ x: x + 14, y: y + 2, rx: 126, ry: 98, power: 0.84 })),
       { x: at.mid ?? cx, y: (at.dealerY + panelY) / 2, rx: w * 0.46, ry: (panelY - arcY) * 0.62, power: 0.68 }, { x: w * 0.71, y: 14, rx: 70, ry: 60, power: 0.4 },

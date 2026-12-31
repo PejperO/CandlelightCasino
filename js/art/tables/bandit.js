@@ -5,7 +5,8 @@
 import { brief, money } from '../../game/talk.js';
 import { C, remap } from '../../gfx/palette.js';
 import { Surface, dither } from '../../gfx/surface.js';
-import { GLOOMY } from '../crypt.js';
+import { gloomy } from '../crypt.js';
+import { VAULTS } from '../styles.js';
 import { drawEyes } from '../dealer.js';
 import { random } from '../room.js';
 import { royal10, small7 } from '../font.js';
@@ -18,7 +19,7 @@ const MID = 71;
 const REEL_W = 27, GAP = 3;
 /** Płaszcz zielony jak las, a pod zamkiem czarny. */
 const SHROUD = remap({ e0: 'n0', e1: 'n0', e2: 'n1', e3: 'n2', e4: 'n3', e5: 'n4', r1: 'r0', r2: 'r1', r3: 'r2' });
-const DEEP = GLOOMY.map((to, from) => (SHROUD[from] === from ? to : SHROUD[from]));
+const DEEP = gloomy(VAULTS.gloom).map((to, from) => (SHROUD[from] === from ? to : SHROUD[from]));
 
 /** Wymiary maszyny o wysokości high: rośnie z ekranem, a zapas idzie w bębny i w postument. */
 export function machineLayout(high) {

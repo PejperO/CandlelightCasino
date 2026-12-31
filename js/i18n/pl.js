@@ -776,6 +776,8 @@ export const pl = {
       ],
       shelf: {
         cloth: ['Sukno to *połowa klimatu*. Druga połowa to ja.', 'Tu się zmienia *obrus*. Znaczy, sukno.', '{name}, *jaki kolor* ma dziś szczęście?'],
+        loft: ['Sukna *na wieżę*. Noszę je po tych schodach sam.', 'Na górze mają *delikatne łokcie*.', '{name}, *dwór patrzy*. Wybierz coś godnego.'],
+        vault: ['Tego *nie zamawiałem*. Leżało tu rano.', 'Nie wiem, skąd to *się tu wzięło*. Jest zimne.', '{name}, ta półka *nie jest moja*.'],
         back: ['Rewersy. *Pod spodem ta sama uczciwa talia.*', 'Tył karty. Przodu *nie poprawiam*, nie wolno.', '{name}, tu karty zmieniają *plecy*.'],
         coat: ['Talia pozwala się przebrać. *Za drapanie.*', 'Garderoba kotki. *Tylko bez kąpieli.*', '{name}, kotka *nie ma się w co ubrać*.'],
         suit: ['O, *wreszcie coś o mnie!*', 'Moja szafa. *Proszę nie wąchać.*', '{name}, *ubierz mnie ładnie*.'],
@@ -789,6 +791,18 @@ export const pl = {
         damask: ['Adamaszek. *Tkany ręcznie, liczony osobno.*', 'Adamaszek, {name}. *Nawet kurz tu szlachetny.*'],
         brocade: ['Brokat. *Każda nitka droższa ode mnie.*', 'Złoty brokat, {name}. *Łokci nie opierać.*'],
         cosmos: ['Droga Mleczna. *Żetony grają w kosmosie.*', 'Droga Mleczna, {name}. *Do domu trzecia w lewo.*'],
+      },
+      loft: {
+        royal: ['Królewski granat. *Był tu przed królem.*', 'Królewski granat, {name}. *Pasuje do każdej korony.*'],
+        lilies: ['Złote lilie. *Podlewać tylko szampanem.*', 'Złote lilie, {name}. *Pachną skarbcem.*'],
+        marble: ['Czarny marmur. *Wnosiło go ośmiu, zeszło sześciu.*', 'Czarny marmur, {name}. *Kieliszki stawiać czule.*'],
+        dawn: ['Świt nad chmurami. *Jedyny, jaki tu zobaczysz.*', 'Świt, {name}. *Ładny. Ciekawe, jak wygląda prawdziwy.*'],
+      },
+      vault: {
+        gloom: ['Całun. *Ktoś go oddał. Nie pytałem kto.*', 'Całun, {name}. *Odłóżmy go tam, gdzie leżał.*'],
+        webs: ['Pajęczyna. *Pająka nie widziałem. To gorzej.*', 'Pajęczyna, {name}. *Nie zdmuchuj, on wróci.*'],
+        embers: ['Żar. *Parzy, a nie grzeje.*', 'Żar, {name}. *Drinka postawić obok.*'],
+        runes: ['Krąg. *Raz zawołał mnie po imieniu.*', 'Krąg, {name}. *Nie wchodź do środka.*'],
       },
       back: {
         velvet: ['Aksamit. *Miękki jak moje żarty.*', 'Aksamit, {name}. *Aż chce się pogłaskać kartę.*'],
@@ -927,11 +941,13 @@ export const pl = {
   /** Sklepik Bolca. Nazwy rzeczy mają te same klucze co półki w game/wardrobe.js. */
   shop: {
     title: 'Sklepik Bolca', openLabel: 'Sklepik Bolca: ozdoby za monety z gry', priceLabel: '{name}, {price} monet',
-    kinds: { cloth: 'sukno', back: 'rewers kart', coat: 'futro kotki', suit: 'strój Bolca' },
+    kinds: { cloth: 'sukno', loft: 'sukno na wieżę', vault: 'sukno nie wiadomo skąd', back: 'rewers kart', coat: 'futro kotki', suit: 'strój Bolca' },
     used: 'w użyciu', tried: 'na próbę', owned: 'kupione', fine: 'Górna półka: rzeczy bardzo drogie', plain: 'Zwykła półka',
     buy: 'KUP ZA {price}', short: 'BRAKUJE {left}', keep: 'ZOSTAW {n} NA GRĘ',
     items: {
       cloth: { emerald: 'SZMARAGD', burgundy: 'BURGUND', leather: 'SIODŁO', navy: 'GRANAT', plum: 'ŚLIWKA', damask: 'ADAMASZEK', brocade: 'ZŁOTY BROKAT', cosmos: 'DROGA MLECZNA' },
+      loft: { royal: 'KRÓLEWSKI GRANAT', lilies: 'ZŁOTE LILIE', marble: 'CZARNY MARMUR', dawn: 'ŚWIT NAD CHMURAMI' },
+      vault: { gloom: 'CAŁUN', webs: 'PAJĘCZYNA', embers: 'ŻAR', runes: 'KRĄG' },
       back: { velvet: 'AKSAMIT', navy: 'ATRAMENT', paws: 'ŁAPKI', harlequin: 'ARLEKIN', stars: 'NIEBO', peacock: 'PAWIE PIÓRA', stained: 'WITRAŻ', lake: 'PEŁNIA', aurora: 'ZORZA' },
       coat: { ginger: 'RUDA', black: 'CZARNA', patches: 'ŁACIATA', siamese: 'SYJAMKA', queen: 'KRÓLOWA', ghost: 'DUSZEK', galaxy: 'GALAKTYKA' },
       suit: { classic: 'KLASYK', forest: 'LEŚNIK', ember: 'PŁOMIEŃ', royal: 'MAGNAT', domino: 'DOMINO', sun: 'KRÓL SŁOŃCE', cosmos: 'GWIAZDOZBIÓR' },

@@ -1,5 +1,5 @@
 /* Wzory ze sklepiku: sukna, rewersy kart, futra kotki i stroje Bolca. Nowa rzecz to wzór tutaj, cena w game/wardrobe.js oraz nazwa i kwestia w i18n. */
-import { C, remap } from '../gfx/palette.js';
+import { C, DARKER, remap } from '../gfx/palette.js';
 import { Surface, dither } from '../gfx/surface.js';
 import { FINE_BACKS, FINE_FUR, FINE_HATS } from './luxury.js';
 
@@ -18,6 +18,29 @@ export const CLOTHS = {
   brocade: dye({ e: 'n0 n0 n0 n1 n2 n3' }),
   cosmos: dye({ e: 'n0 n0 b0 b0 b1 b2' }),
 };
+
+/** Sukna na wieżę. Pierwsze, królewski granat, leży tam od początku. */
+export const LOFTS = {
+  royal: dye({ e: 'n0 b0 b0 b1 b2 b3' }),
+  lilies: dye({ e: 'n0 n1 n1 n2 n3 n4' }),
+  marble: dye({ e: 'n0 n0 n0 n1 n1 n2' }),
+  dawn: dye({ e: 'n0 n0 b0 b1 b2 b3' }),
+};
+
+/** Sukna, o których Bolec mówi, że ich nie zamawiał. Pierwsze jest koloru zakrzepłej krwi. */
+export const VAULTS = {
+  gloom: dye({ e: 'n0 n0 r0 r1 r2 r3' }),
+  webs: dye({ e: 'n0 n0 n0 n1 n1 n2' }),
+  embers: dye({ e: 'n0 n0 n0 n0 n1 n1' }),
+  runes: dye({ e: 'n0 n0 n0 b0 b0 b1' }),
+};
+
+/** Wszystkie sukna naraz, bo na stół kładzie się je tak samo. */
+export const DYES = { ...CLOTHS, ...LOFTS, ...VAULTS };
+/** Kolor nadruku tam, gdzie zwykły zginąłby na wzorze. */
+export const INKS = { royal: 'g2', lilies: 'i2', marble: 'n5', dawn: 'i2', gloom: 'r3', webs: 'n5', embers: 'r4', runes: 'b4' };
+/** To, co narysowane na suknie: linie i pola. Na najciemniejszych suknach same by zginęły, więc biorą kolor nadruku. */
+export const LINES = Object.fromEntries(Object.entries(INKS).map(([id, ink]) => [id, id === 'royal' || id === 'gloom' ? DYES[id] : DYES[id].map((to, from) => (from === C.e5 ? C[ink] : from === C.e4 ? DARKER[C[ink]] : to))]));
 
 /* ---------- rewersy ---------- */
 

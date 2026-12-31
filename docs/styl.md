@@ -79,7 +79,7 @@ stronę Bolcowi i tablicy (`wideLayout`).
 
 - Sukno i stroje to ta sama ilustracja z podmienioną rampą, więc światło i ditering zostają. Rampa `e` w sali to wyłącznie sukno,
   a `r` i `b` na Bolcu wyłącznie ubranie: czegokolwiek innego nie wolno nimi tam malować.
-- Napisy na suknie bierze się przez `dye()`, żeby pasowały do każdego koloru.
+- Napisy na suknie bierze się przez `dye()`, żeby pasowały do każdego koloru. Na wzorze pisze je `sew()`, z ciemną obwódką.
 - Na każdym rewersie zostaje znak PejperO. Zmienia się tylko wzór wokół niego.
 - Futro kotki maluje się według części ciała (pręga, futro, ucho, brzuszek), więc nowe umaszczenie to kilka kolorów, a nie nowy rysunek.
 

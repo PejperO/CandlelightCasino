@@ -185,7 +185,7 @@ export class Oracle extends StakeTable {
     const { at, ink, read, game: { time } } = this, [x, y, w] = at.ladder, rows = LADDER.map((kind) => [t(`oracle.hands.${NAME[kind]}`), PAYS[kind]]);
     drawLadder(s, x, y, w, t('oracle.table'), rows, read?.kind ? LADDER.indexOf(read.kind) : -1, time, this.wood, { line: LINE, say: (times) => `x${times}` });
     ['spade', 'heart', 'club', 'diamond', 'spade'].forEach((suit, i) => { if (!this.hands[0].cards.some(({ slot }) => slot === i)) drawPlace(s, at.rowX + i * at.step, at.playerY, suit, ink); });
-    if (!this.title) find('oracle.print').forEach((line, i) => small7.center(s, line, at.name[0], at.name[1] - 9 + i * 10, ink));
+    if (!this.title) find('oracle.print').forEach((line, i) => this.sew(s, small7, line, at.name[0], at.name[1] - 9 + i * 10));
     drawBall(s, ...at.ball, time, this.heat);
   }
 

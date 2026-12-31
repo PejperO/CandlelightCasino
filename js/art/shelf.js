@@ -5,12 +5,12 @@ import { patternOf } from './cards.js';
 import { small7 } from './font.js';
 import { spangle, weave } from './luxury.js';
 import { CAT } from './props.js';
-import { BACKS, CLOTHS, COATS, HATS, SUITS } from './styles.js';
+import { BACKS, COATS, DYES, HATS, SUITS } from './styles.js';
 import { cached } from './ui.js';
 
 const L = {
   k: 'n0', r: 'r1', 2: 'r2', R: 'r3', q: 'r4', B: 'b3', n: 'b2', c: 'b4', Y: 'g3', W: 'g4', O: 'g5', G: 'g2', w: 'w3', x: 'w4', y: 'w2',
-  e: 'e2', E: 'e3', f: 'e1', I: 'i3', L: 'i4', a: 's0', b: 's1', p: 's2', C: 's3', F: 'e4',
+  e: 'e2', E: 'e3', f: 'e1', I: 'i3', i: 'i2', L: 'i4', a: 's0', b: 's1', p: 's2', C: 's3', F: 'e4',
 };
 const sprite = (rows) => Surface.from(rows, L);
 
@@ -42,6 +42,30 @@ kweeeeeeeeeeewk
 .kyweeeeeeewyk.
 ..kkyweeewykk..
 ....kkkkkkk....`),
+  loft: sprite(`
+.k.k.k.....kkk.
+kGkGkGk..kkWOk.
+kGGGGGkkk..kWOk
+.kInIIk.kkkkWk.
+.kIIIIkkEEEEwk.
+.kInIIkeeeeewk.
+.kIIIIkeeeeewk.
+.kIkkIkkeeewk..
+.kIkkIk.kkkk...
+..kkkk.........`),
+  vault: sprite(`
+.....k.....
+....kck....
+...kcLk....
+...kcLck...
+..kcLLck...
+..kcLOLck..
+..knLOLck..
+...kcLck...
+..kkkkkkk..
+.kIIIIIIIk.
+.kIiIIIiIk.
+..kkkkkkk..`),
   back: sprite(`
 ..kkkkkkkkk....
 ..kLLLLLLIkkk..
@@ -96,8 +120,10 @@ const SAMPLES = {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const light = 1 - (x / w) * 0.7 - (y / h) * 0.7; if (dither(x, y, light)) s.set(x, y, 'e3'); else if (dither(x, y, -light * 1.6)) s.set(x, y, 'e1'); }
     // przeszycie wzdłuż brzegu, jak na prawdziwym stole
     for (let x = 1; x < w; x += 3) s.rect(x, h - 3, 2, 1, 'e4');
-    return CLOTHS[id] ? weave(s, id, CLOTHS[id], 0, id === 'cosmos' ? 112 : 0) : s;
+    return DYES[id] ? weave(s, id, DYES[id], 0, CUT[id]?.(w, h)) : s;
   },
+  loft: (...at) => SAMPLES.cloth(...at),
+  vault: (...at) => SAMPLES.cloth(...at),
   back(id, w, h, frame) {
     const { seal } = BACKS[id], art = patternOf(BACKS[id], frame);
     if (w < 35) return art.crop(6, 6, w, h);
@@ -114,6 +140,8 @@ const SAMPLES = {
     return new Surface(w, h, 'n4').rect(0, h - 4, w, 4, 'n3').blit(id === 'cosmos' ? spangle(cap.copy()) : cap, (w - CAP.w) / 2, Math.round((h - CAP.h) / 2));
   },
 };
+/** Który kawałek wzoru widać na próbce, gdy nie zaczyna się od rogu. */
+const CUT = { cosmos: () => ({ from: [0, 112] }), dawn: (w, h) => ({ from: [0, h * 1.19], of: [w, h * 2.78] }), runes: (w, h) => ({ from: [w * 1.1, h * 1.3], of: [w * 3.2, h * 2.9] }), webs: () => ({ from: [0, 192] }), lilies: () => ({ from: [8, 2] }), embers: () => ({ from: [128, 70] }) };
 /** Od którego rzędu widać rewers z górnej półki. */
 const VIEW = { peacock: 5, stained: 19, lake: 7, aurora: 16 };
 const spaced = (n) => String(n).replace(/(?=(\d{3})+$)(?!^)/g, ' ');

@@ -3,6 +3,18 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 1.1.0 (31 December 2026)
+
+### Added
+
+- The tower has table cloths of its own: golden lilies, black marble and dawn above the clouds. They wait in the shop once you own the key, and what you lay
+  downstairs stays downstairs.
+- Bolec keeps one more shelf now and then. He can't explain it.
+
+### Changed
+
+- Whatever is printed on a patterned cloth is easier to read, in the hall too.
+
 ## 1.0.2 (31 December 2026)
 
 ### Added

@@ -141,10 +141,46 @@ const FLOWER = Surface.from(`
 ...........#...........`, { '#': 'n0' });
 /** Kwiat adamaszku w szachownicę. */
 const flower = (x, y, dx = 34, dy = 32) => { const row = Math.floor(y / dy), u = (((x + (row & 1 ? dx / 2 : 0)) % dx) + dx) % dx, v = ((y % dy) + dy) % dy; return FLOWER.get(u - 5, v - 4) > 0; };
+/** Płynny szum od 0 do 1, z oczkiem co size pikseli. */
+const cloud = (x, y, size, seed) => {
+  const u = x / size, v = y / size, i = Math.floor(u), j = Math.floor(v), soft = (k) => k * k * (3 - 2 * k), a = soft(u - i), b = soft(v - j);
+  return (speck(i, j, seed) * (1 - a) + speck(i + 1, j, seed) * a) * (1 - b) + (speck(i, j + 1, seed) * (1 - a) + speck(i + 1, j + 1, seed) * a) * b;
+};
+const LILY = Surface.from(`
+......#......
+.....###.....
+.....###.....
+....#####....
+....#####....
+.##..###..##.
+####.###.####
+#.##.###.##.#
+...##.#.##...
+..#########..
+....#####....
+...##.#.##...
+..##..#..##..
+......#......`, { '#': 'n0' });
+/** Pęknięcia w zwęglonym blacie: jak daleko do granicy między dwiema bryłami. */
+const crack = (x, y, size) => {
+  const i = Math.floor(x / size), j = Math.floor(y / size);
+  let near = 99, next = 99;
+  for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const d = Math.hypot(x - (i + a + speck(i + a, j + b, 21)) * size, (y - (j + b + speck(i + a, j + b, 22)) * size) * 1.3); if (d < near) { next = near; near = d; } else if (d < next) next = d; }
+  return next - near;
+};
+/** Pajęczyna: szprychy i zwisające między nimi nitki. Zwraca 0, 1 (nitka) albo 2 (kropla rosy). */
+const web = (x, y, reach) => {
+  const r = Math.hypot(x, y * 1.25), a = Math.atan2(y * 1.25, x) + 0.2, part = Math.PI / 5, side = Math.abs((((a % part) + part) % part) - part / 2) / (part / 2);
+  if (r > reach * (0.72 + side * 0.28)) return 0;
+  const ring = r * (1.13 - side * 0.13), gap = 7 + ring * 0.05, on = ring % gap < 0.95 && ring > 4;
+  if (r * (1 - side) * (part / 2) < 0.62) return on ? 2 : 1;
+  return on ? 1 : 0;
+};
+const DAWN = [['n0', 'n0', 'b0', 'b1', 'b2', 'b3'], ['n0', 'n0', 'n1', 'n2', 'n3', 'n4'], ['n0', 'r0', 'r0', 'r1', 'r2', 'r3'], ['r0', 'r0', 'r1', 'r2', 'r3', 'g3']];
 const GOLD = ['g0', 'g0', 'g1', 'g2', 'g3', 'g4'], WINE = ['r0', 'r1', 'r2', 'r3', 'r4', 'r5'];
 
 /**
- * Wzór wetkany w sukno: (x, y, stopień światła od 0 do 5, odcień migotania) -> kolor albo nic, gdy zostaje samo tło.
+ * Wzór wetkany w sukno: (x, y, stopień światła od 0 do 5, odcień migotania, [szerokość, wysokość] całej sali) -> kolor albo nic, gdy zostaje samo tło.
  * Światło jest już policzone, więc nitka ciemnieje razem z suknem.
  */
 export const WEAVES = {
@@ -161,13 +197,64 @@ export const WEAVES = {
     if (level > 0 && dither(x, y, band * 0.95 - 0.1)) return dither(x + 1, y + 2, band * 1.5 - 0.85) ? ['n2', 'n3', 'n4', 'n5', 'n5'][level - 1] : ['n1', 'n2', 'n3', 'n4', 'n4'][level - 1];
     return null;
   },
+
+  /* na wieżę */
+
+  /** Złote lilie w szachownicę. */
+  lilies(x, y, level) {
+    const row = Math.floor(y / 22), u = (((x + (row & 1 ? 15 : 0)) % 30) + 30) % 30, v = ((y % 22) + 22) % 22;
+    return LILY.get(u - 8, v - 4) > 0 ? GOLD[Math.max(0, level - (u < 15 ? 0 : 1))] : u === 0 && v === 11 ? GOLD[level] : null;
+  },
+  /** Czarny marmur ze złotą żyłą i kilkoma szarymi. */
+  marble(x, y, level) {
+    const bend = cloud(x, y, 46, 31) * 0.62 + cloud(x, y, 17, 32) * 0.27 + cloud(x, y, 6, 33) * 0.11, vein = Math.abs(bend - 0.5), thin = Math.abs(cloud(x + y * 0.4, y, 38, 35) * 0.7 + cloud(x, y, 11, 36) * 0.3 - 0.46);
+    if (vein < 0.0065) return GOLD[Math.min(5, level + 1)];
+    if (vein < 0.016 && dither(x, y, 0.55)) return GOLD[Math.max(0, level - 1)];
+    if (thin < 0.007) return ['n0', 'n1', 'n2', 'n3', 'n4', 'n5'][level];
+    return dither(x, y, (bend - 0.52) * 3.2) ? ['n0', 'n0', 'n1', 'n2', 'n2', 'n3'][level] : null;
+  },
+  /** Od nocy przy krupierze do świtu przy graczu: gwiazdy bledną, a obłoki łapią pierwsze światło. */
+  dawn(x, y, level, beat, [, h]) {
+    const v = Math.max(0, Math.min(1, (y / h - 0.43) / 0.36)), sky = v * 3 + (cloud(x, y * 2.4, 34, 41) - 0.5) * 0.5, i = Math.max(0, Math.min(2, Math.floor(sky)));
+    const star = speck(x, y, 43);
+    if (v < 0.5 && star > 0.9955 + v * 0.008) return ['b1', 'b2', 'b3', 'b4', 'i4', 'i4'][Math.max(0, level - ((x + beat) % 3 ? 0 : 1))];
+    const puff = cloud(x, y * 3.1, 30, 45) * 0.7 + cloud(x, y * 2.2, 9, 46) * 0.3 + v * 0.12, edge = puff - 0.62;
+    if (v > 0.12 && edge > 0) return edge < 0.035 ? ['n0', 'n2', 'n4', 'n5', v > 0.55 ? 'r5' : 'n5', v > 0.55 ? 'g4' : 'i2'][level] : DAWN[Math.min(3, i + 1)][Math.min(5, level + 1)];
+    return DAWN[dither(x, y, sky - i) ? i + 1 : i][level];
+  },
+
+  /* jeszcze niżej */
+
+  /** Pajęczyny w różnych miejscach stołu, każda innej wielkości. */
+  webs(x, y, level) {
+    const i = Math.floor(x / 92), j = Math.floor(y / 62);
+    let best = 0;
+    for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const c = i + a, d = j + b; if (speck(c, d, 51) > 0.22) best = Math.max(best, web(x - (c + 0.25 + speck(c, d, 52) * 0.5) * 92, y - (d + 0.25 + speck(c, d, 53) * 0.5) * 62, 20 + speck(c, d, 54) * 26)); }
+    return best ? ['n0', 'n2', 'n3', 'n4', 'n5', best > 1 ? 'i3' : 'i1'][Math.min(5, level + best - 1)] : null;
+  },
+  /** Zwęglony blat, który pod spodem jeszcze się żarzy. */
+  embers(x, y, level, beat) {
+    const gap = crack(x, y, 25), hot = cloud(x, y, 40, 61) * 1.3 - 0.33 + Math.sin(beat * 2.1 + x * 0.07) * 0.09;
+    if (gap < 1.1) return hot > 0.62 ? ['r2', 'r3', 'r4', 'r5', 'g3', 'g4'][level] : hot > 0.32 ? ['r1', 'r1', 'r2', 'r3', 'r4', 'r4'][level] : ['n0', 'r0', 'r0', 'r1', 'r2', 'r2'][level];
+    if (gap < 3 && dither(x, y, (hot - 0.2) * 1.1)) return ['r0', 'r0', 'r1', 'r1', 'r2', 'r3'][level];
+    return dither(x, y, cloud(x, y, 5, 63) - 0.45) ? ['n0', 'n0', 'n1', 'n1', 'n2', 'n2'][level] : null;
+  },
+  /** Krąg narysowany kredą: dwa okręgi, znaki między nimi i linie, które się w nim krzyżują. */
+  runes(x, y, level, beat, [w, h]) {
+    const dx = (x - w / 2) / (w * 0.31), dy = (y - h * 0.62) / (h * 0.185), r = Math.hypot(dx, dy), a = Math.atan2(dy, dx), one = 1 / (h * 0.185), chalk = ['n0', 'b1', 'b2', 'b3', 'b4', 'i4'], glow = chalk[Math.min(5, level + (Math.sin(a * 3 + beat * 2) > 0.6 ? 1 : 0))];
+    if (speck(x, y, 71) < 0.13) return null; // kreda się sypie
+    if (Math.abs(r - 1) < one * 0.55 || Math.abs(r - 0.76) < one * 0.45) return glow;
+    if (r > 0.79 && r < 0.97) { const n = Math.floor(((a + Math.PI) / (Math.PI * 2)) * 26), u = ((a + Math.PI) / (Math.PI * 2)) * 26 - n, v = (r - 0.8) / 0.16, k = speck(n, 3, 72); if (u > 0.2 && u < 0.8 && (Math.abs(u - 0.5) < 0.09 || (k > 0.5 ? Math.abs(v - 0.3 - k * 0.4) < 0.16 : Math.abs(u - 0.2 - v * 0.6) < 0.13))) return chalk[Math.max(0, level - 1)]; return null; }
+    if (r < 0.76) for (let i = 0; i < 7; i++) { const p = (i * Math.PI * 2) / 7 - Math.PI / 2, q = p + (Math.PI * 6) / 7, [x0, y0, x1, y1] = [Math.cos(p) * 0.76, Math.sin(p) * 0.76, Math.cos(q) * 0.76, Math.sin(q) * 0.76]; if (Math.abs((x1 - x0) * (y0 - dy) - (x0 - dx) * (y1 - y0)) / Math.hypot(x1 - x0, y1 - y0) < one * 0.4) return chalk[Math.max(0, level - 1)]; }
+    return speck(x, y, 73) > 0.9985 ? glow : null;
+  },
 };
 
-/** Maluje sukno: map to zwykła podmiana rampy, a wzór idzie na wierzch. beat: który to odcień migotania, from: od którego rzędu wzoru zacząć. */
-export function weave(room, cloth, map, beat = 0, from = 0) {
+/** Maluje sukno: map to zwykła podmiana rampy, a wzór idzie na wierzch. beat: który to odcień migotania, from i of: wycinek wzoru na małą próbkę. */
+export function weave(room, cloth, map, beat = 0, { from = [0, 0], of = [room.w, room.h] } = {}) {
   const s = room.recolored(map), paint = WEAVES[cloth];
   if (!paint) return s;
-  for (let i = 0; i < s.px.length; i++) { const level = room.px[i] - C.e0; if (level >= 0 && level < 6) { const c = paint(i % s.w, Math.floor(i / s.w) + from, level, beat); if (c) s.px[i] = C[c]; } }
+  for (let i = 0; i < s.px.length; i++) { const level = room.px[i] - C.e0; if (level >= 0 && level < 6) { const c = paint((i % s.w) + from[0], Math.floor(i / s.w) + from[1], level, beat, of); if (c) s.px[i] = C[c]; } }
   return s;
 }
 

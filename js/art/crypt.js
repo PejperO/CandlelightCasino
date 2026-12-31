@@ -6,13 +6,10 @@ import { random } from './room.js';
 
 /** Zimny ogień świec. */
 export const COLD = remap({ r4: 'b2', g3: 'b3', g4: 'b4', g5: 'i4' });
-/** Czarny lakier zamiast drewna i sukno koloru zakrzepłej krwi. */
-export const GLOOMY = remap({
-  w0: 'n0', w1: 'n0', w2: 'n1', w3: 'n2', w4: 'n3', w5: 'n4',
-  e0: 'n0', e1: 'n0', e2: 'r0', e3: 'r1', e4: 'r2', e5: 'r3',
-});
 /** Samo drewno na czarno, a reszta kolorów bez zmian. */
 export const EBONY = remap({ w0: 'n0', w1: 'n0', w2: 'n1', w3: 'n2', w4: 'n3', w5: 'n4' });
+/** Czarny lakier zamiast drewna, a na nim podane sukno. */
+export const gloomy = (cloth) => cloth.map((to, from) => (EBONY[from] === from ? to : EBONY[from]));
 /** Wnętrze panelu z przyciskami: czerń w złotą kratkę. */
 export const LACQUER = remap({ w1: 'n0', w2: 'n1', w3: 'n2', w4: 'n3', w5: 'n4', r0: 'n0', r1: 'n1', r2: 'n2', e0: 'n0' });
 

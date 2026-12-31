@@ -7,10 +7,8 @@ import { Surface, dither } from '../gfx/surface.js';
 import { stones } from './castle.js';
 import { glow, random, valance } from './room.js';
 
-/** Sukno na wieży: królewski granat. */
-export const ROYAL = remap({ e0: 'n0', e1: 'b0', e2: 'b0', e3: 'b1', e4: 'b2', e5: 'b3' });
-/** Zasłony stołów na wieży: bordo i złoto. */
-export const REGAL = ROYAL.map((to, from) => ({ [C.w3]: C.g2, [C.w4]: C.g3, [C.w5]: C.g5, [C.w1]: C.g1 })[from] ?? to);
+/** Stoły na wieży, widziane z daleka: to samo sukno, a drewno ze złotem. */
+export const regal = (cloth) => cloth.map((to, from) => ({ [C.w3]: C.g2, [C.w4]: C.g3, [C.w5]: C.g5, [C.w1]: C.g1 })[from] ?? to);
 
 /* ---------- noc ponad chmurami ---------- */
 

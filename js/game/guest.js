@@ -4,10 +4,10 @@
  */
 import { Bar } from './bar/bar.js';
 import { DRINKS, MAGIC } from './bar/drinks.js';
-import { GOALS, Ledger, gameDay } from './ledger.js';
+import { EXTRA, GOALS, Ledger, gameDay } from './ledger.js';
 import { Story } from './story.js';
 import { ticket } from './ticket.js';
-import { RESERVE, Wardrobe } from './wardrobe.js';
+import { RESERVE, SHELVES, Wardrobe } from './wardrobe.js';
 
 /** Tyle monet dostaje się na wejściu. */
 export const START = 1000;
@@ -105,8 +105,11 @@ export class Guest {
   /** Czy stać gracza na rzecz za tyle i zostanie jeszcze na grę. */
   affords(price) { return this.balance - price >= RESERVE; }
 
+  /** Półki w sklepiku. Sukna na inne piętra pojawiają się dopiero, gdy ktoś te piętra zna. */
+  get shelves() { const known = { loft: this.key, vault: this.ledger.badges[EXTRA] }; return Object.keys(SHELVES).filter((slot) => !(slot in known) || known[slot]); }
+
   /** Czy w sklepiku jest coś na kieszeń gracza, czego jeszcze nie ma. */
-  get tempted() { return this.played > 0 && this.wardrobe.wanted.some((price) => this.affords(price)); }
+  get tempted() { return this.played > 0 && this.wardrobe.wanted(this.shelves).some((price) => this.affords(price)); }
 
   /** Kupuje i od razu zakłada rzecz ze sklepiku. To nie przegrana, więc nie liczy się do wyniku. */
   buy(slot, id) {

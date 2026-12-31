@@ -6,10 +6,12 @@ import { Candles } from '../actors/candles.js';
 import { DealerActor } from '../actors/dealer.js';
 import { Skull } from '../actors/skull.js';
 import { CARD_H } from '../art/cards.js';
-import { CHEST, COLD, EBONY, GLOOMY, GRIP, LACQUER, drawHost, gate, hoard, masonry, portal, recede } from '../art/crypt.js';
+import { CHEST, COLD, EBONY, GRIP, LACQUER, drawHost, gate, gloomy, hoard, masonry, portal, recede } from '../art/crypt.js';
 import { CHIPS } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
+import { look } from '../art/look.js';
 import { panel, shades, table } from '../art/room.js';
+import { INKS, LINES, VAULTS } from '../art/styles.js';
 import { audio } from '../core/audio.js';
 import { ease } from '../core/anim.js';
 import { FEE } from '../game/seat.js';
@@ -17,6 +19,7 @@ import { money } from '../game/talk.js';
 import { find, t } from '../i18n/index.js';
 import { C } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
+import { dyed } from './felt.js';
 
 const nothing = () => {};
 /** Puste miejsce po Bolcu. */
@@ -54,19 +57,26 @@ export const Grim = (Base) => class extends Base {
 
   /* ---------- sala ---------- */
 
-  build(screen, at) { return this.paint(screen, at); }
+  /** Zbój ma własną salę, na każdym piętrze, a pozostałe stoły malują się z suknem, które teraz tu leży. */
+  build(screen, at) { return this.name === 'bandit' ? super.paint(screen, at) : {}; }
 
-  get rooms() { return this.chamber; }
+  get rooms() {
+    const { screen, at, chamber } = this, id = look.vault;
+    if (this.name === 'bandit') return chamber;
+    return chamber[id] ||= id === 'gloom' ? this.paint(screen, at, gloomy(VAULTS.gloom)) : dyed(this.paint(screen, at, EBONY), id);
+  }
 
-  get cloth() { return GLOOMY; }
+  get pattern() { return this.name === 'bandit' ? 'gloom' : look.vault; }
+
+  get cloth() { return LINES[this.pattern]; }
 
   get wood() { return EBONY; }
 
   /** Nadruk na ciemnym suknie musi być jaśniejszy niż na zielonym. */
-  get ink() { return 'r3'; }
+  get ink() { return INKS[this.pattern]; }
 
-  paint(screen, at) {
-    if (this.name === 'bandit') return super.paint(screen, at); // on ma własną salę, na każdym piętrze
+  /** wood: kolory blatu pod światło. Sukno można ufarbować też później. */
+  paint(screen, at, wood) {
     const { w, h } = screen;
     const { cx, arcY, sag, seam, panelY, dealerTop } = at, raw = new Surface(w, h), top = new Surface(w, h), desk = new Surface(w, h), base = arcY + sag + 3, high = Math.min(38, arcY - 4);
     masonry(raw, 0, 0, w, base + 12);
@@ -79,7 +89,7 @@ export const Grim = (Base) => class extends Base {
     raw.blit(CHEST, w - cx * 0.2 - 22, arcY - 8, { flipX: true });
     hoard(raw, w - cx * 0.26, w + 20, w - 6, high - 6, base, { seed: 3 });
     table(top, { arcY, sag, seam, bottom: panelY });
-    raw.blit(top, 0, 0, { map: GLOOMY });
+    raw.blit(top, 0, 0, { map: wood });
     // gdzie widać złoto, tam potrafi błysnąć
     this.gold = Array.from({ length: w * base }, (_, i) => [i % w, Math.floor(i / w)]).filter(([x, y]) => !top.get(x, y) && [C.g4, C.g5].includes(raw.get(x, y)));
     const lights = [
@@ -106,9 +116,9 @@ export const Grim = (Base) => class extends Base {
     if (this.name !== 'blackjack') { super.drawPrint(s); return; }
     if (this.dealer.cards.length || this.gone.length) return;
     const { at } = this, y = Math.round((at.dealerY + at.playerY + CARD_H) / 2) - 12;
-    royal10.center(s, t('cellar.title'), at.cx, y - 6, 'g2');
-    small7.center(s, t('cellar.from', { min: money(this.seat.min) }), at.cx, y + 10, 'r3');
-    small7.center(s, t('cellar.free'), at.cx, y + 21, 'r3');
+    this.sew(s, royal10, t('cellar.title'), at.cx, y - 6, 'g2');
+    this.sew(s, small7, t('cellar.from', { min: money(this.seat.min) }), at.cx, y + 10);
+    this.sew(s, small7, t('cellar.free'), at.cx, y + 21);
   }
 
   /* ---------- stawka ---------- */

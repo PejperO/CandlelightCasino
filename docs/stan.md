@@ -2,7 +2,7 @@
 
 Ostatnia aktualizacja: 2026-12-31
 
-**Wersja 1.0.2 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+**Wersja 1.1.0 działa pod `pejpero.com/CandlelightCasino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 do grających: najpierw testy, potem push.
 
 ## Następny krok
@@ -40,8 +40,7 @@ Odrzucone: proponowanie wstępu komuś ze starym zapisem. Poza testerami nikt je
 
 - [x] rosół: miska przy łóżku i kilka kwestii w całej grze, w których nikt go nigdy nie je. To reguła, a nie zasada gry: nie zmienia szans i nikt jej nie wyjaśnia.
   Nie dokładać więcej takich kwestii, bo działa dlatego, że jest ich mało
-- [ ] sukno osobno na każde piętro: autor woli, żeby każde miało własną kolekcję, a duże monety zyskują nowy cel. Odznaka za wykupioną zwykłą półkę nie może się
-  od tego cofnąć
+- [x] sukno osobno na każde piętro, z własną kolekcją; wszystkie nowe leżą na górnej półce, więc odznaka za wykupioną zwykłą półkę się nie cofa
 - [ ] trzy krótkie scenki w środku historii, każda raz, z rysunków, które już są; pierwsza przy wejściu na wieżę
 
 Kolejność ma znaczenie: zakończenie działa na człowieka raz, więc to wszystko lepiej dołożyć przed testerami niż po nich.

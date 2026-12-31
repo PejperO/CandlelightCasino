@@ -4,13 +4,13 @@ import { test } from 'node:test';
 import { CARD_H } from '../js/art/cards.js';
 import { royal10 } from '../js/art/font.js';
 import { look } from '../js/art/look.js';
-import { BACKS, CLOTHS, COATS, SUITS } from '../js/art/styles.js';
+import { BACKS, CLOTHS, COATS, DYES, INKS, LOFTS, SUITS, VAULTS } from '../js/art/styles.js';
 import { layoutSpeech } from '../js/art/ui.js';
 import { Store, memory } from '../js/core/store.js';
 import { stackedDeck } from '../js/game/deck.js';
-import { gameDay } from '../js/game/ledger.js';
+import { EXTRA, gameDay } from '../js/game/ledger.js';
 import { House } from '../js/game/house.js';
-import { FINE, PLAIN, RESERVE, SHELVES } from '../js/game/wardrobe.js';
+import { ANNEX, FINE, PLAIN, RESERVE, SHELVES } from '../js/game/wardrobe.js';
 import { C, RAMPS } from '../js/gfx/palette.js';
 import { BOOKS, fill } from '../js/i18n/index.js';
 import { DEVICES } from './devices.js';
@@ -20,12 +20,13 @@ const guest = (save = {}) => { const store = new Store(memory()); store.set({ ba
 const all = Object.entries(SHELVES).flatMap(([slot, shelf]) => Object.entries(shelf).map(([id, price]) => ({ slot, id, price })));
 
 test('każda rzecz ma wzór, cenę, nazwę i kwestię Bolca', () => {
-  for (const [slot, styles] of Object.entries({ cloth: CLOTHS, back: BACKS, coat: COATS, suit: SUITS })) {
+  for (const [slot, styles] of Object.entries({ cloth: CLOTHS, loft: LOFTS, vault: VAULTS, back: BACKS, coat: COATS, suit: SUITS })) {
     const ids = Object.keys(SHELVES[slot]);
     assert.deepEqual(Object.keys(styles), ids, slot);
     for (const book of Object.values(BOOKS)) { assert.deepEqual(Object.keys(book.shop.items[slot]), ids); assert.deepEqual(Object.keys(book.say.shop[slot]), ids); }
     assert.equal(SHELVES[slot][PLAIN[slot]], 0, `${slot}: pierwsza rzecz jest za darmo`);
     const prices = Object.values(SHELVES[slot]);
+    if (ANNEX.includes(slot)) assert.ok(ids.every((id) => INKS[id]) && prices.slice(1).every((price) => price >= FINE), `${slot}: każde sukno ma nadruk, a odznaka za zwykłą półkę się nie cofa`);
     assert.deepEqual(prices, [...prices].sort((a, b) => a - b), `${slot}: od najtańszej`);
   }
 });
@@ -55,7 +56,8 @@ test('Bolec nie bierze ostatnich monet, więc po zakupach zawsze da się grać',
   const rich = guest({ balance: 1e6 });
   for (const { slot, id, price } of all) assert.equal(rich.buy(slot, id), price > 0, id);
   assert.equal(rich.balance, 1e6 - all.reduce((sum, { price }) => sum + price, 0));
-  assert.deepEqual(rich.wardrobe.wanted, []);
+  assert.deepEqual(rich.wardrobe.wanted(), []);
+  assert.equal(Object.keys(DYES).length, [CLOTHS, LOFTS, VAULTS].flatMap(Object.keys).length, 'każde sukno ma własną nazwę');
 });
 
 test('z uszkodzonego zapisu zostaje to, co ma sens', () => {
@@ -68,7 +70,7 @@ test('z uszkodzonego zapisu zostaje to, co ma sens', () => {
 
 /** Cała gra, a gracz wchodzi z sali do sklepiku. */
 async function visit(save = {}, device = DEVICES[0]) {
-  const stage = new Stage(device, { balance: 1500, played: 30, ledger: { visit: gameDay() }, ...save });
+  const stage = new Stage(device, { balance: 1500, played: 30, key: true, ledger: { visit: gameDay(), badges: { [EXTRA]: gameDay() } }, ...save });
   stage.start('hall');
   await stage.run(0.4);
   stage.press('shop');
@@ -82,7 +84,7 @@ test('przymierzanie: od razu na stole, a bez zakupu wszystko wraca na miejsce', 
   for (const { slot, id, price } of all) {
     if (!price) continue;
     if (stage.scene.slot !== slot) stage.press(`tab-${slot}`);
-    if (stage.scene.fine !== price >= FINE) stage.press('veil');
+    if (stage.can('veil') && stage.scene.fine !== price >= FINE) stage.press('veil');
     stage.press(`item-${id}`);
     await stage.run(0.5, { draw: 5 });
     assert.equal(look[slot], id);
@@ -115,6 +117,21 @@ test('zakup przy ladzie: licznik schodzi do portfela, a sukno leży potem na sto
     assert.ok(colors(ramp).includes(pixel), `${cloth}: kolor ${pixel}`);
     stage.game.go('hall');
   }
+});
+
+test('sukno na inne piętro: półka czeka na klucz, a kupione leży tylko tam', async () => {
+  const shut = await visit({ key: false, ledger: { visit: gameDay() } });
+  assert.ok(!shut.can('tab-loft') && !shut.can('tab-vault'));
+  const stage = await visit({ balance: 50000 }), { guest: at } = stage.game;
+  stage.press('tab-loft');
+  stage.press('item-lilies');
+  await stage.run(0.7, { draw: 6 });
+  stage.press('buy');
+  await stage.run(2.5);
+  assert.deepEqual([at.balance, at.wardrobe.worn.loft, at.wardrobe.worn.cloth], [35000, 'lilies', 'emerald']);
+  const colors = async (scene) => { stage.open(scene); await stage.run(0.5); const s = stage.draw(), { at: { arcY, panelY } } = stage.scene; return [...s.px.subarray((arcY + 24) * s.w, (panelY - 4) * s.w)]; };
+  const count = (px, ramp) => px.filter((c) => c >= C[`${ramp}0`] && c <= C[`${ramp}5`]).length / px.length;
+  assert.ok(count(await colors('tower-roulette'), 'n') > count(await colors('roulette'), 'n') + 0.3, 'na wieży fiolet, w sali dalej szmaragd');
 });
 
 test('szybkie palce: zakup w pół obrotu karty i skakanie po rewersach', async () => {

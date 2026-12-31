@@ -120,7 +120,8 @@ go pokazuje: zamknięcie strony w połowie rozdania niczego nie psuje.
   (`game/crowd.js`). Miejsca i dojścia do nich (`seats`, `way`) są w układzie sali. Kolejność rysowania wynika z tego, gdzie kto ma stopy.
 - **Odznaka**: nazwa w `BADGES` i warunek w `ledger.js`, rysunek w `art/badges.js`, tekst w `badges`. Rzędy po sześć mają być pełne.
   Potem `node tools/economy.mjs`, bo każda to monety.
-- **Rzecz do sklepiku**: wzór w `art/styles.js` (z ceną od 9 000 trafia na górną półkę, a jej rysunki są w `art/luxury.js`), cena w `SHELVES` (`game/wardrobe.js`), nazwa w `shop.items` i kwestia w `say.shop`.
+- **Rzecz do sklepiku**: wzór w `art/styles.js` (z ceną od 9 000 trafia na górną półkę, a jej rysunki są w `art/luxury.js`), cena w `SHELVES` (`game/wardrobe.js`), nazwa w `shop.items` i kwestia w `say.shop`. Sukna na inne piętra to osobne półki (`ANNEX`): każda ma też kolor nadruku w `INKS`,
+  a w sklepiku pojawia się dopiero, gdy ktoś to piętro zna (`guest.shelves`).
 
 ## Wymuszanie sytuacji
 

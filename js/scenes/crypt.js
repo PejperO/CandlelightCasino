@@ -6,15 +6,17 @@ import { Candles } from '../actors/candles.js';
 import { DealerActor } from '../actors/dealer.js';
 import { Company } from '../actors/patrons.js';
 import { Sigil } from '../actors/sigil.js';
-import { COLD, EBONY, GLOOMY, altar, chain, drawHost, drawSkull, masonry, mist, niche, portal, watch } from '../art/crypt.js';
+import { COLD, EBONY, altar, chain, drawHost, drawSkull, gloomy, masonry, mist, niche, portal, watch } from '../art/crypt.js';
 import { royal10, small7 } from '../art/font.js';
 import { flagstones, warmth } from '../art/hall/room.js';
 import { BONES, ROBBER_H, ROBBER_W, drawStandWheel, robber, robberArm, robberEyes } from '../art/hall/stands.js';
 import { drawPair } from '../art/tables/craps.js';
 import { DEPTH, TABLE_H, drawWheel, gameTable } from '../art/hall/tables.js';
+import { look } from '../art/look.js';
 import { PATRONS } from '../art/patrons.js';
 import { drawPurse } from '../art/purse.js';
 import { illuminate } from '../art/room.js';
+import { VAULTS } from '../art/styles.js';
 import { button, drawWhisper, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Clock } from '../core/anim.js';
@@ -31,7 +33,7 @@ import { any } from './grim.js';
 
 const BACK = ['baccarat', 'holdem'], ORDER = [...BACK, 'blackjack', 'roulette'];
 /** Zasłony stołów w sali mają kolory chorągwi, a tu wszystkie są czarne i krwiste. */
-const FADED = remap({ b1: 'n1', b2: 'n2', b3: 'n3', b4: 'n4' }), SHROUD = GLOOMY.map((to, from) => (FADED[from] === from ? to : FADED[from]));
+const FADED = remap({ b1: 'n1', b2: 'n2', b3: 'n3', b4: 'n4' }), shroud = (cloth) => gloomy(cloth).map((to, from) => (FADED[from] === from ? to : FADED[from]));
 
 export function cryptLayout({ w, h, safe }) {
   const left = safe.left, right = w - safe.right, tall = h - 216, room = right - left - 8, cx = Math.round((left + right) / 2);
@@ -146,12 +148,13 @@ export class Crypt {
   }
 
   write() {
-    if (this.words === language()) return;
-    this.words = language();
+    const words = language() + look.vault;
+    if (this.words === words) return;
+    this.words = words;
     const { at: { tables, altar: [ax, ay] } } = this;
     this.things = { craps: { x: ax, y: ay, art: altar() } };
     this.things.bandit = { x: this.at.stands.bandit.x, y: this.at.stands.bandit.y, art: robber(true) };
-    for (const name of ORDER) { const { x, y, w } = tables[name]; this.things[name] = { x, y, art: gameTable(name, w - 2, find(`hall.${name}`)[0]).recolored(SHROUD) }; }
+    for (const name of ORDER) { const { x, y, w } = tables[name]; this.things[name] = { x, y, art: gameTable(name, w - 2, find(`hall.${name}`)[0]).recolored(shroud(VAULTS[look.vault])) }; }
     this.shades = new Map();
     this.bright = {};
   }

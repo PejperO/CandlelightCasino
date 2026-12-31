@@ -147,8 +147,8 @@ export class Baccarat extends SpotTable {
       suits.forEach((suit, i) => drawPlace(s, from + i * (CARD_W + 4), dealerY, suit, ink));
     }
     const y = dealerY + CARD_H / 2 - 5;
-    small7.center(s, 'punto', mid, y - 6, ink);
-    small7.center(s, 'banco', mid, y + 6, ink);
+    this.sew(s, small7, 'punto', mid, y - 6);
+    this.sew(s, small7, 'banco', mid, y + 6);
   }
 
   drawSums(s) {

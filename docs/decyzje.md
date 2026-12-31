@@ -2,6 +2,14 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31: sukna na każde piętro (1.1.0)
+
+- **Kolekcje są osobne, a nie jedno sukno wszędzie.** Tak chciał autor: każde piętro wygląda po swojemu i można je urządzić bez ruszania reszty. Kto kupił sukno
+  za 65 000, dalej ma je w sali.
+- **Od 13 000 do 80 000 monet.** To cel dla kogoś, kto gra już na wieży, a przy okazji cała nowa półka jest powyżej progu górnej półki, więc odznaka za zwykłą
+  zostaje tym, którzy ją mają.
+- **Pierwsze sukno na każdym piętrze jest za darmo** i wygląda co do punktu tak jak przedtem.
+
 ## 2026-12-31: przegląd po 1.0.0 i 1.0.x
 
 Autor przeszedł całość i zatwierdził listę poprawek (`stan.md`). Zasady, które z niej zostają:

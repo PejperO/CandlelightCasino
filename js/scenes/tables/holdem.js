@@ -203,7 +203,7 @@ export class Holdem extends StakeTable {
       ['club', 'diamond', 'spade', 'heart', 'club'].forEach((suit, i) => drawPlace(s, at.boardX + i * at.step, at.dealerY, suit, ink));
     }
     if (!this.hands[0].cards.length) ['diamond', 'club'].forEach((suit, i) => drawPlace(s, at.mineX + i * 24, at.playerY, suit, ink));
-    small7.center(s, t('holdem.house'), at.spots[0][0] + 31, at.spots[0][1] - 38, ink);
+    this.sew(s, small7, t('holdem.house'), at.spots[0][0] + 31, at.spots[0][1] - 38);
     drawCircle(s, ...at.spots[0], t('holdem.ante'), ink);
     drawCircle(s, ...at.spots[1], t('holdem.call'), ink, { lit: phase === 'play' });
   }

@@ -219,9 +219,9 @@ export class Blackjack extends StakeTable {
   drawPrint(s) {
     if (this.dealer.cards.length || this.gone.length) return;
     const { at, ink } = this, y = Math.round((at.dealerY + at.playerY + CARD_H) / 2) - 12;
-    royal10.center(s, t('felt.title'), at.cx, y - 6, ink);
-    small7.center(s, t('felt.pays'), at.cx, y + 10, ink);
-    small7.center(s, t('felt.stands'), at.cx, y + 21, ink);
+    this.sew(s, royal10, t('felt.title'), at.cx, y - 6);
+    this.sew(s, small7, t('felt.pays'), at.cx, y + 10);
+    this.sew(s, small7, t('felt.stands'), at.cx, y + 21);
     this.drawPlace(s, y + 37, ink);
   }
 

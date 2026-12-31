@@ -5,6 +5,8 @@
 import { award, notice } from '../art/badges.js';
 import { COIN, change } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
+import { look } from '../art/look.js';
+import { WEAVES } from '../art/luxury.js';
 import { pip } from '../art/suits.js';
 import { GLASS_H, GLASS_W, glass } from '../art/tavern.js';
 import { LOW, TICKET_ICON, ticketSlot, ticketStack } from '../art/ticket.js';
@@ -479,6 +481,15 @@ export class Table extends Felt {
   /** Podmiana kolorów sukna albo null, gdy leży zwykłe, zielone. */
   get cloth() { return dye(); }
 
+  /** Które sukno leży na tym stole. */
+  get pattern() { return look.cloth; }
+
+  /** Napis wyszyty na suknie. Na wzorze dostaje ciemną obwódkę, bo inaczej nie dałoby się go przeczytać. */
+  sew(s, font, text, x, y, ink = this.ink) {
+    if (this.pattern in WEAVES) for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) font.center(s, text, x + a, y + b, 'n0');
+    font.center(s, text, x, y, ink);
+  }
+
   /** Podmiana kolorów drewna na tablicach i kole. */
   get wood() { return null; }
 
@@ -490,7 +501,7 @@ export class Table extends Felt {
     const { guest: { ledger: { name } }, at: { cx } } = this, room = 150;
     if (!name) return;
     const text = name.toUpperCase(), font = royal10.measure(text) <= room ? royal10 : small7, half = font.measure(text) / 2;
-    font.center(s, text, cx, y + (font === royal10 ? 0 : 2), ink);
+    this.sew(s, font, text, cx, y + (font === royal10 ? 0 : 2), ink);
     if (half * 2 + 26 <= room) s.blit(pip('spade', ink), Math.round(cx - half - 13), y + 2).blit(pip('heart', ink), Math.round(cx + half + 6), y + 2);
   }
 

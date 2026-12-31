@@ -13,7 +13,9 @@ import { NOBLES } from '../art/patrons.js';
 import { pennant } from '../art/pennants.js';
 import { drawPurse } from '../art/purse.js';
 import { illuminate } from '../art/room.js';
-import { REGAL, SHRINE, alcove, arcade, clouds, drape, drawOrb, gleam, heavens, marble } from '../art/tower.js';
+import { look } from '../art/look.js';
+import { LOFTS } from '../art/styles.js';
+import { SHRINE, alcove, arcade, clouds, drape, drawOrb, gleam, heavens, marble, regal } from '../art/tower.js';
 import { button, drawWhisper, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Clock } from '../core/anim.js';
@@ -109,11 +111,12 @@ export class Tower {
   }
 
   write() {
-    if (this.words === language()) return;
-    this.words = language();
+    const words = language() + look.loft;
+    if (this.words === words) return;
+    this.words = words;
     const { at, lamps } = this, lit = (art, x, y) => illuminate(art.copy(), lamps.map((lamp) => ({ ...lamp, x: lamp.x - x, y: lamp.y - y })), { ambient: 0.4 });
     this.things = { oracle: { x: at.shrine[0], y: at.shrine[1], art: SHRINE } };
-    for (const name of ORDER) { const { x, y, w } = at.tables[name]; this.things[name] = { x, y, art: gameTable(name, w - 2, find(`hall.${name}`)[0]).recolored(REGAL) }; }
+    for (const name of ORDER) { const { x, y, w } = at.tables[name]; this.things[name] = { x, y, art: gameTable(name, w - 2, find(`hall.${name}`)[0]).recolored(regal(LOFTS[look.loft])) }; }
     for (const thing of Object.values(this.things)) { thing.bright = gleam(thing.art).outlined('g4'); thing.art = lit(thing.art, thing.x, thing.y); }
   }
 
