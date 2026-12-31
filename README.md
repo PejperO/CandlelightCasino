@@ -4,7 +4,7 @@ A whole cosy pixel art casino in an old castle. Push the gate open, walk into th
 European roulette, baccarat, casino hold'em, craps**, a **one-armed bandit** or a **wheel of fortune**. **Bolec**, a joker who knows
 every odd in the house, sits next to you, does the maths and trash-talks you either way. In Polish and English.
 
-### [▶ Play it at pejpero.com/CandlelightCasino](https://pejpero.com/CandlelightCasino)
+### [▶ Play it at pejpero.com/casino](https://pejpero.com/casino)
 
 Finished: it has a beginning, a middle, an ending and a lot of blackjack in between.
 

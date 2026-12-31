@@ -2,6 +2,13 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31: krótki adres
+
+- **`pejpero.com/casino` mieszka w portfolio, nie w tym repo**, tak samo jak `/bj` BlackJacka. W repo PejperO.github.io jest `public/casino.html`
+  z przekierowaniem i podglądem linku, a `public/404.html` łapie inne pisownie: `/Casino`, `/casino/`, `/kasyno`, `/candlelight`. Źródła leżą na gałęzi
+  `ft_react`, gotowa strona na `page`, więc zmiana idzie do obu.
+- **To przekierowanie, a nie drugi adres gry.** Zapis w przeglądarce jest przypisany do domeny, więc postęp jest ten sam, niezależnie od tego, którym adresem się wejdzie.
+
 ## 2026-12-31: co po testach
 
 - **Testerzy sami decydują, czy są w napisach i pod jaką nazwą.** Pytanie poszło do nich razem z zapisem. Wpisujemy dokładnie to, co odpowiedzą.
