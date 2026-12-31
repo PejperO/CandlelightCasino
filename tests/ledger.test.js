@@ -186,16 +186,16 @@ test('plik przenosi grę do innej przeglądarki, a starszego nie da się wczyta�
 });
 
 test('zapis testera zostaje zapisem testera, choćby zmienić imię i zapisać go od nowa', async () => {
-  const stage = new Stage(undefined, { played: 50, ledger: { name: 'Tester', hands: 50 }, mark: 'tester-3-abc' }), { guest } = stage.game;
+  const stage = new Stage(undefined, { played: 50, ledger: { name: 'Tester', hands: 50 }, mark: 'tester-kasia-abc' }), { guest } = stage.game;
   guest.ledger.rename('Ola');
   stage.open('folder');
   await stage.run(3, { draw: 6 });
   stage.scene.store();
   const [name, bytes] = stage.saved, other = open();
-  assert.match(name, /^candlelight-tester3-ola-/);
+  assert.match(name, /^candlelight-tester-kasia-ola-/);
   assert.equal(other.guest.tester, null, 'zwykła gra nie ma znaku');
   other.guest.unpack(unseal(bytes));
-  assert.equal(other.guest.tester, '3');
+  assert.equal(other.guest.tester, 'kasia');
   other.guest.forget();
   assert.equal(other.guest.tester, null, 'gra od zera to już własna gra');
 });

@@ -104,16 +104,16 @@ export function stamp(letter, ink = 'r3', soft = 'r4') {
   });
 }
 
-/** Pieczątka na grę, która zaczęła się od zapisu dla testera. copy: numer egzemplarza. Słowo jest takie samo w obu językach. */
+/** Pieczątka na grę, która zaczęła się od zapisu dla testera. copy: dla kogo był ten egzemplarz. Słowo jest takie samo w obu językach. */
 export const proof = (copy) => cached(`proof|${copy}`, () => {
-  const text = `TESTER ${copy}`, w = royal10.measure(text) + 10, s = new Surface(w + 4, 24), rnd = random(5);
+  const text = `TESTER ${copy.toUpperCase()}`, w = royal10.measure(text) + 10, s = new Surface(w + 4, 24), rnd = random(5);
   s.panel(2, 4, w, 16, 'b3', 2);
   for (let i = 0; i < 26; i++) s.set(rnd() * s.w, 4 + rnd() * 16, 0);
   // środek ma kolor papieru, żeby wykres pod spodem nie zjadł liter
   s.panel(3, 5, w - 2, 14, 'i3', 1);
   royal10.draw(s, text, 7, 7, 'b3');
   for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (s.get(x, y) === C.b3 && dither(x + 1, y, (x - 50) / 110)) s.set(x, y, 'b4');
-  return s.rotated(-4);
+  return s.rotated(-Math.min(4, 270 / s.w)); // długie imię leży prościej, bo inaczej rogi wyszłyby poza wiersz
 });
 
 /** Pieczątka ze znakiem stołu. mark(crest, size, inks): jak go narysować. */

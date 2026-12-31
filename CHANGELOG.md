@@ -3,6 +3,12 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 1.3.5 (31 December 2026)
+
+### Changed
+
+- The stamp on a tester's game can carry a name instead of a number.
+
 ## 1.3.4 (31 December 2026)
 
 ### Added

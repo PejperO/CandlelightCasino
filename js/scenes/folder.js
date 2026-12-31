@@ -302,7 +302,7 @@ export class Folder extends Papers {
   /** Zapisuje całą grę w zapieczętowanym pliku. */
   store() {
     const { guest, files } = this.game, plain = guest.ledger.name?.toLowerCase().replaceAll('ł', 'l').normalize('NFD').replace(/[^a-z]/g, '');
-    files.save(`${['candlelight', guest.tester && `tester${guest.tester}`, plain, today()].filter(Boolean).join('-')}.candle`, lock(guest.pack()));
+    files.save(`${['candlelight', guest.tester && `tester-${guest.tester}`, plain !== guest.tester && plain, today()].filter(Boolean).join('-')}.candle`, lock(guest.pack()));
     audio.play('stamp');
     this.say('kept', 'happy');
   }

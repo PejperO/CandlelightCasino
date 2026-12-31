@@ -6,9 +6,10 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 
 - **Tester nie musi grać tygodnia, żeby zobaczyć wieżę**, więc dostaje zapis z pełnym portfelem. Autor chciał, żeby było widać, że to postęp z zapisu
   dla testera, a nie własny, gdyby plik trafił dalej. Miało to być symboliczne i nie przeszkadzać w grze.
-- **Srebrne monety w portfelu i pieczątka z numerem w księdze gości i na rachunku.** Portfel widać na każdym zrzucie, a księgą i rachunkiem ludzie się
-  chwalą. Nic nie jest zablokowane. Numer mówi, czyj egzemplarz wyciekł, więc każdy tester powinien dostać własny.
-- **Znak siedzi w znaku zapisu** (`mark`: `tester-<numer>-<losowe>`), więc przechodzi do każdego kolejnego pliku. Zmiana imienia go nie rusza, a znika
+- **Srebrne monety w portfelu i pieczątka z imieniem testera w księdze gości i na rachunku.** Portfel widać na każdym zrzucie, a księgą i rachunkiem ludzie się
+  chwalą. Nic nie jest zablokowane. Pieczątka mówi, czyj egzemplarz wyciekł, więc każdy tester ma własny.
+  Najpierw były numery, ale autor woli imiona. Do repo ich nie wpisujemy.
+- **Znak siedzi w znaku zapisu** (`mark`: `tester-<imię>-<losowe>`), więc przechodzi do każdego kolejnego pliku. Zmiana imienia go nie rusza, a znika
   dopiero z całą grą, po „Zacznij od zera”.
 - **To nie jest zabezpieczenie przed kimś, kto umie programować.** Kod jest jawny, tak samo jak przy pieczęci na pliku.
 - **Plików testerów ani skryptu, który je robi, nie ma w repo**, bo każdy by je stąd wyciągnął.
