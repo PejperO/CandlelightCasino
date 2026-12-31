@@ -281,7 +281,7 @@ export class Epilogue extends Film {
     drawSteam(s, at.bowl, time);
     s.blit(front, 0, 0);
     drawSleeper(s, px, py - 4, eyes, Math.sin(time * 1.7) * 0.8);
-    s.blit(catOf(eyes > 0.4 ? 3 : Math.sin(time * 1.9) > 0 ? 1 : 0), px - Math.round(w * 0.17), at.top + 14);
+    s.blit(catOf(eyes > 0.4 ? 3 : Math.sin(time * 1.9) > 0 ? 1 : 0), px - Math.round(Math.min(78, w * 0.17)), at.top + 14);
   }
 
   over(s) {

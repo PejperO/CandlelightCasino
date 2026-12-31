@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { royal10, small7 } from '../js/art/font.js';
+import { chamber } from '../js/art/story/chamber.js';
 import { drawReel, reelOf } from '../js/art/story/credits.js';
 import { layoutSpeech } from '../js/art/ui.js';
 import { Store, memory } from '../js/core/store.js';
@@ -123,6 +124,16 @@ test('zakończenie: ostrzeżenie zawsze wychodzi żartem, a na koniec zostaje je
   stage.press('choice-alive');
   await stage.until(() => { stage.scene.nudge?.(); return stage.name === 'hall'; }, 60);
   assert.equal(stage.game.guest.story.exits, 1);
+});
+
+test('łóżko nie prześwituje: poduszka wchodzi pod kołdrę, a kołdra nie ma dziur', () => {
+  for (const [w, h] of [[384, 216], [480, 288], [620, 255]]) {
+    const { front, at: { cx } } = chamber(w, h, 'floor');
+    for (let x = cx - 60; x <= cx + 60; x++) { // dalej, pod uszami poduszki, widać wezgłowie
+      const column = Array.from({ length: h }, (_, y) => front.get(x, y) > 0);
+      assert.ok(column.slice(column.indexOf(true)).every(Boolean), `${w}x${h}, kolumna ${x - cx}`);
+    }
+  }
 });
 
 test('świece na logo palą się też w napisach', () => {

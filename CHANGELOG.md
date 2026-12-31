@@ -3,6 +3,12 @@
 The version number is printed at the bottom of the guest's file in the game. Nobody has to update anything: the game fetches
 a new version in the background and switches to it on the way back to the hall.
 
+## 1.3.8 (1 January 2027)
+
+### Fixed
+
+- A pillow in one of the story scenes finally looks like a pillow, and the patchwork quilt has no more pinholes in it.
+
 ## 1.3.7 (31 December 2026)
 
 ### Fixed

@@ -11,6 +11,7 @@
 - Uwaga na święta: czerwień, zieleń i złoto obok siebie wyglądają jak Boże Narodzenie. Sukno jest głębokie i chłodne,
   wygrana złota, przegrana burgundowa albo szara.
 - Kontury w `n0`, nie w czerni.
+- Zwykły przedmiot poznaje się po szczegółach: rogach, szwach, zagnieceniach i po tym, na czym leży. Gładka elipsa nie jest poduszką.
 - **Postacie są płaskie, jak figury na kartach.** Materiał ma dwa tony, stronę światła i stronę cienia, z twardą granicą między
   nimi. Żadnego cieniowania na okrągło i połysków wzdłuż krawędzi: wygląda to jak udawanie realizmu, a nie jak pixel art.
 

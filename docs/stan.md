@@ -1,8 +1,8 @@
 # Stan prac
 
-Ostatnia aktualizacja: 2026-12-31
+Ostatnia aktualizacja: 2027-01-01
 
-**Wersja 1.3.7 działa pod `pejpero.com/CandlelightCasino`, w skrócie `pejpero.com/casino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
+**Wersja 1.3.8 działa pod `pejpero.com/CandlelightCasino`, w skrócie `pejpero.com/casino`.** GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 do grających: najpierw testy, potem push.
 
 ## Następny krok

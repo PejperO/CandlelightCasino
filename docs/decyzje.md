@@ -2,6 +2,13 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2027-01-01: poduszka, którą widać od razu (1.3.8)
+
+- **Autor musiał zapytać, co to za kształt**, a to była poduszka narysowana jako gładka elipsa, do tego wisząca nad kołdrą. Teraz ma rogi, szew i dołek od głowy,
+  a jej dół chowa się pod kołdrą (`pillow` w `art/story/chamber.js`). Kształt to wysokość puchu w każdym punkcie, a kolor to światło, które na niego pada.
+- **`quilt` podnosi punkty kołdry i zostawiał przy tym dziury**, przez które prześwitywało to, co pod spodem. Przy ciemnym drewnie nikt tego nie widział.
+  Teraz każdy punkt maluje też ten pod sobą.
+
 ## 2026-12-31: świece w napisach (1.3.7)
 
 - **Zgaszone świece na logo w napisach końcowych to było przeoczenie, a nie znak.** Autor zapytał, czy to celowe. `houseLogo` oddaje sam rysunek i punkty `wicks`,
